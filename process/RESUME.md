@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [项目交接](PROJECT_HANDOVER.md) · [加密原件恢复](https://github.com/eurTy/meridian-cycling-route-planner/tree/migration/encrypted-20261220)
 
-Windows 已发布版为 [v1.2.0](https://github.com/eurTy/meridian-cycling-route-planner/releases/tag/v1.2.0)。当前 `main` 还包括局域网传输改动与 Android 0.4.0 开发版。它们分别有各自的构建入口。此前的[交接记录](PROJECT_HANDOVER.md)保留了需求演进和取舍，最新工程位置见下表。
+Windows 已发布版为 [v1.2.0](https://github.com/eurTy/meridian-cycling-route-planner/releases/tag/v1.2.0)。当前 `main` 还包括局域网传输改动与 Android 0.4.0 开发版。它们分别有各自的构建入口。[交接记录](PROJECT_HANDOVER.md)列出主线修复、验证结果和历史取舍，最新工程位置见下表。
 
 ## 第一次打开
 
@@ -35,6 +35,29 @@ Set-Location android
 ## 配置与数据
 
 恢复工程时在仓库外查看旧配置，按当前机器更新路径和服务地址。在无独立签名配置时，Android 的发行构建使用调试签名。原设备覆盖安装前先导出路书、核验证书。桌面地图、下载缓存、应用内历史和手机草稿需使用应用提供的导出功能单独核对。不要把个人轨迹、服务密钥或本机环境文件提交到公开仓库。
+
+## 换机后复验 Windows 发布检查
+
+[修复提交 3cc414c](https://github.com/eurTy/meridian-cycling-route-planner/commit/3cc414ca2f67ab444028a8c7c5bf5ef7a7fcd020) 保留了 Android 测试用的 `android/app/src/main/assets/segments4/E115_N25.rd5`。源码包只允许这一份路网，校验脚本会比对同包的 `engine.txt`、长度和 SHA-256。不要删除样本或把个人下载的路网复制进源码树。Windows 的两份运行时路网由桌面构建单独准备。
+
+在已安装依赖的仓库根目录执行。若上一步停在 `android/`，先运行 `Set-Location ..`。先做两项快速检查，任一失败时先核对分支和样本。
+
+```powershell
+node --test scripts/windows-release-source.test.mjs
+python -B android/tools/verify_inputs.py
+```
+
+要复验两个 Windows 包，按[桌面开发指南](../docs/development.zh-CN.md#验证-windows-发布文件)准备 BRouter 和 7-Zip。使用干净的主线工作区，确认 `git status --short --untracked-files=no` 没有输出。每步成功后再继续。脚本要求交付目录尚不存在。
+
+```powershell
+$env:MERIDIAN_PRIVATE_BUILD = "0"
+$env:CSC_IDENTITY_AUTO_DISCOVERY = "false"
+npm run build:win -- --publish never
+$checkDir = "dist/verify-$(git rev-parse --short HEAD)-$(Get-Date -Format yyyyMMddHHmmss)"
+node scripts/verify-windows-release.mjs dist $checkDir
+```
+
+打开新目录里的 `Meridian-1.2.0-verification.json`，核对 `commit` 与 `git rev-parse HEAD` 相同、`source.crc` 为真，`source.androidSample` 的路径、字节数与摘要均与[项目交接记录](PROJECT_HANDOVER.md)相符。修复提交的 7 项专项检查通过，安装版和便携版各匹配 191 个文件，源码 ZIP 的 699 个文件与 Git 清单一致。该轮验包没有发布新版本。
 
 ## 验证范围
 

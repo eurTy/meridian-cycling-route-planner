@@ -11,10 +11,32 @@ Meridian 解决骑行前后两件事。出发前在地图上比较不同走法�
 | 接手目的 | 起点 | 先确认什么 |
 | --- | --- | --- |
 | 运行已发布版本 | [项目首页](../README.md) · [操作手册](../docs/guide.zh-CN.md) | Windows x64，安装包和便携包都沿用旧应用数据。先备份原项目和草稿 |
-| 复现当前正式版 | [开发说明](../docs/development.zh-CN.md) · [本版修订](../release-notes.zh-CN.md) | 从标签单独检出。旧开发目录还含尚未提交的跨端功能 |
+| 复现当前正式版 | [开发说明](../docs/development.zh-CN.md) · [本版修订](../release-notes.zh-CN.md) | 从标签单独检出。跨端开发请使用主线 |
 | 排查选线错误 | [策略代码](../src/main/routing/cycling-strategy.ts) · [通行检查](../src/main/routing/structure-access.ts) | 先固定路网版本、实际接道点、通行约束与高程来源，再比较里程 |
-| 接续手机和电脑互通 | 本文第六节 | 需要原开发机上的未提交源文件。仅下载 v1.2.0 的源码包无法构建 Android 版 |
+| 接续手机和电脑互通 | 本文第六节 | 使用主线的 `android/` 和互通试例。v1.2.0 的旧源码包不含手机工程 |
 | 追溯旧决定、失败案例和发布证据 | 本文第二、五、七节 | 比较提交和产物摘要。同一版号有过多次打包 |
+
+## 2026-12-20 · Windows 发布检查与 Android 路网样本
+
+**接续开发请选 `main`。** Windows 正式版仍为 [v1.2.0](https://github.com/eurTy/meridian-cycling-route-planner/releases/tag/v1.2.0)。主线包含 Android 0.4.0 开发工程、局域网互传和[发布检查修复 3cc414c](https://github.com/eurTy/meridian-cycling-route-planner/commit/3cc414ca2f67ab444028a8c7c5bf5ef7a7fcd020)。本轮在 Windows x64 上本地构建和验包，未发布新版本，未替换已有附件。
+
+### 为什么会拦住发布
+
+旧脚本把源码里的所有 `.rd5` 文件都视作本机路网缓存。Android 回归测试需要仓库中的 `android/app/src/main/assets/segments4/E115_N25.rd5`，因此 Windows 发布检查在导出源码时失败。删除样本会破坏手机端的真实路网测试。
+
+[源码检查](../scripts/windows-release-source.mjs)现在只接受这个精确路径。它从同一份 Git 归档读取 `engine.txt` 和样本，要求清单只有一条路网记录，并独立核对实际字节。样本大小为 25,454,122 字节，SHA-256 为 `9d3a93d25cd90f0b24ffab24d5159637ac5a54ddf1482dafa1beab2673341929`。其他路网、私有配置和密钥仍会被拦截。Windows 运行时的 `E115_N20.rd5` 与 `E115_N25.rd5` 继续按桌面资源清单独立检查。
+
+### 修复提交的验证结果
+
+| 核验项 | 结果 |
+| --- | --- |
+| [发布检查回归](../scripts/windows-release-source.test.mjs) | 7 项通过，覆盖缺失、路径及大小写变化、额外文件、截断、等长替换、篡改清单和私有输入 |
+| 桌面 | 两个 TypeScript 工程类型检查通过。59 个测试文件共 795 项通过 |
+| Android | 79 项单测通过，包含真实路网样本读取。核对 119 个核心类、14 个补丁摘要和 5 项资源 |
+| Windows 打包 | 安装版和便携版各有 191 个文件与目录版一致，两个包的 7-Zip 完整性检查均通过 |
+| 源码归档 | 699 个文件与 Git 清单一致，ZIP 的 CRC 和 `source.androidSample` 校验通过。正式标签的旧源码包有 286 个文件 |
+
+以上数字对应 `3cc414c`。新提交会改变源码 ZIP 的摘要。请按[换机复验步骤](RESUME.md)检查当前提交，使用当次报告，不要将新产物与第七节的正式版摘要混用。若样本核验失败，先核对提交、清单和文件内容，保留原样本与拦截规则。计划更换样本时按[开发指南](../docs/development.zh-CN.md#验证-windows-发布文件)复核来源与授权。手机与电脑间的真实传输、覆盖安装和户外路线仍需单独验收。
 
 ## 1. 先辨明版本、资料和数据
 
@@ -25,7 +47,7 @@ Meridian 解决骑行前后两件事。出发前在地图上比较不同走法�
 ### 必须分开保留的四类内容
 
 1. **Windows 正式源码。** [v1.2.0 源码树](https://github.com/eurTy/meridian-cycling-route-planner/tree/v1.2.0)含桌面端、构建与测试、三份 BRF 配置和已归档的 Go 研究。版本比较可从 [v1.1.6 到 v1.2.0](https://github.com/eurTy/meridian-cycling-route-planner/compare/v1.1.6...v1.2.0) 开始。
-2. **本机未提交开发工作。** 11 个已跟踪文件有改动，另有未跟踪的 Android 工程、桌面路书交换与局域网传输代码、测试、互通规范及工作流。旧独立工程 `MeridianAndroid/` 被根目录 `.gitignore` 忽略。把整棵工作区重置到标签会丢失部分开发成果，单独保存 Git 差异也漏掉未跟踪和忽略的文件。
+2. **迁移前的本机开发工作。** 当时 11 个已跟踪文件有改动，另有未跟踪的 Android 工程、桌面路书交换与局域网传输代码、测试、互通规范及工作流。上述开发内容现已归入主线。旧独立工程 `MeridianAndroid/` 被根目录 `.gitignore` 忽略。把整棵工作区重置到标签会丢失部分开发成果，单独保存 Git 差异也漏掉未跟踪和忽略的文件。
 3. **个人项目和草稿。** 默认项目为 `%APPDATA%\roadplan-studio\workspace\footprints.gpkg`，也可以手动打开别处的项目。`src/renderer/src/store/planner-draft.ts` 的 `watchPlannerDraft` 与 `openPlannerProject` 以项目文件路径为键，在 IndexedDB 的 `meridian-planner/drafts` 中读写规划副本。清空规划会删除该副本，移动或改名 GeoPackage 后可能找不到对应草稿。退出程序后分别备份用户数据目录和外置项目文件，重要路线另导出。升级测试在隔离配置中打开副本，不要拿日常草稿试验迁移。
 4. **构建缓存与现场证据。** `dist/.brouter-assets` 用于构建，`dist/brouter-core` 是开发环境的算路运行目录，`dist/release-1.2.0` 保存本机正式交付物。运行时另有路网、地图、高程、地名等缓存。历史报告中指向 `dist/` 的日志通常不随 Git 分发，复验时应保留新的日志、版本、路网文件名和摘要。
 
@@ -136,7 +158,7 @@ Meridian 解决骑行前后两件事。出发前在地图上比较不同走法�
 
 ## 6. 手机工程和桌面互通的实际交接状态
 
-**下列内容在原开发目录中，未包含在桌面 v1.2.0 提交或正式源码包中。** 手机构建、互通方案和工作流要分别审核。未见已发布的 Android 标签。若只有 GitHub 仓库，应先找回原开发目录或独立源码备份，再接续开发。
+**当前主线已包含手机工程和跨端代码。** 桌面 v1.2.0 的标签和原发布源码包仍保留当时内容。Android 0.4.0 是开发版，先从主线核对手机构建、互通试例和工作流。
 
 ### 手机里程碑
 
@@ -145,9 +167,9 @@ Meridian 解决骑行前后两件事。出发前在地图上比较不同走法�
 | 0.1.0，12 月 13 日 | 独立原生 Android 验证，地图、本机 BRouter 核心和桥隧补丁、飞行模式、改道、海拔、GPX / FIT | 原目录 `MeridianAndroid/deliverables/` 保留 APK、源码与证据压缩包。与当时的 Windows 工程隔离 |
 | 0.2.0，12 月 13 日 | 补在线算路、国内高德、隐私与严格离线、局部预览和深浅主题字色 | `MeridianAndroid/deliverables/v0.2.0/`。历史验收包括 20 个桌面对照样本和双主题检查，尚不能推断与后续桌面算法完全一致 |
 | 0.3.0，12 月 13 日 | 标准包取消预装路网，支持按当前路线或视野下载、断点续传、导入和移除 RD5。加入 `.meridian` 文件交换 | `MeridianAndroid/deliverables/v0.3.0/验证报告.md` 记载 ARM64 Release 从 43.79 MiB 降至 19.58 MiB。台州、厦门测试了在线和飞行模式重算，巴黎测试了缺图和恢复联网。使用 Android 16 模拟器，不能据此认定实体手机全部通过 |
-| 0.4.0，12 月 19 至 20 日 | 新目录 `android/`，混合分段策略、互传、GPX 导入、冷启动定位、可折叠底栏、内联搜索、旧示例恢复修正 | `android/app/build.gradle` 标为 versionCode 4、versionName 0.4.0。`android/README.md` 仍写 0.3.0。具体差异见本地 `docs/interop/android-changelog.md`，发布前应同步文档并移除机器专用链接 |
+| 0.4.0，12 月 19 至 20 日 | 新目录 `android/`，混合分段策略、互传、GPX 导入、冷启动定位、可折叠底栏、内联搜索、旧示例恢复修正 | `android/app/build.gradle` 标为 versionCode 4、versionName 0.4.0。主线的 `android/README.md` 已同步到 0.4.0，变更见 `docs/interop/android-changelog.md` |
 
-新目录应用标识为 `cn.meridian.pocket`，最低 API 26，目标 SDK 36，默认 ARM64。用 JDK 17、Android SDK 36 和项目 Gradle Wrapper。以下命令从已有本地手机源码所在的仓库根目录执行。
+新目录应用标识为 `cn.meridian.pocket`，最低 API 26，目标 SDK 36，默认 ARM64。用 JDK 17、Android SDK 36 和项目 Gradle Wrapper。以下命令从主线仓库根目录执行。
 
 ```powershell
 Push-Location android
@@ -158,11 +180,11 @@ try {
 }
 ```
 
-在 `android/app/build/test-results/testDebugUnitTest/` 读回 6 份既有 XML。Coordinator 16、Offline 7、Portable 15、Resilience 12、Segments 9、WindowsGolden 20，共 79 项，失败、错误、跳过均为 0。记录日另核对 `Meridian-Android-0.4.0-arm64-release.apk` 的 SHA-256 与本机清单一致，为 `5ec53c51b944a563c9b5d3fdc5d368611625242cc09e92d1567af151dcfa503b`。同版本曾有多份构建，版本号不能代替摘要。Gradle 未提供发布证书时回落到调试签名，`assembleRelease` 成功不足以证明可长期覆盖升级。交接时没有重新执行 Gradle 或真机验收。
+在 `android/app/build/test-results/testDebugUnitTest/` 读回 6 份既有 XML。Coordinator 16、Offline 7、Portable 15、Resilience 12、Segments 9、WindowsGolden 20，共 79 项，失败、错误、跳过均为 0。记录日另核对 `Meridian-Android-0.4.0-arm64-release.apk` 的 SHA-256 与本机清单一致，为 `5ec53c51b944a563c9b5d3fdc5d368611625242cc09e92d1567af151dcfa503b`。同版本曾有多份构建，版本号不能代替摘要。Gradle 未提供发布证书时回落到调试签名，`assembleRelease` 成功不足以证明可长期覆盖升级。上述 XML 来自迁移前的构建。修复发布检查后重新执行了 Gradle 路由核心检查和 79 项单测，未做真机验收。
 
 ### 互通设计与未解决的差异
 
-- **工程划分。** 本地规划保留桌面根目录，手机在 `android/` 独立构建。拟用 `v1.x.x` 与 `android-v0.x.x` 区分标签。`.github/workflows/android.yml` 目前是本地工作流文件，未据此认定远端 CI 已通过。先比对新旧两个目录里的 BRF、补丁、固定样本和许可，不能直接覆盖任一目录。
+- **工程划分。** 本地规划保留桌面根目录，手机在 `android/` 独立构建。拟用 `v1.x.x` 与 `android-v0.x.x` 区分标签。`.github/workflows/android.yml` 已在主线，远端 CI 结果以对应提交的运行记录为准。先比对新旧两个目录里的 BRF、补丁、固定样本和许可，不能直接覆盖任一目录。
 - **路书格式。** `src/shared/meridian-book.ts` 定义 ZIP 容器、清单版本 1 和 `EPSG:4326` 坐标。每条路书记录 `documentId`、`revision`、父清单摘要和成员摘要。缺测高程写 `null`，未知坡度用 `gradeUnknown`。可见路点、隐藏 `bend` 和对应 `mergedBreaks` 的 `merged-stop` 必须区分。限制为压缩 16 MiB、展开 32 MiB、单成员 8 MiB、清单 2 MiB、最多 4,096 个条目、4,096 个路点和 150,000 个轨迹点。
 - **编辑边界。** `src/main/io/meridian-book.ts` 的 `readMeridianBook` 将未知通行字段、禁行或未核实、手绘直连、避让区及部分混源路线标记只读。桌面 `writeMeridianBook` 暂不导出换乘、手绘或水上模式。多策略允许逐段编辑，`Domain.kt` 的 `Plan.withLegMode` 在全部策略相同时收回单一策略表示。文件不包含整套应用配置，仍含真实坐标、路线名和手动备注，不能当作脱敏文件分享。
 - **局域网传输。** `src/main/io/lan-transfer.ts` 在桌面主动开启临时 HTTP 服务，绑定所选 IPv4 地址和随机端口，以 16 个随机字节生成临时路径，检查同一子网，默认 180 秒关闭。手机用系统浏览器下载、回传，桌面确认后导入。只在可信网络试用，二维码、下载链接和真实路书不得进入日志或仓库。协议的成员摘要用于查损坏，不提供传输加密或发送者身份保证。
@@ -226,7 +248,7 @@ node scripts/verify-windows-release.mjs
 
 **v1.2.0 留档。** 12 月 16 日发布记录列出类型检查通过、785 项单测、151 项路线审计、32 项 Java 原生 HTTP 回归、6 组打包版桌面测试。安装版完成解包核对，便携版做过启动验证。没有据此推断安装版在所有 Windows 设备都完成覆盖测试。桌面触屏历史记录中包含模拟触摸，仍需实体二合一设备复验。
 
-交接时对本机 `dist/release-1.2.0/SHA256SUMS.txt` 中的 6 个目标重新计算摘要，全部相符。该目录共 10 个文件，另 4 个是总清单及三份单独的摘要文件。原验证报告记录安装包、便携包各匹配 191 个文件，算路核心匹配 116 个文件，源码 ZIP 含 286 个文件，未内置个人高德 Key。另核对 GitHub 发布附件的元数据，便携版、安装版和源码包的 SHA-256 与下表一致。此次未重新运行完整桌面测试或下载安装包。
+交接时对本机 `dist/release-1.2.0/SHA256SUMS.txt` 中的 6 个目标重新计算摘要，全部相符。该目录共 10 个文件，另 4 个是总清单及三份单独的摘要文件。原验证报告记录安装包、便携包各匹配 191 个文件，算路核心匹配 116 个文件，源码 ZIP 含 286 个文件，未内置个人高德 Key。另核对 GitHub 发布附件的元数据，便携版、安装版和源码包的 SHA-256 与下表一致。这里记录的是旧发布附件的核对结果。修复后主线的本地构建与测试见开头的验证表。
 
 | 正式文件 | 字节数 | SHA-256 |
 | --- | ---: | --- |
@@ -244,4 +266,4 @@ node scripts/verify-windows-release.mjs
 4. **按实际反馈再优化性能。** 分别记录冷启动、瓦片命中、缺图、策略切回、拖动预览、后台复核及长途导出。标注前后台窗口、实际服务或模拟服务、缓存冷热和测量起止。先查哪个环节慢，避免一次网络下载缓慢就重写算路或渲染层。
 5. **最后做分发验收。** 桌面核实配置继承、断网算路、进程回收和真实码表读回。手机核实实体 ARM64 设备、签名延续、旧草稿升级、严格离线和同网段往返。每次发布把源提交、构建摘要、验收环境、遗留缺陷和回退方式写在一起。同号重打包时要明确旧文件与新摘要的对应关系。
 
-**接手完成的最低判断依据**是能从固定源码复现桌面版，解释一条长途路线为什么选这条路、为何绕行、哪些高度可信，证明原草稿和足迹可以恢复，并能清楚区分正式版、手机试验版和未提交的互通设计。后续维护以对应版本的源码和测试为准，旧分析继续用作反例与设计背景。
+**接手完成的最低判断依据**是能从固定源码复现桌面版，解释一条长途路线为什么选这条路、为何绕行、哪些高度可信，证明原草稿和足迹可以恢复，并能清楚区分正式版、手机开发版和主线互通实现。后续维护以对应版本的源码和测试为准，旧分析继续用作反例与设计背景。
