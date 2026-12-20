@@ -1,5 +1,5 @@
 {
-  "repo": "eurTy/Meridian",
+  "repo": "eurTy/meridian-cycling-route-planner",
   "archive": "source.zip",
   "format": "OpenPGP (GnuPG AES256)",
   "plain_sha256": "8b51c6a593404aac8ffcf24ecf0479b41743dcb1dd5e1fadb568b8b3f927f00d",
@@ -41,5 +41,6 @@
       "bytes": 45491573,
       "sha256": "4808076ac2ac70f41730c2d9b52800d37e8fd31d6b2403ef63303cf2861e7ec7"
     }
-  ]
+  ],
+  "key_id": "Meridian"
 }
