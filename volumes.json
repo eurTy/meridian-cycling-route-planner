@@ -1,0 +1,45 @@
+{
+  "repo": "eurTy/Meridian",
+  "archive": "source.zip",
+  "format": "OpenPGP (GnuPG AES256)",
+  "plain_sha256": "8b51c6a593404aac8ffcf24ecf0479b41743dcb1dd5e1fadb568b8b3f927f00d",
+  "encrypted_sha256": "aa0f107913a4406a63d52e32a141668fc324c168e82a5cae76488c7dc86b3d7a",
+  "count": 2830,
+  "parts": [
+    {
+      "name": "payload.gpg.001",
+      "bytes": 67108864,
+      "sha256": "b32c385a2ddc77e1c9cd3571d2d0daffb18037c4cc081a7ca4dbcff671bf3670"
+    },
+    {
+      "name": "payload.gpg.002",
+      "bytes": 67108864,
+      "sha256": "3290a17254311a0c61aef59f9cff2d3576fe71f94ac2c4261c47fc2dff1de897"
+    },
+    {
+      "name": "payload.gpg.003",
+      "bytes": 67108864,
+      "sha256": "cc6c5d88915ad17367fa6b6baee7095c0407fd250afb629b86fb547eb3c5b625"
+    },
+    {
+      "name": "payload.gpg.004",
+      "bytes": 67108864,
+      "sha256": "4a0f77be421b81026c377cb81bf3144243b11802ff95f6e6500274a59234e1f8"
+    },
+    {
+      "name": "payload.gpg.005",
+      "bytes": 67108864,
+      "sha256": "a71910684b92accadaff72b382dbbd9bf9c1047ad3c162c4016da94eadf3aa17"
+    },
+    {
+      "name": "payload.gpg.006",
+      "bytes": 67108864,
+      "sha256": "f9474b29d23904baaf851d35484bc09f444bfc08e901bb2c1750606c99f0a373"
+    },
+    {
+      "name": "payload.gpg.007",
+      "bytes": 45491573,
+      "sha256": "4808076ac2ac70f41730c2d9b52800d37e8fd31d6b2403ef63303cf2861e7ec7"
+    }
+  ]
+}
