@@ -8,7 +8,7 @@ fileAssociations:
 publish:
   provider: github
   owner: eurTy
-  repo: Meridian
+  repo: meridian-cycling-route-planner
 directories:
   buildResources: build
   output: dist
