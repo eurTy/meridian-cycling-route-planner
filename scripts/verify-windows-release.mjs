@@ -7,6 +7,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { extractFile, listPackage, statFile } from '@electron/asar'
 import JSZip from 'jszip'
+import { checkSourcePaths, verifyAndroidSample } from './windows-release-source.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 process.chdir(root)
@@ -70,11 +71,12 @@ const target = path.resolve(process.argv[3] || 'dist/release-' + version)
 assert(!fs.existsSync(target), 'Use a new, empty output path')
 const report = { version, commit, homepage, platform: 'win32', arch: 'x64', executables: {} }
 const repoFiles = git('ls-tree', '-r', '-z', '--name-only', commit).toString().split('\0').filter(Boolean).sort()
-assert(!repoFiles.some(f => /(^|\/)\.env($|\.)|\.(gpkg|rd5|lnk|key|pem)$/i.test(f)), 'Do not package private or local data')
+checkSourcePaths(repoFiles)
 const zip = git('archive', '--format=zip', '--prefix=' + prefix + '/', commit)
 const archive = await JSZip.loadAsync(zip, { checkCRC32: true })
 assert.deepEqual(Object.values(archive.files).filter(f => !f.dir).map(f => f.name).sort(), repoFiles.map(f => prefix + '/' + f))
-report.source = { files: repoFiles.length, bytes: zip.length, sha256: digest(zip), gitArchive: true, crc: true }
+const androidSample = await verifyAndroidSample(archive, prefix)
+report.source = { files: repoFiles.length, bytes: zip.length, sha256: digest(zip), gitArchive: true, crc: true, androidSample }
 
 const out = tree('out')
 const compiled = listPackage(asar).map(f => f.replaceAll('\\', '/').replace(/^\//, ''))

@@ -76,10 +76,18 @@ npm run build:win -- --publish never
 在已提交的源码上构建，确保 `MERIDIAN_PRIVATE_BUILD` 未启用。校验需要本机安装 7-Zip。默认使用 `%ProgramFiles%\7-Zip\7z.exe`，也可以用环境变量 `SEVEN_ZIP` 指定路径。
 
 ```powershell
+node --test scripts/windows-release-source.test.mjs
+python -B android/tools/verify_inputs.py
 node scripts/verify-windows-release.mjs
 ```
 
 脚本核对应用名、版本、发布仓库、内置 Key 为空、Java 运行时、BRF 和 RD5，解开两个程序包并逐文件对比目录版。通过后会从当前 Git 提交导出源码，生成校验清单和验证报告，共 10 个文件，放在 `dist/release-<版本号>` 下。前两个参数可分别指定构建目录和新的交付目录。已有交付目录不会被覆盖。
+
+#### 源码包与 Windows 路网
+
+源码包包含 Android 回归测试所需的 `android/app/src/main/assets/segments4/E115_N25.rd5`。这是源码树中唯一允许的 RD5 路径。发布脚本从同一份 Git 归档读取样本与 `android/app/src/main/assets/engine.txt`，要求清单中只有一条路网记录，路径、字节数、SHA-256 与[核准值](../scripts/windows-release-source.mjs)一致，并独立核对归档内的实际字节。结果记录在验证报告的 `source.androidSample`。缺失、改名、增加其他路网或摘要不符都会中止发布。
+
+Windows 运行时的 `E115_N20.rd5` 与 `E115_N25.rd5` 仍由桌面构建准备，按本次构建的 `asset-manifest.json` 和下载缓存独立校验。更新桌面路网时保留安卓测试基线。确需更新安卓样本时，先复核来源与授权，再一起更新样本、`engine.txt` 和核准值，重跑上面三项核验。保留回归测试和原有私有文件拦截规则。
 
 ### 真实路网复测
 
