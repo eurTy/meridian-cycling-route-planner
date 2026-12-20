@@ -1,0 +1,750 @@
+diff --git a/e2e/app.e2e.mjs b/e2e/app.e2e.mjs
+index 98710f1..bc6c916 100644
+--- a/e2e/app.e2e.mjs
++++ b/e2e/app.e2e.mjs
+@@ -181,6 +181,8 @@ async function main() {
+         const parsed = new URL(reqUrl, 'http://127.0.0.1')
+         const rawLonlats = parsed.searchParams.get('lonlats') || '116.39,39.9|116.41,39.91'
+         const pairs = rawLonlats.split('|').map((p) => p.split(',').map(Number))
++        const farStops = process.argv.includes('--map-offset-far') ? pairs.map(p => [...p]) : undefined
++        if (farStops) pairs.at(-1)[1] += .011
+         if (process.argv.includes('--map-input')) pairs.at(-1)[1] += .00025
+         if (process.argv.includes('--map-offset')) pairs.at(-1)[1] += .0008
+         if (process.argv.includes('--port-transfer') && Math.abs(pairs[0][0] - 114.118) < .001 &&
+@@ -250,9 +252,12 @@ async function main() {
+             features: [
+               {
+                 type: 'Feature',
+-                properties: { messages },
++                properties: { messages, 'track-length': farStops && length({ type: 'LineString', coordinates: coords }, { units: 'meters' }) },
+                 geometry: { type: 'LineString', coordinates: coords }
+-              }
++              },
++              ...(farStops ?? []).map(coordinates => ({
++                type: 'Feature', properties: { type: 'via' }, geometry: { type: 'Point', coordinates }
++              }))
+             ]
+           })
+         )
+@@ -512,10 +517,23 @@ async function main() {
+       console.log('E2E PASS: GeoIP centered a fresh project, late position did not override navigation')
+       return
+     }
++    if (process.argv.includes('--map-offset-far')) {
++      await clickReviewStops([[9, 49.6], [9.16, 49.6]])
++      const detail = win.getByTestId('stop-road-match-1')
++      await detail.getByText('采用接道点').waitFor({ state: 'visible', timeout: 12000 })
++      assert.equal(await detail.getAttribute('data-level'), 'far')
++      assert.match(await detail.locator('summary').innerText(), /建议重选/)
++      await detail.locator('summary').click()
++      assert.equal(await detail.evaluate(el => el.open), false)
++      assert.deepEqual(runtimeErrors, [])
++      console.log('E2E PASS: major offsets open by default and can be collapsed')
++      return
++    }
+     if (process.argv.includes('--map-offset')) {
+       await clickReviewStops([[9, 49.6], [9.16, 49.6]])
+       const detail = win.getByTestId('stop-road-match-1')
+       await detail.waitFor()
++      assert.equal(await detail.evaluate(el => el.open), false)
+       const pin = win.locator('button.matched-stop').first()
+       await pin.waitFor()
+       const original = win.locator('[data-stop-coordinates]').nth(1)
+diff --git a/src/main/ipc-handlers.ts b/src/main/ipc-handlers.ts
+index 37f1955..6d39718 100644
+--- a/src/main/ipc-handlers.ts
++++ b/src/main/ipc-handlers.ts
+@@ -158,7 +158,7 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
+       const privacyZones = routingPrivacyZones()
+       const { createdDrafts, skippedWithdrawnCount } = await generateDraftCandidates(
+         store,
+-        { route: (points, mode) => routing.route(points, mode, undefined, undefined, privacyZones) },
++        routing,
+         track,
+         privacyZones
+       )
+diff --git a/src/main/routing/brouter-service.ts b/src/main/routing/brouter-service.ts
+index 17f7f0c..414ec11 100644
+--- a/src/main/routing/brouter-service.ts
++++ b/src/main/routing/brouter-service.ts
+@@ -650,6 +650,9 @@ function recordFailure(attempt: BRouterAttempt | undefined, error: unknown) {
+   attempt.retryAt = retryAt
+ }
+ 
++// A recorded track can cross a protected area between the sampled anchors.
++type RouteInput = RouteComputeOptions & { privateTrack?: true }
++
+ interface RouteSearchOptions extends RouteComputeOptions {
+   graphScope?: string
+   preview?: boolean
+@@ -1795,7 +1798,7 @@ export class BRouterService {
+   async route(
+     waypoints: [number, number][],
+     mode: RoutingMode,
+-    requestKeyOrOpts?: string | RouteComputeOptions,
++    requestKeyOrOpts?: string | RouteInput,
+     _acceptedSegments?: FootprintSegment[],
+     privacyZones?: PrivacyZone[] | null,
+     onProgress?: (stage: RouteProgressStage, tile?: RoutingTileProgress) => void,
+@@ -1825,7 +1828,7 @@ export class BRouterService {
+   }
+ 
+   private async solveLeg(
+-    waypoints: [number, number][], mode: RoutingMode, input: RouteComputeOptions | undefined,
++    waypoints: [number, number][], mode: RoutingMode, input: RouteInput | undefined,
+     privacyZones: PrivacyZone[] | null | undefined,
+     onProgress: ((stage: RouteProgressStage, tile?: RoutingTileProgress) => void) | undefined,
+     onReview: ((update: RouteReviewUpdate) => void) | undefined,
+@@ -1859,7 +1862,8 @@ export class BRouterService {
+     }
+     const priority = input?.routingPriority ?? 'smart'
+     const localOnly = opts.onlineFallback === 'never' || priority === 'local'
+-    const privacy = retry?.retainPrivacy || privacyZones === null || waypoints.some((point) => isPrivateWaypoint(point, privacyZones))
++    const privacy = input?.privateTrack || retry?.retainPrivacy || privacyZones === null ||
++      waypoints.some((point) => isPrivateWaypoint(point, privacyZones))
+     if (identity && !privacy) opts.graphScope = crypto.createHash('sha256').update(JSON.stringify([
+       identity.projectRevision, identity.legId, privacyZones, input?.nogos, priority
+     ])).digest('hex')
+diff --git a/src/main/routing/corridor-reconstruction.ts b/src/main/routing/corridor-reconstruction.ts
+index 83b1b16..9574acd 100644
+--- a/src/main/routing/corridor-reconstruction.ts
++++ b/src/main/routing/corridor-reconstruction.ts
+@@ -1,6 +1,6 @@
+ import { geojsonRbush, lineString } from '@turf/turf'
+-import { computeDistanceAlongRouteMeters, computeGeodesicLengthMeters, fastHaversineMeters,
+-  interpolateRouteCoordinate, pointToSegmentMeters } from '../../shared/geo'
++import { bearingRadians, computeDistanceAlongRouteMeters, computeGeodesicLengthMeters,
++  fastHaversineMeters, pointToSegmentMeters } from '../../shared/geo'
+ import type { Coord } from '../../shared/types'
+ import { alongTrack, pointAtDistance } from '../../shared/elevation-quality'
+ import { distanceSamples } from './local-route-review'
+@@ -44,6 +44,43 @@ export function divergentRuns(target: Coord[], reference: Coord[]) {
+   }
+ }
+ 
++function guideClass(row: StructureAuditRow | null) {
++  if (!row || row.gradeUnknown || row.slice.length < 2 || row.nodeTags?.trim()) return
++  const tags = parseTags(row.tags)
++  const highway = tags.get('highway') ?? ''
++  const facility = ['cycleway', 'cycleway:both', 'cycleway:right', 'cycleway:left']
++    .some(key => /^(lane|track|protected_lane)$/.test(tags.get(key) ?? ''))
++  if (!/^(trunk|primary|secondary|tertiary|cycleway|residential|unclassified)$/.test(highway) ||
++      taggedAccess(tags) || isTrueContraflowTags(row.tags) || structureKind(tags) ||
++      tags.has('junction') || tags.get('route') === 'ferry' || tags.has('covered') ||
++      Number(tags.get('layer') ?? 0) !== 0 || (Number(tags.get('lanes')) >= 3 && !facility) ||
++      Number(tags.get('maxspeed')) >= 80) return
++  return { highway, ref: tags.get('ref'), name: tags.get('name'), tolerance: facility ? 15 : 9 }
++}
++
++function straightJoin(a: Coord[], b: Coord[]) {
++  const last = a.at(-1)!, first = b[0]
++  if (last[0] !== first[0] || last[1] !== first[1] || last[2] !== first[2]) return false
++  const p = a.at(-2)!, q = b[1]
++  if (gap(p, last) < 1 || gap(first, q) < 1) return false
++  return Math.cos(bearingRadians(...xy(p), ...xy(last)) - bearingRadians(...xy(first), ...xy(q))) >= Math.SQRT1_2
++}
++
++function* guideRuns(rows: readonly (StructureAuditRow | null)[]) {
++  let run: (NonNullable<ReturnType<typeof guideClass>> & { slice: Coord[] }) | undefined
++  for (const row of rows) {
++    const kind = guideClass(row)
++    if (run && row && kind && run.highway === kind.highway && run.tolerance === kind.tolerance &&
++        run.ref === kind.ref && run.name === kind.name && straightJoin(run.slice, row.slice)) {
++      for (let i = 1; i < row.slice.length; i++) run.slice.push(row.slice[i])
++      continue
++    }
++    if (run) yield run
++    run = kind && row ? { ...kind, slice: row.slice.slice() } : undefined
++  }
++  if (run) yield run
++}
++
+ /** Require 60 m of continuous, same-direction evidence on one audited road.
+  * A change in vertex density must not turn that road into an unusable guide. */
+ export function graphGuide(target: Coord[], window: { start: number; end: number },
+@@ -71,27 +108,19 @@ export function graphGuide(target: Coord[], window: { start: number; end: number
+     }
+     return { error, along }
+   }
+-  for (const row of rows) {
+-    if (!row || row.gradeUnknown) continue
+-    const tags = parseTags(row.tags)
+-    const facility = ['cycleway', 'cycleway:both', 'cycleway:right', 'cycleway:left']
+-      .some(key => /^(lane|track|protected_lane)$/.test(tags.get(key) ?? ''))
+-    if (!/^(trunk|primary|secondary|tertiary|cycleway|residential|unclassified)$/.test(tags.get('highway') ?? '') ||
+-        taggedAccess(tags) || isTrueContraflowTags(row.tags) || structureKind(tags) ||
+-        tags.has('junction') || tags.get('route') === 'ferry' || tags.has('covered') ||
+-        Number(tags.get('layer') ?? 0) !== 0 || (Number(tags.get('lanes')) >= 3 && !facility) ||
+-        Number(tags.get('maxspeed')) >= 80 || row.nodeTags?.trim()) continue
+-    const tolerance = facility ? 15 : 9
+-    const d = alongTrack(row.slice), end = d.length - 1
+-    if (end < 1 || d[end] < 60) continue
+-    const at = (m: number) => xy(pointAtDistance(row.slice, d, 0, end, m))
+-    for (let i = 1; i < row.slice.length; i++) {
++  for (const { slice, tolerance } of guideRuns(rows)) {
++    const d = alongTrack(slice), end = d.length - 1
++    if (d[end] < 60) continue
++    const at = (m: number) => xy(pointAtDistance(slice, d, 0, end, m))
++    let previous = -1
++    for (let i = 1; i < slice.length; i++) {
+       const length = d[i] - d[i - 1]
+       if (length < 1) continue
+-      const middle = (d[i - 1] + d[i]) / 2
++      const middle = Math.max(30, Math.min(d[end] - 30, (d[i - 1] + d[i]) / 2))
++      if (middle === previous) continue
++      previous = middle
+       const half = Math.min(middle, d[end] - middle)
+-      if (length < 60 && half < 30) continue
+-      const point = xy(interpolateRouteCoordinate(row.slice[i - 1], row.slice[i], .5))
++      const point = at(middle)
+       if (excluded(point)) continue
+       const { along, error } = locate(point)
+       if (along < window.start || along > window.end || error > tolerance) continue
+diff --git a/src/main/routing/cycling-strategy.ts b/src/main/routing/cycling-strategy.ts
+index 7588c06..9a26c95 100644
+--- a/src/main/routing/cycling-strategy.ts
++++ b/src/main/routing/cycling-strategy.ts
+@@ -239,16 +239,18 @@ export function mainRoadSelection(baseline: CyclingRouteMetrics, candidates: Cyc
+     route.distanceM - baseline.distanceM <= cap + scoreEpsilon && route.classifiedM + 2 >= route.distanceM ? [i + 1] : [])
+   const gains = [0, ...candidates.map((route) => comparableAscentSaving(baseline, route))]
+   const known = eligible.filter(i => gains[i] !== undefined)
+-  const better = (index: number, i: number, weight: number) => {
+-    const costDiff = weightedRoadDistance(pool[i]) - weightedRoadDistance(pool[index]) -
+-      weight * ((gains[i] ?? 0) - (gains[index] ?? 0))
++  // Keep one scoring basis for the entire comparison. A missing elevation
++  // must not erase the ascent advantage of an already compared route.
++  const ranked = known.length ? known : eligible
++  const score = (i: number) => weightedRoadDistance(pool[i]) - (known.length ? 8 * gains[i]! : 0)
++  const better = (index: number, i: number) => {
++    const costDiff = score(i) - score(index)
+     const distanceDiff = pool[i].distanceM - pool[index].distanceM
+     return costDiff < -scoreEpsilon || Math.abs(costDiff) <= scoreEpsilon &&
+       (distanceDiff < -scoreEpsilon || Math.abs(distanceDiff) <= scoreEpsilon && pool[i].continuityM > pool[index].continuityM)
+   }
+-  let index = baseline.classifiedM + 2 >= baseline.distanceM ? 0 : known[0] ?? eligible[0] ?? 0
+-  for (const i of known) if (better(index, i, 8)) index = i
+-  for (const i of eligible) if (gains[i] === undefined && better(index, i, 0)) index = i
++  let index = baseline.classifiedM + 2 >= baseline.distanceM ? 0 : ranked[0] ?? 0
++  for (const i of ranked) if (better(index, i)) index = i
+   const elevationComparable = index === 0
+     ? (eligible.length ? known.length > 0 : comparableAscentSaving(baseline, baseline) !== undefined)
+     : gains[index] !== undefined
+diff --git a/src/main/routing/draft-generator.ts b/src/main/routing/draft-generator.ts
+index 4adab4b..d9b238a 100644
+--- a/src/main/routing/draft-generator.ts
++++ b/src/main/routing/draft-generator.ts
+@@ -9,11 +9,12 @@ import { canRequestBounds, computeGeodesicLengthMeters, computeGeometryHash,
+   fastHaversineMeters, pointToSegmentMeters } from '../../shared/geo'
+ import { alongTrack, pointAtDistance } from '../../shared/elevation-quality'
+ import { projectLine } from '../../shared/route-projection'
+-import type { Coord, FootprintSegment, ParsedTrack, PrivacyZone, RouteResult, SegmentKind } from '../../shared/types'
++import type { Coord, FootprintSegment, ParsedTrack, PrivacyZone, SegmentKind } from '../../shared/types'
+ import type { GeoPackageStore } from '../db/geopackage'
++import type { BRouterService } from './brouter-service'
+ 
+ type Point = [number, number]
+-type Router = { route: (points: Point[], mode: 'cycle-shortest') => Promise<RouteResult> }
++type Router = Pick<BRouterService, 'route'>
+ 
+ // Reserve distance coverage first. Spend the rest of the waypoint budget
+ // on bends farthest from their chord, using recorded fixes only.
+@@ -45,7 +46,7 @@ export function sampleAnchors(coords: Point[]) {
+ 
+ function follows(line: Coord[], reference: Coord[]) {
+   const d = alongTrack(line), last = d.length - 1
+-  for (let at = 0; at < d[last]; at += 250) {
++  for (let at = 250; at < d[last]; at += 250) {
+     const [x, y] = pointAtDistance(line, d, 0, last, at)
+     const hit = projectLine(reference, x, y)
+     if (fastHaversineMeters(x, y, hit.snappedLon, hit.snappedLat) > 100) return false
+@@ -53,32 +54,41 @@ function follows(line: Coord[], reference: Coord[]) {
+   return true
+ }
+ 
++function endsMatch(line: Coord[], reference: Coord[]) {
++  const near = (a: Coord, b: Coord) => fastHaversineMeters(a[0], a[1], b[0], b[1]) <= 100
++  return near(line[0], reference[0]) && near(line.at(-1)!, reference.at(-1)!)
++}
++
+ async function matchTrack(raw: Point[], routing: Router, zones: PrivacyZone[] | null) {
+   if (!zones) return { warning: '无法读取隐私设置，保留原轨迹' }
+   const d = alongTrack(raw)
+   const breaks = [0]
++  let privateTrack = false
+   for (let i = 1; i < raw.length; i++) {
+     const [x, y] = raw[i - 1], [u, v] = raw[i]
+-    if (zones.length && !canRequestBounds([Math.min(x, u) - 1e-6, Math.min(y, v) - 1e-6,
+-      Math.max(x, u) + 1e-6, Math.max(y, v) + 1e-6], zones)) return { warning: '涉及隐私区，保留原轨迹' }
++    if (!privateTrack && zones.length && !canRequestBounds([Math.min(x, u) - 1e-6, Math.min(y, v) - 1e-6,
++      Math.max(x, u) + 1e-6, Math.max(y, v) + 1e-6], zones)) privateTrack = true
+     if (d[i] - d[i - 1] > 3000) return { warning: '轨迹采样间隔过大，保留原轨迹' }
+     if (d[i] - d[breaks.at(-1)!] > 80000) breaks.push(i - 1)
+   }
+   breaks.push(raw.length - 1)
++  const options = privateTrack ? { privateTrack: true, onlineFallback: 'never' } as const : undefined
+   const coordinates: Coord[] = []
+   const warnings = new Set<string>()
+   for (let i = 1; i < breaks.length; i++) {
+     const fixes = raw.slice(breaks[i - 1], breaks[i] + 1)
+-    const result = await routing.route(sampleAnchors(fixes), 'cycle-shortest')
++    const result = await routing.route(sampleAnchors(fixes), 'cycle-shortest', options, undefined, zones)
+     const line = result.coordinates, previous = coordinates.at(-1)
+     if (result.source === 'direct' || result.routingIssue || result.aborted || line.length < 2 ||
+         result.parts?.some(p => p.source === 'direct') || result.risks?.some(r => r.access === 'prohibited')) {
+-      return { warning: result.warning || '未找到连续可骑道路，保留原轨迹' }
++      return { warning: (result.warning || '未找到连续可骑道路') + '，保留原轨迹' }
+     }
+     const span = d[breaks[i]] - d[breaks[i - 1]]
+     if ((previous && fastHaversineMeters(previous[0], previous[1], line[0][0], line[0][1]) > 2) ||
+         Math.abs(computeGeodesicLengthMeters(line) - span) > Math.max(100, span * .15) ||
+-        !follows(line, fixes) || !follows(fixes, line)) return { warning: '道路与记录不符，保留原轨迹' }
++        !endsMatch(line, fixes) || !follows(line, fixes) || !follows(fixes, line)) {
++      return { warning: '道路与记录不符，保留原轨迹' }
++    }
+     for (let k = previous ? 1 : 0; k < line.length; k++) coordinates.push(line[k])
+     if (result.warning) warnings.add(result.warning)
+   }
+@@ -143,7 +153,7 @@ export async function generateDraftCandidates(
+       segmentId: `seg_${crypto.randomUUID()}`,
+       coordinates: candidateCoords,
+       kind,
+-      roadRole: 'main',
++      roadRole: 'unknown',
+       direction: 'forward',
+       layerLevel: 0,
+       status: 'draft',
+diff --git a/src/renderer/src/components/MapCanvas.tsx b/src/renderer/src/components/MapCanvas.tsx
+index 1c2acae..96d84f7 100644
+--- a/src/renderer/src/components/MapCanvas.tsx
++++ b/src/renderer/src/components/MapCanvas.tsx
+@@ -104,7 +104,7 @@ interface LineDrag {
+ 
+ const EMPTY_FC: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
+ 
+-let workerInitialized = false
++let terrainWorker: Worker | undefined
+ let contourTilesUrl: string | undefined
+ let demTilesUrl: string | undefined
+ let readHeights: ReadHeights | undefined
+@@ -116,13 +116,13 @@ function checkTerrainRequest(url: string, neighbours: boolean) {
+ }
+ 
+ function ensureMapLibreWorker(): void {
+-  if (workerInitialized) return
++  if (terrainWorker) return
+   const blob = new Blob([maplibreWorkerCode], { type: 'text/javascript' })
+   maplibregl.setWorkerUrl(URL.createObjectURL(blob))
+-  workerInitialized = true
+   const worker = new TerrainWorker()
++  terrainWorker = worker
+   const send = (url: string, port: MessagePort) => worker.postMessage(url, [port])
+-  worker.onmessage = serveTile(async (url, controller) => {
++  const serve = serveTile(async (url, controller) => {
+     const tile = /^dem-shared:\/\/(\d+\/\d+\/\d+)$/.exec(url)
+     if (!tile) throw new Error('地形瓦片地址错误')
+     const result = await cachedTerrainTile(url, controller.signal, () => checkTerrainRequest(url, false), async signal => {
+@@ -134,6 +134,7 @@ function ensureMapLibreWorker(): void {
+     })
+     return result.data
+   })
++  worker.onmessage = event => { if (event.ports.length) void serve(event) }
+   const load = async (url: string, signal: AbortSignal, neighbours: boolean) => {
+     checkTerrainRequest(url, neighbours)
+     const data = await requestTile(send, url, signal)
+@@ -437,6 +438,7 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({ onInitialFrame, terrainCon
+       try {
+         meshReady = false
+         terrainRef.current = mountTerrain(map, {
++          worker: terrainWorker,
+           dem: demTilesUrl, contours: contourTilesUrl, showContours: terrainContoursRef.current,
+           basemap: useAppStore.getState().basemapId, onFailure: unavailable, restorePitch,
+           onReady: () => { meshReady = true; rememberCamera() },
+diff --git a/src/renderer/src/components/PlannerSidebar.tsx b/src/renderer/src/components/PlannerSidebar.tsx
+index f4a3e21..58a8c57 100644
+--- a/src/renderer/src/components/PlannerSidebar.tsx
++++ b/src/renderer/src/components/PlannerSidebar.tsx
+@@ -709,6 +709,7 @@ export const PlannerSidebar: React.FC = () => {
+                   </div>
+                   {roadMatches(legs, wp, idx).map(match => (
+                     <details key={match.leg} id={matchDetailsId(idx, match.leg)} data-level={matchLevel(match.distanceM)}
++                      open={matchLevel(match.distanceM) === 'far'}
+                       className="road-match ml-6 text-xs text-muted" data-testid={'stop-road-match-' + idx}>
+                       <summary className="cursor-pointer py-1 hover:text-ink">接道偏移 {matchLabel(match.distanceM)}{matchLevel(match.distanceM) === 'far' && ' · 建议重选'}</summary>
+                       <div className="flex gap-1 pb-1">
+diff --git a/src/renderer/src/components/terrain-channel.ts b/src/renderer/src/components/terrain-channel.ts
+index 13d6bda..63ff715 100644
+--- a/src/renderer/src/components/terrain-channel.ts
++++ b/src/renderer/src/components/terrain-channel.ts
+@@ -1,6 +1,31 @@
+ type Send = (url: string, port: MessagePort) => void
+ type Read = (url: string, controller: AbortController) => Promise<ArrayBuffer>
+ 
++export type ShadeTile = { z: number; x: number; y: number }
++
++// Only listen for DEMs that other consumers actually load. Re-rendering a
++// partial shade records a fresh dependency list for any remaining neighbours.
++export function shadeDependencies() {
++  const pending = new Map<string, { tile: ShadeTile; missing: string[] }>()
++  return {
++    record(key: string, tile: ShadeTile, missing: string[]) {
++      pending.delete(key)
++      if (!missing.length) return
++      pending.set(key, { tile, missing })
++      if (pending.size > 100) pending.delete(pending.keys().next().value!)
++    },
++    available(key: string) {
++      const tiles: ShadeTile[] = []
++      for (const [id, item] of pending) {
++        if (!item.missing.includes(key)) continue
++        pending.delete(id)
++        tiles.push(item.tile)
++      }
++      return tiles
++    }
++  }
++}
++
+ // Each tile has its own reply port. Cancelling a tile also cancels its worker
+ // job and downloads that are no longer needed by another consumer.
+ export async function requestTile(send: Send, url: string, signal: AbortSignal): Promise<ArrayBuffer> {
+diff --git a/src/renderer/src/components/terrain-view.ts b/src/renderer/src/components/terrain-view.ts
+index 7ae7f87..98c8669 100644
+--- a/src/renderer/src/components/terrain-view.ts
++++ b/src/renderer/src/components/terrain-view.ts
+@@ -1,6 +1,7 @@
+ import type { LayerSpecification, Map as MapLibreMap, MapSourceDataEvent } from 'maplibre-gl'
+ import { canRequestBounds, canResolvePlace } from '@shared/geo'
+ import type { BasemapId, PrivacyZone, RouteLeg, RouteWaypoint } from '@shared/types'
++import type { ShadeTile } from './terrain-channel'
+ 
+ interface Camera {
+   basemap: BasemapId
+@@ -60,6 +61,7 @@ export function terrainTileAllowed(url: string, zones: PrivacyZone[] | undefined
+ }
+ 
+ interface TerrainOptions {
++  worker?: Worker
+   dem: string
+   contours: string
+   showContours: boolean
+@@ -118,6 +120,25 @@ export function mountTerrain(map: MapLibreMap, options: TerrainOptions) {
+     }
+   ]
+   let removed = false
++  const refresh = new Map<string, ShadeTile>()
++  let refreshTimer: ReturnType<typeof setTimeout> | undefined
++  const flushShades = () => {
++    clearTimeout(refreshTimer)
++    refreshTimer = undefined
++    if (removed || !refresh.size || !map.getSource('terrain-shade') || !map.isSourceLoaded('terrain-shade')) return
++    const tiles = [...refresh.values()]
++    refresh.clear()
++    map.refreshTiles('terrain-shade', tiles)
++  }
++  const lateNeighbours = ({ data }: MessageEvent<{ refreshShades?: ShadeTile[] }>) => {
++    if (removed || !data.refreshShades) return
++    for (const tile of data.refreshShades) {
++      refresh.set([tile.z, tile.x, tile.y].join('/'), tile)
++      if (refresh.size > 100) refresh.delete(refresh.keys().next().value!)
++    }
++    // MapLibre ignores reloads on tiles that are still loading. Retry on idle.
++    refreshTimer ??= setTimeout(flushShades, 120)
++  }
+   let initialTimeout: ReturnType<typeof setTimeout> | undefined
+   let enabled = options.showContours, ready = false, reported = false, failed = false
+   const resetStatus = () => {
+@@ -151,6 +172,10 @@ export function mountTerrain(map: MapLibreMap, options: TerrainOptions) {
+   const destroy = () => {
+     if (removed) return
+     removed = true
++    options.worker?.removeEventListener('message', lateNeighbours)
++    if (options.worker) map.off('idle', flushShades)
++    clearTimeout(refreshTimer)
++    refresh.clear()
+     if (options.onStatus) {
+       map.off('moveend', resetStatus)
+       map.off('idle', onIdle)
+@@ -172,6 +197,10 @@ export function mountTerrain(map: MapLibreMap, options: TerrainOptions) {
+     map.addSource('terrain-contours', { type: 'vector', tiles: [options.contours], minzoom: 10, maxzoom: 15 })
+     for (const layer of layers) map.addLayer(layer, before)
+     map.on('sourcedata', onData)
++    if (options.worker) {
++      options.worker.addEventListener('message', lateNeighbours)
++      map.on('idle', flushShades)
++    }
+     if (options.onStatus) {
+       map.on('moveend', resetStatus)
+       map.on('idle', onIdle)
+diff --git a/src/renderer/src/components/terrain.worker.ts b/src/renderer/src/components/terrain.worker.ts
+index f74713a..108c300 100644
+--- a/src/renderer/src/components/terrain.worker.ts
++++ b/src/renderer/src/components/terrain.worker.ts
+@@ -1,12 +1,13 @@
+ import mlcontour from 'maplibre-contour'
+ import { contourPlan, filterContourTile } from '@shared/contour-quality'
+ import { MAX_SHADE_SPACING_M, repairTerrain, terrainLighting, terrainResolution } from '@shared/terrain-quality'
+-import { requestTile, serveTile } from './terrain-channel'
++import { requestTile, serveTile, shadeDependencies } from './terrain-channel'
+ 
+ // The renderer owns network access, privacy checks and the original PNG cache.
+ // The worker shares one corrected surface between the mesh, shading and isolines.
+ const decoded = new WeakMap<Blob, ReturnType<typeof mlcontour.decodeParsedImage>>()
+ const shading = new WeakMap<Blob, Promise<Blob>>()
++const dependencies = shadeDependencies()
+ const send = (url: string, port: MessagePort) => self.postMessage(url, { transfer: [port] })
+ const size = 256
+ const canvas = new OffscreenCanvas(size, size)
+@@ -46,6 +47,8 @@ const manager = new mlcontour.LocalDemManager({
+     for (let i = 0; i < tile.data.length; i++) if (pixels.data[4 * i + 3] !== 255) tile.data[i] = NaN
+     if (repairTerrain(tile.data, size, terrainResolution(Number(z), Number(y)))) data = await encode(tile.data)
+     decoded.set(data, tile)
++    const refreshShades = dependencies.available(url)
++    if (refreshShades.length) self.postMessage({ refreshShades })
+     return { data }
+   },
+   async decodeImage(data) { return decoded.get(data)! }
+@@ -55,11 +58,13 @@ const manager = new mlcontour.LocalDemManager({
+ // The tracer loads a full 3x3 neighbourhood, shading may have fewer neighbours.
+ async function neighbourhood(z: number, x: number, y: number, source: Blob | AbortController) {
+   const tiles = new Array<InstanceType<typeof mlcontour.HeightTile> | undefined>(9)
++  const keys: string[] = []
+   const limit = 2 ** z
+   const shared = Array.from({ length: 9 }, async (_, i) => {
+     const tx = (x + i % 3 - 1 + limit) % limit, ty = y + Math.floor(i / 3) - 1
+     if (ty < 0 || ty >= limit) return
+     const key = `dem-shared://${z}/${tx}/${ty}`
++    keys[i] = key
+     if (source instanceof Blob) {
+       const data = i === 4 ? source : (await manager.tileCache.items.get(key)?.item)?.data
+       if (data) tiles[i] = mlcontour.HeightTile.fromRawDem(decoded.get(data)!)
+@@ -70,16 +75,17 @@ async function neighbourhood(z: number, x: number, y: number, source: Blob | Abo
+   })
+   if (source instanceof Blob) await Promise.race([Promise.allSettled(shared), new Promise(resolve => setTimeout(resolve, 180))])
+   else await Promise.all(shared)
+-  return { surface: mlcontour.HeightTile.combineNeighbors(tiles)!, complete: tiles.includes(undefined) === false }
++  return { surface: mlcontour.HeightTile.combineNeighbors(tiles)!, missing: keys.filter((_, i) => !tiles[i]) }
+ }
+ 
+ async function shade(data: Blob, z: number, x: number, y: number) {
+   const spacing = terrainResolution(z, y)
+   if (spacing > MAX_SHADE_SPACING_M) return data
+   const ground = decoded.get(data)!.data
+-  const { surface, complete } = await neighbourhood(z, x, y, data)
++  const { surface, missing } = await neighbourhood(z, x, y, data)
++  dependencies.record(`dem-shared://${z}/${x}/${y}`, { z, x, y }, missing)
+   // A quick first frame may lack a neighbour. Do not retain its one-sided lighting.
+-  if (!complete) shading.delete(data)
++  if (missing.length) shading.delete(data)
+   const lit = terrainLighting(ground, size, spacing, surface.get)
+   return lit === ground ? data : encode(lit)
+ }
+diff --git a/src/tests/brouter-online-priority.test.ts b/src/tests/brouter-online-priority.test.ts
+index bc9469d..35ef431 100644
+--- a/src/tests/brouter-online-priority.test.ts
++++ b/src/tests/brouter-online-priority.test.ts
+@@ -53,6 +53,35 @@ describe('online BRouter and bundled fallback', () => {
+     await rm(directory, { recursive: true, force: true })
+   })
+ 
++  it.each([true, false])('isolates private draft spans even with no private anchor and local coverage=%s', async covered => {
++    const anchors: [number, number][] = [[118, 24.45], [118.01, 24.45]]
++    const network = vi.spyOn(net, 'fetchWithProxy').mockRejectedValue(new Error('unexpected external request'))
++    vi.spyOn(net, 'onlineNetworkAvailable').mockReturnValue(true)
++    vi.spyOn(BRouterTileCache.prototype, 'has').mockResolvedValue(covered)
++    const download = vi.spyOn(BRouterTileCache.prototype, 'ensure').mockRejectedValue(new Error('unexpected download'))
++    const local = vi.spyOn(localRuntime, 'localHttp').mockImplementation(async url => {
++      expect(new URL(url).hostname).toBe('127.0.0.1')
++      const json = await road().json()
++      const feature = json.features[0]
++      feature.geometry.coordinates = anchors.map(p => [...p, 50])
++      feature.properties.messages[1].splice(0, 2, 118010000, 24450000)
++      return Response.json(json)
++    })
++    const result = await service.route(anchors, 'cycle-shortest', {
++      onlineFallback: 'never', privateTrack: true, amapReviewKey: 'test'
++    }, undefined, [])
++    expect(result.diagnostics).toMatchObject({ policy: 'privacy', attempts: [] })
++    expect(network).not.toHaveBeenCalled()
++    expect(download).not.toHaveBeenCalled()
++    if (covered) {
++      expect(local).toHaveBeenCalled()
++      expect(result.source).toBe('local-brouter')
++    } else {
++      expect(local).not.toHaveBeenCalled()
++      expect(result.routingIssue?.code).toBe('outside-coverage')
++    }
++  })
++
+   it('re-solves a verified returning spur only for a drag pin, keeping deliberate stops and the shared online budget', async () => {
+     const tip: [number, number] = [9.005, 49.602]
+     const visits = [points[0], tip, points[1]]
+diff --git a/src/tests/corridor-reconstruction.test.ts b/src/tests/corridor-reconstruction.test.ts
+index d324c3d..1657312 100644
+--- a/src/tests/corridor-reconstruction.test.ts
++++ b/src/tests/corridor-reconstruction.test.ts
+@@ -59,6 +59,23 @@ describe('manual corridor proof', () => {
+     }
+   })
+ 
++  it('joins adjacent short audit rows only with continuous, same-road and same-direction evidence', () => {
++    const window = divergentRuns(target, original).windows[0]
++    const a: Coord = [10.0195, 48.00603, 51], b: Coord = [10.02, 48.00603, 51], c: Coord = [10.0205, 48.00603, 51]
++    const first = { ...row, slice: [a, b] }, second = { ...row, slice: [b, c] }
++    const pick = (rows: Parameters<typeof graphGuide>[2]) => graphGuide(target, window, rows, () => false)
++    expect(pick([first])).toBeUndefined()
++    expect(pick([first, second])?.point[1]).toBeCloseTo(48.00603)
++    expect(first.slice).toEqual([a, b])
++    expect(pick([first, null, second])).toBeUndefined()
++    for (const unsafe of [{ tags: 'highway=secondary' }, { tags: row.tags + ' tunnel=yes' },
++      { tags: row.tags + ' bicycle=no' }, { nodeTags: 'barrier=gate' }, { gradeUnknown: true as const },
++      { slice: [b, a] }, { slice: [[10.0201, 48.00603, 51] as Coord, c] },
++      { slice: [[b[0], b[1], 63] as Coord, c] }]) {
++      expect(pick([first, { ...second, ...unsafe }])).toBeUndefined()
++    }
++  })
++
+   it('does not offer blocked, oversized or already audited lines', () => {
+     const { choice } = request()
+     expect(canReconstructCorridor(choice)).toBe(true)
+diff --git a/src/tests/cycling-strategy.test.ts b/src/tests/cycling-strategy.test.ts
+index be483f0..8dc5f8a 100644
+--- a/src/tests/cycling-strategy.test.ts
++++ b/src/tests/cycling-strategy.test.ts
+@@ -119,6 +119,29 @@ describe('Cycling strategy decisions relative to the shortest legal road', () =>
+       .toEqual({ index: 1, elevationComparable: false })
+   })
+ 
++  it('never discards a comparable ascent saving in a second road-only comparison', () => {
++    const base = road(10000, { mainRoadM: 5000, ascentM: 500 })
++    const flat = road(10200, { mainRoadM: 6000, ascentM: 100 })
++    const missing = road(10150, { mainRoadM: 6000, ascentM: undefined })
++    expect([base, flat, missing].map(weightedRoadDistance)).toEqual([9500, 9600, 9550])
++    expect(mainRoadSelection(base, [flat])).toEqual({ index: 1, elevationComparable: true })
++    expect(mainRoadSelection(base, [missing])).toEqual({ index: 0, elevationComparable: false })
++    for (const candidates of [[flat, missing], [missing, flat]]) {
++      expect(mainRoadSelection(base, candidates)).toEqual({ index: candidates.indexOf(flat) + 1, elevationComparable: true })
++    }
++  })
++
++  it('uses road costs only when all eligible alternatives are incomparable, excluding over-budget evidence', () => {
++    const base = road(10000, { mainRoadM: 5000 })
++    const unknown = road(10100, { mainRoadM: 8000, ascentM: undefined })
++    const offGraph = road(10200, { mainRoadM: 8500, elevationSource: 'other' })
++    const tooFar = road(10801, { ascentM: 0 })
++    const known = road(10300, { mainRoadM: 3000, ascentM: 720 })
++    expect(mainRoadSelection(base, [unknown, offGraph, tooFar])).toEqual({ index: 1, elevationComparable: false })
++    expect(mainRoadSelection(base, [unknown, offGraph, known])).toEqual({ index: 0, elevationComparable: true })
++    expect(mainRoadSelection({ ...base, classifiedM: 10 }, [unknown, known])).toEqual({ index: 2, elevationComparable: true })
++  })
++
+   it('keeps earlier physical-road bonuses from overriding the updated on-road quality and signal weights', () => {
+     const first: Coord = [36, 0, 10], last: Coord = [...destinationPointMeters(36, 0, Math.PI / 2, 1000), 10]
+     const measured = (tags: string, nodeTags?: string) => cyclingRouteMetrics({ coordinates: [first, last], ascentM: 0,
+diff --git a/src/tests/draft-matching.test.ts b/src/tests/draft-matching.test.ts
+index ef72721..470dfb2 100644
+--- a/src/tests/draft-matching.test.ts
++++ b/src/tests/draft-matching.test.ts
+@@ -57,12 +57,40 @@ describe('adaptive footprint matching', () => {
+     expect(createdDrafts[0]).toMatchObject({ status: 'draft', passes: 0, coordinates: points })
+     expect(createdDrafts[0].notes).toContain('保留原轨迹')
+   })
+-  it('checks privacy on the recorded geometry before sampling, and honours withdrawn inputs without a request', async () => {
++  it.each([.0092, .0115])('rejects a displaced endpoint at %f beyond the last 250 m sample', async terminal => {
++    const { generate, route } = fixture()
++    const points: Point[] = [[0, 0], [.01035, 0]]
++    route.mockResolvedValueOnce(solved([[0, 0], [terminal, 0]]))
++    const { createdDrafts } = await generate([points])
++    expect(createdDrafts[0]).toMatchObject({ coordinates: points, roadRole: 'unknown' })
++    expect(createdDrafts[0].notes).toContain('道路与记录不符')
++  })
++  it('forces every chunk local even if only the last stretch intersects a zone between sampled pins', async () => {
++    const { generate, route } = fixture()
++    const long = Array.from({ length: 112 }, (_, i): Point => [110 + i / 100, 24])
++    const zone = { enabled: true, shapeType: 'circle', radiusM: 50, coordinates: [[111.075, 24]] } as PrivacyZone
++    const { createdDrafts } = await generate([long], [zone])
++    expect(route).toHaveBeenCalledTimes(2)
++    for (const call of route.mock.calls) expect(call.slice(1)).toEqual([
++      'cycle-shortest', { privateTrack: true, onlineFallback: 'never' }, undefined, [zone]
++    ])
++    expect(createdDrafts[0].coordinates.length).toBeLessThan(long.length)
++    expect(createdDrafts[0].roadRole).toBe('unknown')
++  })
++  it('keeps the recorded line when a private draft has no local coverage', async () => {
++    const { generate, route } = fixture()
++    const points: Point[] = [[110, 24], [110.01, 24], [110.02, 24]]
++    const zone = { enabled: true, shapeType: 'circle', radiusM: 70, coordinates: [points[0]] } as PrivacyZone
++    route.mockResolvedValueOnce({ ...solved([]), source: 'direct', routingIssue: { code: 'outside-coverage' } })
++    const { createdDrafts } = await generate([points], [zone])
++    expect(route).toHaveBeenCalledOnce()
++    expect(createdDrafts[0]).toMatchObject({ coordinates: points, status: 'draft', roadRole: 'unknown' })
++    expect(createdDrafts[0].notes).toContain('保留原轨迹')
++  })
++  it('keeps unreadable settings and withdrawn inputs out of the router', async () => {
+     const { generate, route, store } = fixture()
+     const parts: Point[][] = [[[110, 24], [110.01, 24], [110.02, 24]]]
+-    const zone = { enabled: true, shapeType: 'circle', radiusM: 70, coordinates: [[110.005, 24]] } as PrivacyZone
+-    await generate(parts, [zone])
+-    await generate(parts, null)
++    expect((await generate(parts, null)).createdDrafts[0].coordinates).toEqual(parts[0])
+     store.isGeometryWithdrawn.mockReturnValue(true)
+     expect((await generate(parts)).skippedWithdrawnCount).toBe(1)
+     expect(route).not.toHaveBeenCalled()
+diff --git a/src/tests/terrain-view.test.ts b/src/tests/terrain-view.test.ts
+index 5033ec6..dc2af9b 100644
+--- a/src/tests/terrain-view.test.ts
++++ b/src/tests/terrain-view.test.ts
+@@ -2,7 +2,7 @@ import type { Map as MapLibreMap } from 'maplibre-gl'
+ import { afterEach, expect, it, vi } from 'vitest'
+ import { mountTerrain, saveCamera, savedCamera, terrainRestriction, terrainTileAllowed } from '../renderer/src/components/terrain-view'
+ import { cachedTerrainTile, reusableTile } from '../renderer/src/components/terrain-cache'
+-import { requestTile, serveTile } from '../renderer/src/components/terrain-channel'
++import { requestTile, serveTile, shadeDependencies } from '../renderer/src/components/terrain-channel'
+ import { attachMapProgress, tileProgress } from '../renderer/src/components/map-tile-progress'
+ import type { PrivacyZone, RouteLeg } from '../shared/types'
+ 
+@@ -238,6 +238,45 @@ it('propagates cancelled terrain requests to the worker and skips pre-cancelled
+   expect(post).toHaveBeenCalledOnce()
+ })
+ 
++it('invalidates only provisional shading waiting for the DEM that actually arrived', () => {
++  const pending = shadeDependencies()
++  const a = { z: 12, x: 1, y: 3 }, b = { z: 12, x: 3, y: 3 }
++  pending.record('left', a, ['center'])
++  pending.record('right', b, ['center', 'above'])
++  expect(pending.available('unrelated')).toEqual([])
++  expect(pending.available('center')).toEqual([a, b])
++  expect(pending.available('center')).toEqual([])
++  pending.record('right', b, ['above'])
++  pending.record('right', b, [])
++  expect(pending.available('above')).toEqual([])
++})
++
++it('coalesces shade refreshes after the first frame and removes the worker listener on exit', () => {
++  vi.useFakeTimers()
++  const { map, on, options } = fakeTerrainMap()
++  const worker = new EventTarget() as Worker
++  const ready = vi.fn(() => false), refreshTiles = vi.fn()
++  Object.assign(map, { isSourceLoaded: ready, refreshTiles })
++  const view = mountTerrain(map, { ...options, worker })
++  const idle = on.mock.calls.find(([event]) => event === 'idle')![1]
++  const tile = { z: 12, x: 1, y: 3 }
++  const notify = () => worker.dispatchEvent(new MessageEvent('message', { data: { refreshShades: [tile] } }))
++  worker.dispatchEvent(new MessageEvent('message', { data: 'dem-shared://12/1/3' }))
++  notify()
++  notify()
++  vi.advanceTimersByTime(150)
++  expect(refreshTiles).not.toHaveBeenCalled()
++  ready.mockReturnValue(true)
++  idle()
++  idle()
++  expect(refreshTiles).toHaveBeenCalledExactlyOnceWith('terrain-shade', [tile])
++  notify()
++  view.destroy()
++  notify()
++  vi.advanceTimersByTime(500)
++  expect(refreshTiles).toHaveBeenCalledTimes(1)
++})
++
+ it('uses one terrain surface, suppresses duplicate isolines and restores the previous 2D settings', () => {
+   vi.useFakeTimers()
+   const { map, sources, layers, setTerrain, on, options } = fakeTerrainMap()

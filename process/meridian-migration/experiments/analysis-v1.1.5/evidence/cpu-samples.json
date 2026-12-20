@@ -1,0 +1,199 @@
+{
+  "total": 1974,
+  "trace": [
+    {
+      "file": "001-CPU-10.json",
+      "ms": 221,
+      "count": 227
+    },
+    {
+      "file": "001-CPU-11.json",
+      "ms": 241,
+      "count": 227
+    },
+    {
+      "file": "001-CPU-3.json",
+      "ms": 329,
+      "count": 262
+    },
+    {
+      "file": "001-CPU-4.json",
+      "ms": 224,
+      "count": 222
+    },
+    {
+      "file": "001-CPU-5.json",
+      "ms": 250,
+      "count": 219
+    },
+    {
+      "file": "001-CPU-6.json",
+      "ms": 241,
+      "count": 189
+    },
+    {
+      "file": "001-CPU-7.json",
+      "ms": 260,
+      "count": 190
+    },
+    {
+      "file": "001-CPU-8.json",
+      "ms": 292,
+      "count": 207
+    },
+    {
+      "file": "001-CPU-9.json",
+      "ms": 295,
+      "count": 231
+    }
+  ],
+  "tags": {
+    "misc": 509,
+    "maplibre": 192,
+    "other": 291,
+    "analyzeRoute": 698,
+    "chartjs": 284
+  },
+  "stacks": [
+    [
+      "normalizeRouteElevations < selectMeasuredLegs < λ < setState < λ",
+      458
+    ],
+    [
+      "normalizeRouteElevations < selectMeasuredLegs < λ < λ < setState",
+      171
+    ],
+    [
+      "normalizeRouteElevations < selectMeasuredLegs < λ < setState < changeCyclingStrategy",
+      69
+    ]
+  ],
+  "scripts": [
+    [
+      "index-DV5vjnyT.js",
+      730
+    ],
+    [
+      "",
+      509
+    ],
+    [
+      "vendor-chartjs-Bw6HQCYg.js",
+      284
+    ],
+    [
+      "vendor-maplibre-vAYHyQ25.js",
+      192
+    ],
+    [
+      "App-BWoDDHAC.js",
+      154
+    ],
+    [
+      "vendor-react-DkC5Xqwv.js",
+      104
+    ],
+    [
+      "Modals-5A4kxt7R.js",
+      1
+    ]
+  ],
+  "self": [
+    [
+      "index-DV5vjnyT.js:steepIntervals:831",
+      265
+    ],
+    [
+      ":(idle):0",
+      224
+    ],
+    [
+      ":(program):0",
+      126
+    ],
+    [
+      "index-DV5vjnyT.js:sampleTrack:652",
+      93
+    ],
+    [
+      "index-DV5vjnyT.js:assessElevations:449",
+      92
+    ],
+    [
+      "index-DV5vjnyT.js:grade:874",
+      67
+    ],
+    [
+      "vendor-maplibre-vAYHyQ25.js:Dl:4385",
+      63
+    ],
+    [
+      ":(garbage collector):0",
+      58
+    ],
+    [
+      "vendor-chartjs-Bw6HQCYg.js:doSplitByStyles:2858",
+      56
+    ],
+    [
+      "index-DV5vjnyT.js:fastHaversineMeters:349",
+      44
+    ],
+    [
+      "vendor-chartjs-Bw6HQCYg.js:get:1405",
+      43
+    ],
+    [
+      "App-BWoDDHAC.js::3411",
+      41
+    ],
+    [
+      "index-DV5vjnyT.js:analyzeRoute:1316",
+      40
+    ],
+    [
+      "App-BWoDDHAC.js:nodeKey:3240",
+      35
+    ],
+    [
+      "vendor-maplibre-vAYHyQ25.js::4452",
+      31
+    ],
+    [
+      "vendor-chartjs-Bw6HQCYg.js:resolveNamedOptions:7131",
+      25
+    ],
+    [
+      "vendor-chartjs-Bw6HQCYg.js:updateElements:4183",
+      22
+    ],
+    [
+      "vendor-chartjs-Bw6HQCYg.js:needContext:7176",
+      22
+    ],
+    [
+      "vendor-react-DkC5Xqwv.js:setState:14288",
+      21
+    ],
+    [
+      "index-DV5vjnyT.js:sumGain:625",
+      17
+    ],
+    [
+      "index-DV5vjnyT.js:elevationRuns:372",
+      15
+    ],
+    [
+      "vendor-chartjs-Bw6HQCYg.js:get:1343",
+      15
+    ],
+    [
+      ":elementsFromPoint:0",
+      14
+    ],
+    [
+      "index-DV5vjnyT.js::653",
+      14
+    ]
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "short": {
+    "runs": 3,
+    "medianMs": 2075.93,
+    "minMs": 2072.0601,
+    "maxMs": 2122.0274,
+    "peakJavaMiB": 20.37,
+    "peakNativeMiB": 57.38,
+    "missingHeightPoints": 0
+  },
+  "long": {
+    "runs": 3,
+    "medianMs": 5922.11,
+    "minMs": 5845.3165,
+    "maxMs": 6379.9827,
+    "peakJavaMiB": 22.52,
+    "peakNativeMiB": 57.4,
+    "missingHeightPoints": 0
+  },
+  "edits": {
+    "runs": 20,
+    "medianMs": 2133.95,
+    "minMs": 1389.2827,
+    "maxMs": 4070.8909,
+    "peakJavaMiB": 21.76,
+    "peakNativeMiB": 57.31,
+    "missingHeightPoints": 0
+  },
+  "editsMem": {
+    "baseline": {
+      "javaMiB": 5.6,
+      "nativeMiB": 56.98,
+      "pssMiB": 200.15
+    },
+    "end": {
+      "javaMiB": 10.87,
+      "nativeMiB": 56.69,
+      "pssMiB": 205.06
+    },
+    "settled": {
+      "javaMiB": 5.51,
+      "nativeMiB": 56.94,
+      "pssMiB": 200.26
+    }
+  },
+  "changes": 20,
+  "uiPreview": {
+    "count": 20,
+    "medianMs": 1887.5,
+    "minMs": 1400,
+    "maxMs": 2556
+  },
+  "uiPSSMiB": {
+    "5": 209.97,
+    "10": 211.24,
+    "15": 206.23,
+    "20": 206.3,
+    "start": 201.21,
+    "idle": 206.19
+  }
+}

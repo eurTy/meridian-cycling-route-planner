@@ -1,0 +1,205 @@
+# RoadPlan Studio - 辅路优先。优先有骑行设施的路段，并为低交通压力道路保留优势。
+# BRouter v1.7.10 lookups.dat. Every routable costfactor is at least 1.
+
+---context:global
+assign validForBikes = true
+assign considerTurnRestrictions = true
+assign processUnusedTags = true
+assign downhillcost = 40
+assign downhillcutoff = 1.5
+assign uphillcost = 65
+assign uphillcutoff = 1.5
+assign elevationpenaltybuffer = 5
+assign elevationmaxbuffer = 10
+assign elevationbufferreduce = 0.333
+
+---context:way
+assign is_multi_lane = lanes=3|4|5|6|7|8
+assign is_fast_road = maxspeed=60|70|80|90|100|110|120|130
+assign is_high_exposure = or is_multi_lane is_fast_road
+assign is_motor_oneway = oneway=yes|true|1|-1
+assign turncost = if junction=roundabout then 10 else 60
+
+assign is_non_road = and highway= not route=ferry
+assign is_unbuilt = highway=proposed|abandoned|construction
+# Explicit bicycle access overrides a general vehicle/access restriction.
+assign direction_allows_bicycle =
+  if reversedirection=yes then bicycle:backward=yes|designated
+  else bicycle:forward=yes|designated
+assign direction_denies_bicycle =
+  if reversedirection=yes then bicycle:backward=no|use_sidepath
+  else bicycle:forward=no|use_sidepath
+assign bicycle_allowed =
+  or direction_allows_bicycle
+  and not direction_denies_bicycle bicycle=yes|designated|permissive
+# Mandatory parallel bikeway. A direction-specific permission can override the general tag.
+assign requires_sidepath = bicycle=use_sidepath
+assign is_private =
+  if direction_denies_bicycle then true
+  else if bicycle_allowed then false
+  else if and route=ferry bicycle=dismount then false
+  else if or requires_sidepath bicycle=no|private|dismount|permit then true
+  else if vehicle= then access=private|no|permit|customers|delivery|agricultural|military|psv|hov
+  else vehicle=private|no|permit|agricultural|military|psv|hov|emergency
+assign is_motorway = or highway=motorway|motorway_link motorroad=yes
+
+assign has_protected_track =
+  or cycleway=track|opposite_track
+  or cycleway:left=track|opposite_track
+  or cycleway:right=track|opposite_track
+  cycleway:both=track
+
+# Only facilities on this way count. `separate`, `no`, `none` and unknowns provide no evidence.
+assign hascycleway =
+  or has_protected_track
+  or cycleway=lane|opposite_lane|share_busway|shared_lane
+  or cycleway:left=lane|opposite_lane|share_busway|shared_lane
+  or cycleway:right=lane|opposite_lane|share_busway|shared_lane
+  cycleway:both=lane|share_busway|shared_lane
+
+assign is_standalone_cycleway = or highway=cycleway bicycle_road=yes
+assign has_bike_access_evidence = or bicycle_allowed or is_standalone_cycleway hascycleway
+assign is_classified_road = highway=trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link
+assign is_motor_tunnel =
+  and tunnel=yes
+  and ( not has_bike_access_evidence )
+  ( or is_motor_oneway or is_high_exposure lanes=2 )
+assign is_motor_bridge =
+  and bridge=yes|movable
+  and ( not has_bike_access_evidence )
+  and is_classified_road
+  ( or is_motor_oneway is_high_exposure )
+assign is_motor_trunk =
+  and highway=trunk|trunk_link
+  and ( not has_bike_access_evidence )
+  ( or is_motor_bridge or is_motor_tunnel or lanes=3|4|5|6|7|8 maxspeed=80|90|100|110|120|130 )
+assign is_divided_trunk =
+  and highway=trunk|trunk_link
+  and ( not has_bike_access_evidence )
+  ( or is_motor_oneway lanes=2 )
+# A cycle network relation can adjust preference only, never access.
+assign bike_network = or route_bicycle_lcn=yes or route_bicycle_rcn=yes route_bicycle_ncn=yes
+
+assign has_opposite_cycleway =
+  or cycleway=opposite|opposite_lane|opposite_track
+  or cycleway:left=opposite|opposite_lane|opposite_track
+  cycleway:right=opposite|opposite_lane|opposite_track
+
+assign badoneway =
+  if oneway:bicycle=no then false
+  else if and has_opposite_cycleway not oneway:bicycle=yes then false
+  else if oneway=-1 then not reversedirection=yes
+  else if reversedirection=yes then
+    if oneway:bicycle=yes then true
+    else if oneway= then junction=roundabout|circular
+    else oneway=yes|true|1
+  else false
+
+# Local streets can still be linked on foot when walking is allowed.
+assign oneway_extra =
+  if not badoneway then 0.0
+  else if or junction=roundabout|circular or is_motor_tunnel
+          or highway=motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link
+          or is_high_exposure
+          foot=no|private then 10000
+  else 3.8
+
+# `concrete:plates` and `concrete:lanes` are aliases of `concrete` in lookup 11.2.
+assign is_paved_surface = surface=paved|asphalt|concrete|paving_stones
+assign is_rough_surface = surface=unpaved|gravel|ground|dirt|grass|cobblestone|sand|pebblestone|earth|sett|mud|clay|rock|stone
+assign is_mild_rough_surface = surface=compacted|fine_gravel
+assign is_unpaved_way = or is_rough_surface or is_mild_rough_surface and highway=track not is_paved_surface
+assign surface_penalty =
+  if route=ferry then 0
+  else if is_rough_surface then 0.60
+  else if is_mild_rough_surface then 0.15
+  else 0
+
+assign traffic_penalty =
+  if or is_standalone_cycleway or is_motor_trunk is_divided_trunk then 0
+  else if highway=trunk|trunk_link|primary|primary_link|secondary|secondary_link then
+    ( if is_fast_road then 0.35
+      else if is_multi_lane then 0.18
+      else 0 )
+  else 0
+
+assign classifier_internal     = 2
+assign classifier_foot         = 3
+assign classifier_steps        = 4
+assign classifier_ferry        = 5
+assign classifier_village      = 6
+assign initialclassifier =
+  if route=ferry then classifier_ferry
+  else if highway=steps then classifier_steps
+  else if highway=footway|path|pedestrian then
+    ( if bicycle_allowed then 1 else classifier_foot )
+  else if highway=service|living_street then classifier_internal
+  else if highway=unclassified|residential then classifier_village
+  else 1
+
+assign initialcost =
+  if equal initialclassifier classifier_steps then 1200
+  else if equal initialclassifier classifier_ferry then 750
+  else if equal initialclassifier classifier_foot then 220
+  else if equal initialclassifier classifier_internal then 260
+  else if equal initialclassifier classifier_village then 150
+  else 0
+
+assign road_cost =
+  if route=ferry then 2.2
+  else if highway=steps then 8.0
+  else if is_standalone_cycleway then 1.0
+  else if highway=secondary|secondary_link then 1.05
+  else if highway=tertiary|tertiary_link then 1.14
+  else if highway=unclassified|residential then 1.32
+  else if is_motor_trunk then 1.85
+  else if is_divided_trunk then ( if bike_network then 1.40 else 1.42 )
+  else if highway=primary|primary_link then 1.26
+  else if highway=trunk|trunk_link then 1.34
+  else if highway=living_street then 2.0
+  else if highway=service then
+    ( if service=parking_aisle|driveway|alley then 3.2 else 2.2 )
+  else if highway=footway|path|pedestrian then
+    ( if bicycle_allowed then 1.10 else 3.6 )
+  else if highway=track|road then
+    ( if is_paved_surface then 1.4 else 2.8 )
+  else 10000
+
+assign cycleway_discount =
+  if and is_classified_road hascycleway then
+    ( if has_protected_track then -0.10 else -0.05 )
+  else 0
+assign structure_penalty =
+  if is_motor_tunnel then 5.5
+  else if is_motor_bridge then 0.70
+  else 0
+
+assign costfactor =
+  if or is_non_road or is_unbuilt or is_private is_motorway then 10000
+  else if or equal road_cost 10000 equal oneway_extra 10000 then 10000
+  else min 9999 ( add ( max 1 ( add road_cost cycleway_discount ) )
+    add oneway_extra add surface_penalty add traffic_penalty structure_penalty )
+
+assign uphillcostfactor =
+  if equal costfactor 10000 then 10000
+  else if is_unpaved_way then min 9999 ( multiply costfactor 1.65 )
+  else 0.0
+
+assign downhillcostfactor =
+  if equal costfactor 10000 then 10000
+  else if is_unpaved_way then min 9999 ( multiply costfactor 1.45 )
+  else 0.0
+
+---context:node
+assign is_blocked_node =
+  if bicycle=yes|designated|permissive then false
+  else if bicycle=private|no|dismount then true
+  else if vehicle= then access=private|no|permit|agricultural
+  else vehicle=private|no|agricultural
+assign is_gate = barrier=gate|lift_gate|swing_gate|bollard|cycle_barrier
+
+assign initialcost =
+  if is_blocked_node then 1000000
+  else if is_gate then 600
+  else if highway=traffic_signals then 15
+  else 0

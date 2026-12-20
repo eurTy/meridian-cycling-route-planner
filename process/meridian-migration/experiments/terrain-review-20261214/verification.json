@@ -1,0 +1,39 @@
+{
+  "base": "1e3268e2768e3631db350fd9cee39c3de5d5fb68",
+  "checks": {
+    "final-vitest": [
+      "Test Files  47 passed (47)",
+      "Tests  649 passed (649)"
+    ],
+    "final-audit": [
+      "Test Files  1 passed (1)",
+      "Tests  151 passed (151)"
+    ],
+    "native": [
+      "PASS 27 native profile checksums",
+      "PASS 32 native HTTP crossing routes"
+    ],
+    "weights": [
+      "Verified 10 crossing fixtures × 3 parameter combinations × 3 profiles",
+      "Verified 48 fixtures in each BRouter profile (lookup 11.2)"
+    ],
+    "final-core": [
+      "E2E PASS: hidden window, planner edits, road and ferry choices, export guards, six basemaps and workspace dialogs. No runtime errors."
+    ],
+    "final--elevation-click": [
+      "E2E PASS: per-leg progress, hover stationary, press and drag linked to map, release and blur stop tracking { center: [ 9.16, 49.6 ], moves: 0 } { center: [ 9.041414213562348, 49.599999999999994 ], moves: 1 } { center: [ 9.108398717474302, 49.599999999999994 ], moves: 2 }"
+    ],
+    "final--long-drag": [
+      "E2E PASS: 122 km drag kept the release point after adding the next stop during a delayed solve"
+    ],
+    "final--port-transfer": [
+      "E2E PASS: two riding legs, four stops, no fictitious road at the port, one GPX with two tracks"
+    ]
+  },
+  "artifacts": {
+    "baseline": 5029414,
+    "current": 5040827,
+    "unit": "bytes"
+  },
+  "patchEntries": 31
+}

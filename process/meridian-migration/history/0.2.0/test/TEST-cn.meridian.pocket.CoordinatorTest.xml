@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="cn.meridian.pocket.CoordinatorTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-13T07:04:15.420Z" time="1.825">
+  <testcase name="prefersOnlineAndCachesProfiles" classname="cn.meridian.pocket.CoordinatorTest" time="0.17" />
+  <testcase name="alignMobileConversionToWindows" classname="cn.meridian.pocket.CoordinatorTest" time="0.063" />
+  <testcase name="windowRetainsGeometryAndPins" classname="cn.meridian.pocket.CoordinatorTest" time="0.009" />
+  <testcase name="realWindowKeepsGrades" classname="cn.meridian.pocket.CoordinatorTest" time="1.292" />
+  <testcase name="hiddenPointPrivateEvenWhenRemoved" classname="cn.meridian.pocket.CoordinatorTest" time="0.032" />
+  <testcase name="timeoutAndRateLimitFallBackAndCoolDown" classname="cn.meridian.pocket.CoordinatorTest" time="0.008" />
+  <testcase name="gateBlocksAllStages" classname="cn.meridian.pocket.CoordinatorTest" time="0.02" />
+  <testcase name="amapNamesAndBuckets" classname="cn.meridian.pocket.CoordinatorTest" time="0.023" />
+  <testcase name="roundTripEditsAndFileNames" classname="cn.meridian.pocket.CoordinatorTest" time="0.171" />
+  <testcase name="failedPrimaryUsesBackup" classname="cn.meridian.pocket.CoordinatorTest" time="0.005" />
+  <testcase name="untrustedResponseNeverWins" classname="cn.meridian.pocket.CoordinatorTest" time="0.006" />
+  <testcase name="abortBetweenPostAndGet" classname="cn.meridian.pocket.CoordinatorTest" time="0.003" />
+  <testcase name="amapBikeAndReview" classname="cn.meridian.pocket.CoordinatorTest" time="0.014" />
+  <testcase name="absentTileUsesOnlinePreview" classname="cn.meridian.pocket.CoordinatorTest" time="0.003" />
+</testsuite>

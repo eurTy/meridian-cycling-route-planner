@@ -1,0 +1,188 @@
+{
+  "timings": [
+    {
+      "n": 2000,
+      "ms": {
+        "n": 100,
+        "min": 0.087,
+        "p50": 0.09,
+        "p95": 0.192,
+        "max": 0.452,
+        "mean": 0.109
+      }
+    },
+    {
+      "n": 10000,
+      "ms": {
+        "n": 100,
+        "min": 0.38,
+        "p50": 0.42,
+        "p95": 0.751,
+        "max": 1.16,
+        "mean": 0.465
+      }
+    },
+    {
+      "n": 40000,
+      "ms": {
+        "n": 100,
+        "min": 1.461,
+        "p50": 1.613,
+        "p95": 2.025,
+        "max": 2.258,
+        "mean": 1.669
+      }
+    },
+    {
+      "n": 100000,
+      "ms": {
+        "n": 100,
+        "min": 3.795,
+        "p50": 4.187,
+        "p95": 5.005,
+        "max": 8.265,
+        "mean": 4.307
+      }
+    }
+  ],
+  "slow": [
+    {
+      "delay": 90,
+      "moved": 132,
+      "toFast": 125,
+      "toFine": 248,
+      "times": [
+        {
+          "at": 0,
+          "event": "hint",
+          "precise": false
+        },
+        {
+          "at": 86,
+          "event": "request",
+          "slot": 1,
+          "precise": false
+        },
+        {
+          "at": 132,
+          "event": "hint",
+          "precise": false
+        },
+        {
+          "at": 226,
+          "event": "request",
+          "slot": 2,
+          "precise": false
+        },
+        {
+          "at": 257,
+          "event": "draw",
+          "precise": false
+        },
+        {
+          "at": 350,
+          "event": "request",
+          "slot": 3,
+          "precise": true
+        },
+        {
+          "at": 380,
+          "event": "draw",
+          "precise": true
+        }
+      ]
+    },
+    {
+      "delay": 650,
+      "moved": 139,
+      "toFast": 649,
+      "toFine": 680,
+      "times": [
+        {
+          "at": 1,
+          "event": "hint",
+          "precise": false
+        },
+        {
+          "at": 93,
+          "event": "request",
+          "slot": 1,
+          "precise": false
+        },
+        {
+          "at": 139,
+          "event": "hint",
+          "precise": false
+        },
+        {
+          "at": 756,
+          "event": "request",
+          "slot": 2,
+          "precise": false
+        },
+        {
+          "at": 788,
+          "event": "draw",
+          "precise": false
+        },
+        {
+          "at": 788,
+          "event": "request",
+          "slot": 3,
+          "precise": true
+        },
+        {
+          "at": 819,
+          "event": "draw",
+          "precise": true
+        }
+      ]
+    },
+    {
+      "delay": 1400,
+      "moved": 138,
+      "toFast": 1398,
+      "toFine": 1429,
+      "times": [
+        {
+          "at": 0,
+          "event": "hint",
+          "precise": false
+        },
+        {
+          "at": 91,
+          "event": "request",
+          "slot": 1,
+          "precise": false
+        },
+        {
+          "at": 138,
+          "event": "hint",
+          "precise": false
+        },
+        {
+          "at": 1504,
+          "event": "request",
+          "slot": 2,
+          "precise": false
+        },
+        {
+          "at": 1536,
+          "event": "draw",
+          "precise": false
+        },
+        {
+          "at": 1536,
+          "event": "request",
+          "slot": 3,
+          "precise": true
+        },
+        {
+          "at": 1567,
+          "event": "draw",
+          "precise": true
+        }
+      ]
+    }
+  ]
+}

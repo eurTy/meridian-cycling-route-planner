@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="cn.meridian.pocket.WindowsGoldenTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-19T17:16:47.375Z" time="0.012">
+  <testcase name="compare[structures / tunnel-both-portals]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.002" />
+  <testcase name="compare[structures / tunnel-reverse]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.0" />
+  <testcase name="compare[structures / tunnel-clipped]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.0" />
+  <testcase name="compare[structures / canyon-bridge-to-tunnel]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.001" />
+  <testcase name="compare[strategies / long-cycle-main]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.002" />
+  <testcase name="compare[strategies / long-cycle-low-climb]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.0" />
+  <testcase name="compare[strategies / long-cycle-shortest]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.001" />
+  <testcase name="compare[strategies / short-cycle-main]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.0" />
+  <testcase name="compare[strategies / short-cycle-low-climb]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.0" />
+  <testcase name="compare[strategies / short-cycle-shortest]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.001" />
+  <testcase name="compare[strategies / long-climb-cycle-main]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.0" />
+  <testcase name="compare[strategies / long-climb-cycle-low-climb]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.001" />
+  <testcase name="compare[strategies / long-climb-cycle-shortest]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.001" />
+  <testcase name="compare[strategies / missing-grade-cycle-main]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.0" />
+  <testcase name="compare[strategies / missing-grade-cycle-low-climb]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.001" />
+  <testcase name="compare[strategies / missing-grade-cycle-shortest]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.001" />
+  <testcase name="compare[bends / spur]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.0" />
+  <testcase name="compare[bends / hairpin]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.0" />
+  <testcase name="compare[bends / climbing]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.0" />
+  <testcase name="compare[bends / short-snap]" classname="cn.meridian.pocket.WindowsGoldenTest" time="0.001" />
+  </testsuite>

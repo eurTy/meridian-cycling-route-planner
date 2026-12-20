@@ -33,6 +33,11 @@ import type {
 import { GeoPackageStore } from './db/geopackage'
 import { exportSanitizedFootprints } from './io/footprint-exporter'
 import { exportRouteToFile } from './io/route-exporter'
+import { exportMeridianBookDialog, openMeridianBookDialog } from './io/meridian-exchange'
+import { readMeridianBook, writeMeridianBook } from './io/meridian-book'
+import { BookCopiesStore } from './io/book-copies'
+import { getLanTransferManager } from './io/lan-transfer'
+import type { LanTransferStartRequest, MeridianBookInput, MeridianProvenance } from '../shared/meridian-book'
 import { ingestTracksIntoStore, parseTrackFileEntries } from './io/track-importer'
 import type { BRouterService } from './routing/brouter-service'
 import { generateDraftCandidates } from './routing/draft-generator'
@@ -301,6 +306,40 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
     if (res.canceled || !res.filePath) return null
     const savedPaths = exportRouteToFile(plan, format, res.filePath)
     return savedPaths.length > 1 ? { savedPath: savedPaths[0], savedPaths } : { savedPath: savedPaths[0] }
+  })
+
+  ipcMain.handle(IPC.BOOK_OPEN_DIALOG, async () => openMeridianBookDialog())
+
+  ipcMain.handle(IPC.BOOK_EXPORT_DIALOG, async (_event, input: MeridianBookInput, origin?: MeridianProvenance | null) =>
+    exportMeridianBookDialog(input, origin))
+
+  const bookCopies = new BookCopiesStore(path.join(app.getPath('userData'), 'meridian-copies'))
+  ipcMain.handle(IPC.BOOK_COPIES_LIST, async () => bookCopies.list())
+  ipcMain.handle(IPC.BOOK_COPY_SAVE, async (_event, input: MeridianBookInput, origin?: MeridianProvenance | null) => {
+    const built = await writeMeridianBook(input, origin)
+    const parsed = await readMeridianBook(built.bytes)
+    return bookCopies.save(built.bytes, parsed)
+  })
+  ipcMain.handle(IPC.BOOK_COPY_OPEN, async (_event, id: string) => bookCopies.open(id))
+  ipcMain.handle(IPC.BOOK_COPY_DELETE, async (_event, id: string) => bookCopies.delete(id))
+
+  ipcMain.handle(IPC.LAN_TRANSFER_START, async (event, request: LanTransferStartRequest) => {
+    const built = await writeMeridianBook(request.input, request.origin)
+    return getLanTransferManager().start({
+      bookBytes: built.bytes,
+      summary: built.summary,
+      boundsText: built.boundsText,
+      preferredAddress: request.preferredAddress,
+      onReceived: (book) => {
+        if (!event.sender.isDestroyed()) {
+          event.sender.send(IPC.LAN_TRANSFER_RECEIVED, { source: 'lan', book })
+        }
+      }
+    })
+  })
+
+  ipcMain.handle(IPC.LAN_TRANSFER_STOP, async () => {
+    await getLanTransferManager().stop()
   })
 
   ipcMain.handle(

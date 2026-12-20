@@ -1,0 +1,29 @@
+{
+  "sourceArchiveSha256": "5b59001e82ae09172e64b851e5b19d6917e94af74fcefaf09074071d5b82eda7",
+  "command": "gradlew --offline :brouter-core:verifyCore :app:testDebugUnitTest :app:assembleRelease",
+  "tests": 7,
+  "apkSha256": [
+    "35d31caaeb13fc64e8d5c764c3ec8d9457bad71ae5c6c25352405e89172eab5f",
+    "b4ee51d94c80c9c5c7d112de6362baa552f46004db6aea58a5e5f5492c87d419"
+  ],
+  "entries": 184,
+  "delta": [
+    "assets/dexopt/baseline.prof",
+    "classes3.dex"
+  ],
+  "appInputs": {
+    "n": 25,
+    "differences": []
+  },
+  "kotlin": {
+    "n": 64,
+    "differences": [
+      "cn\\meridian\\pocket\\UIKt.class"
+    ]
+  },
+  "java": {
+    "n": 1,
+    "differences": []
+  },
+  "verifiedTestedPackage": "See clean-start.log for on-device SHA-256, first APK in apkSha256"
+}

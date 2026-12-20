@@ -1,0 +1,75 @@
+-- typecheck --
+> roadplan-studio@1.1.5 typecheck
+> tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json
+
+-- vitest --
+ Test Files  50 passed (50)
+      Tests  704 passed (704)
+   Start at  13:06:01
+   Duration  16.75s (transform 1.57s, setup 0ms, collect 23.02s, tests 23.38s, environment 7ms, prepare 6.85s)
+
+-- audit --
+ Test Files  1 passed (1)
+      Tests  151 passed (151)
+   Start at  13:06:20
+   Duration  5.12s (transform 551ms, setup 0ms, collect 1.47s, tests 2.67s, environment 0ms, prepare 152ms)
+
+-- long-baseline --
+version 1.1.5
+001 广东多段长线 537.69/3962 532.78/3768 529.68/3840 OK
+002 广东多段长线 543.99/3998 535.91/3820 534.4/3843 OK
+003 广东多段长线 548.58/4539 537.85/4347 537.77/4353 OK
+cases 3 errors 0 distance 0 ascent 0
+
+-- cpu --
+version 1.1.5
+001 广东多段长线 537.69/3962 532.78/3768 529.68/3840 OK
+cases 1 errors 0 distance 0 ascent 0
+
+-- index-lab --
+synthetic-2000 2000 0 1280 2.353 0.228 0.192
+synthetic-10000 10000 0 6280 11.112 0.278 0.352
+synthetic-40000 40000 0 25120 47.616 0.683 1.324
+synthetic-100000 100000 0 62800 116.117 1.111 3.473
+tour-1 5944 0 3840 6.719 0.814 0.45
+tour-2 6105 0 3960 7.171 0.823 0.198
+tour-3 6895 0 4440 7.575 0.681 0.223
+
+-- slope-lab --
+      n: 24,
+      min: 20.9,
+      p50: 21.453,
+      p95: 22.962,
+      max: 23.682,
+      mean: 21.791
+    },
+    cursor: {
+      n: 24,
+      min: 4.416,
+      p50: 4.799,
+      p95: 5.13,
+      max: 5.569,
+      mean: 4.793
+    }
+  },
+  large: {
+    n: 1,
+    original: {
+      n: 24,
+      min: 42.138,
+      p50: 46.507,
+      p95: 50.55,
+      max: 51.086,
+      mean: 46.469
+    },
+    cursor: {
+      n: 24,
+      min: 4.974,
+      p50: 5.354,
+      p95: 5.889,
+      max: 6.371,
+      mean: 5.412
+    }
+  }
+}
+

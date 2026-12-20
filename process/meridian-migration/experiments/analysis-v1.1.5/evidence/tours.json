@@ -1,0 +1,175 @@
+{
+  "name": "tours",
+  "groups": 3,
+  "errors": [],
+  "lossFocus": 0,
+  "ascentFail": 0,
+  "distanceFail": 0,
+  "changed": 0,
+  "readings": {
+    "all": 9,
+    "partial": 5,
+    "calls": 63,
+    "ipc": {
+      "n": 63,
+      "min": 74,
+      "p50": 1277,
+      "p95": 6685,
+      "max": 7599,
+      "mean": 2158.857
+    },
+    "switchTime": {
+      "n": 6,
+      "min": 947,
+      "p50": 3105,
+      "p95": 7656,
+      "max": 7656,
+      "mean": 4266
+    },
+    "updates": {
+      "n": 6,
+      "min": 24,
+      "p50": 24,
+      "p95": 24,
+      "max": 24,
+      "mean": 24
+    },
+    "longTasks": {
+      "n": 0
+    },
+    "setData": {
+      "planner-route": {
+        "total": 48,
+        "identical": 6,
+        "totalChars": 6933095
+      },
+      "planner-risks": {
+        "total": 48,
+        "identical": 31,
+        "totalChars": 347152
+      },
+      "planner-route-review": {
+        "total": 48,
+        "identical": 24,
+        "totalChars": 4203462
+      }
+    }
+  },
+  "second": {
+    "all": 9,
+    "partial": 5,
+    "calls": 0,
+    "ipc": {
+      "n": 0
+    },
+    "switchTime": {
+      "n": 9,
+      "min": 124,
+      "p50": 138,
+      "p95": 152,
+      "max": 152,
+      "mean": 138.111
+    },
+    "updates": {
+      "n": 9,
+      "min": 6,
+      "p50": 6,
+      "p95": 6,
+      "max": 6,
+      "mean": 6
+    },
+    "longTasks": {
+      "n": 9,
+      "min": 96,
+      "p50": 104,
+      "p95": 116,
+      "max": 116,
+      "mean": 105.444
+    },
+    "setData": {
+      "planner-route": {
+        "total": 18,
+        "identical": 9,
+        "totalChars": 2590470
+      },
+      "planner-risks": {
+        "total": 18,
+        "identical": 9,
+        "totalChars": 130184
+      },
+      "planner-route-review": {
+        "total": 18,
+        "identical": 9,
+        "totalChars": 1671558
+      }
+    }
+  },
+  "rows": [
+    {
+      "place": "广东多段长线",
+      "kmClimb": [
+        [
+          537.69,
+          3962
+        ],
+        [
+          532.78,
+          3768
+        ],
+        [
+          529.68,
+          3840
+        ]
+      ],
+      "order": [
+        "cycle-main",
+        "cycle-low-climb",
+        "cycle-shortest"
+      ]
+    },
+    {
+      "place": "广东多段长线",
+      "kmClimb": [
+        [
+          543.99,
+          3998
+        ],
+        [
+          535.91,
+          3820
+        ],
+        [
+          534.4,
+          3843
+        ]
+      ],
+      "order": [
+        "cycle-low-climb",
+        "cycle-shortest",
+        "cycle-main"
+      ]
+    },
+    {
+      "place": "广东多段长线",
+      "kmClimb": [
+        [
+          548.58,
+          4539
+        ],
+        [
+          537.85,
+          4347
+        ],
+        [
+          537.77,
+          4353
+        ]
+      ],
+      "order": [
+        "cycle-shortest",
+        "cycle-main",
+        "cycle-low-climb"
+      ]
+    }
+  ]
+}

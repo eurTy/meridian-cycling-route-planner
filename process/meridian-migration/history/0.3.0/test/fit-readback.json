@@ -1,0 +1,29 @@
+{
+  "prefix": "deliverables/v0.3.0/test/edited",
+  "fitHeaderCRC": true,
+  "fileCRC": true,
+  "decodeErrors": 0,
+  "coursePoints": [
+    {
+      "name": "118.094600,24.485460",
+      "type": "generic",
+      "distance": 0
+    },
+    {
+      "name": "118.177740,24.474280",
+      "type": "generic",
+      "distance": 10123.84
+    }
+  ],
+  "sport": "cycling",
+  "records": 133,
+  "gpxPoints": 133,
+  "maxDeltaDeg": 4.174303569470794e-8,
+  "meters": 10123.84,
+  "ascent": 88,
+  "descent": 89,
+  "events": [
+    "start",
+    "stopAll"
+  ]
+}

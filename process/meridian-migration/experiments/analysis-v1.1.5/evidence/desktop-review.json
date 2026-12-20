@@ -1,0 +1,5724 @@
+{
+  "local18": {
+    "name": "local18",
+    "groups": 18,
+    "errors": [],
+    "lossFocus": 0,
+    "ascentFail": 0,
+    "distanceFail": 0,
+    "changed": 0,
+    "readings": {
+      "all": 54,
+      "partial": 8,
+      "calls": 54,
+      "ipc": {
+        "n": 54,
+        "min": 6,
+        "p50": 77,
+        "p95": 1790,
+        "max": 4372,
+        "mean": 314.407
+      },
+      "switchTime": {
+        "n": 36,
+        "min": 41,
+        "p50": 82,
+        "p95": 208,
+        "max": 923,
+        "mean": 117.139
+      },
+      "updates": {
+        "n": 36,
+        "min": 6,
+        "p50": 6,
+        "p95": 6,
+        "max": 6,
+        "mean": 6
+      },
+      "longTasks": {
+        "n": 0
+      },
+      "setData": {
+        "planner-route": {
+          "total": 72,
+          "identical": 0,
+          "totalChars": 0
+        },
+        "planner-risks": {
+          "total": 72,
+          "identical": 0,
+          "totalChars": 0
+        },
+        "planner-route-review": {
+          "total": 72,
+          "identical": 0,
+          "totalChars": 0
+        }
+      }
+    },
+    "second": {
+      "all": 54,
+      "partial": 8,
+      "calls": 0,
+      "ipc": {
+        "n": 0
+      },
+      "switchTime": {
+        "n": 54,
+        "min": 31,
+        "p50": 46,
+        "p95": 75,
+        "max": 85,
+        "mean": 48.574
+      },
+      "updates": {
+        "n": 54,
+        "min": 6,
+        "p50": 6,
+        "p95": 6,
+        "max": 6,
+        "mean": 6
+      },
+      "longTasks": {
+        "n": 0
+      },
+      "setData": {
+        "planner-route": {
+          "total": 108,
+          "identical": 0,
+          "totalChars": 0
+        },
+        "planner-risks": {
+          "total": 108,
+          "identical": 0,
+          "totalChars": 0
+        },
+        "planner-route-review": {
+          "total": 108,
+          "identical": 0,
+          "totalChars": 0
+        }
+      }
+    },
+    "rows": [
+      {
+        "place": "珠海—开平",
+        "kmClimb": [
+          [
+            130.53,
+            694
+          ],
+          [
+            130.53,
+            694
+          ],
+          [
+            130.53,
+            694
+          ]
+        ],
+        "order": [
+          "cycle-main",
+          "cycle-low-climb",
+          "cycle-shortest"
+        ]
+      },
+      {
+        "place": "福州—闽清",
+        "kmClimb": [
+          [
+            57.93,
+            718
+          ],
+          [
+            60.9,
+            686
+          ],
+          [
+            57.93,
+            718
+          ]
+        ],
+        "order": [
+          "cycle-low-climb",
+          "cycle-shortest",
+          "cycle-main"
+        ]
+      },
+      {
+        "place": "庐山—九江",
+        "kmClimb": [
+          [
+            20.09,
+            311
+          ],
+          [
+            20.09,
+            311
+          ],
+          [
+            20.09,
+            311
+          ]
+        ],
+        "order": [
+          "cycle-shortest",
+          "cycle-main",
+          "cycle-low-climb"
+        ]
+      },
+      {
+        "place": "阳江—开平",
+        "kmClimb": [
+          [
+            116.32,
+            673
+          ],
+          [
+            112.47,
+            569
+          ],
+          [
+            112.15,
+            700
+          ]
+        ],
+        "order": [
+          "cycle-main",
+          "cycle-shortest",
+          "cycle-low-climb"
+        ]
+      },
+      {
+        "place": "厦门岛",
+        "kmClimb": [
+          [
+            11.21,
+            104
+          ],
+          [
+            11.33,
+            91
+          ],
+          [
+            11.21,
+            104
+          ]
+        ],
+        "order": [
+          "cycle-shortest",
+          "cycle-low-climb",
+          "cycle-main"
+        ]
+      },
+      {
+        "place": "广州—佛山",
+        "kmClimb": [
+          [
+            27.91,
+            260
+          ],
+          [
+            28.16,
+            233
+          ],
+          [
+            27.91,
+            260
+          ]
+        ],
+        "order": [
+          "cycle-low-climb",
+          "cycle-main",
+          "cycle-shortest"
+        ]
+      },
+      {
+        "place": "景德镇—婺源",
+        "kmClimb": [
+          [
+            78.7,
+            1078
+          ],
+          [
+            81.47,
+            791
+          ],
+          [
+            78.7,
+            1078
+          ]
+        ],
+        "order": [
+          "cycle-main",
+          "cycle-low-climb",
+          "cycle-shortest"
+        ]
+      },
+      {
+        "place": "南昌—九江",
+        "kmClimb": [
+          [
+            134.13,
+            979
+          ],
+          [
+            134.05,
+            961
+          ],
+          [
+            133.55,
+            1186
+          ]
+        ],
+        "order": [
+          "cycle-low-climb",
+          "cycle-shortest",
+          "cycle-main"
+        ]
+      },
+      {
+        "place": "肇庆—德庆",
+        "kmClimb": [
+          [
+            94.24,
+            1115
+          ],
+          [
+            94.64,
+            1006
+          ],
+          [
+            94.24,
+            1115
+          ]
+        ],
+        "order": [
+          "cycle-shortest",
+          "cycle-main",
+          "cycle-low-climb"
+        ]
+      },
+      {
+        "place": "泉州—晋江",
+        "kmClimb": [
+          [
+            14.22,
+            81
+          ],
+          [
+            13.65,
+            53
+          ],
+          [
+            13.65,
+            53
+          ]
+        ],
+        "order": [
+          "cycle-main",
+          "cycle-shortest",
+          "cycle-low-climb"
+        ]
+      },
+      {
+        "place": "深圳—东莞",
+        "kmClimb": [
+          [
+            79.91,
+            769
+          ],
+          [
+            78.19,
+            699
+          ],
+          [
+            78.14,
+            952
+          ]
+        ],
+        "order": [
+          "cycle-shortest",
+          "cycle-low-climb",
+          "cycle-main"
+        ]
+      },
+      {
+        "place": "黄山—歙县",
+        "kmClimb": [
+          [
+            25.86,
+            195
+          ],
+          [
+            25.77,
+            193
+          ],
+          [
+            25.77,
+            193
+          ]
+        ],
+        "order": [
+          "cycle-low-climb",
+          "cycle-main",
+          "cycle-shortest"
+        ]
+      },
+      {
+        "place": "南昌跨江",
+        "kmClimb": [
+          [
+            9.97,
+            43
+          ],
+          [
+            9.97,
+            43
+          ],
+          [
+            9.97,
+            43
+          ]
+        ],
+        "order": [
+          "cycle-main",
+          "cycle-low-climb",
+          "cycle-shortest"
+        ]
+      },
+      {
+        "place": "江门—中山",
+        "kmClimb": [
+          [
+            42.19,
+            250
+          ],
+          [
+            40.87,
+            217
+          ],
+          [
+            40.85,
+            222
+          ]
+        ],
+        "order": [
+          "cycle-low-climb",
+          "cycle-shortest",
+          "cycle-main"
+        ]
+      },
+      {
+        "place": "漳州—南靖",
+        "kmClimb": [
+          [
+            38.44,
+            224
+          ],
+          [
+            38.44,
+            217
+          ],
+          [
+            38.44,
+            224
+          ]
+        ],
+        "order": [
+          "cycle-shortest",
+          "cycle-main",
+          "cycle-low-climb"
+        ]
+      },
+      {
+        "place": "龙岩—永定",
+        "kmClimb": [
+          [
+            66.54,
+            1098
+          ],
+          [
+            66.54,
+            1098
+          ],
+          [
+            66.54,
+            1098
+          ]
+        ],
+        "order": [
+          "cycle-main",
+          "cycle-shortest",
+          "cycle-low-climb"
+        ]
+      },
+      {
+        "place": "武夷山—建阳",
+        "kmClimb": [
+          [
+            62.22,
+            506
+          ],
+          [
+            62.27,
+            500
+          ],
+          [
+            62.22,
+            506
+          ]
+        ],
+        "order": [
+          "cycle-shortest",
+          "cycle-low-climb",
+          "cycle-main"
+        ]
+      },
+      {
+        "place": "新兴—罗定",
+        "kmClimb": [
+          [
+            103.83,
+            2692
+          ],
+          [
+            106.45,
+            2125
+          ],
+          [
+            103.83,
+            2692
+          ]
+        ],
+        "order": [
+          "cycle-low-climb",
+          "cycle-main",
+          "cycle-shortest"
+        ]
+      }
+    ]
+  },
+  "traces18": {
+    "name": "traces18",
+    "groups": 18,
+    "errors": [],
+    "lossFocus": 0,
+    "ascentFail": 0,
+    "distanceFail": 0,
+    "changed": 0,
+    "readings": {
+      "all": 54,
+      "partial": 8,
+      "calls": 54,
+      "ipc": {
+        "n": 54,
+        "min": 5,
+        "p50": 73,
+        "p95": 1745,
+        "max": 4900,
+        "mean": 317.667
+      },
+      "switchTime": {
+        "n": 36,
+        "min": 37,
+        "p50": 76,
+        "p95": 246,
+        "max": 880,
+        "mean": 115.917
+      },
+      "updates": {
+        "n": 36,
+        "min": 6,
+        "p50": 6,
+        "p95": 6,
+        "max": 6,
+        "mean": 6
+      },
+      "longTasks": {
+        "n": 0
+      },
+      "setData": {
+        "planner-route": {
+          "total": 72,
+          "identical": 36,
+          "totalChars": 1360779
+        },
+        "planner-risks": {
+          "total": 72,
+          "identical": 57,
+          "totalChars": 139776
+        },
+        "planner-route-review": {
+          "total": 72,
+          "identical": 62,
+          "totalChars": 293671
+        }
+      }
+    },
+    "second": {
+      "all": 54,
+      "partial": 8,
+      "calls": 0,
+      "ipc": {
+        "n": 0
+      },
+      "switchTime": {
+        "n": 54,
+        "min": 29,
+        "p50": 44,
+        "p95": 66,
+        "max": 80,
+        "mean": 46.407
+      },
+      "updates": {
+        "n": 54,
+        "min": 6,
+        "p50": 6,
+        "p95": 6,
+        "max": 6,
+        "mean": 6
+      },
+      "longTasks": {
+        "n": 0
+      },
+      "setData": {
+        "planner-route": {
+          "total": 108,
+          "identical": 54,
+          "totalChars": 2047350
+        },
+        "planner-risks": {
+          "total": 108,
+          "identical": 88,
+          "totalChars": 206874
+        },
+        "planner-route-review": {
+          "total": 108,
+          "identical": 95,
+          "totalChars": 405164
+        }
+      }
+    },
+    "rows": [
+      {
+        "place": "珠海—开平",
+        "kmClimb": [
+          [
+            130.53,
+            694
+          ],
+          [
+            130.53,
+            694
+          ],
+          [
+            130.53,
+            694
+          ]
+        ],
+        "order": [
+          "cycle-main",
+          "cycle-low-climb",
+          "cycle-shortest"
+        ]
+      },
+      {
+        "place": "福州—闽清",
+        "kmClimb": [
+          [
+            57.93,
+            718
+          ],
+          [
+            60.9,
+            686
+          ],
+          [
+            57.93,
+            718
+          ]
+        ],
+        "order": [
+          "cycle-low-climb",
+          "cycle-shortest",
+          "cycle-main"
+        ]
+      },
+      {
+        "place": "庐山—九江",
+        "kmClimb": [
+          [
+            20.09,
+            311
+          ],
+          [
+            20.09,
+            311
+          ],
+          [
+            20.09,
+            311
+          ]
+        ],
+        "order": [
+          "cycle-shortest",
+          "cycle-main",
+          "cycle-low-climb"
+        ]
+      },
+      {
+        "place": "阳江—开平",
+        "kmClimb": [
+          [
+            116.32,
+            673
+          ],
+          [
+            112.47,
+            569
+          ],
+          [
+            112.15,
+            700
+          ]
+        ],
+        "order": [
+          "cycle-main",
+          "cycle-shortest",
+          "cycle-low-climb"
+        ]
+      },
+      {
+        "place": "厦门岛",
+        "kmClimb": [
+          [
+            11.21,
+            104
+          ],
+          [
+            11.33,
+            91
+          ],
+          [
+            11.21,
+            104
+          ]
+        ],
+        "order": [
+          "cycle-shortest",
+          "cycle-low-climb",
+          "cycle-main"
+        ]
+      },
+      {
+        "place": "广州—佛山",
+        "kmClimb": [
+          [
+            27.91,
+            260
+          ],
+          [
+            28.16,
+            233
+          ],
+          [
+            27.91,
+            260
+          ]
+        ],
+        "order": [
+          "cycle-low-climb",
+          "cycle-main",
+          "cycle-shortest"
+        ]
+      },
+      {
+        "place": "景德镇—婺源",
+        "kmClimb": [
+          [
+            78.7,
+            1078
+          ],
+          [
+            81.47,
+            791
+          ],
+          [
+            78.7,
+            1078
+          ]
+        ],
+        "order": [
+          "cycle-main",
+          "cycle-low-climb",
+          "cycle-shortest"
+        ]
+      },
+      {
+        "place": "南昌—九江",
+        "kmClimb": [
+          [
+            134.13,
+            979
+          ],
+          [
+            134.05,
+            961
+          ],
+          [
+            133.55,
+            1186
+          ]
+        ],
+        "order": [
+          "cycle-low-climb",
+          "cycle-shortest",
+          "cycle-main"
+        ]
+      },
+      {
+        "place": "肇庆—德庆",
+        "kmClimb": [
+          [
+            94.24,
+            1115
+          ],
+          [
+            94.64,
+            1006
+          ],
+          [
+            94.24,
+            1115
+          ]
+        ],
+        "order": [
+          "cycle-shortest",
+          "cycle-main",
+          "cycle-low-climb"
+        ]
+      },
+      {
+        "place": "泉州—晋江",
+        "kmClimb": [
+          [
+            14.22,
+            81
+          ],
+          [
+            13.65,
+            53
+          ],
+          [
+            13.65,
+            53
+          ]
+        ],
+        "order": [
+          "cycle-main",
+          "cycle-shortest",
+          "cycle-low-climb"
+        ]
+      },
+      {
+        "place": "深圳—东莞",
+        "kmClimb": [
+          [
+            79.91,
+            769
+          ],
+          [
+            78.19,
+            699
+          ],
+          [
+            78.14,
+            952
+          ]
+        ],
+        "order": [
+          "cycle-shortest",
+          "cycle-low-climb",
+          "cycle-main"
+        ]
+      },
+      {
+        "place": "黄山—歙县",
+        "kmClimb": [
+          [
+            25.86,
+            195
+          ],
+          [
+            25.77,
+            193
+          ],
+          [
+            25.77,
+            193
+          ]
+        ],
+        "order": [
+          "cycle-low-climb",
+          "cycle-main",
+          "cycle-shortest"
+        ]
+      },
+      {
+        "place": "南昌跨江",
+        "kmClimb": [
+          [
+            9.97,
+            43
+          ],
+          [
+            9.97,
+            43
+          ],
+          [
+            9.97,
+            43
+          ]
+        ],
+        "order": [
+          "cycle-main",
+          "cycle-low-climb",
+          "cycle-shortest"
+        ]
+      },
+      {
+        "place": "江门—中山",
+        "kmClimb": [
+          [
+            42.19,
+            250
+          ],
+          [
+            40.87,
+            217
+          ],
+          [
+            40.85,
+            222
+          ]
+        ],
+        "order": [
+          "cycle-low-climb",
+          "cycle-shortest",
+          "cycle-main"
+        ]
+      },
+      {
+        "place": "漳州—南靖",
+        "kmClimb": [
+          [
+            38.44,
+            224
+          ],
+          [
+            38.44,
+            217
+          ],
+          [
+            38.44,
+            224
+          ]
+        ],
+        "order": [
+          "cycle-shortest",
+          "cycle-main",
+          "cycle-low-climb"
+        ]
+      },
+      {
+        "place": "龙岩—永定",
+        "kmClimb": [
+          [
+            66.54,
+            1098
+          ],
+          [
+            66.54,
+            1098
+          ],
+          [
+            66.54,
+            1098
+          ]
+        ],
+        "order": [
+          "cycle-main",
+          "cycle-shortest",
+          "cycle-low-climb"
+        ]
+      },
+      {
+        "place": "武夷山—建阳",
+        "kmClimb": [
+          [
+            62.22,
+            506
+          ],
+          [
+            62.27,
+            500
+          ],
+          [
+            62.22,
+            506
+          ]
+        ],
+        "order": [
+          "cycle-shortest",
+          "cycle-low-climb",
+          "cycle-main"
+        ]
+      },
+      {
+        "place": "新兴—罗定",
+        "kmClimb": [
+          [
+            103.83,
+            2692
+          ],
+          [
+            106.45,
+            2125
+          ],
+          [
+            103.83,
+            2692
+          ]
+        ],
+        "order": [
+          "cycle-low-climb",
+          "cycle-main",
+          "cycle-shortest"
+        ]
+      }
+    ]
+  },
+  "split18": {
+    "name": "split18",
+    "groups": 18,
+    "errors": [
+      [
+        "江门—中山",
+        "策略未收敛"
+      ]
+    ],
+    "lossFocus": 0,
+    "ascentFail": 0,
+    "distanceFail": 0,
+    "changed": 0,
+    "readings": {
+      "all": 51,
+      "partial": 12,
+      "calls": 153,
+      "ipc": {
+        "n": 153,
+        "min": 4,
+        "p50": 77,
+        "p95": 1313,
+        "max": 2764,
+        "mean": 244.856
+      },
+      "switchTime": {
+        "n": 34,
+        "min": 70,
+        "p50": 143,
+        "p95": 2154,
+        "max": 2506,
+        "mean": 434.676
+      },
+      "updates": {
+        "n": 34,
+        "min": 12,
+        "p50": 12,
+        "p95": 12,
+        "max": 12,
+        "mean": 12
+      },
+      "longTasks": {
+        "n": 0
+      },
+      "setData": {
+        "planner-route": {
+          "total": 136,
+          "identical": 34,
+          "totalChars": 3612751
+        },
+        "planner-risks": {
+          "total": 136,
+          "identical": 120,
+          "totalChars": 331631
+        },
+        "planner-route-review": {
+          "total": 136,
+          "identical": 133,
+          "totalChars": 68284
+        }
+      }
+    },
+    "second": {
+      "all": 51,
+      "partial": 12,
+      "calls": 0,
+      "ipc": {
+        "n": 0
+      },
+      "switchTime": {
+        "n": 51,
+        "min": 33,
+        "p50": 52,
+        "p95": 71,
+        "max": 85,
+        "mean": 52.392
+      },
+      "updates": {
+        "n": 51,
+        "min": 6,
+        "p50": 6,
+        "p95": 6,
+        "max": 6,
+        "mean": 6
+      },
+      "longTasks": {
+        "n": 0
+      },
+      "setData": {
+        "planner-route": {
+          "total": 102,
+          "identical": 51,
+          "totalChars": 2708846
+        },
+        "planner-risks": {
+          "total": 102,
+          "identical": 83,
+          "totalChars": 251300
+        },
+        "planner-route-review": {
+          "total": 102,
+          "identical": 98,
+          "totalChars": 50146
+        }
+      }
+    },
+    "rows": [
+      {
+        "place": "珠海—开平",
+        "kmClimb": [
+          [
+            181.14,
+            943
+          ],
+          [
+            181.24,
+            915
+          ],
+          [
+            181.14,
+            943
+          ]
+        ],
+        "order": [
+          "cycle-main",
+          "cycle-low-climb",
+          "cycle-shortest"
+        ]
+      },
+      {
+        "place": "福州—闽清",
+        "kmClimb": [
+          [
+            58.22,
+            726
+          ],
+          [
+            58.44,
+            704
+          ],
+          [
+            58.22,
+            726
+          ]
+        ],
+        "order": [
+          "cycle-low-climb",
+          "cycle-shortest",
+          "cycle-main"
+        ]
+      },
+      {
+        "place": "庐山—九江",
+        "kmClimb": [
+          [
+            20.33,
+            329
+          ],
+          [
+            20.33,
+            329
+          ],
+          [
+            20.33,
+            329
+          ]
+        ],
+        "order": [
+          "cycle-shortest",
+          "cycle-main",
+          "cycle-low-climb"
+        ]
+      },
+      {
+        "place": "阳江—开平",
+        "kmClimb": [
+          [
+            125.87,
+            872
+          ],
+          [
+            123.95,
+            871
+          ],
+          [
+            122.24,
+            888
+          ]
+        ],
+        "order": [
+          "cycle-main",
+          "cycle-shortest",
+          "cycle-low-climb"
+        ]
+      },
+      {
+        "place": "厦门岛",
+        "kmClimb": [
+          [
+            12.62,
+            122
+          ],
+          [
+            12.68,
+            106
+          ],
+          [
+            12.48,
+            135
+          ]
+        ],
+        "order": [
+          "cycle-shortest",
+          "cycle-low-climb",
+          "cycle-main"
+        ]
+      },
+      {
+        "place": "广州—佛山",
+        "kmClimb": [
+          [
+            35.48,
+            355
+          ],
+          [
+            35.96,
+            314
+          ],
+          [
+            35.48,
+            355
+          ]
+        ],
+        "order": [
+          "cycle-low-climb",
+          "cycle-main",
+          "cycle-shortest"
+        ]
+      },
+      {
+        "place": "景德镇—婺源",
+        "kmClimb": [
+          [
+            88.94,
+            1263
+          ],
+          [
+            88.94,
+            1263
+          ],
+          [
+            88.8,
+            1265
+          ]
+        ],
+        "order": [
+          "cycle-main",
+          "cycle-low-climb",
+          "cycle-shortest"
+        ]
+      },
+      {
+        "place": "南昌—九江",
+        "kmClimb": [
+          [
+            147.13,
+            1011
+          ],
+          [
+            147.08,
+            1009
+          ],
+          [
+            146.53,
+            1235
+          ]
+        ],
+        "order": [
+          "cycle-low-climb",
+          "cycle-shortest",
+          "cycle-main"
+        ]
+      },
+      {
+        "place": "肇庆—德庆",
+        "kmClimb": [
+          [
+            121.36,
+            2435
+          ],
+          [
+            121.36,
+            2435
+          ],
+          [
+            121.36,
+            2435
+          ]
+        ],
+        "order": [
+          "cycle-shortest",
+          "cycle-main",
+          "cycle-low-climb"
+        ]
+      },
+      {
+        "place": "泉州—晋江",
+        "kmClimb": [
+          [
+            18.48,
+            113
+          ],
+          [
+            18.53,
+            112
+          ],
+          [
+            18.3,
+            115
+          ]
+        ],
+        "order": [
+          "cycle-main",
+          "cycle-shortest",
+          "cycle-low-climb"
+        ]
+      },
+      {
+        "place": "深圳—东莞",
+        "kmClimb": [
+          [
+            84.9,
+            1198
+          ],
+          [
+            84.5,
+            1182
+          ],
+          [
+            84.11,
+            1256
+          ]
+        ],
+        "order": [
+          "cycle-shortest",
+          "cycle-low-climb",
+          "cycle-main"
+        ]
+      },
+      {
+        "place": "黄山—歙县",
+        "kmClimb": [
+          [
+            31.83,
+            415
+          ],
+          [
+            31.74,
+            413
+          ],
+          [
+            31.24,
+            433
+          ]
+        ],
+        "order": [
+          "cycle-low-climb",
+          "cycle-main",
+          "cycle-shortest"
+        ]
+      },
+      {
+        "place": "南昌跨江",
+        "kmClimb": [
+          [
+            26.3,
+            122
+          ],
+          [
+            26.3,
+            122
+          ],
+          [
+            26.3,
+            122
+          ]
+        ],
+        "order": [
+          "cycle-main",
+          "cycle-low-climb",
+          "cycle-shortest"
+        ]
+      },
+      {
+        "place": "江门—中山",
+        "kmClimb": [
+          [
+            null,
+            null
+          ],
+          [
+            14.38,
+            59
+          ],
+          [
+            14.08,
+            82
+          ]
+        ],
+        "order": [
+          "cycle-low-climb",
+          "cycle-shortest",
+          "cycle-main"
+        ],
+        "err": "策略未收敛"
+      },
+      {
+        "place": "漳州—南靖",
+        "kmClimb": [
+          [
+            45.72,
+            378
+          ],
+          [
+            45.9,
+            371
+          ],
+          [
+            45.72,
+            378
+          ]
+        ],
+        "order": [
+          "cycle-shortest",
+          "cycle-main",
+          "cycle-low-climb"
+        ]
+      },
+      {
+        "place": "龙岩—永定",
+        "kmClimb": [
+          [
+            86.21,
+            1431
+          ],
+          [
+            86.14,
+            1430
+          ],
+          [
+            86.14,
+            1430
+          ]
+        ],
+        "order": [
+          "cycle-main",
+          "cycle-shortest",
+          "cycle-low-climb"
+        ]
+      },
+      {
+        "place": "武夷山—建阳",
+        "kmClimb": [
+          [
+            88.32,
+            1317
+          ],
+          [
+            89.56,
+            1299
+          ],
+          [
+            86.25,
+            1357
+          ]
+        ],
+        "order": [
+          "cycle-shortest",
+          "cycle-low-climb",
+          "cycle-main"
+        ]
+      },
+      {
+        "place": "新兴—罗定",
+        "kmClimb": [
+          [
+            111.48,
+            2213
+          ],
+          [
+            111.48,
+            2213
+          ],
+          [
+            111.29,
+            2381
+          ]
+        ],
+        "order": [
+          "cycle-low-climb",
+          "cycle-main",
+          "cycle-shortest"
+        ]
+      }
+    ]
+  },
+  "segments": {
+    "match": 54,
+    "nonmatch": 0,
+    "studies": [
+      {
+        "place": "珠海—开平",
+        "mode": "cycle-main",
+        "km": 130.54,
+        "vertices": 1729,
+        "up": 693.75,
+        "down": 695.75,
+        "net": -20,
+        "runs": 1,
+        "imbalance": 18,
+        "alt": 668.25,
+        "altDown": 688.25,
+        "altImbalance": 0,
+        "delta": -25.5
+      },
+      {
+        "place": "珠海—开平",
+        "mode": "cycle-low-climb",
+        "km": 130.54,
+        "vertices": 1729,
+        "up": 693.75,
+        "down": 695.75,
+        "net": -20,
+        "runs": 1,
+        "imbalance": 18,
+        "alt": 668.25,
+        "altDown": 688.25,
+        "altImbalance": 0,
+        "delta": -25.5
+      },
+      {
+        "place": "珠海—开平",
+        "mode": "cycle-shortest",
+        "km": 130.54,
+        "vertices": 1729,
+        "up": 693.75,
+        "down": 695.75,
+        "net": -20,
+        "runs": 1,
+        "imbalance": 18,
+        "alt": 668.25,
+        "altDown": 688.25,
+        "altImbalance": 0,
+        "delta": -25.5
+      },
+      {
+        "place": "新兴—罗定",
+        "mode": "cycle-low-climb",
+        "km": 106.45,
+        "vertices": 1872,
+        "up": 2125.25,
+        "down": 2117.25,
+        "net": 25.5,
+        "runs": 1,
+        "imbalance": -17.5,
+        "alt": 2110.75,
+        "altDown": 2085.25,
+        "altImbalance": 0,
+        "delta": -14.5
+      },
+      {
+        "place": "武夷山—建阳",
+        "mode": "cycle-low-climb",
+        "km": 62.27,
+        "vertices": 725,
+        "up": 499.5,
+        "down": 581.5,
+        "net": -66.25,
+        "runs": 1,
+        "imbalance": -15.75,
+        "alt": 497.75,
+        "altDown": 564,
+        "altImbalance": 0,
+        "delta": -1.75
+      },
+      {
+        "place": "武夷山—建阳",
+        "mode": "cycle-main",
+        "km": 62.22,
+        "vertices": 831,
+        "up": 506,
+        "down": 582.75,
+        "net": -66.25,
+        "runs": 1,
+        "imbalance": -10.5,
+        "alt": 505.25,
+        "altDown": 571.5,
+        "altImbalance": 0,
+        "delta": -0.75
+      },
+      {
+        "place": "武夷山—建阳",
+        "mode": "cycle-shortest",
+        "km": 62.22,
+        "vertices": 831,
+        "up": 506,
+        "down": 582.75,
+        "net": -66.25,
+        "runs": 1,
+        "imbalance": -10.5,
+        "alt": 505.25,
+        "altDown": 571.5,
+        "altImbalance": 0,
+        "delta": -0.75
+      },
+      {
+        "place": "深圳—东莞",
+        "mode": "cycle-shortest",
+        "km": 78.14,
+        "vertices": 1320,
+        "up": 952.25,
+        "down": 953.25,
+        "net": 8.5,
+        "runs": 1,
+        "imbalance": -9.5,
+        "alt": 943,
+        "altDown": 934.5,
+        "altImbalance": 0,
+        "delta": -9.25
+      },
+      {
+        "place": "庐山—九江",
+        "mode": "cycle-main",
+        "km": 20.1,
+        "vertices": 482,
+        "up": 310.75,
+        "down": 1446.75,
+        "net": -1127,
+        "runs": 3,
+        "imbalance": -9,
+        "alt": 310.25,
+        "altDown": 1437.25,
+        "altImbalance": 0,
+        "delta": -0.5
+      },
+      {
+        "place": "庐山—九江",
+        "mode": "cycle-low-climb",
+        "km": 20.1,
+        "vertices": 482,
+        "up": 310.75,
+        "down": 1446.75,
+        "net": -1127,
+        "runs": 3,
+        "imbalance": -9,
+        "alt": 310.25,
+        "altDown": 1437.25,
+        "altImbalance": 0,
+        "delta": -0.5
+      },
+      {
+        "place": "庐山—九江",
+        "mode": "cycle-shortest",
+        "km": 20.1,
+        "vertices": 482,
+        "up": 310.75,
+        "down": 1446.75,
+        "net": -1127,
+        "runs": 3,
+        "imbalance": -9,
+        "alt": 310.25,
+        "altDown": 1437.25,
+        "altImbalance": 0,
+        "delta": -0.5
+      },
+      {
+        "place": "阳江—开平",
+        "mode": "cycle-main",
+        "km": 116.32,
+        "vertices": 1073,
+        "up": 672.5,
+        "down": 683.5,
+        "net": -2.75,
+        "runs": 1,
+        "imbalance": -8.25,
+        "alt": 656,
+        "altDown": 658.75,
+        "altImbalance": 0,
+        "delta": -16.5
+      },
+      {
+        "place": "肇庆—德庆",
+        "mode": "cycle-main",
+        "km": 94.24,
+        "vertices": 1307,
+        "up": 1115,
+        "down": 1119.5,
+        "net": 1.75,
+        "runs": 1,
+        "imbalance": -6.25,
+        "alt": 1106.75,
+        "altDown": 1105,
+        "altImbalance": 0,
+        "delta": -8.25
+      },
+      {
+        "place": "肇庆—德庆",
+        "mode": "cycle-shortest",
+        "km": 94.24,
+        "vertices": 1307,
+        "up": 1115,
+        "down": 1119.5,
+        "net": 1.75,
+        "runs": 1,
+        "imbalance": -6.25,
+        "alt": 1106.75,
+        "altDown": 1105,
+        "altImbalance": 0,
+        "delta": -8.25
+      },
+      {
+        "place": "福州—闽清",
+        "mode": "cycle-main",
+        "km": 57.93,
+        "vertices": 1018,
+        "up": 718,
+        "down": 698.5,
+        "net": 14.25,
+        "runs": 1,
+        "imbalance": 5.25,
+        "alt": 715,
+        "altDown": 700.75,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "福州—闽清",
+        "mode": "cycle-shortest",
+        "km": 57.93,
+        "vertices": 1018,
+        "up": 718,
+        "down": 698.5,
+        "net": 14.25,
+        "runs": 1,
+        "imbalance": 5.25,
+        "alt": 715,
+        "altDown": 700.75,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "景德镇—婺源",
+        "mode": "cycle-main",
+        "km": 78.7,
+        "vertices": 1208,
+        "up": 1077.5,
+        "down": 1051.75,
+        "net": 20.5,
+        "runs": 1,
+        "imbalance": 5.25,
+        "alt": 1058.25,
+        "altDown": 1037.75,
+        "altImbalance": 0,
+        "delta": -19.25
+      },
+      {
+        "place": "景德镇—婺源",
+        "mode": "cycle-shortest",
+        "km": 78.7,
+        "vertices": 1208,
+        "up": 1077.5,
+        "down": 1051.75,
+        "net": 20.5,
+        "runs": 1,
+        "imbalance": 5.25,
+        "alt": 1058.25,
+        "altDown": 1037.75,
+        "altImbalance": 0,
+        "delta": -19.25
+      },
+      {
+        "place": "新兴—罗定",
+        "mode": "cycle-main",
+        "km": 103.83,
+        "vertices": 2171,
+        "up": 2691.75,
+        "down": 2671.5,
+        "net": 25,
+        "runs": 2,
+        "imbalance": -4.75,
+        "alt": 2673.25,
+        "altDown": 2648.25,
+        "altImbalance": 0,
+        "delta": -18.5
+      },
+      {
+        "place": "新兴—罗定",
+        "mode": "cycle-shortest",
+        "km": 103.83,
+        "vertices": 2171,
+        "up": 2691.75,
+        "down": 2671.5,
+        "net": 25,
+        "runs": 2,
+        "imbalance": -4.75,
+        "alt": 2673.25,
+        "altDown": 2648.25,
+        "altImbalance": 0,
+        "delta": -18.5
+      },
+      {
+        "place": "南昌—九江",
+        "mode": "cycle-main",
+        "km": 134.13,
+        "vertices": 1101,
+        "up": 978.75,
+        "down": 981,
+        "net": 2.25,
+        "runs": 1,
+        "imbalance": -4.5,
+        "alt": 973.75,
+        "altDown": 971.5,
+        "altImbalance": 0,
+        "delta": -5
+      },
+      {
+        "place": "广州—佛山",
+        "mode": "cycle-low-climb",
+        "km": 28.17,
+        "vertices": 493,
+        "up": 232.5,
+        "down": 233,
+        "net": -4,
+        "runs": 1,
+        "imbalance": 3.5,
+        "alt": 228.5,
+        "altDown": 232.5,
+        "altImbalance": 0,
+        "delta": -4
+      },
+      {
+        "place": "南昌—九江",
+        "mode": "cycle-shortest",
+        "km": 133.55,
+        "vertices": 1001,
+        "up": 1186.25,
+        "down": 1180.5,
+        "net": 2.25,
+        "runs": 1,
+        "imbalance": 3.5,
+        "alt": 1177.25,
+        "altDown": 1175,
+        "altImbalance": 0,
+        "delta": -9
+      },
+      {
+        "place": "漳州—南靖",
+        "mode": "cycle-main",
+        "km": 38.44,
+        "vertices": 381,
+        "up": 223.75,
+        "down": 200.75,
+        "net": 20.25,
+        "runs": 1,
+        "imbalance": 2.75,
+        "alt": 219.25,
+        "altDown": 199,
+        "altImbalance": 0,
+        "delta": -4.5
+      },
+      {
+        "place": "漳州—南靖",
+        "mode": "cycle-low-climb",
+        "km": 38.44,
+        "vertices": 379,
+        "up": 217.25,
+        "down": 194.25,
+        "net": 20.25,
+        "runs": 1,
+        "imbalance": 2.75,
+        "alt": 212.75,
+        "altDown": 192.5,
+        "altImbalance": 0,
+        "delta": -4.5
+      },
+      {
+        "place": "漳州—南靖",
+        "mode": "cycle-shortest",
+        "km": 38.44,
+        "vertices": 381,
+        "up": 223.75,
+        "down": 200.75,
+        "net": 20.25,
+        "runs": 1,
+        "imbalance": 2.75,
+        "alt": 219.25,
+        "altDown": 199,
+        "altImbalance": 0,
+        "delta": -4.5
+      },
+      {
+        "place": "广州—佛山",
+        "mode": "cycle-main",
+        "km": 27.91,
+        "vertices": 478,
+        "up": 259.75,
+        "down": 261.25,
+        "net": -4,
+        "runs": 1,
+        "imbalance": 2.5,
+        "alt": 256.75,
+        "altDown": 260.75,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "广州—佛山",
+        "mode": "cycle-shortest",
+        "km": 27.91,
+        "vertices": 478,
+        "up": 259.75,
+        "down": 261.25,
+        "net": -4,
+        "runs": 1,
+        "imbalance": 2.5,
+        "alt": 256.75,
+        "altDown": 260.75,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "黄山—歙县",
+        "mode": "cycle-low-climb",
+        "km": 25.77,
+        "vertices": 271,
+        "up": 193.25,
+        "down": 186.75,
+        "net": 8.75,
+        "runs": 1,
+        "imbalance": -2.25,
+        "alt": 190.75,
+        "altDown": 182,
+        "altImbalance": 0,
+        "delta": -2.5
+      },
+      {
+        "place": "黄山—歙县",
+        "mode": "cycle-shortest",
+        "km": 25.77,
+        "vertices": 271,
+        "up": 193.25,
+        "down": 186.75,
+        "net": 8.75,
+        "runs": 1,
+        "imbalance": -2.25,
+        "alt": 190.75,
+        "altDown": 182,
+        "altImbalance": 0,
+        "delta": -2.5
+      },
+      {
+        "place": "景德镇—婺源",
+        "mode": "cycle-low-climb",
+        "km": 81.47,
+        "vertices": 863,
+        "up": 791,
+        "down": 772.25,
+        "net": 20.5,
+        "runs": 1,
+        "imbalance": -1.75,
+        "alt": 782.5,
+        "altDown": 762,
+        "altImbalance": 0,
+        "delta": -8.5
+      },
+      {
+        "place": "阳江—开平",
+        "mode": "cycle-low-climb",
+        "km": 112.47,
+        "vertices": 930,
+        "up": 568.5,
+        "down": 572.75,
+        "net": -2.75,
+        "runs": 1,
+        "imbalance": -1.5,
+        "alt": 554.75,
+        "altDown": 557.5,
+        "altImbalance": 0,
+        "delta": -13.75
+      },
+      {
+        "place": "泉州—晋江",
+        "mode": "cycle-main",
+        "km": 14.22,
+        "vertices": 164,
+        "up": 81,
+        "down": 72.25,
+        "net": 7.25,
+        "runs": 1,
+        "imbalance": 1.5,
+        "alt": 77.75,
+        "altDown": 70.5,
+        "altImbalance": 0,
+        "delta": -3.25
+      },
+      {
+        "place": "深圳—东莞",
+        "mode": "cycle-low-climb",
+        "km": 78.19,
+        "vertices": 1183,
+        "up": 699.25,
+        "down": 689.25,
+        "net": 8.5,
+        "runs": 1,
+        "imbalance": 1.5,
+        "alt": 686.5,
+        "altDown": 678,
+        "altImbalance": 0,
+        "delta": -12.75
+      },
+      {
+        "place": "厦门岛",
+        "mode": "cycle-low-climb",
+        "km": 11.33,
+        "vertices": 166,
+        "up": 90.75,
+        "down": 84.5,
+        "net": 7.5,
+        "runs": 1,
+        "imbalance": -1.25,
+        "alt": 89.5,
+        "altDown": 82,
+        "altImbalance": 0,
+        "delta": -1.25
+      },
+      {
+        "place": "肇庆—德庆",
+        "mode": "cycle-low-climb",
+        "km": 94.64,
+        "vertices": 971,
+        "up": 1005.5,
+        "down": 1005,
+        "net": 1.75,
+        "runs": 1,
+        "imbalance": -1.25,
+        "alt": 997.75,
+        "altDown": 996,
+        "altImbalance": 0,
+        "delta": -7.75
+      },
+      {
+        "place": "深圳—东莞",
+        "mode": "cycle-main",
+        "km": 79.91,
+        "vertices": 1242,
+        "up": 768.75,
+        "down": 761.5,
+        "net": 8.5,
+        "runs": 1,
+        "imbalance": -1.25,
+        "alt": 753.5,
+        "altDown": 745,
+        "altImbalance": 0,
+        "delta": -15.25
+      },
+      {
+        "place": "福州—闽清",
+        "mode": "cycle-low-climb",
+        "km": 60.9,
+        "vertices": 1080,
+        "up": 685.75,
+        "down": 672.5,
+        "net": 14.25,
+        "runs": 1,
+        "imbalance": -1,
+        "alt": 680.75,
+        "altDown": 666.5,
+        "altImbalance": 0,
+        "delta": -5
+      },
+      {
+        "place": "南昌—九江",
+        "mode": "cycle-low-climb",
+        "km": 134.05,
+        "vertices": 1114,
+        "up": 961.25,
+        "down": 960,
+        "net": 2.25,
+        "runs": 1,
+        "imbalance": -1,
+        "alt": 953,
+        "altDown": 950.75,
+        "altImbalance": 0,
+        "delta": -8.25
+      },
+      {
+        "place": "南昌跨江",
+        "mode": "cycle-main",
+        "km": 9.97,
+        "vertices": 118,
+        "up": 43,
+        "down": 40,
+        "net": 2,
+        "runs": 1,
+        "imbalance": 1,
+        "alt": 40.75,
+        "altDown": 38.75,
+        "altImbalance": 0,
+        "delta": -2.25
+      },
+      {
+        "place": "南昌跨江",
+        "mode": "cycle-low-climb",
+        "km": 9.97,
+        "vertices": 118,
+        "up": 43,
+        "down": 40,
+        "net": 2,
+        "runs": 1,
+        "imbalance": 1,
+        "alt": 40.75,
+        "altDown": 38.75,
+        "altImbalance": 0,
+        "delta": -2.25
+      },
+      {
+        "place": "南昌跨江",
+        "mode": "cycle-shortest",
+        "km": 9.97,
+        "vertices": 118,
+        "up": 43,
+        "down": 40,
+        "net": 2,
+        "runs": 1,
+        "imbalance": 1,
+        "alt": 40.75,
+        "altDown": 38.75,
+        "altImbalance": 0,
+        "delta": -2.25
+      },
+      {
+        "place": "江门—中山",
+        "mode": "cycle-main",
+        "km": 42.19,
+        "vertices": 530,
+        "up": 250.25,
+        "down": 265.25,
+        "net": -14,
+        "runs": 1,
+        "imbalance": -1,
+        "alt": 248.75,
+        "altDown": 262.75,
+        "altImbalance": 0,
+        "delta": -1.5
+      },
+      {
+        "place": "龙岩—永定",
+        "mode": "cycle-main",
+        "km": 66.54,
+        "vertices": 878,
+        "up": 1097.75,
+        "down": 1246.5,
+        "net": -149.75,
+        "runs": 1,
+        "imbalance": 1,
+        "alt": 1087.75,
+        "altDown": 1237.5,
+        "altImbalance": 0,
+        "delta": -10
+      },
+      {
+        "place": "龙岩—永定",
+        "mode": "cycle-low-climb",
+        "km": 66.54,
+        "vertices": 878,
+        "up": 1097.75,
+        "down": 1246.5,
+        "net": -149.75,
+        "runs": 1,
+        "imbalance": 1,
+        "alt": 1087.75,
+        "altDown": 1237.5,
+        "altImbalance": 0,
+        "delta": -10
+      },
+      {
+        "place": "龙岩—永定",
+        "mode": "cycle-shortest",
+        "km": 66.54,
+        "vertices": 878,
+        "up": 1097.75,
+        "down": 1246.5,
+        "net": -149.75,
+        "runs": 1,
+        "imbalance": 1,
+        "alt": 1087.75,
+        "altDown": 1237.5,
+        "altImbalance": 0,
+        "delta": -10
+      },
+      {
+        "place": "黄山—歙县",
+        "mode": "cycle-main",
+        "km": 25.86,
+        "vertices": 259,
+        "up": 194.5,
+        "down": 186.5,
+        "net": 8.75,
+        "runs": 1,
+        "imbalance": -0.75,
+        "alt": 190.75,
+        "altDown": 182,
+        "altImbalance": 0,
+        "delta": -3.75
+      },
+      {
+        "place": "江门—中山",
+        "mode": "cycle-shortest",
+        "km": 40.85,
+        "vertices": 500,
+        "up": 221.75,
+        "down": 236.5,
+        "net": -14,
+        "runs": 1,
+        "imbalance": -0.75,
+        "alt": 218.75,
+        "altDown": 232.75,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "厦门岛",
+        "mode": "cycle-main",
+        "km": 11.21,
+        "vertices": 167,
+        "up": 103.75,
+        "down": 96.5,
+        "net": 7.5,
+        "runs": 1,
+        "imbalance": -0.25,
+        "alt": 101.25,
+        "altDown": 93.75,
+        "altImbalance": 0,
+        "delta": -2.5
+      },
+      {
+        "place": "厦门岛",
+        "mode": "cycle-shortest",
+        "km": 11.21,
+        "vertices": 167,
+        "up": 103.75,
+        "down": 96.5,
+        "net": 7.5,
+        "runs": 1,
+        "imbalance": -0.25,
+        "alt": 101.25,
+        "altDown": 93.75,
+        "altImbalance": 0,
+        "delta": -2.5
+      },
+      {
+        "place": "泉州—晋江",
+        "mode": "cycle-low-climb",
+        "km": 13.65,
+        "vertices": 187,
+        "up": 53.25,
+        "down": 46.25,
+        "net": 7.25,
+        "runs": 1,
+        "imbalance": -0.25,
+        "alt": 51.25,
+        "altDown": 44,
+        "altImbalance": 0,
+        "delta": -2
+      },
+      {
+        "place": "泉州—晋江",
+        "mode": "cycle-shortest",
+        "km": 13.65,
+        "vertices": 187,
+        "up": 53.25,
+        "down": 46.25,
+        "net": 7.25,
+        "runs": 1,
+        "imbalance": -0.25,
+        "alt": 51.25,
+        "altDown": 44,
+        "altImbalance": 0,
+        "delta": -2
+      },
+      {
+        "place": "江门—中山",
+        "mode": "cycle-low-climb",
+        "km": 40.87,
+        "vertices": 494,
+        "up": 216.5,
+        "down": 230.75,
+        "net": -14,
+        "runs": 1,
+        "imbalance": -0.25,
+        "alt": 213.25,
+        "altDown": 227.25,
+        "altImbalance": 0,
+        "delta": -3.25
+      },
+      {
+        "place": "阳江—开平",
+        "mode": "cycle-shortest",
+        "km": 112.15,
+        "vertices": 1131,
+        "up": 699.75,
+        "down": 702.5,
+        "net": -2.75,
+        "runs": 1,
+        "imbalance": 0,
+        "alt": 677,
+        "altDown": 679.75,
+        "altImbalance": 0,
+        "delta": -22.75
+      }
+    ],
+    "joins": [],
+    "imbalance": {
+      "n": 54,
+      "min": 0,
+      "p50": 2.5,
+      "p95": 18,
+      "max": 18,
+      "mean": 4.574
+    },
+    "completeImbalance": {
+      "n": 49,
+      "min": 0,
+      "p50": 2.25,
+      "p95": 18,
+      "max": 18,
+      "mean": 4.296
+    },
+    "alt": {
+      "n": 54,
+      "min": -25.5,
+      "p50": -4.5,
+      "p95": -0.5,
+      "max": -0.5,
+      "mean": -7.736
+    },
+    "xySame": 0,
+    "exact": 0,
+    "small": 0,
+    "xy": {
+      "n": 0
+    },
+    "z": {
+      "n": 0
+    }
+  },
+  "joins": {
+    "match": 51,
+    "nonmatch": 0,
+    "studies": [
+      {
+        "place": "珠海—开平",
+        "mode": "cycle-main",
+        "km": 40.36,
+        "vertices": 569,
+        "up": 221,
+        "down": 245.5,
+        "net": -24.75,
+        "runs": 1,
+        "imbalance": 0.25,
+        "alt": 218.5,
+        "altDown": 243.25,
+        "altImbalance": 0,
+        "delta": -2.5
+      },
+      {
+        "place": "珠海—开平",
+        "mode": "cycle-main",
+        "km": 83.21,
+        "vertices": 742,
+        "up": 330.25,
+        "down": 309.25,
+        "net": 13.25,
+        "runs": 1,
+        "imbalance": 7.75,
+        "alt": 325.25,
+        "altDown": 312,
+        "altImbalance": 0,
+        "delta": -5
+      },
+      {
+        "place": "珠海—开平",
+        "mode": "cycle-main",
+        "km": 57.56,
+        "vertices": 877,
+        "up": 392,
+        "down": 407.75,
+        "net": -7.75,
+        "runs": 1,
+        "imbalance": -8,
+        "alt": 385.75,
+        "altDown": 393.5,
+        "altImbalance": 0,
+        "delta": -6.25
+      },
+      {
+        "place": "珠海—开平",
+        "mode": "cycle-low-climb",
+        "km": 40.36,
+        "vertices": 569,
+        "up": 221,
+        "down": 245.5,
+        "net": -24.75,
+        "runs": 1,
+        "imbalance": 0.25,
+        "alt": 218.5,
+        "altDown": 243.25,
+        "altImbalance": 0,
+        "delta": -2.5
+      },
+      {
+        "place": "珠海—开平",
+        "mode": "cycle-low-climb",
+        "km": 83.31,
+        "vertices": 725,
+        "up": 302,
+        "down": 281.75,
+        "net": 13.25,
+        "runs": 1,
+        "imbalance": 7,
+        "alt": 299,
+        "altDown": 285.75,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "珠海—开平",
+        "mode": "cycle-low-climb",
+        "km": 57.56,
+        "vertices": 877,
+        "up": 392,
+        "down": 407.75,
+        "net": -7.75,
+        "runs": 1,
+        "imbalance": -8,
+        "alt": 385.75,
+        "altDown": 393.5,
+        "altImbalance": 0,
+        "delta": -6.25
+      },
+      {
+        "place": "珠海—开平",
+        "mode": "cycle-shortest",
+        "km": 40.36,
+        "vertices": 569,
+        "up": 221,
+        "down": 245.5,
+        "net": -24.75,
+        "runs": 1,
+        "imbalance": 0.25,
+        "alt": 218.5,
+        "altDown": 243.25,
+        "altImbalance": 0,
+        "delta": -2.5
+      },
+      {
+        "place": "珠海—开平",
+        "mode": "cycle-shortest",
+        "km": 83.21,
+        "vertices": 742,
+        "up": 330.25,
+        "down": 309.25,
+        "net": 13.25,
+        "runs": 1,
+        "imbalance": 7.75,
+        "alt": 325.25,
+        "altDown": 312,
+        "altImbalance": 0,
+        "delta": -5
+      },
+      {
+        "place": "珠海—开平",
+        "mode": "cycle-shortest",
+        "km": 57.56,
+        "vertices": 877,
+        "up": 392,
+        "down": 407.75,
+        "net": -7.75,
+        "runs": 1,
+        "imbalance": -8,
+        "alt": 385.75,
+        "altDown": 393.5,
+        "altImbalance": 0,
+        "delta": -6.25
+      },
+      {
+        "place": "福州—闽清",
+        "mode": "cycle-main",
+        "km": 18,
+        "vertices": 383,
+        "up": 117.25,
+        "down": 117.25,
+        "net": -1,
+        "runs": 1,
+        "imbalance": 1,
+        "alt": 114.25,
+        "altDown": 115.25,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "福州—闽清",
+        "mode": "cycle-main",
+        "km": 18.87,
+        "vertices": 240,
+        "up": 285.5,
+        "down": 278,
+        "net": 9.5,
+        "runs": 1,
+        "imbalance": -2,
+        "alt": 286,
+        "altDown": 276.5,
+        "altImbalance": 0,
+        "delta": 0.5
+      },
+      {
+        "place": "福州—闽清",
+        "mode": "cycle-main",
+        "km": 21.35,
+        "vertices": 467,
+        "up": 323.5,
+        "down": 316.5,
+        "net": 3,
+        "runs": 1,
+        "imbalance": 4,
+        "alt": 322,
+        "altDown": 319,
+        "altImbalance": 0,
+        "delta": -1.5
+      },
+      {
+        "place": "福州—闽清",
+        "mode": "cycle-low-climb",
+        "km": 18,
+        "vertices": 383,
+        "up": 117.25,
+        "down": 117.25,
+        "net": -1,
+        "runs": 1,
+        "imbalance": 1,
+        "alt": 114.25,
+        "altDown": 115.25,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "福州—闽清",
+        "mode": "cycle-low-climb",
+        "km": 19.09,
+        "vertices": 249,
+        "up": 263.25,
+        "down": 259.5,
+        "net": 9.5,
+        "runs": 1,
+        "imbalance": -5.75,
+        "alt": 263,
+        "altDown": 253.5,
+        "altImbalance": 0,
+        "delta": -0.25
+      },
+      {
+        "place": "福州—闽清",
+        "mode": "cycle-low-climb",
+        "km": 21.35,
+        "vertices": 467,
+        "up": 323.5,
+        "down": 316.5,
+        "net": 3,
+        "runs": 1,
+        "imbalance": 4,
+        "alt": 322,
+        "altDown": 319,
+        "altImbalance": 0,
+        "delta": -1.5
+      },
+      {
+        "place": "福州—闽清",
+        "mode": "cycle-shortest",
+        "km": 18,
+        "vertices": 383,
+        "up": 117.25,
+        "down": 117.25,
+        "net": -1,
+        "runs": 1,
+        "imbalance": 1,
+        "alt": 114.25,
+        "altDown": 115.25,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "福州—闽清",
+        "mode": "cycle-shortest",
+        "km": 18.87,
+        "vertices": 240,
+        "up": 285.5,
+        "down": 278,
+        "net": 9.5,
+        "runs": 1,
+        "imbalance": -2,
+        "alt": 286,
+        "altDown": 276.5,
+        "altImbalance": 0,
+        "delta": 0.5
+      },
+      {
+        "place": "福州—闽清",
+        "mode": "cycle-shortest",
+        "km": 21.35,
+        "vertices": 467,
+        "up": 323.5,
+        "down": 316.5,
+        "net": 3,
+        "runs": 1,
+        "imbalance": 4,
+        "alt": 322,
+        "altDown": 319,
+        "altImbalance": 0,
+        "delta": -1.5
+      },
+      {
+        "place": "庐山—九江",
+        "mode": "cycle-main",
+        "km": 7.42,
+        "vertices": 326,
+        "up": 283,
+        "down": 1023.25,
+        "net": -734.5,
+        "runs": 3,
+        "imbalance": -5.75,
+        "alt": 282.5,
+        "altDown": 1017,
+        "altImbalance": 0,
+        "delta": -0.5
+      },
+      {
+        "place": "庐山—九江",
+        "mode": "cycle-main",
+        "km": 6.62,
+        "vertices": 109,
+        "up": 8.25,
+        "down": 358,
+        "net": -348,
+        "runs": 1,
+        "imbalance": -1.75,
+        "alt": 7.75,
+        "altDown": 355.75,
+        "altImbalance": 0,
+        "delta": -0.5
+      },
+      {
+        "place": "庐山—九江",
+        "mode": "cycle-main",
+        "km": 6.29,
+        "vertices": 70,
+        "up": 37.75,
+        "down": 84,
+        "net": -44,
+        "runs": 1,
+        "imbalance": -2.25,
+        "alt": 37.75,
+        "altDown": 81.75,
+        "altImbalance": 0,
+        "delta": 0
+      },
+      {
+        "place": "庐山—九江",
+        "mode": "cycle-low-climb",
+        "km": 7.42,
+        "vertices": 326,
+        "up": 283,
+        "down": 1023.25,
+        "net": -734.5,
+        "runs": 3,
+        "imbalance": -5.75,
+        "alt": 282.5,
+        "altDown": 1017,
+        "altImbalance": 0,
+        "delta": -0.5
+      },
+      {
+        "place": "庐山—九江",
+        "mode": "cycle-low-climb",
+        "km": 6.62,
+        "vertices": 109,
+        "up": 8.25,
+        "down": 358,
+        "net": -348,
+        "runs": 1,
+        "imbalance": -1.75,
+        "alt": 7.75,
+        "altDown": 355.75,
+        "altImbalance": 0,
+        "delta": -0.5
+      },
+      {
+        "place": "庐山—九江",
+        "mode": "cycle-low-climb",
+        "km": 6.29,
+        "vertices": 70,
+        "up": 37.75,
+        "down": 84,
+        "net": -44,
+        "runs": 1,
+        "imbalance": -2.25,
+        "alt": 37.75,
+        "altDown": 81.75,
+        "altImbalance": 0,
+        "delta": 0
+      },
+      {
+        "place": "庐山—九江",
+        "mode": "cycle-shortest",
+        "km": 7.42,
+        "vertices": 326,
+        "up": 283,
+        "down": 1023.25,
+        "net": -734.5,
+        "runs": 3,
+        "imbalance": -5.75,
+        "alt": 282.5,
+        "altDown": 1017,
+        "altImbalance": 0,
+        "delta": -0.5
+      },
+      {
+        "place": "庐山—九江",
+        "mode": "cycle-shortest",
+        "km": 6.62,
+        "vertices": 109,
+        "up": 8.25,
+        "down": 358,
+        "net": -348,
+        "runs": 1,
+        "imbalance": -1.75,
+        "alt": 7.75,
+        "altDown": 355.75,
+        "altImbalance": 0,
+        "delta": -0.5
+      },
+      {
+        "place": "庐山—九江",
+        "mode": "cycle-shortest",
+        "km": 6.29,
+        "vertices": 70,
+        "up": 37.75,
+        "down": 84,
+        "net": -44,
+        "runs": 1,
+        "imbalance": -2.25,
+        "alt": 37.75,
+        "altDown": 81.75,
+        "altImbalance": 0,
+        "delta": 0
+      },
+      {
+        "place": "阳江—开平",
+        "mode": "cycle-main",
+        "km": 35.45,
+        "vertices": 411,
+        "up": 297.5,
+        "down": 275.5,
+        "net": 23,
+        "runs": 1,
+        "imbalance": -1,
+        "alt": 289.5,
+        "altDown": 266.5,
+        "altImbalance": 0,
+        "delta": -8
+      },
+      {
+        "place": "阳江—开平",
+        "mode": "cycle-main",
+        "km": 46.66,
+        "vertices": 583,
+        "up": 346.75,
+        "down": 364.75,
+        "net": -17,
+        "runs": 1,
+        "imbalance": -1,
+        "alt": 336.75,
+        "altDown": 353.75,
+        "altImbalance": 0,
+        "delta": -10
+      },
+      {
+        "place": "阳江—开平",
+        "mode": "cycle-main",
+        "km": 43.76,
+        "vertices": 364,
+        "up": 227.25,
+        "down": 241,
+        "net": -9,
+        "runs": 1,
+        "imbalance": -4.75,
+        "alt": 224.75,
+        "altDown": 233.75,
+        "altImbalance": 0,
+        "delta": -2.5
+      },
+      {
+        "place": "阳江—开平",
+        "mode": "cycle-low-climb",
+        "km": 35.47,
+        "vertices": 414,
+        "up": 297,
+        "down": 275,
+        "net": 23,
+        "runs": 1,
+        "imbalance": -1,
+        "alt": 289,
+        "altDown": 266,
+        "altImbalance": 0,
+        "delta": -8
+      },
+      {
+        "place": "阳江—开平",
+        "mode": "cycle-low-climb",
+        "km": 44.72,
+        "vertices": 435,
+        "up": 346.5,
+        "down": 361.75,
+        "net": -17,
+        "runs": 1,
+        "imbalance": 1.75,
+        "alt": 334.75,
+        "altDown": 351.75,
+        "altImbalance": 0,
+        "delta": -11.75
+      },
+      {
+        "place": "阳江—开平",
+        "mode": "cycle-low-climb",
+        "km": 43.76,
+        "vertices": 364,
+        "up": 227.25,
+        "down": 241,
+        "net": -9,
+        "runs": 1,
+        "imbalance": -4.75,
+        "alt": 224.75,
+        "altDown": 233.75,
+        "altImbalance": 0,
+        "delta": -2.5
+      },
+      {
+        "place": "阳江—开平",
+        "mode": "cycle-shortest",
+        "km": 35.45,
+        "vertices": 411,
+        "up": 297.5,
+        "down": 275.5,
+        "net": 23,
+        "runs": 1,
+        "imbalance": -1,
+        "alt": 289.5,
+        "altDown": 266.5,
+        "altImbalance": 0,
+        "delta": -8
+      },
+      {
+        "place": "阳江—开平",
+        "mode": "cycle-shortest",
+        "km": 44.72,
+        "vertices": 435,
+        "up": 346.5,
+        "down": 361.75,
+        "net": -17,
+        "runs": 1,
+        "imbalance": 1.75,
+        "alt": 334.75,
+        "altDown": 351.75,
+        "altImbalance": 0,
+        "delta": -11.75
+      },
+      {
+        "place": "阳江—开平",
+        "mode": "cycle-shortest",
+        "km": 42.08,
+        "vertices": 535,
+        "up": 243.5,
+        "down": 250.75,
+        "net": -9,
+        "runs": 1,
+        "imbalance": 1.75,
+        "alt": 235.25,
+        "altDown": 244.25,
+        "altImbalance": 0,
+        "delta": -8.25
+      },
+      {
+        "place": "厦门岛",
+        "mode": "cycle-main",
+        "km": 3.54,
+        "vertices": 54,
+        "up": 37.75,
+        "down": 42.75,
+        "net": -5.75,
+        "runs": 1,
+        "imbalance": 0.75,
+        "alt": 36.5,
+        "altDown": 42.25,
+        "altImbalance": 0,
+        "delta": -1.25
+      },
+      {
+        "place": "厦门岛",
+        "mode": "cycle-main",
+        "km": 4.69,
+        "vertices": 58,
+        "up": 50,
+        "down": 35,
+        "net": 13,
+        "runs": 1,
+        "imbalance": 2,
+        "alt": 48.75,
+        "altDown": 35.75,
+        "altImbalance": 0,
+        "delta": -1.25
+      },
+      {
+        "place": "厦门岛",
+        "mode": "cycle-main",
+        "km": 4.39,
+        "vertices": 52,
+        "up": 34,
+        "down": 34,
+        "net": 0.25,
+        "runs": 1,
+        "imbalance": -0.25,
+        "alt": 33.5,
+        "altDown": 33.25,
+        "altImbalance": 0,
+        "delta": -0.5
+      },
+      {
+        "place": "厦门岛",
+        "mode": "cycle-low-climb",
+        "km": 3.61,
+        "vertices": 51,
+        "up": 25,
+        "down": 31,
+        "net": -5.75,
+        "runs": 1,
+        "imbalance": -0.25,
+        "alt": 25,
+        "altDown": 30.75,
+        "altImbalance": 0,
+        "delta": 0
+      },
+      {
+        "place": "厦门岛",
+        "mode": "cycle-low-climb",
+        "km": 4.69,
+        "vertices": 58,
+        "up": 50,
+        "down": 35,
+        "net": 13,
+        "runs": 1,
+        "imbalance": 2,
+        "alt": 48.75,
+        "altDown": 35.75,
+        "altImbalance": 0,
+        "delta": -1.25
+      },
+      {
+        "place": "厦门岛",
+        "mode": "cycle-low-climb",
+        "km": 4.38,
+        "vertices": 47,
+        "up": 31,
+        "down": 31.75,
+        "net": 0.25,
+        "runs": 1,
+        "imbalance": -1,
+        "alt": 31.75,
+        "altDown": 31.5,
+        "altImbalance": 0,
+        "delta": 0.75
+      },
+      {
+        "place": "厦门岛",
+        "mode": "cycle-shortest",
+        "km": 3.54,
+        "vertices": 54,
+        "up": 37.75,
+        "down": 42.75,
+        "net": -5.75,
+        "runs": 1,
+        "imbalance": 0.75,
+        "alt": 36.5,
+        "altDown": 42.25,
+        "altImbalance": 0,
+        "delta": -1.25
+      },
+      {
+        "place": "厦门岛",
+        "mode": "cycle-shortest",
+        "km": 4.59,
+        "vertices": 67,
+        "up": 61.25,
+        "down": 44.25,
+        "net": 15.5,
+        "runs": 1,
+        "imbalance": 1.5,
+        "alt": 59.5,
+        "altDown": 44,
+        "altImbalance": 0,
+        "delta": -1.75
+      },
+      {
+        "place": "厦门岛",
+        "mode": "cycle-shortest",
+        "km": 4.35,
+        "vertices": 65,
+        "up": 35.75,
+        "down": 34.5,
+        "net": 0.25,
+        "runs": 1,
+        "imbalance": 1,
+        "alt": 34.75,
+        "altDown": 34.5,
+        "altImbalance": 0,
+        "delta": -1
+      },
+      {
+        "place": "广州—佛山",
+        "mode": "cycle-main",
+        "km": 13.2,
+        "vertices": 361,
+        "up": 172.5,
+        "down": 177.75,
+        "net": -9.25,
+        "runs": 1,
+        "imbalance": 4,
+        "alt": 169.75,
+        "altDown": 179,
+        "altImbalance": 0,
+        "delta": -2.75
+      },
+      {
+        "place": "广州—佛山",
+        "mode": "cycle-main",
+        "km": 10.47,
+        "vertices": 212,
+        "up": 84.75,
+        "down": 87.5,
+        "net": -4.5,
+        "runs": 1,
+        "imbalance": 1.75,
+        "alt": 84.25,
+        "altDown": 88.75,
+        "altImbalance": 0,
+        "delta": -0.5
+      },
+      {
+        "place": "广州—佛山",
+        "mode": "cycle-main",
+        "km": 11.81,
+        "vertices": 209,
+        "up": 97.75,
+        "down": 82.75,
+        "net": 10.5,
+        "runs": 1,
+        "imbalance": 4.5,
+        "alt": 93.5,
+        "altDown": 83,
+        "altImbalance": 0,
+        "delta": -4.25
+      },
+      {
+        "place": "广州—佛山",
+        "mode": "cycle-low-climb",
+        "km": 13.46,
+        "vertices": 376,
+        "up": 145.25,
+        "down": 149.5,
+        "net": -9.25,
+        "runs": 1,
+        "imbalance": 5,
+        "alt": 141.5,
+        "altDown": 150.75,
+        "altImbalance": 0,
+        "delta": -3.75
+      },
+      {
+        "place": "广州—佛山",
+        "mode": "cycle-low-climb",
+        "km": 10.7,
+        "vertices": 216,
+        "up": 70.75,
+        "down": 75,
+        "net": -4.5,
+        "runs": 1,
+        "imbalance": 0.25,
+        "alt": 70,
+        "altDown": 74.5,
+        "altImbalance": 0,
+        "delta": -0.75
+      },
+      {
+        "place": "广州—佛山",
+        "mode": "cycle-low-climb",
+        "km": 11.81,
+        "vertices": 209,
+        "up": 97.75,
+        "down": 82.75,
+        "net": 10.5,
+        "runs": 1,
+        "imbalance": 4.5,
+        "alt": 93.5,
+        "altDown": 83,
+        "altImbalance": 0,
+        "delta": -4.25
+      },
+      {
+        "place": "广州—佛山",
+        "mode": "cycle-shortest",
+        "km": 13.2,
+        "vertices": 361,
+        "up": 172.5,
+        "down": 177.75,
+        "net": -9.25,
+        "runs": 1,
+        "imbalance": 4,
+        "alt": 169.75,
+        "altDown": 179,
+        "altImbalance": 0,
+        "delta": -2.75
+      },
+      {
+        "place": "广州—佛山",
+        "mode": "cycle-shortest",
+        "km": 10.47,
+        "vertices": 212,
+        "up": 84.75,
+        "down": 87.5,
+        "net": -4.5,
+        "runs": 1,
+        "imbalance": 1.75,
+        "alt": 84.25,
+        "altDown": 88.75,
+        "altImbalance": 0,
+        "delta": -0.5
+      },
+      {
+        "place": "广州—佛山",
+        "mode": "cycle-shortest",
+        "km": 11.81,
+        "vertices": 209,
+        "up": 97.75,
+        "down": 82.75,
+        "net": 10.5,
+        "runs": 1,
+        "imbalance": 4.5,
+        "alt": 93.5,
+        "altDown": 83,
+        "altImbalance": 0,
+        "delta": -4.25
+      },
+      {
+        "place": "景德镇—婺源",
+        "mode": "cycle-main",
+        "km": 24.93,
+        "vertices": 233,
+        "up": 226.75,
+        "down": 187.25,
+        "net": 34.25,
+        "runs": 1,
+        "imbalance": 5.25,
+        "alt": 220,
+        "altDown": 185.75,
+        "altImbalance": 0,
+        "delta": -6.75
+      },
+      {
+        "place": "景德镇—婺源",
+        "mode": "cycle-main",
+        "km": 37.64,
+        "vertices": 729,
+        "up": 723.25,
+        "down": 732,
+        "net": -3,
+        "runs": 2,
+        "imbalance": -5.75,
+        "alt": 715,
+        "altDown": 718,
+        "altImbalance": 0,
+        "delta": -8.25
+      },
+      {
+        "place": "景德镇—婺源",
+        "mode": "cycle-main",
+        "km": 26.37,
+        "vertices": 414,
+        "up": 310.75,
+        "down": 332.5,
+        "net": -16.5,
+        "runs": 1,
+        "imbalance": -5.25,
+        "alt": 307.25,
+        "altDown": 323.75,
+        "altImbalance": 0,
+        "delta": -3.5
+      },
+      {
+        "place": "景德镇—婺源",
+        "mode": "cycle-low-climb",
+        "km": 24.93,
+        "vertices": 233,
+        "up": 226.75,
+        "down": 187.25,
+        "net": 34.25,
+        "runs": 1,
+        "imbalance": 5.25,
+        "alt": 220,
+        "altDown": 185.75,
+        "altImbalance": 0,
+        "delta": -6.75
+      },
+      {
+        "place": "景德镇—婺源",
+        "mode": "cycle-low-climb",
+        "km": 37.64,
+        "vertices": 729,
+        "up": 723.25,
+        "down": 732,
+        "net": -3,
+        "runs": 2,
+        "imbalance": -5.75,
+        "alt": 715,
+        "altDown": 718,
+        "altImbalance": 0,
+        "delta": -8.25
+      },
+      {
+        "place": "景德镇—婺源",
+        "mode": "cycle-low-climb",
+        "km": 26.37,
+        "vertices": 414,
+        "up": 310.75,
+        "down": 332.5,
+        "net": -16.5,
+        "runs": 1,
+        "imbalance": -5.25,
+        "alt": 307.25,
+        "altDown": 323.75,
+        "altImbalance": 0,
+        "delta": -3.5
+      },
+      {
+        "place": "景德镇—婺源",
+        "mode": "cycle-shortest",
+        "km": 24.78,
+        "vertices": 234,
+        "up": 229,
+        "down": 188.75,
+        "net": 34.25,
+        "runs": 1,
+        "imbalance": 6,
+        "alt": 221,
+        "altDown": 186.75,
+        "altImbalance": 0,
+        "delta": -8
+      },
+      {
+        "place": "景德镇—婺源",
+        "mode": "cycle-shortest",
+        "km": 37.64,
+        "vertices": 729,
+        "up": 723.25,
+        "down": 732,
+        "net": -3,
+        "runs": 2,
+        "imbalance": -5.75,
+        "alt": 715,
+        "altDown": 718,
+        "altImbalance": 0,
+        "delta": -8.25
+      },
+      {
+        "place": "景德镇—婺源",
+        "mode": "cycle-shortest",
+        "km": 26.37,
+        "vertices": 414,
+        "up": 310.75,
+        "down": 332.5,
+        "net": -16.5,
+        "runs": 1,
+        "imbalance": -5.25,
+        "alt": 307.25,
+        "altDown": 323.75,
+        "altImbalance": 0,
+        "delta": -3.5
+      },
+      {
+        "place": "南昌—九江",
+        "mode": "cycle-main",
+        "km": 42.49,
+        "vertices": 406,
+        "up": 228.75,
+        "down": 231.75,
+        "net": -5,
+        "runs": 1,
+        "imbalance": 2,
+        "alt": 224.5,
+        "altDown": 229.5,
+        "altImbalance": 0,
+        "delta": -4.25
+      },
+      {
+        "place": "南昌—九江",
+        "mode": "cycle-main",
+        "km": 50.72,
+        "vertices": 464,
+        "up": 258.25,
+        "down": 247.25,
+        "net": 7.5,
+        "runs": 1,
+        "imbalance": 3.5,
+        "alt": 256.25,
+        "altDown": 248.75,
+        "altImbalance": 0,
+        "delta": -2
+      },
+      {
+        "place": "南昌—九江",
+        "mode": "cycle-main",
+        "km": 53.92,
+        "vertices": 570,
+        "up": 524.25,
+        "down": 537,
+        "net": -2.25,
+        "runs": 1,
+        "imbalance": -10.5,
+        "alt": 525.5,
+        "altDown": 527.75,
+        "altImbalance": 0,
+        "delta": 1.25
+      },
+      {
+        "place": "南昌—九江",
+        "mode": "cycle-low-climb",
+        "km": 42.45,
+        "vertices": 404,
+        "up": 226,
+        "down": 230.25,
+        "net": -5,
+        "runs": 1,
+        "imbalance": 0.75,
+        "alt": 223,
+        "altDown": 228,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "南昌—九江",
+        "mode": "cycle-low-climb",
+        "km": 50.72,
+        "vertices": 464,
+        "up": 258.25,
+        "down": 247.25,
+        "net": 7.5,
+        "runs": 1,
+        "imbalance": 3.5,
+        "alt": 256.25,
+        "altDown": 248.75,
+        "altImbalance": 0,
+        "delta": -2
+      },
+      {
+        "place": "南昌—九江",
+        "mode": "cycle-low-climb",
+        "km": 53.92,
+        "vertices": 570,
+        "up": 524.25,
+        "down": 537,
+        "net": -2.25,
+        "runs": 1,
+        "imbalance": -10.5,
+        "alt": 525.5,
+        "altDown": 527.75,
+        "altImbalance": 0,
+        "delta": 1.25
+      },
+      {
+        "place": "南昌—九江",
+        "mode": "cycle-shortest",
+        "km": 42.45,
+        "vertices": 404,
+        "up": 226,
+        "down": 230.25,
+        "net": -5,
+        "runs": 1,
+        "imbalance": 0.75,
+        "alt": 223,
+        "altDown": 228,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "南昌—九江",
+        "mode": "cycle-shortest",
+        "km": 50.72,
+        "vertices": 464,
+        "up": 258.25,
+        "down": 247.25,
+        "net": 7.5,
+        "runs": 1,
+        "imbalance": 3.5,
+        "alt": 256.25,
+        "altDown": 248.75,
+        "altImbalance": 0,
+        "delta": -2
+      },
+      {
+        "place": "南昌—九江",
+        "mode": "cycle-shortest",
+        "km": 53.37,
+        "vertices": 458,
+        "up": 751,
+        "down": 757.25,
+        "net": -2.25,
+        "runs": 1,
+        "imbalance": -4,
+        "alt": 749.5,
+        "altDown": 751.75,
+        "altImbalance": 0,
+        "delta": -1.5
+      },
+      {
+        "place": "肇庆—德庆",
+        "mode": "cycle-main",
+        "km": 42.22,
+        "vertices": 791,
+        "up": 997.75,
+        "down": 809.25,
+        "net": 191,
+        "runs": 2,
+        "imbalance": -2.5,
+        "alt": 990.5,
+        "altDown": 799.5,
+        "altImbalance": 0,
+        "delta": -7.25
+      },
+      {
+        "place": "肇庆—德庆",
+        "mode": "cycle-main",
+        "km": 47.05,
+        "vertices": 838,
+        "up": 1120.25,
+        "down": 1301.25,
+        "net": -184.25,
+        "runs": 1,
+        "imbalance": 3.25,
+        "alt": 1112,
+        "altDown": 1296.25,
+        "altImbalance": 0,
+        "delta": -8.25
+      },
+      {
+        "place": "肇庆—德庆",
+        "mode": "cycle-main",
+        "km": 32.09,
+        "vertices": 312,
+        "up": 316.75,
+        "down": 319.5,
+        "net": -2.25,
+        "runs": 1,
+        "imbalance": -0.5,
+        "alt": 313.75,
+        "altDown": 316,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "肇庆—德庆",
+        "mode": "cycle-low-climb",
+        "km": 42.22,
+        "vertices": 791,
+        "up": 997.75,
+        "down": 809.25,
+        "net": 191,
+        "runs": 2,
+        "imbalance": -2.5,
+        "alt": 990.5,
+        "altDown": 799.5,
+        "altImbalance": 0,
+        "delta": -7.25
+      },
+      {
+        "place": "肇庆—德庆",
+        "mode": "cycle-low-climb",
+        "km": 47.05,
+        "vertices": 838,
+        "up": 1120.25,
+        "down": 1301.25,
+        "net": -184.25,
+        "runs": 1,
+        "imbalance": 3.25,
+        "alt": 1112,
+        "altDown": 1296.25,
+        "altImbalance": 0,
+        "delta": -8.25
+      },
+      {
+        "place": "肇庆—德庆",
+        "mode": "cycle-low-climb",
+        "km": 32.09,
+        "vertices": 312,
+        "up": 316.75,
+        "down": 319.5,
+        "net": -2.25,
+        "runs": 1,
+        "imbalance": -0.5,
+        "alt": 313.75,
+        "altDown": 316,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "肇庆—德庆",
+        "mode": "cycle-shortest",
+        "km": 42.21,
+        "vertices": 791,
+        "up": 997.75,
+        "down": 809.25,
+        "net": 191,
+        "runs": 2,
+        "imbalance": -2.5,
+        "alt": 990.5,
+        "altDown": 799.5,
+        "altImbalance": 0,
+        "delta": -7.25
+      },
+      {
+        "place": "肇庆—德庆",
+        "mode": "cycle-shortest",
+        "km": 47.05,
+        "vertices": 838,
+        "up": 1120.25,
+        "down": 1301.25,
+        "net": -184.25,
+        "runs": 1,
+        "imbalance": 3.25,
+        "alt": 1112,
+        "altDown": 1296.25,
+        "altImbalance": 0,
+        "delta": -8.25
+      },
+      {
+        "place": "肇庆—德庆",
+        "mode": "cycle-shortest",
+        "km": 32.09,
+        "vertices": 312,
+        "up": 316.75,
+        "down": 319.5,
+        "net": -2.25,
+        "runs": 1,
+        "imbalance": -0.5,
+        "alt": 313.75,
+        "altDown": 316,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "泉州—晋江",
+        "mode": "cycle-main",
+        "km": 6.7,
+        "vertices": 101,
+        "up": 38.25,
+        "down": 51,
+        "net": -12,
+        "runs": 1,
+        "imbalance": -0.75,
+        "alt": 37.5,
+        "altDown": 49.5,
+        "altImbalance": 0,
+        "delta": -0.75
+      },
+      {
+        "place": "泉州—晋江",
+        "mode": "cycle-main",
+        "km": 6.34,
+        "vertices": 95,
+        "up": 36.25,
+        "down": 28,
+        "net": 5.75,
+        "runs": 1,
+        "imbalance": 2.5,
+        "alt": 35.5,
+        "altDown": 29.75,
+        "altImbalance": 0,
+        "delta": -0.75
+      },
+      {
+        "place": "泉州—晋江",
+        "mode": "cycle-main",
+        "km": 5.44,
+        "vertices": 55,
+        "up": 38.25,
+        "down": 20,
+        "net": 15,
+        "runs": 1,
+        "imbalance": 3.25,
+        "alt": 35.25,
+        "altDown": 20.25,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "泉州—晋江",
+        "mode": "cycle-low-climb",
+        "km": 6.8,
+        "vertices": 101,
+        "up": 37.25,
+        "down": 49.75,
+        "net": -12,
+        "runs": 1,
+        "imbalance": -0.5,
+        "alt": 35.75,
+        "altDown": 47.75,
+        "altImbalance": 0,
+        "delta": -1.5
+      },
+      {
+        "place": "泉州—晋江",
+        "mode": "cycle-low-climb",
+        "km": 6.29,
+        "vertices": 97,
+        "up": 36.25,
+        "down": 28.75,
+        "net": 5.75,
+        "runs": 1,
+        "imbalance": 1.75,
+        "alt": 35.25,
+        "altDown": 29.5,
+        "altImbalance": 0,
+        "delta": -1
+      },
+      {
+        "place": "泉州—晋江",
+        "mode": "cycle-low-climb",
+        "km": 5.44,
+        "vertices": 55,
+        "up": 38.25,
+        "down": 20,
+        "net": 15,
+        "runs": 1,
+        "imbalance": 3.25,
+        "alt": 35.25,
+        "altDown": 20.25,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "泉州—晋江",
+        "mode": "cycle-shortest",
+        "km": 6.7,
+        "vertices": 101,
+        "up": 38.25,
+        "down": 51,
+        "net": -12,
+        "runs": 1,
+        "imbalance": -0.75,
+        "alt": 37.5,
+        "altDown": 49.5,
+        "altImbalance": 0,
+        "delta": -0.75
+      },
+      {
+        "place": "泉州—晋江",
+        "mode": "cycle-shortest",
+        "km": 6.15,
+        "vertices": 89,
+        "up": 38.5,
+        "down": 29.75,
+        "net": 5.75,
+        "runs": 1,
+        "imbalance": 3,
+        "alt": 35.5,
+        "altDown": 29.75,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "泉州—晋江",
+        "mode": "cycle-shortest",
+        "km": 5.44,
+        "vertices": 55,
+        "up": 38.25,
+        "down": 20,
+        "net": 15,
+        "runs": 1,
+        "imbalance": 3.25,
+        "alt": 35.25,
+        "altDown": 20.25,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "深圳—东莞",
+        "mode": "cycle-main",
+        "km": 27.28,
+        "vertices": 684,
+        "up": 704.25,
+        "down": 628,
+        "net": 76,
+        "runs": 1,
+        "imbalance": 0.25,
+        "alt": 700,
+        "altDown": 624,
+        "altImbalance": 0,
+        "delta": -4.25
+      },
+      {
+        "place": "深圳—东莞",
+        "mode": "cycle-main",
+        "km": 31.45,
+        "vertices": 596,
+        "up": 284.5,
+        "down": 322.25,
+        "net": -36.75,
+        "runs": 1,
+        "imbalance": -1,
+        "alt": 278.25,
+        "altDown": 315,
+        "altImbalance": 0,
+        "delta": -6.25
+      },
+      {
+        "place": "深圳—东莞",
+        "mode": "cycle-main",
+        "km": 26.18,
+        "vertices": 405,
+        "up": 209.25,
+        "down": 236.25,
+        "net": -21,
+        "runs": 1,
+        "imbalance": -6,
+        "alt": 207.25,
+        "altDown": 228.25,
+        "altImbalance": 0,
+        "delta": -2
+      },
+      {
+        "place": "深圳—东莞",
+        "mode": "cycle-low-climb",
+        "km": 27.28,
+        "vertices": 684,
+        "up": 704.25,
+        "down": 628,
+        "net": 76,
+        "runs": 1,
+        "imbalance": 0.25,
+        "alt": 700,
+        "altDown": 624,
+        "altImbalance": 0,
+        "delta": -4.25
+      },
+      {
+        "place": "深圳—东莞",
+        "mode": "cycle-low-climb",
+        "km": 31.09,
+        "vertices": 580,
+        "up": 281.25,
+        "down": 323,
+        "net": -36.75,
+        "runs": 1,
+        "imbalance": -5,
+        "alt": 277.5,
+        "altDown": 314.25,
+        "altImbalance": 0,
+        "delta": -3.75
+      },
+      {
+        "place": "深圳—东莞",
+        "mode": "cycle-low-climb",
+        "km": 26.14,
+        "vertices": 392,
+        "up": 196.75,
+        "down": 224,
+        "net": -21,
+        "runs": 1,
+        "imbalance": -6.25,
+        "alt": 195,
+        "altDown": 216,
+        "altImbalance": 0,
+        "delta": -1.75
+      },
+      {
+        "place": "深圳—东莞",
+        "mode": "cycle-shortest",
+        "km": 27.28,
+        "vertices": 684,
+        "up": 704.25,
+        "down": 628,
+        "net": 76,
+        "runs": 1,
+        "imbalance": 0.25,
+        "alt": 700,
+        "altDown": 624,
+        "altImbalance": 0,
+        "delta": -4.25
+      },
+      {
+        "place": "深圳—东莞",
+        "mode": "cycle-shortest",
+        "km": 30.7,
+        "vertices": 689,
+        "up": 354.5,
+        "down": 395,
+        "net": -36.75,
+        "runs": 1,
+        "imbalance": -3.75,
+        "alt": 352.25,
+        "altDown": 389,
+        "altImbalance": 0,
+        "delta": -2.25
+      },
+      {
+        "place": "深圳—东莞",
+        "mode": "cycle-shortest",
+        "km": 26.14,
+        "vertices": 392,
+        "up": 196.75,
+        "down": 224,
+        "net": -21,
+        "runs": 1,
+        "imbalance": -6.25,
+        "alt": 195,
+        "altDown": 216,
+        "altImbalance": 0,
+        "delta": -1.75
+      },
+      {
+        "place": "黄山—歙县",
+        "mode": "cycle-main",
+        "km": 8.51,
+        "vertices": 78,
+        "up": 37.75,
+        "down": 43.75,
+        "net": -8.75,
+        "runs": 1,
+        "imbalance": 2.75,
+        "alt": 34.25,
+        "altDown": 43,
+        "altImbalance": 0,
+        "delta": -3.5
+      },
+      {
+        "place": "黄山—歙县",
+        "mode": "cycle-main",
+        "km": 12.8,
+        "vertices": 446,
+        "up": 198.5,
+        "down": 178,
+        "net": 22.5,
+        "runs": 1,
+        "imbalance": -2,
+        "alt": 195.5,
+        "altDown": 173,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "黄山—歙县",
+        "mode": "cycle-main",
+        "km": 10.52,
+        "vertices": 392,
+        "up": 178.5,
+        "down": 189.75,
+        "net": -4.75,
+        "runs": 1,
+        "imbalance": -6.5,
+        "alt": 176,
+        "altDown": 180.75,
+        "altImbalance": 0,
+        "delta": -2.5
+      },
+      {
+        "place": "黄山—歙县",
+        "mode": "cycle-low-climb",
+        "km": 8.42,
+        "vertices": 83,
+        "up": 35.5,
+        "down": 43.75,
+        "net": -8.75,
+        "runs": 1,
+        "imbalance": 0.5,
+        "alt": 32.75,
+        "altDown": 41.5,
+        "altImbalance": 0,
+        "delta": -2.75
+      },
+      {
+        "place": "黄山—歙县",
+        "mode": "cycle-low-climb",
+        "km": 12.8,
+        "vertices": 446,
+        "up": 198.5,
+        "down": 178,
+        "net": 22.5,
+        "runs": 1,
+        "imbalance": -2,
+        "alt": 195.5,
+        "altDown": 173,
+        "altImbalance": 0,
+        "delta": -3
+      },
+      {
+        "place": "黄山—歙县",
+        "mode": "cycle-low-climb",
+        "km": 10.52,
+        "vertices": 392,
+        "up": 178.5,
+        "down": 189.75,
+        "net": -4.75,
+        "runs": 1,
+        "imbalance": -6.5,
+        "alt": 176,
+        "altDown": 180.75,
+        "altImbalance": 0,
+        "delta": -2.5
+      },
+      {
+        "place": "黄山—歙县",
+        "mode": "cycle-shortest",
+        "km": 8.42,
+        "vertices": 83,
+        "up": 35.5,
+        "down": 43.75,
+        "net": -8.75,
+        "runs": 1,
+        "imbalance": 0.5,
+        "alt": 32.75,
+        "altDown": 41.5,
+        "altImbalance": 0,
+        "delta": -2.75
+      },
+      {
+        "place": "黄山—歙县",
+        "mode": "cycle-shortest",
+        "km": 12.3,
+        "vertices": 196,
+        "up": 218.5,
+        "down": 194.75,
+        "net": 22.5,
+        "runs": 1,
+        "imbalance": 1.25,
+        "alt": 215.75,
+        "altDown": 193.25,
+        "altImbalance": 0,
+        "delta": -2.75
+      },
+      {
+        "place": "黄山—歙县",
+        "mode": "cycle-shortest",
+        "km": 10.52,
+        "vertices": 392,
+        "up": 178.5,
+        "down": 189.75,
+        "net": -4.75,
+        "runs": 1,
+        "imbalance": -6.5,
+        "alt": 176,
+        "altDown": 180.75,
+        "altImbalance": 0,
+        "delta": -2.5
+      },
+      {
+        "place": "南昌跨江",
+        "mode": "cycle-main",
+        "km": 11.71,
+        "vertices": 198,
+        "up": 52.75,
+        "down": 55,
+        "net": -1.5,
+        "runs": 1,
+        "imbalance": -0.75,
+        "alt": 50.25,
+        "altDown": 51.75,
+        "altImbalance": 0,
+        "delta": -2.5
+      },
+      {
+        "place": "南昌跨江",
+        "mode": "cycle-main",
+        "km": 10.09,
+        "vertices": 130,
+        "up": 48.75,
+        "down": 39.75,
+        "net": 9,
+        "runs": 1,
+        "imbalance": 0,
+        "alt": 46.5,
+        "altDown": 37.5,
+        "altImbalance": 0,
+        "delta": -2.25
+      },
+      {
+        "place": "南昌跨江",
+        "mode": "cycle-main",
+        "km": 4.5,
+        "vertices": 37,
+        "up": 20,
+        "down": 26.5,
+        "net": -4.75,
+        "runs": 1,
+        "imbalance": -1.75,
+        "alt": 19.25,
+        "altDown": 24,
+        "altImbalance": 0,
+        "delta": -0.75
+      },
+      {
+        "place": "南昌跨江",
+        "mode": "cycle-low-climb",
+        "km": 11.71,
+        "vertices": 198,
+        "up": 52.75,
+        "down": 55,
+        "net": -1.5,
+        "runs": 1,
+        "imbalance": -0.75,
+        "alt": 50.25,
+        "altDown": 51.75,
+        "altImbalance": 0,
+        "delta": -2.5
+      },
+      {
+        "place": "南昌跨江",
+        "mode": "cycle-low-climb",
+        "km": 10.09,
+        "vertices": 130,
+        "up": 48.75,
+        "down": 39.75,
+        "net": 9,
+        "runs": 1,
+        "imbalance": 0,
+        "alt": 46.5,
+        "altDown": 37.5,
+        "altImbalance": 0,
+        "delta": -2.25
+      },
+      {
+        "place": "南昌跨江",
+        "mode": "cycle-low-climb",
+        "km": 4.5,
+        "vertices": 37,
+        "up": 20,
+        "down": 26.5,
+        "net": -4.75,
+        "runs": 1,
+        "imbalance": -1.75,
+        "alt": 19.25,
+        "altDown": 24,
+        "altImbalance": 0,
+        "delta": -0.75
+      },
+      {
+        "place": "南昌跨江",
+        "mode": "cycle-shortest",
+        "km": 11.71,
+        "vertices": 198,
+        "up": 52.75,
+        "down": 55,
+        "net": -1.5,
+        "runs": 1,
+        "imbalance": -0.75,
+        "alt": 50.25,
+        "altDown": 51.75,
+        "altImbalance": 0,
+        "delta": -2.5
+      },
+      {
+        "place": "南昌跨江",
+        "mode": "cycle-shortest",
+        "km": 10.09,
+        "vertices": 130,
+        "up": 48.75,
+        "down": 39.75,
+        "net": 9,
+        "runs": 1,
+        "imbalance": 0,
+        "alt": 46.5,
+        "altDown": 37.5,
+        "altImbalance": 0,
+        "delta": -2.25
+      },
+      {
+        "place": "南昌跨江",
+        "mode": "cycle-shortest",
+        "km": 4.5,
+        "vertices": 37,
+        "up": 20,
+        "down": 26.5,
+        "net": -4.75,
+        "runs": 1,
+        "imbalance": -1.75,
+        "alt": 19.25,
+        "altDown": 24,
+        "altImbalance": 0,
+        "delta": -0.75
+      },
+      {
+        "place": "漳州—南靖",
+        "mode": "cycle-main",
+        "km": 12.88,
+        "vertices": 151,
+        "up": 106,
+        "down": 106.75,
+        "net": 1.5,
+        "runs": 1,
+        "imbalance": -2.25,
+        "alt": 106.25,
+        "altDown": 104.75,
+        "altImbalance": 0,
+        "delta": 0.25
+      },
+      {
+        "place": "漳州—南靖",
+        "mode": "cycle-main",
+        "km": 18.46,
+        "vertices": 222,
+        "up": 146.25,
+        "down": 140,
+        "net": 2.5,
+        "runs": 1,
+        "imbalance": 3.75,
+        "alt": 142,
+        "altDown": 139.5,
+        "altImbalance": 0,
+        "delta": -4.25
+      },
+      {
+        "place": "漳州—南靖",
+        "mode": "cycle-main",
+        "km": 14.38,
+        "vertices": 180,
+        "up": 125.75,
+        "down": 114,
+        "net": 15.25,
+        "runs": 1,
+        "imbalance": -3.5,
+        "alt": 122,
+        "altDown": 106.75,
+        "altImbalance": 0,
+        "delta": -3.75
+      },
+      {
+        "place": "漳州—南靖",
+        "mode": "cycle-low-climb",
+        "km": 12.88,
+        "vertices": 149,
+        "up": 99.5,
+        "down": 100.25,
+        "net": 1.5,
+        "runs": 1,
+        "imbalance": -2.25,
+        "alt": 99.75,
+        "altDown": 98.25,
+        "altImbalance": 0,
+        "delta": 0.25
+      },
+      {
+        "place": "漳州—南靖",
+        "mode": "cycle-low-climb",
+        "km": 18.46,
+        "vertices": 222,
+        "up": 146.25,
+        "down": 140,
+        "net": 2.5,
+        "runs": 1,
+        "imbalance": 3.75,
+        "alt": 142,
+        "altDown": 139.5,
+        "altImbalance": 0,
+        "delta": -4.25
+      },
+      {
+        "place": "漳州—南靖",
+        "mode": "cycle-low-climb",
+        "km": 14.55,
+        "vertices": 180,
+        "up": 124.75,
+        "down": 114,
+        "net": 15.25,
+        "runs": 1,
+        "imbalance": -4.5,
+        "alt": 123.5,
+        "altDown": 108.25,
+        "altImbalance": 0,
+        "delta": -1.25
+      },
+      {
+        "place": "漳州—南靖",
+        "mode": "cycle-shortest",
+        "km": 12.88,
+        "vertices": 151,
+        "up": 106,
+        "down": 106.75,
+        "net": 1.5,
+        "runs": 1,
+        "imbalance": -2.25,
+        "alt": 106.25,
+        "altDown": 104.75,
+        "altImbalance": 0,
+        "delta": 0.25
+      },
+      {
+        "place": "漳州—南靖",
+        "mode": "cycle-shortest",
+        "km": 18.46,
+        "vertices": 222,
+        "up": 146.25,
+        "down": 140,
+        "net": 2.5,
+        "runs": 1,
+        "imbalance": 3.75,
+        "alt": 142,
+        "altDown": 139.5,
+        "altImbalance": 0,
+        "delta": -4.25
+      },
+      {
+        "place": "漳州—南靖",
+        "mode": "cycle-shortest",
+        "km": 14.38,
+        "vertices": 180,
+        "up": 125.75,
+        "down": 114,
+        "net": 15.25,
+        "runs": 1,
+        "imbalance": -3.5,
+        "alt": 122,
+        "altDown": 106.75,
+        "altImbalance": 0,
+        "delta": -3.75
+      },
+      {
+        "place": "龙岩—永定",
+        "mode": "cycle-main",
+        "km": 40.09,
+        "vertices": 488,
+        "up": 657.25,
+        "down": 630.75,
+        "net": 23.25,
+        "runs": 1,
+        "imbalance": 3.25,
+        "alt": 650.5,
+        "altDown": 627.25,
+        "altImbalance": 0,
+        "delta": -6.75
+      },
+      {
+        "place": "龙岩—永定",
+        "mode": "cycle-main",
+        "km": 24.17,
+        "vertices": 358,
+        "up": 405.5,
+        "down": 522.75,
+        "net": -116.5,
+        "runs": 1,
+        "imbalance": -0.75,
+        "alt": 401.5,
+        "altDown": 518,
+        "altImbalance": 0,
+        "delta": -4
+      },
+      {
+        "place": "龙岩—永定",
+        "mode": "cycle-main",
+        "km": 21.95,
+        "vertices": 275,
+        "up": 368.5,
+        "down": 429.75,
+        "net": -56.25,
+        "runs": 1,
+        "imbalance": -5,
+        "alt": 368.75,
+        "altDown": 425,
+        "altImbalance": 0,
+        "delta": 0.25
+      },
+      {
+        "place": "龙岩—永定",
+        "mode": "cycle-low-climb",
+        "km": 40.03,
+        "vertices": 498,
+        "up": 655.5,
+        "down": 627,
+        "net": 23.25,
+        "runs": 1,
+        "imbalance": 5.25,
+        "alt": 646.75,
+        "altDown": 623.5,
+        "altImbalance": 0,
+        "delta": -8.75
+      },
+      {
+        "place": "龙岩—永定",
+        "mode": "cycle-low-climb",
+        "km": 24.17,
+        "vertices": 358,
+        "up": 405.5,
+        "down": 522.75,
+        "net": -116.5,
+        "runs": 1,
+        "imbalance": -0.75,
+        "alt": 401.5,
+        "altDown": 518,
+        "altImbalance": 0,
+        "delta": -4
+      },
+      {
+        "place": "龙岩—永定",
+        "mode": "cycle-low-climb",
+        "km": 21.95,
+        "vertices": 275,
+        "up": 368.5,
+        "down": 429.75,
+        "net": -56.25,
+        "runs": 1,
+        "imbalance": -5,
+        "alt": 368.75,
+        "altDown": 425,
+        "altImbalance": 0,
+        "delta": 0.25
+      },
+      {
+        "place": "龙岩—永定",
+        "mode": "cycle-shortest",
+        "km": 40.03,
+        "vertices": 498,
+        "up": 655.5,
+        "down": 627,
+        "net": 23.25,
+        "runs": 1,
+        "imbalance": 5.25,
+        "alt": 646.75,
+        "altDown": 623.5,
+        "altImbalance": 0,
+        "delta": -8.75
+      },
+      {
+        "place": "龙岩—永定",
+        "mode": "cycle-shortest",
+        "km": 24.17,
+        "vertices": 358,
+        "up": 405.5,
+        "down": 522.75,
+        "net": -116.5,
+        "runs": 1,
+        "imbalance": -0.75,
+        "alt": 401.5,
+        "altDown": 518,
+        "altImbalance": 0,
+        "delta": -4
+      },
+      {
+        "place": "龙岩—永定",
+        "mode": "cycle-shortest",
+        "km": 21.95,
+        "vertices": 275,
+        "up": 368.5,
+        "down": 429.75,
+        "net": -56.25,
+        "runs": 1,
+        "imbalance": -5,
+        "alt": 368.75,
+        "altDown": 425,
+        "altImbalance": 0,
+        "delta": 0.25
+      },
+      {
+        "place": "武夷山—建阳",
+        "mode": "cycle-main",
+        "km": 20.03,
+        "vertices": 351,
+        "up": 545.25,
+        "down": 343.75,
+        "net": 198.25,
+        "runs": 1,
+        "imbalance": 3.25,
+        "alt": 542,
+        "altDown": 343.75,
+        "altImbalance": 0,
+        "delta": -3.25
+      },
+      {
+        "place": "武夷山—建阳",
+        "mode": "cycle-main",
+        "km": 44.61,
+        "vertices": 617,
+        "up": 564.5,
+        "down": 814.5,
+        "net": -237.75,
+        "runs": 1,
+        "imbalance": -12.25,
+        "alt": 565.5,
+        "altDown": 803.25,
+        "altImbalance": 0,
+        "delta": 1
+      },
+      {
+        "place": "武夷山—建阳",
+        "mode": "cycle-main",
+        "km": 23.68,
+        "vertices": 462,
+        "up": 207,
+        "down": 231,
+        "net": -22.25,
+        "runs": 1,
+        "imbalance": -1.75,
+        "alt": 208,
+        "altDown": 230.25,
+        "altImbalance": 0,
+        "delta": 1
+      },
+      {
+        "place": "武夷山—建阳",
+        "mode": "cycle-low-climb",
+        "km": 21.04,
+        "vertices": 356,
+        "up": 528.75,
+        "down": 331,
+        "net": 198.25,
+        "runs": 1,
+        "imbalance": -0.5,
+        "alt": 526,
+        "altDown": 327.75,
+        "altImbalance": 0,
+        "delta": -2.75
+      },
+      {
+        "place": "武夷山—建阳",
+        "mode": "cycle-low-climb",
+        "km": 44.61,
+        "vertices": 617,
+        "up": 564.5,
+        "down": 814.5,
+        "net": -237.75,
+        "runs": 1,
+        "imbalance": -12.25,
+        "alt": 565.5,
+        "altDown": 803.25,
+        "altImbalance": 0,
+        "delta": 1
+      },
+      {
+        "place": "武夷山—建阳",
+        "mode": "cycle-low-climb",
+        "km": 23.92,
+        "vertices": 482,
+        "up": 205.5,
+        "down": 232.75,
+        "net": -22.5,
+        "runs": 1,
+        "imbalance": -4.75,
+        "alt": 208,
+        "altDown": 230.5,
+        "altImbalance": 0,
+        "delta": 2.5
+      },
+      {
+        "place": "武夷山—建阳",
+        "mode": "cycle-shortest",
+        "km": 20.03,
+        "vertices": 351,
+        "up": 545.25,
+        "down": 343.75,
+        "net": 198.25,
+        "runs": 1,
+        "imbalance": 3.25,
+        "alt": 542,
+        "altDown": 343.75,
+        "altImbalance": 0,
+        "delta": -3.25
+      },
+      {
+        "place": "武夷山—建阳",
+        "mode": "cycle-shortest",
+        "km": 42.54,
+        "vertices": 534,
+        "up": 605.25,
+        "down": 853.5,
+        "net": -237.75,
+        "runs": 1,
+        "imbalance": -10.5,
+        "alt": 606.5,
+        "altDown": 844.25,
+        "altImbalance": 0,
+        "delta": 1.25
+      },
+      {
+        "place": "武夷山—建阳",
+        "mode": "cycle-shortest",
+        "km": 23.68,
+        "vertices": 462,
+        "up": 206.75,
+        "down": 231,
+        "net": -22.5,
+        "runs": 1,
+        "imbalance": -1.75,
+        "alt": 207.75,
+        "altDown": 230.25,
+        "altImbalance": 0,
+        "delta": 1
+      },
+      {
+        "place": "新兴—罗定",
+        "mode": "cycle-main",
+        "km": 40.32,
+        "vertices": 757,
+        "up": 1033.75,
+        "down": 787.75,
+        "net": 247.5,
+        "runs": 1,
+        "imbalance": -1.5,
+        "alt": 1029.25,
+        "altDown": 781.75,
+        "altImbalance": 0,
+        "delta": -4.5
+      },
+      {
+        "place": "新兴—罗定",
+        "mode": "cycle-main",
+        "km": 37.8,
+        "vertices": 787,
+        "up": 941,
+        "down": 1009.25,
+        "net": -59,
+        "runs": 1,
+        "imbalance": -9.25,
+        "alt": 935,
+        "altDown": 994,
+        "altImbalance": 0,
+        "delta": -6
+      },
+      {
+        "place": "新兴—罗定",
+        "mode": "cycle-main",
+        "km": 33.37,
+        "vertices": 521,
+        "up": 238,
+        "down": 407.25,
+        "net": -163,
+        "runs": 1,
+        "imbalance": -6.25,
+        "alt": 231.25,
+        "altDown": 394.25,
+        "altImbalance": 0,
+        "delta": -6.75
+      },
+      {
+        "place": "新兴—罗定",
+        "mode": "cycle-low-climb",
+        "km": 40.32,
+        "vertices": 757,
+        "up": 1033.75,
+        "down": 787.75,
+        "net": 247.5,
+        "runs": 1,
+        "imbalance": -1.5,
+        "alt": 1029.25,
+        "altDown": 781.75,
+        "altImbalance": 0,
+        "delta": -4.5
+      },
+      {
+        "place": "新兴—罗定",
+        "mode": "cycle-low-climb",
+        "km": 37.8,
+        "vertices": 787,
+        "up": 941,
+        "down": 1009.25,
+        "net": -59,
+        "runs": 1,
+        "imbalance": -9.25,
+        "alt": 935,
+        "altDown": 994,
+        "altImbalance": 0,
+        "delta": -6
+      },
+      {
+        "place": "新兴—罗定",
+        "mode": "cycle-low-climb",
+        "km": 33.37,
+        "vertices": 521,
+        "up": 238,
+        "down": 407.25,
+        "net": -163,
+        "runs": 1,
+        "imbalance": -6.25,
+        "alt": 231.25,
+        "altDown": 394.25,
+        "altImbalance": 0,
+        "delta": -6.75
+      },
+      {
+        "place": "新兴—罗定",
+        "mode": "cycle-shortest",
+        "km": 40.32,
+        "vertices": 757,
+        "up": 1033.75,
+        "down": 787.75,
+        "net": 247.5,
+        "runs": 1,
+        "imbalance": -1.5,
+        "alt": 1029.25,
+        "altDown": 781.75,
+        "altImbalance": 0,
+        "delta": -4.5
+      },
+      {
+        "place": "新兴—罗定",
+        "mode": "cycle-shortest",
+        "km": 37.64,
+        "vertices": 967,
+        "up": 1104.25,
+        "down": 1168,
+        "net": -59,
+        "runs": 1,
+        "imbalance": -4.75,
+        "alt": 1091.25,
+        "altDown": 1150.25,
+        "altImbalance": 0,
+        "delta": -13
+      },
+      {
+        "place": "新兴—罗定",
+        "mode": "cycle-shortest",
+        "km": 33.34,
+        "vertices": 522,
+        "up": 242.75,
+        "down": 411.75,
+        "net": -163,
+        "runs": 1,
+        "imbalance": -6,
+        "alt": 236,
+        "altDown": 399,
+        "altImbalance": 0,
+        "delta": -6.75
+      }
+    ],
+    "joins": [
+      {
+        "place": "珠海—开平",
+        "mode": "cycle-main",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "珠海—开平",
+        "mode": "cycle-main",
+        "i": 2,
+        "dx": 0,
+        "dz": 0.75,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "珠海—开平",
+        "mode": "cycle-low-climb",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "珠海—开平",
+        "mode": "cycle-low-climb",
+        "i": 2,
+        "dx": 0.206,
+        "dz": 0.75,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "珠海—开平",
+        "mode": "cycle-shortest",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "珠海—开平",
+        "mode": "cycle-shortest",
+        "i": 2,
+        "dx": 0.151,
+        "dz": 0.75,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "福州—闽清",
+        "mode": "cycle-main",
+        "i": 1,
+        "dx": 0,
+        "dz": 0.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "福州—闽清",
+        "mode": "cycle-main",
+        "i": 2,
+        "dx": 0,
+        "dz": 3.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "福州—闽清",
+        "mode": "cycle-low-climb",
+        "i": 1,
+        "dx": 0,
+        "dz": 0.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "福州—闽清",
+        "mode": "cycle-low-climb",
+        "i": 2,
+        "dx": 0,
+        "dz": 3.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "福州—闽清",
+        "mode": "cycle-shortest",
+        "i": 1,
+        "dx": 0,
+        "dz": 0.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "福州—闽清",
+        "mode": "cycle-shortest",
+        "i": 2,
+        "dx": 0,
+        "dz": 3.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "庐山—九江",
+        "mode": "cycle-main",
+        "i": 1,
+        "dx": 0,
+        "dz": 0.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "庐山—九江",
+        "mode": "cycle-main",
+        "i": 2,
+        "dx": 0,
+        "dz": 1,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "庐山—九江",
+        "mode": "cycle-low-climb",
+        "i": 1,
+        "dx": 0,
+        "dz": 0.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "庐山—九江",
+        "mode": "cycle-low-climb",
+        "i": 2,
+        "dx": 0,
+        "dz": 1,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "庐山—九江",
+        "mode": "cycle-shortest",
+        "i": 1,
+        "dx": 0,
+        "dz": 0.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "庐山—九江",
+        "mode": "cycle-shortest",
+        "i": 2,
+        "dx": 0,
+        "dz": 1,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "阳江—开平",
+        "mode": "cycle-main",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "阳江—开平",
+        "mode": "cycle-main",
+        "i": 2,
+        "dx": 0,
+        "dz": 0.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "阳江—开平",
+        "mode": "cycle-low-climb",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "阳江—开平",
+        "mode": "cycle-low-climb",
+        "i": 2,
+        "dx": 0.152,
+        "dz": 0.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "阳江—开平",
+        "mode": "cycle-shortest",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "阳江—开平",
+        "mode": "cycle-shortest",
+        "i": 2,
+        "dx": 0,
+        "dz": 0.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "厦门岛",
+        "mode": "cycle-main",
+        "i": 1,
+        "dx": 0.15,
+        "dz": 0,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "厦门岛",
+        "mode": "cycle-main",
+        "i": 2,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "厦门岛",
+        "mode": "cycle-low-climb",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "厦门岛",
+        "mode": "cycle-low-climb",
+        "i": 2,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "厦门岛",
+        "mode": "cycle-shortest",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "厦门岛",
+        "mode": "cycle-shortest",
+        "i": 2,
+        "dx": 0,
+        "dz": 2.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "广州—佛山",
+        "mode": "cycle-main",
+        "i": 1,
+        "dx": 0,
+        "dz": 0.75,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "广州—佛山",
+        "mode": "cycle-main",
+        "i": 2,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "广州—佛山",
+        "mode": "cycle-low-climb",
+        "i": 1,
+        "dx": 0,
+        "dz": 0.75,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "广州—佛山",
+        "mode": "cycle-low-climb",
+        "i": 2,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "广州—佛山",
+        "mode": "cycle-shortest",
+        "i": 1,
+        "dx": 0,
+        "dz": 0.75,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "广州—佛山",
+        "mode": "cycle-shortest",
+        "i": 2,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "景德镇—婺源",
+        "mode": "cycle-main",
+        "i": 1,
+        "dx": 0,
+        "dz": 3.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "景德镇—婺源",
+        "mode": "cycle-main",
+        "i": 2,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "景德镇—婺源",
+        "mode": "cycle-low-climb",
+        "i": 1,
+        "dx": 0,
+        "dz": 3.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "景德镇—婺源",
+        "mode": "cycle-low-climb",
+        "i": 2,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "景德镇—婺源",
+        "mode": "cycle-shortest",
+        "i": 1,
+        "dx": 0,
+        "dz": 3.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "景德镇—婺源",
+        "mode": "cycle-shortest",
+        "i": 2,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "南昌—九江",
+        "mode": "cycle-main",
+        "i": 1,
+        "dx": 0.222,
+        "dz": 2,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "南昌—九江",
+        "mode": "cycle-main",
+        "i": 2,
+        "dx": 0.295,
+        "dz": 0,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "南昌—九江",
+        "mode": "cycle-low-climb",
+        "i": 1,
+        "dx": 0,
+        "dz": 2,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "南昌—九江",
+        "mode": "cycle-low-climb",
+        "i": 2,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "南昌—九江",
+        "mode": "cycle-shortest",
+        "i": 1,
+        "dx": 0,
+        "dz": 2,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "南昌—九江",
+        "mode": "cycle-shortest",
+        "i": 2,
+        "dx": 0.222,
+        "dz": 0,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "肇庆—德庆",
+        "mode": "cycle-main",
+        "i": 1,
+        "dx": 0,
+        "dz": 0.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "肇庆—德庆",
+        "mode": "cycle-main",
+        "i": 2,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "肇庆—德庆",
+        "mode": "cycle-low-climb",
+        "i": 1,
+        "dx": 0,
+        "dz": 0.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "肇庆—德庆",
+        "mode": "cycle-low-climb",
+        "i": 2,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "肇庆—德庆",
+        "mode": "cycle-shortest",
+        "i": 1,
+        "dx": 0,
+        "dz": 0.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "肇庆—德庆",
+        "mode": "cycle-shortest",
+        "i": 2,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "泉州—晋江",
+        "mode": "cycle-main",
+        "i": 1,
+        "dx": 0.222,
+        "dz": 0.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "泉州—晋江",
+        "mode": "cycle-main",
+        "i": 2,
+        "dx": 0,
+        "dz": 1.75,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "泉州—晋江",
+        "mode": "cycle-low-climb",
+        "i": 1,
+        "dx": 0.445,
+        "dz": 0.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "泉州—晋江",
+        "mode": "cycle-low-climb",
+        "i": 2,
+        "dx": 0,
+        "dz": 1.75,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "泉州—晋江",
+        "mode": "cycle-shortest",
+        "i": 1,
+        "dx": 0.445,
+        "dz": 0.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "泉州—晋江",
+        "mode": "cycle-shortest",
+        "i": 2,
+        "dx": 0,
+        "dz": 1.75,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "深圳—东莞",
+        "mode": "cycle-main",
+        "i": 1,
+        "dx": 0,
+        "dz": 9.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "深圳—东莞",
+        "mode": "cycle-main",
+        "i": 2,
+        "dx": 0,
+        "dz": 0.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "深圳—东莞",
+        "mode": "cycle-low-climb",
+        "i": 1,
+        "dx": 0,
+        "dz": 9.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "深圳—东莞",
+        "mode": "cycle-low-climb",
+        "i": 2,
+        "dx": 0,
+        "dz": 0.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "深圳—东莞",
+        "mode": "cycle-shortest",
+        "i": 1,
+        "dx": 0,
+        "dz": 9.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "深圳—东莞",
+        "mode": "cycle-shortest",
+        "i": 2,
+        "dx": 0.205,
+        "dz": 0.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "黄山—歙县",
+        "mode": "cycle-main",
+        "i": 1,
+        "dx": 0.147,
+        "dz": 0,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "黄山—歙县",
+        "mode": "cycle-main",
+        "i": 2,
+        "dx": 0,
+        "dz": 0.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "黄山—歙县",
+        "mode": "cycle-low-climb",
+        "i": 1,
+        "dx": 0.222,
+        "dz": 0,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "黄山—歙县",
+        "mode": "cycle-low-climb",
+        "i": 2,
+        "dx": 0.222,
+        "dz": 0.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "黄山—歙县",
+        "mode": "cycle-shortest",
+        "i": 1,
+        "dx": 0.147,
+        "dz": 0,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "黄山—歙县",
+        "mode": "cycle-shortest",
+        "i": 2,
+        "dx": 0,
+        "dz": 0.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "南昌跨江",
+        "mode": "cycle-main",
+        "i": 1,
+        "dx": 0,
+        "dz": 1.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "南昌跨江",
+        "mode": "cycle-main",
+        "i": 2,
+        "dx": 0,
+        "dz": 0.75,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "南昌跨江",
+        "mode": "cycle-low-climb",
+        "i": 1,
+        "dx": 0,
+        "dz": 1.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "南昌跨江",
+        "mode": "cycle-low-climb",
+        "i": 2,
+        "dx": 0,
+        "dz": 0.75,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "南昌跨江",
+        "mode": "cycle-shortest",
+        "i": 1,
+        "dx": 0,
+        "dz": 1.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "南昌跨江",
+        "mode": "cycle-shortest",
+        "i": 2,
+        "dx": 0,
+        "dz": 0.75,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "漳州—南靖",
+        "mode": "cycle-main",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "漳州—南靖",
+        "mode": "cycle-main",
+        "i": 2,
+        "dx": 0,
+        "dz": 1,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "漳州—南靖",
+        "mode": "cycle-low-climb",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "漳州—南靖",
+        "mode": "cycle-low-climb",
+        "i": 2,
+        "dx": 0,
+        "dz": 1,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "漳州—南靖",
+        "mode": "cycle-shortest",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "漳州—南靖",
+        "mode": "cycle-shortest",
+        "i": 2,
+        "dx": 0,
+        "dz": 1,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "龙岩—永定",
+        "mode": "cycle-main",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "龙岩—永定",
+        "mode": "cycle-main",
+        "i": 2,
+        "dx": 0,
+        "dz": 0.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "龙岩—永定",
+        "mode": "cycle-low-climb",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "龙岩—永定",
+        "mode": "cycle-low-climb",
+        "i": 2,
+        "dx": 0,
+        "dz": 0.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "龙岩—永定",
+        "mode": "cycle-shortest",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "龙岩—永定",
+        "mode": "cycle-shortest",
+        "i": 2,
+        "dx": 0.202,
+        "dz": 0.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "武夷山—建阳",
+        "mode": "cycle-main",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "武夷山—建阳",
+        "mode": "cycle-main",
+        "i": 2,
+        "dx": 0,
+        "dz": 4.5,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "武夷山—建阳",
+        "mode": "cycle-low-climb",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "武夷山—建阳",
+        "mode": "cycle-low-climb",
+        "i": 2,
+        "dx": 0,
+        "dz": 4.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "武夷山—建阳",
+        "mode": "cycle-shortest",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "武夷山—建阳",
+        "mode": "cycle-shortest",
+        "i": 2,
+        "dx": 0.149,
+        "dz": 4.25,
+        "bothZ": true,
+        "exact": false,
+        "open": true
+      },
+      {
+        "place": "新兴—罗定",
+        "mode": "cycle-main",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "新兴—罗定",
+        "mode": "cycle-main",
+        "i": 2,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "新兴—罗定",
+        "mode": "cycle-low-climb",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "新兴—罗定",
+        "mode": "cycle-low-climb",
+        "i": 2,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "新兴—罗定",
+        "mode": "cycle-shortest",
+        "i": 1,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      },
+      {
+        "place": "新兴—罗定",
+        "mode": "cycle-shortest",
+        "i": 2,
+        "dx": 0,
+        "dz": 0,
+        "bothZ": true,
+        "exact": true,
+        "open": true
+      }
+    ],
+    "imbalance": {
+      "n": 153,
+      "min": 0,
+      "p50": 2.5,
+      "p95": 8,
+      "max": 12.25,
+      "mean": 3.32
+    },
+    "completeImbalance": {
+      "n": 144,
+      "min": 0,
+      "p50": 2.25,
+      "p95": 8,
+      "max": 12.25,
+      "mean": 3.236
+    },
+    "alt": {
+      "n": 153,
+      "min": -13,
+      "p50": -2.75,
+      "p95": 1,
+      "max": 2.5,
+      "mean": -3.203
+    },
+    "xySame": 85,
+    "exact": 35,
+    "small": 45,
+    "xy": {
+      "n": 102,
+      "min": 0,
+      "p50": 0,
+      "p95": 0.222,
+      "max": 0.445,
+      "mean": 0.037
+    },
+    "z": {
+      "n": 102,
+      "min": 0,
+      "p50": 0.25,
+      "p95": 4.25,
+      "max": 9.5,
+      "mean": 0.99
+    }
+  }
+}

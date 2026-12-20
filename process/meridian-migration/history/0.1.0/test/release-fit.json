@@ -1,0 +1,17 @@
+{
+  "prefix": "deliverables/test/release-default",
+  "fitHeaderCRC": true,
+  "fileCRC": true,
+  "decodeErrors": 0,
+  "sport": "cycling",
+  "records": 233,
+  "gpxPoints": 233,
+  "maxDeltaDeg": 4.1885726886903285e-8,
+  "meters": 14682.64,
+  "ascent": 89,
+  "descent": 80,
+  "events": [
+    "start",
+    "stopAll"
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "offlineRequests": 0,
+  "results": [
+    {
+      "name": "lushan-3d",
+      "zoom": 14.29,
+      "pitch": 41,
+      "labels": 11,
+      "visible": [
+        100,
+        200
+      ],
+      "mode": "3",
+      "selected": 100,
+      "errors": 0,
+      "ready": true,
+      "terrain": true,
+      "ends": [
+        [
+          1788.5,
+          698.5
+        ],
+        [
+          -463.5,
+          83.5
+        ]
+      ]
+    },
+    {
+      "name": "wide-3d",
+      "zoom": 13.08,
+      "pitch": 33,
+      "labels": 2,
+      "visible": [
+        200
+      ],
+      "mode": "3",
+      "selected": 200,
+      "errors": 0,
+      "ready": true,
+      "terrain": true,
+      "ends": [
+        [
+          1194.5,
+          433.5
+        ],
+        [
+          120.5,
+          368.5
+        ]
+      ]
+    },
+    {
+      "name": "wide-2d",
+      "zoom": 13.08,
+      "pitch": 0,
+      "labels": 2,
+      "visible": [
+        200
+      ],
+      "mode": "2",
+      "selected": 200,
+      "errors": 0,
+      "ready": true,
+      "terrain": false,
+      "ends": [
+        [
+          1215.5,
+          402.5
+        ],
+        [
+          127.5,
+          381.5
+        ]
+      ]
+    },
+    {
+      "name": "lushan-2d",
+      "zoom": 14.29,
+      "pitch": 0,
+      "labels": 5,
+      "visible": [
+        100,
+        200
+      ],
+      "mode": "2",
+      "selected": 100,
+      "errors": 0,
+      "ready": true,
+      "terrain": false,
+      "ends": [
+        [
+          1735.5,
+          651.5
+        ],
+        [
+          -690.5,
+          -47.5
+        ]
+      ]
+    },
+    {
+      "name": "clear",
+      "zoom": 14.29,
+      "pitch": 0,
+      "labels": 0,
+      "visible": [],
+      "mode": "2",
+      "selected": 0,
+      "errors": 0,
+      "ready": true,
+      "terrain": false,
+      "ends": [
+        [
+          1735.5,
+          651.5
+        ],
+        [
+          -690.5,
+          -47.5
+        ]
+      ]
+    },
+    {
+      "name": "sparse",
+      "zoom": 14.29,
+      "pitch": 41,
+      "labels": 11,
+      "visible": [
+        200
+      ],
+      "mode": "3",
+      "selected": 200,
+      "errors": 0,
+      "ready": true,
+      "terrain": true,
+      "ends": [
+        [
+          1788.5,
+          698.5
+        ],
+        [
+          -463.5,
+          83.5
+        ]
+      ]
+    },
+    {
+      "name": "detail",
+      "zoom": 14.88,
+      "pitch": 41,
+      "labels": 8,
+      "visible": [
+        50,
+        100,
+        200
+      ],
+      "mode": "3",
+      "selected": 50,
+      "errors": 0,
+      "ready": true,
+      "terrain": true,
+      "ends": [
+        [
+          2395.5,
+          863.5
+        ],
+        [
+          -906.5,
+          -38.5
+        ]
+      ]
+    },
+    {
+      "name": "zooming",
+      "zoom": 13.88,
+      "pitch": 41,
+      "labels": 4,
+      "visible": [
+        100,
+        200
+      ],
+      "mode": "3",
+      "selected": 100,
+      "errors": 0,
+      "ready": true,
+      "terrain": true,
+      "ends": [
+        [
+          1502.5,
+          620.5
+        ],
+        [
+          -218.5,
+          150.5
+        ]
+      ]
+    },
+    {
+      "name": "rotate",
+      "zoom": 13.88,
+      "pitch": 41,
+      "labels": 4,
+      "visible": [
+        100,
+        200
+      ],
+      "mode": "3",
+      "selected": 100,
+      "errors": 0,
+      "ready": true,
+      "terrain": true,
+      "ends": [
+        [
+          1046.5,
+          107.5
+        ],
+        [
+          -674.5,
+          1395.5
+        ]
+      ]
+    },
+    {
+      "name": "reset",
+      "zoom": 14.29,
+      "pitch": 41,
+      "labels": 11,
+      "visible": [
+        100,
+        200
+      ],
+      "mode": "3",
+      "selected": 100,
+      "errors": 0,
+      "ready": true,
+      "terrain": true,
+      "ends": [
+        [
+          1788.5,
+          699.5
+        ],
+        [
+          -465.5,
+          81.5
+        ]
+      ]
+    }
+  ]
+}

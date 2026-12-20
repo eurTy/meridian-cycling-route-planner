@@ -1039,16 +1039,49 @@ export const PlannerSidebar: React.FC = () => {
       </div>
 
       {/* Export Footer */}
-      <div className="grid shrink-0 grid-cols-[1fr_.8fr_1.1fr] gap-2 border-t border-line px-3.5 py-3">
-        {(['fit', 'gpx', 'geojson'] as const).map((format) => (
-          <button key={format} type="button" onClick={() => void handleExport(format)}
-            disabled={format !== 'geojson' && legs.some(hasProhibitedCrossing)}
-            className={'ui-key flex h-[34px] items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium disabled:opacity-50 ' +
-              (format === 'fit' ? 'ui-primary export-fit' : 'bg-panel text-ink enabled:hover:bg-hover')}>
-            <Download aria-hidden="true" className="size-3.5" />
-            {format === 'fit' ? 'FIT 路书' : format === 'gpx' ? 'GPX' : 'GeoJSON'}
+      <div className="shrink-0 space-y-1.5 border-t border-line px-3.5 py-2.5">
+        <div className="grid grid-cols-[1fr_.8fr_1.1fr] gap-2">
+          {(['fit', 'gpx', 'geojson'] as const).map((format) => (
+            <button key={format} type="button" onClick={() => void handleExport(format)}
+              disabled={format !== 'geojson' && legs.some(hasProhibitedCrossing)}
+              className={'ui-key flex h-[34px] items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium disabled:opacity-50 ' +
+                (format === 'fit' ? 'ui-primary export-fit' : 'bg-panel text-ink enabled:hover:bg-hover')}>
+              <Download aria-hidden="true" className="size-3.5" />
+              {format === 'fit' ? 'FIT 路书' : format === 'gpx' ? 'GPX' : 'GeoJSON'}
+            </button>
+          ))}
+        </div>
+        <div className="grid grid-cols-4 gap-1.5">
+          <button type="button" className="ui-key h-[28px] rounded-md bg-panel px-1 text-[11px] text-ink hover:bg-hover"
+            onClick={() => {
+              void window.roadplan.openMeridianBookDialog().then((res) => {
+                if (res) useAppStore.getState().setIncomingBook({ source: 'file', book: res.book, filePath: res.filePath })
+              }).catch((err) => pushToast(`打开路书失败: ${(err as Error).message}`, 'error'))
+            }}>
+            打开路书
           </button>
-        ))}
+          <button type="button" className="ui-key h-[28px] rounded-md bg-panel px-1 text-[11px] text-ink hover:bg-hover disabled:opacity-50"
+            disabled={legs.length === 0}
+            onClick={() => {
+              const s = useAppStore.getState()
+              void window.roadplan.exportMeridianBookDialog(s.buildMeridianBookInput(), s.bookOrigin).then((res) => {
+                if (!res) return
+                s.setBookOrigin(res.origin)
+                pushToast(`已导出 .meridian 路书（r${res.origin.revision}）`, 'success')
+              }).catch((err) => pushToast(`导出路书失败: ${(err as Error).message}`, 'error'))
+            }}>
+            导出路书
+          </button>
+          <button type="button" className="ui-key h-[28px] rounded-md bg-panel px-1 text-[11px] text-ink hover:bg-hover"
+            onClick={() => useAppStore.getState().setActiveModal('book-copies')}>
+            本机副本
+          </button>
+          <button type="button" className="ui-key h-[28px] rounded-md bg-panel px-1 text-[11px] text-ink hover:bg-hover disabled:opacity-50"
+            disabled={legs.length === 0}
+            onClick={() => useAppStore.getState().setActiveModal('phone-transfer')}>
+            手机互传
+          </button>
+        </div>
       </div>
     </div>
   )

@@ -1,0 +1,196 @@
+{
+  "timings": [
+    {
+      "n": 2000,
+      "ms": {
+        "n": 100,
+        "min": 0.022,
+        "p50": 0.032,
+        "p95": 0.115,
+        "max": 0.281,
+        "mean": 0.042
+      }
+    },
+    {
+      "n": 10000,
+      "ms": {
+        "n": 100,
+        "min": 0.053,
+        "p50": 0.096,
+        "p95": 0.215,
+        "max": 0.297,
+        "mean": 0.109
+      }
+    },
+    {
+      "n": 40000,
+      "ms": {
+        "n": 100,
+        "min": 0.178,
+        "p50": 0.211,
+        "p95": 0.313,
+        "max": 1.172,
+        "mean": 0.23
+      }
+    },
+    {
+      "n": 100000,
+      "ms": {
+        "n": 100,
+        "min": 0.472,
+        "p50": 0.622,
+        "p95": 1.207,
+        "max": 1.477,
+        "mean": 0.731
+      }
+    }
+  ],
+  "slow": [
+    {
+      "delay": 90,
+      "moved": 142,
+      "toFast": 123,
+      "toFine": 247,
+      "times": [
+        {
+          "at": 0,
+          "event": "hint",
+          "precise": false
+        },
+        {
+          "at": 95,
+          "event": "request",
+          "slot": 1,
+          "precise": false
+        },
+        {
+          "at": 142,
+          "event": "hint",
+          "precise": false
+        },
+        {
+          "at": 233,
+          "event": "request",
+          "slot": 2,
+          "precise": false
+        },
+        {
+          "at": 265,
+          "event": "draw",
+          "precise": false
+        },
+        {
+          "at": 357,
+          "event": "request",
+          "slot": 3,
+          "precise": true
+        },
+        {
+          "at": 389,
+          "event": "draw",
+          "precise": true
+        }
+      ]
+    },
+    {
+      "delay": 650,
+      "moved": 137,
+      "toFast": 341,
+      "toFine": 371,
+      "times": [
+        {
+          "at": 0,
+          "event": "hint",
+          "precise": false
+        },
+        {
+          "at": 93,
+          "event": "request",
+          "slot": 1,
+          "precise": false
+        },
+        {
+          "at": 137,
+          "event": "hint",
+          "precise": false
+        },
+        {
+          "at": 447,
+          "event": "cancel"
+        },
+        {
+          "at": 447,
+          "event": "request",
+          "slot": 2,
+          "precise": false
+        },
+        {
+          "at": 478,
+          "event": "draw",
+          "precise": false
+        },
+        {
+          "at": 478,
+          "event": "request",
+          "slot": 3,
+          "precise": true
+        },
+        {
+          "at": 508,
+          "event": "draw",
+          "precise": true
+        }
+      ]
+    },
+    {
+      "delay": 1400,
+      "moved": 139,
+      "toFast": 340,
+      "toFine": 371,
+      "times": [
+        {
+          "at": 0,
+          "event": "hint",
+          "precise": false
+        },
+        {
+          "at": 92,
+          "event": "request",
+          "slot": 1,
+          "precise": false
+        },
+        {
+          "at": 139,
+          "event": "hint",
+          "precise": false
+        },
+        {
+          "at": 448,
+          "event": "cancel"
+        },
+        {
+          "at": 448,
+          "event": "request",
+          "slot": 2,
+          "precise": false
+        },
+        {
+          "at": 479,
+          "event": "draw",
+          "precise": false
+        },
+        {
+          "at": 479,
+          "event": "request",
+          "slot": 3,
+          "precise": true
+        },
+        {
+          "at": 510,
+          "event": "draw",
+          "precise": true
+        }
+      ]
+    }
+  ]
+}

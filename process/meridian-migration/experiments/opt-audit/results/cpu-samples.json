@@ -1,0 +1,181 @@
+{
+  "total": 740,
+  "trace": [
+    {
+      "file": "001-CPU-10.json",
+      "ms": 142,
+      "count": 84
+    },
+    {
+      "file": "001-CPU-11.json",
+      "ms": 137,
+      "count": 80
+    },
+    {
+      "file": "001-CPU-3.json",
+      "ms": 199,
+      "count": 81
+    },
+    {
+      "file": "001-CPU-4.json",
+      "ms": 145,
+      "count": 76
+    },
+    {
+      "file": "001-CPU-5.json",
+      "ms": 145,
+      "count": 79
+    },
+    {
+      "file": "001-CPU-6.json",
+      "ms": 133,
+      "count": 71
+    },
+    {
+      "file": "001-CPU-7.json",
+      "ms": 133,
+      "count": 97
+    },
+    {
+      "file": "001-CPU-8.json",
+      "ms": 161,
+      "count": 81
+    },
+    {
+      "file": "001-CPU-9.json",
+      "ms": 158,
+      "count": 91
+    }
+  ],
+  "tags": {
+    "misc": 383,
+    "other": 120,
+    "chartjs": 137,
+    "maplibre": 100
+  },
+  "stacks": [],
+  "scripts": [
+    [
+      "",
+      383
+    ],
+    [
+      "vendor-chartjs-Bw6HQCYg.js",
+      137
+    ],
+    [
+      "vendor-maplibre-vAYHyQ25.js",
+      100
+    ],
+    [
+      "App-CviWGYj0.js",
+      69
+    ],
+    [
+      "vendor-react-DkC5Xqwv.js",
+      38
+    ],
+    [
+      "index-DP2R4VMu.js",
+      13
+    ]
+  ],
+  "self": [
+    [
+      ":(idle):0",
+      218
+    ],
+    [
+      ":(program):0",
+      96
+    ],
+    [
+      "vendor-maplibre-vAYHyQ25.js:Dl:4385",
+      31
+    ],
+    [
+      "vendor-chartjs-Bw6HQCYg.js:doSplitByStyles:2858",
+      28
+    ],
+    [
+      "vendor-chartjs-Bw6HQCYg.js:get:1405",
+      23
+    ],
+    [
+      "vendor-chartjs-Bw6HQCYg.js:resolveNamedOptions:7131",
+      21
+    ],
+    [
+      "App-CviWGYj0.js::3512",
+      18
+    ],
+    [
+      "vendor-maplibre-vAYHyQ25.js::4452",
+      14
+    ],
+    [
+      "App-CviWGYj0.js:nodeKey:3341",
+      13
+    ],
+    [
+      ":elementsFromPoint:0",
+      12
+    ],
+    [
+      "vendor-chartjs-Bw6HQCYg.js:needContext:7176",
+      10
+    ],
+    [
+      "vendor-chartjs-Bw6HQCYg.js:_computeLabelSizes:5847",
+      9
+    ],
+    [
+      "vendor-chartjs-Bw6HQCYg.js:_resolveElementOptions:3913",
+      9
+    ],
+    [
+      "vendor-maplibre-vAYHyQ25.js:receive:4467",
+      9
+    ],
+    [
+      "index-DP2R4VMu.js:computeGeodesicLengthMeters:745",
+      7
+    ],
+    [
+      ":(garbage collector):0",
+      7
+    ],
+    [
+      "vendor-chartjs-Bw6HQCYg.js:get:1343",
+      6
+    ],
+    [
+      ":createLinearGradient:0",
+      5
+    ],
+    [
+      "vendor-chartjs-Bw6HQCYg.js:splineCurveMonotone:1683",
+      5
+    ],
+    [
+      "::0",
+      5
+    ],
+    [
+      "App-CviWGYj0.js::3344",
+      5
+    ],
+    [
+      "App-CviWGYj0.js:edgeKeys:3342",
+      4
+    ],
+    [
+      "vendor-maplibre-vAYHyQ25.js:Ol:4408",
+      4
+    ],
+    [
+      ":query:5867",
+      4
+    ]
+  ]
+}

@@ -29,6 +29,11 @@ import {
 } from '@shared/geo'
 import { appendLog, routeLog, startupLog, type RoutingLog } from './routing-log'
 import type { RoadPlanAPI } from '@shared/ipc'
+import type {
+  LanTransferIncomingEvent,
+  MeridianBookInput,
+  MeridianProvenance
+} from '@shared/meridian-book'
 import { BASEMAPS } from '@shared/opacity'
 import { canReconstructCorridor, isCyclingMode, routeGeometry } from '@shared/route-choices'
 import { usesRestrictedCarriageway } from '@shared/route-alignment'
@@ -267,8 +272,11 @@ interface AppState {
   pendingInsertLegIndex: number | null
 
   // Modals & Engine
-  activeModal: 'none' | 'privacy' | 'snapshots' | 'local-routing' | 'audit'
+  activeModal: 'none' | 'privacy' | 'snapshots' | 'local-routing' | 'audit' | 'phone-transfer' | 'incoming-book' | 'book-copies'
   coverageLegId?: string
+  bookOrigin: MeridianProvenance | null
+  bookReadOnly: string | null
+  incomingBook: LanTransferIncomingEvent | null
   routingPriority: RoutingPriority
   passagePreferences: PassagePreferences
   setPassagePreferences: (value: PassagePreferences) => Promise<void>
@@ -288,6 +296,12 @@ interface AppState {
   setHeatmapTileUrl: (url: string) => void
   toggleLayer: (key: 'showOfficialFootprints' | 'showDraftLayer' | 'showRawTracks' | 'showPrivacyZones' | 'showLegend' | 'showElevationDrawer' | 'showHeatmapOverlay' | 'showContours' | 'showRouteAlternatives') => void
   setActiveModal: (modal: AppState['activeModal'], coverageLegId?: string) => void
+  setBookOrigin: (origin: MeridianProvenance | null) => void
+  setIncomingBook: (incoming: LanTransferIncomingEvent | null) => void
+  acceptIncomingBook: () => void
+  saveIncomingAsCopy: () => Promise<void>
+  applyIncomingStrategiesOnly: () => Promise<void>
+  buildMeridianBookInput: () => MeridianBookInput
   setProject: (project: ProjectStatePayload) => void
   addImportedTracks: (tracks: ParsedTrack[]) => void
   setSelectedSegmentId: (id: string | null) => void
@@ -1666,6 +1680,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   pendingInsertLegIndex: null,
 
   activeModal: 'none',
+  bookOrigin: null,
+  bookReadOnly: null,
+  incomingBook: null,
   routingPriority: 'smart',
   passagePreferences: loadPassagePreferences(),
   routingLogs: [],
@@ -1706,6 +1723,110 @@ export const useAppStore = create<AppState>((set, get) => ({
     return { [key]: visible }
   }),
   setActiveModal: (activeModal, coverageLegId) => set({ activeModal, coverageLegId }),
+  setBookOrigin: (bookOrigin) => set({ bookOrigin }),
+  setIncomingBook: (incomingBook) => set(incomingBook ? { incomingBook, activeModal: 'incoming-book' } : { incomingBook: null }),
+  acceptIncomingBook: () => {
+    const s = get()
+    const incoming = s.incomingBook
+    if (!incoming) return
+    const { book } = incoming
+    // Best-effort persist current route as a branch copy before replacing
+    if (s.legs.length > 0 && s.legs.every((l) => !l.isPending && !l.isDirectFallback && l.coordinates.length >= 2 && l.mode !== 'transfer' && l.mode !== 'freehand' && l.mode !== 'ferry')) {
+      try {
+        void plannerApi()?.saveBookCopy(s.buildMeridianBookInput(), s.bookOrigin).catch(() => undefined)
+      } catch { /* ignore */ }
+    }
+    const conflict = Boolean(
+      s.bookOrigin &&
+      s.bookOrigin.documentId === book.origin.documentId &&
+      s.bookOrigin.manifestHash !== book.origin.parentManifestSha256 &&
+      s.bookOrigin.manifestHash !== book.origin.manifestHash
+    )
+    const nextLegs = book.legs.map((leg, i) => {
+      const cloned = { ...leg }
+      restoreMergedStops(cloned, book.mergedStopsByLeg[i])
+      return cloned
+    })
+    const prevSnap = s.waypoints.length ? createSnapshot(s) : null
+    set({
+      undoStack: prevSnap ? pushHistory(s.undoStack, prevSnap) : s.undoStack,
+      redoStack: [],
+      routeName: book.name,
+      waypoints: book.waypoints,
+      legs: selectMeasuredLegs({ legs: nextLegs, dismissedRiskKeys: s.dismissedRiskKeys }),
+      cuePoints: book.cuePoints,
+      bookOrigin: book.origin,
+      bookReadOnly: book.readOnly,
+      incomingBook: null,
+      activeModal: 'none',
+      activeBendLegId: undefined,
+      focusedRisk: null,
+      pendingInsertLegIndex: null,
+      isRouting: false
+    })
+    s.pushToast(
+      conflict
+        ? `已打开「${book.name}」（检测到同文档分支，原路线已存副本并留入撤销栈）`
+        : book.readOnly
+          ? `已以只读模式打开「${book.name}」`
+          : `已打开路书「${book.name}」`,
+      conflict || book.readOnly ? 'warning' : 'success'
+    )
+  },
+  saveIncomingAsCopy: async () => {
+    const s = get()
+    const incoming = s.incomingBook
+    if (!incoming) return
+    const { book } = incoming
+    try {
+      await getRoadPlanApi().saveBookCopy({
+        name: book.name,
+        waypoints: book.waypoints,
+        legs: book.legs.map((leg, i) => ({ leg, mergedStops: book.mergedStopsByLeg[i] })),
+        cuePoints: book.cuePoints
+      }, { ...book.origin, revision: Math.max(0, book.origin.revision - 1) })
+      set({ incomingBook: null, activeModal: 'none' })
+      s.pushToast(`已将「${book.name}」存为本机副本`, 'success')
+    } catch (err) {
+      s.pushToast(`保存副本失败: ${(err as Error).message}`, 'error')
+    }
+  },
+  applyIncomingStrategiesOnly: async () => {
+    const s = get()
+    const incoming = s.incomingBook
+    if (!incoming) return
+    const { book } = incoming
+    if (book.legs.length !== s.legs.length) {
+      s.pushToast('分段数量不一致，无法仅同步策略', 'warning')
+      return
+    }
+    set({ incomingBook: null, activeModal: 'none' })
+    let changed = 0
+    for (let i = 0; i < book.legs.length; i++) {
+      if (s.legs[i].mode !== book.legs[i].mode) {
+        changed++
+        await s.setLegMode(i, book.legs[i].mode)
+      }
+    }
+    s.pushToast(changed > 0 ? `已同步 ${changed} 段骑行策略` : '各段策略已一致', 'success')
+  },
+  buildMeridianBookInput: () => {
+    const s = get()
+    const zones = s.project?.privacyZones ?? null
+    const waypoints = s.waypoints.map((w) => {
+      const allowed = canResolvePlace([w.lon, w.lat], zones)
+      return allowed ? w : { ...w, place: undefined }
+    })
+    return {
+      name: s.routeName,
+      waypoints,
+      legs: s.legs.map((leg) => ({
+        leg,
+        mergedStops: mergedStopIndices(leg)
+      })),
+      cuePoints: s.cuePoints
+    }
+  },
   setProject: (project) => {
     const previous = get().project
     const routingScopeChanged = previous?.filePath !== project.filePath ||

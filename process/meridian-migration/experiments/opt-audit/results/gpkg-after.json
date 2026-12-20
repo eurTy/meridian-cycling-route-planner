@@ -1,0 +1,26 @@
+[
+  {
+    "size": 1,
+    "ms": 8.675,
+    "eventLoop": 3.169,
+    "exportMs": 2.466
+  },
+  {
+    "size": 8,
+    "ms": 25.295,
+    "eventLoop": 10.559,
+    "exportMs": 9.631
+  },
+  {
+    "size": 32,
+    "ms": 72.47,
+    "eventLoop": 27.787,
+    "exportMs": 27.023
+  },
+  {
+    "size": 64,
+    "ms": 149.918,
+    "eventLoop": 58.694,
+    "exportMs": 56.291
+  }
+]

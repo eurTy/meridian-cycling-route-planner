@@ -3,6 +3,16 @@
  * @description 主进程与渲染进程通信的 IPC 通道常量表（`IPC`）与 `window.roadplan` 接口契约（`RoadPlanAPI`）。
  */
 import type {
+  LanTransferIncomingEvent,
+  LanTransferStartRequest,
+  LanTransferStartResult,
+  MeridianBookCopyMeta,
+  MeridianBookExportResult,
+  MeridianBookInput,
+  MeridianBookOpenResult,
+  MeridianProvenance
+} from './meridian-book'
+import type {
   AuditReportSummary,
   BRouterProbe,
   BRouterTarget,
@@ -63,6 +73,16 @@ export const IPC = {
 
   EXPORT_FOOTPRINTS_SANITIZED: 'export:footprints-sanitized',
   EXPORT_ROUTE: 'export:route',
+  BOOK_OPEN_DIALOG: 'book:open-dialog',
+  BOOK_EXPORT_DIALOG: 'book:export-dialog',
+  BOOK_INCOMING: 'book:incoming',
+  BOOK_COPIES_LIST: 'book:copies-list',
+  BOOK_COPY_SAVE: 'book:copy-save',
+  BOOK_COPY_OPEN: 'book:copy-open',
+  BOOK_COPY_DELETE: 'book:copy-delete',
+  LAN_TRANSFER_START: 'lan-transfer:start',
+  LAN_TRANSFER_STOP: 'lan-transfer:stop',
+  LAN_TRANSFER_RECEIVED: 'lan-transfer:received',
 
   ROUTE_COMPUTE: 'route:compute',
   ROUTE_PASSENGER_ACCESS: 'route:passenger-access',
@@ -127,6 +147,16 @@ export interface RoadPlanAPI {
 
   exportSanitizedFootprints: () => Promise<AuditReportSummary | null>
   exportRoute: (plan: RoutePlan, format: 'gpx' | 'fit' | 'geojson') => Promise<{ savedPath: string; savedPaths?: string[] } | null>
+  openMeridianBookDialog: () => Promise<{ book: MeridianBookOpenResult; filePath: string } | null>
+  exportMeridianBookDialog: (input: MeridianBookInput, origin?: MeridianProvenance | null) => Promise<MeridianBookExportResult | null>
+  onMeridianBookIncoming: (listener: (event: LanTransferIncomingEvent) => void) => () => void
+  listBookCopies: () => Promise<MeridianBookCopyMeta[]>
+  saveBookCopy: (input: MeridianBookInput, origin?: MeridianProvenance | null) => Promise<MeridianBookCopyMeta>
+  openBookCopy: (id: string) => Promise<MeridianBookOpenResult>
+  deleteBookCopy: (id: string) => Promise<boolean>
+  startLanTransfer: (request: LanTransferStartRequest) => Promise<LanTransferStartResult>
+  stopLanTransfer: () => Promise<void>
+  onLanTransferReceived: (listener: (event: LanTransferIncomingEvent) => void) => () => void
 
   computeRoute: (
     waypoints: [number, number][],

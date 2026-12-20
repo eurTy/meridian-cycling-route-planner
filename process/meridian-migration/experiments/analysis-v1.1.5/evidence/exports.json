@@ -1,0 +1,148 @@
+{
+  "cue": {
+    "before": {
+      "kpi": {
+        "dist": 4448,
+        "up": 0,
+        "down": 0
+      },
+      "errors": 0,
+      "fitCues": [
+        {
+          "name": "Return",
+          "d": 3336
+        }
+      ],
+      "fitLast": 4447.8,
+      "fitAscent": 0,
+      "gpxN": 5,
+      "gpxAlt": [
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "geo": [
+        {
+          "up": 0,
+          "n": 5
+        }
+      ]
+    },
+    "after": {
+      "kpi": {
+        "dist": 4448,
+        "up": 0,
+        "down": 0
+      },
+      "errors": 0,
+      "fitCues": [
+        {
+          "name": "Return",
+          "d": 1112
+        }
+      ],
+      "fitLast": 4447.8,
+      "fitAscent": 0,
+      "gpxN": 5,
+      "gpxAlt": [
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "geo": [
+        {
+          "up": 0,
+          "n": 5
+        }
+      ]
+    }
+  },
+  "seam": {
+    "kpi": {
+      "dist": 444,
+      "up": 0,
+      "down": 0
+    },
+    "errors": 0,
+    "fitLast": 444.78,
+    "fitAscent": 0,
+    "gpxN": 5,
+    "gpxAlt": [
+      0,
+      0,
+      0,
+      3,
+      3
+    ],
+    "geo": [
+      {
+        "up": 0,
+        "n": 3
+      },
+      {
+        "up": 0,
+        "n": 3
+      }
+    ]
+  },
+  "rise": {
+    "kpi": {
+      "dist": 2000,
+      "up": 0,
+      "down": 0
+    },
+    "errors": 0,
+    "fitLast": 2000,
+    "fitAscent": 0,
+    "gpxN": 201,
+    "geo": [
+      {
+        "up": 0,
+        "n": 201
+      }
+    ]
+  },
+  "unknown": {
+    "kpi": {
+      "dist": 2224,
+      "up": 0,
+      "down": 0
+    },
+    "errors": 0,
+    "fitLast": 2223.9,
+    "gpxN": 3,
+    "gpxAlt": [
+      null,
+      null,
+      null
+    ],
+    "geo": [
+      {
+        "up": 0,
+        "n": 3
+      }
+    ]
+  },
+  "gate": [
+    [
+      0,
+      "OK"
+    ],
+    [
+      1.99,
+      "OK"
+    ],
+    [
+      2.01,
+      "第 2 个途经点两侧道路未接通（2 米），请调整点位后重算"
+    ],
+    [
+      3.1,
+      "第 2 个途经点两侧道路未接通（3 米），请调整点位后重算"
+    ]
+  ]
+}

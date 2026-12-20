@@ -1,0 +1,43 @@
+{
+  "roadCosts": [
+    9500,
+    9600,
+    9550
+  ],
+  "result": [
+    {
+      "candidates": [
+        "flatKnown"
+      ],
+      "winner": "flatKnown",
+      "index": 1,
+      "elevationComparable": true
+    },
+    {
+      "candidates": [
+        "missingEle"
+      ],
+      "winner": "base",
+      "index": 0,
+      "elevationComparable": false
+    },
+    {
+      "candidates": [
+        "flatKnown",
+        "missingEle"
+      ],
+      "winner": "flatKnown",
+      "index": 1,
+      "elevationComparable": true
+    },
+    {
+      "candidates": [
+        "missingEle",
+        "flatKnown"
+      ],
+      "winner": "flatKnown",
+      "index": 2,
+      "elevationComparable": true
+    }
+  ]
+}

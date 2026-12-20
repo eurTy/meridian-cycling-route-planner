@@ -1,0 +1,12 @@
+Meridian Android 0.2 — Nanchang offline extract and optional online maps
+Mainland lookup boundary derived from Natural Earth 5.1.2 public domain map units (Windows v1.1.0).
+Map data © OpenStreetMap contributors, Open Database License 1.0
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+Derived display extract nanchang.geojson (ODbL), from OpenFreeMap / OpenMapTiles
+https://openfreemap.org/   https://openmaptiles.org/
+Source tiles 13/6731–6734/3412–3416. Subset and styling in tools/map.cjs.
+BRouter 1.7.10 and Meridian structure-grade patch. See BRouter-LICENSE.txt.
+Routing segment E115_N25.rd5 © OpenStreetMap contributors
+https://brouter.de/brouter/segments4/
+MapLibre Native Android https://github.com/maplibre/maplibre-native

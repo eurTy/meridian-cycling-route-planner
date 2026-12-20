@@ -1,0 +1,40 @@
+{
+  "contoursPerLevel": {
+    "50": 46,
+    "100": 19,
+    "200": 19
+  },
+  "stats": {
+    "src": 525,
+    "removed": 441,
+    "kept": 84,
+    "vertices": 142937,
+    "min": 1,
+    "max": 1466
+  },
+  "route": {
+    "source": "BRouter 1.7.10 / E115_N25.rd5 / OpenStreetMap contributors",
+    "profile": "cycling-main-road",
+    "distanceM": 14221,
+    "startElevationM": 380.25,
+    "endElevationM": 1096.25,
+    "elevationDeltaM": 716,
+    "filteredAscentM": 1049,
+    "highway": "primary",
+    "taggedTunnelCount": 0
+  },
+  "rawContourToBilinearDemM": {
+    "n": 142937,
+    "median": 0.0625,
+    "p90": 0.25,
+    "p99": 0.5,
+    "max": 2.5
+  },
+  "routeToBilinearDemM": {
+    "n": 574,
+    "median": 3.1690847417339683,
+    "p90": 8.934167284787463,
+    "p99": 13.115822512585623,
+    "max": 14.499780195049539
+  }
+}

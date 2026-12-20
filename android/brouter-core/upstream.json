@@ -1,0 +1,64 @@
+{
+  "tag": "v1.7.10",
+  "desktop": "8f681a19bcab8a6463f8aefb1e23c0469323e75b",
+  "count": 119,
+  "coreSha256": "776a2b1c0335c2ad72f032dcb2cac56150c3442414e65773c61d081ca77ebebf",
+  "patches": [
+    {
+      "name": "btools/codec/MicroCache.class",
+      "sha256": "a301e2645653582e32e585ad141841982958e74ce496da8f0636d0fa1305dcae"
+    },
+    {
+      "name": "btools/mapaccess/NodesCache.class",
+      "sha256": "0c3310826d91158b71f1c166b6ed5368126e5d711761226ab8b65e96d1de8be2"
+    },
+    {
+      "name": "btools/router/BRouterStructureGrades$Edge.class",
+      "sha256": "1d26c089f53ca5403caab01af1c48469d31a831a035312dde31e5a1d46edfb80"
+    },
+    {
+      "name": "btools/router/BRouterStructureGrades$Leg.class",
+      "sha256": "308a5a1ac316f9cadebbae8f8ea5ece1195a071d7ff1e3b77cd8441ae1873629"
+    },
+    {
+      "name": "btools/router/BRouterStructureGrades$Step.class",
+      "sha256": "d933ef98673883b315229076c0f05cfaa89a641dd9a722d297f6bd3c9636838b"
+    },
+    {
+      "name": "btools/router/BRouterStructureGrades.class",
+      "sha256": "7d996bda15c55156179e0d3f84c668191e4b1707000f954b5a81db28569a7d21"
+    },
+    {
+      "name": "btools/router/OsmPath.class",
+      "sha256": "a3fac3a086153714e4e23a5441f84e998fcc2507546bcfc8795d44ac1885dea6"
+    },
+    {
+      "name": "btools/router/OsmPathElement.class",
+      "sha256": "6abeb6cae3e1084bb1a6dc34063700a90a6c75f16d647449edc3ea35af9922f1"
+    },
+    {
+      "name": "btools/router/RoutingContext.class",
+      "sha256": "d839bd0d252507fcffe36734f79bfc3fb635ec284669f574286226dd3d969359"
+    },
+    {
+      "name": "btools/router/RoutingEngine$1.class",
+      "sha256": "5b969a619bdf4a2a01c960d7c4e9ad93ce701dacb5fa052a198bb3c884664c32"
+    },
+    {
+      "name": "btools/router/RoutingEngine$2.class",
+      "sha256": "ff9c74f26353a31cb8667ccadb80742791549a2e6132d0a0cc1d088e2f580bbf"
+    },
+    {
+      "name": "btools/router/RoutingEngine$3.class",
+      "sha256": "999ea1a9c8cbeda079fab38371c69c868c54c517a30e6891da953f9318eed23f"
+    },
+    {
+      "name": "btools/router/RoutingEngine.class",
+      "sha256": "571bee171a49962d145655f9083cebb7e44298758fa9c3a0dcf86e8187e167ee"
+    },
+    {
+      "name": "btools/router/StdPath.class",
+      "sha256": "5ebce1f19b593be0f8a9d4475ebf85f5a6f25c320c9af46d4ddf294cdd14259f"
+    }
+  ]
+}

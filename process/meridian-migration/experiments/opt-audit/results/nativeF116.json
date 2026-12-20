@@ -1,0 +1,306 @@
+[
+  {
+    "name": "water",
+    "profile": "cycling-main-road",
+    "ferry": 0,
+    "tunnel": 0,
+    "branch": "bridge",
+    "distanceM": 2212,
+    "ascentM": 0
+  },
+  {
+    "name": "water",
+    "profile": "cycling-main-road",
+    "ferry": 20,
+    "tunnel": 0,
+    "branch": "ferry",
+    "distanceM": 2140,
+    "ascentM": 0
+  },
+  {
+    "name": "water",
+    "profile": "cycling-main-road",
+    "ferry": 0,
+    "tunnel": 200,
+    "branch": "bridge",
+    "distanceM": 2212,
+    "ascentM": 0
+  },
+  {
+    "name": "mountain",
+    "profile": "cycling-main-road",
+    "ferry": 10,
+    "tunnel": 100,
+    "branch": "tunnel",
+    "distanceM": 2140,
+    "ascentM": 0
+  },
+  {
+    "name": "mountain",
+    "profile": "cycling-main-road",
+    "ferry": 10,
+    "tunnel": 200,
+    "branch": "pass",
+    "distanceM": 2212,
+    "ascentM": 16
+  },
+  {
+    "name": "mountain",
+    "profile": "cycling-main-road",
+    "ferry": 20,
+    "tunnel": 100,
+    "branch": "tunnel",
+    "distanceM": 2140,
+    "ascentM": 0
+  },
+  {
+    "name": "blocked-water",
+    "profile": "cycling-main-road",
+    "ferry": 20,
+    "tunnel": 100,
+    "branch": "bridge",
+    "distanceM": 2212,
+    "ascentM": 0
+  },
+  {
+    "name": "blocked-mountain",
+    "profile": "cycling-main-road",
+    "ferry": 20,
+    "tunnel": 100,
+    "branch": "pass",
+    "distanceM": 2212,
+    "ascentM": 0
+  },
+  {
+    "name": "water",
+    "profile": "cycling-frontage-first",
+    "ferry": 0,
+    "tunnel": 0,
+    "branch": "bridge",
+    "distanceM": 2212,
+    "ascentM": 0
+  },
+  {
+    "name": "water",
+    "profile": "cycling-frontage-first",
+    "ferry": 20,
+    "tunnel": 0,
+    "branch": "ferry",
+    "distanceM": 2140,
+    "ascentM": 0
+  },
+  {
+    "name": "water",
+    "profile": "cycling-frontage-first",
+    "ferry": 0,
+    "tunnel": 200,
+    "branch": "bridge",
+    "distanceM": 2212,
+    "ascentM": 0
+  },
+  {
+    "name": "mountain",
+    "profile": "cycling-frontage-first",
+    "ferry": 10,
+    "tunnel": 100,
+    "branch": "tunnel",
+    "distanceM": 2140,
+    "ascentM": 0
+  },
+  {
+    "name": "mountain",
+    "profile": "cycling-frontage-first",
+    "ferry": 10,
+    "tunnel": 200,
+    "branch": "pass",
+    "distanceM": 2212,
+    "ascentM": 16
+  },
+  {
+    "name": "mountain",
+    "profile": "cycling-frontage-first",
+    "ferry": 20,
+    "tunnel": 100,
+    "branch": "tunnel",
+    "distanceM": 2140,
+    "ascentM": 0
+  },
+  {
+    "name": "blocked-water",
+    "profile": "cycling-frontage-first",
+    "ferry": 20,
+    "tunnel": 100,
+    "branch": "bridge",
+    "distanceM": 2212,
+    "ascentM": 0
+  },
+  {
+    "name": "blocked-mountain",
+    "profile": "cycling-frontage-first",
+    "ferry": 20,
+    "tunnel": 100,
+    "branch": "pass",
+    "distanceM": 2212,
+    "ascentM": 0
+  },
+  {
+    "name": "water",
+    "profile": "cycling-distance",
+    "strategy": 0,
+    "ferry": 0,
+    "tunnel": 0,
+    "branch": "bridge",
+    "distanceM": 2212,
+    "ascentM": 0
+  },
+  {
+    "name": "water",
+    "profile": "cycling-distance",
+    "strategy": 0,
+    "ferry": 20,
+    "tunnel": 0,
+    "branch": "ferry",
+    "distanceM": 2140,
+    "ascentM": 0
+  },
+  {
+    "name": "water",
+    "profile": "cycling-distance",
+    "strategy": 0,
+    "ferry": 0,
+    "tunnel": 200,
+    "branch": "bridge",
+    "distanceM": 2212,
+    "ascentM": 0
+  },
+  {
+    "name": "mountain",
+    "profile": "cycling-distance",
+    "strategy": 0,
+    "ferry": 10,
+    "tunnel": 100,
+    "branch": "tunnel",
+    "distanceM": 2140,
+    "ascentM": 0
+  },
+  {
+    "name": "mountain",
+    "profile": "cycling-distance",
+    "strategy": 0,
+    "ferry": 10,
+    "tunnel": 200,
+    "branch": "pass",
+    "distanceM": 2212,
+    "ascentM": 16
+  },
+  {
+    "name": "mountain",
+    "profile": "cycling-distance",
+    "strategy": 0,
+    "ferry": 20,
+    "tunnel": 100,
+    "branch": "tunnel",
+    "distanceM": 2140,
+    "ascentM": 0
+  },
+  {
+    "name": "blocked-water",
+    "profile": "cycling-distance",
+    "strategy": 0,
+    "ferry": 20,
+    "tunnel": 100,
+    "branch": "bridge",
+    "distanceM": 2212,
+    "ascentM": 0
+  },
+  {
+    "name": "blocked-mountain",
+    "profile": "cycling-distance",
+    "strategy": 0,
+    "ferry": 20,
+    "tunnel": 100,
+    "branch": "pass",
+    "distanceM": 2212,
+    "ascentM": 0
+  },
+  {
+    "name": "water",
+    "profile": "cycling-distance",
+    "strategy": 2,
+    "ferry": 0,
+    "tunnel": 0,
+    "branch": "bridge",
+    "distanceM": 2212,
+    "ascentM": 0
+  },
+  {
+    "name": "water",
+    "profile": "cycling-distance",
+    "strategy": 2,
+    "ferry": 20,
+    "tunnel": 0,
+    "branch": "ferry",
+    "distanceM": 2140,
+    "ascentM": 0
+  },
+  {
+    "name": "water",
+    "profile": "cycling-distance",
+    "strategy": 2,
+    "ferry": 0,
+    "tunnel": 200,
+    "branch": "bridge",
+    "distanceM": 2212,
+    "ascentM": 0
+  },
+  {
+    "name": "mountain",
+    "profile": "cycling-distance",
+    "strategy": 2,
+    "ferry": 10,
+    "tunnel": 100,
+    "branch": "tunnel",
+    "distanceM": 2140,
+    "ascentM": 0
+  },
+  {
+    "name": "mountain",
+    "profile": "cycling-distance",
+    "strategy": 2,
+    "ferry": 10,
+    "tunnel": 200,
+    "branch": "pass",
+    "distanceM": 2212,
+    "ascentM": 16
+  },
+  {
+    "name": "mountain",
+    "profile": "cycling-distance",
+    "strategy": 2,
+    "ferry": 20,
+    "tunnel": 100,
+    "branch": "tunnel",
+    "distanceM": 2140,
+    "ascentM": 0
+  },
+  {
+    "name": "blocked-water",
+    "profile": "cycling-distance",
+    "strategy": 2,
+    "ferry": 20,
+    "tunnel": 100,
+    "branch": "bridge",
+    "distanceM": 2212,
+    "ascentM": 0
+  },
+  {
+    "name": "blocked-mountain",
+    "profile": "cycling-distance",
+    "strategy": 2,
+    "ferry": 20,
+    "tunnel": 100,
+    "branch": "pass",
+    "distanceM": 2212,
+    "ascentM": 0
+  }
+]

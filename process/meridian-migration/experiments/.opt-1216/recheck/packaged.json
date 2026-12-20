@@ -1,0 +1,15 @@
+{
+  "platform": "win32",
+  "arch": "x64",
+  "packaged": true,
+  "systemJavaOnPath": false,
+  "offlineCore": [
+    {
+      "startupMs": 3542,
+      "routeMs": 1154,
+      "distanceM": 7579,
+      "coordinateCount": 118,
+      "source": "local-brouter"
+    }
+  ]
+}

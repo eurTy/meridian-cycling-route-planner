@@ -1,0 +1,4686 @@
+{
+  "unique": 155,
+  "full": {
+    "n": 140,
+    "min": 0,
+    "p50": 2.25,
+    "p95": 10.5,
+    "max": 18,
+    "mean": 3.532
+  },
+  "directFull": {
+    "n": 31,
+    "min": 0,
+    "p50": 1.5,
+    "p95": 17.5,
+    "max": 18,
+    "mean": 4.073
+  },
+  "all": {
+    "n": 155,
+    "min": 0,
+    "p50": 2.5,
+    "p95": 10.5,
+    "max": 18,
+    "mean": 3.577
+  },
+  "water": 3,
+  "waterDiff": [
+    {
+      "batch": "split18",
+      "place": "肇庆—德庆",
+      "leg": 1,
+      "mode": "cycle-main",
+      "up": 1120.25,
+      "down": 1301.25,
+      "net": -184.25,
+      "coverage": 1,
+      "edges": 837,
+      "valid": 837,
+      "imbalance": 3.25,
+      "water": true,
+      "strategyUp": 1119
+    },
+    {
+      "batch": "split18",
+      "place": "肇庆—德庆",
+      "leg": 1,
+      "mode": "cycle-low-climb",
+      "up": 1120.25,
+      "down": 1301.25,
+      "net": -184.25,
+      "coverage": 1,
+      "edges": 837,
+      "valid": 837,
+      "imbalance": 3.25,
+      "water": true,
+      "strategyUp": 1119
+    },
+    {
+      "batch": "split18",
+      "place": "肇庆—德庆",
+      "leg": 1,
+      "mode": "cycle-shortest",
+      "up": 1120.25,
+      "down": 1301.25,
+      "net": -184.25,
+      "coverage": 1,
+      "edges": 837,
+      "valid": 837,
+      "imbalance": 3.25,
+      "water": true,
+      "strategyUp": 1119
+    }
+  ],
+  "slots": {
+    "total": 34,
+    "anyMismatch": 24,
+    "anyEligible": 16,
+    "eligible": 45,
+    "exact": 35
+  },
+  "smallChange": {
+    "up": 10,
+    "risks": 3
+  },
+  "snapStats": {
+    "n": 104,
+    "gt50": 38,
+    "gt250": 10,
+    "stats": {
+      "n": 104,
+      "min": 0.113,
+      "p50": 32.338,
+      "p95": 444.751,
+      "max": 3449.008,
+      "mean": 134.286
+    }
+  },
+  "singleSnap": {
+    "n": 36,
+    "gt50": 11,
+    "gt250": 2,
+    "stats": {
+      "n": 36,
+      "min": 0.113,
+      "p50": 26.951,
+      "p95": 321.735,
+      "max": 444.751,
+      "mean": 61.972
+    }
+  },
+  "traces": [
+    {
+      "batch": "traces18",
+      "place": "珠海—开平",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 693.75,
+      "down": 695.75,
+      "net": -20,
+      "coverage": 1,
+      "edges": 1728,
+      "valid": 1728,
+      "imbalance": 18,
+      "water": false,
+      "strategyUp": 694
+    },
+    {
+      "batch": "traces18",
+      "place": "福州—闽清",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 718,
+      "down": 698.5,
+      "net": 14.25,
+      "coverage": 1,
+      "edges": 1017,
+      "valid": 1017,
+      "imbalance": 5.25,
+      "water": false,
+      "strategyUp": 718
+    },
+    {
+      "batch": "traces18",
+      "place": "福州—闽清",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 685.75,
+      "down": 672.5,
+      "net": 14.25,
+      "coverage": 1,
+      "edges": 1079,
+      "valid": 1079,
+      "imbalance": -1,
+      "water": false,
+      "strategyUp": 686
+    },
+    {
+      "batch": "traces18",
+      "place": "庐山—九江",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 310.75,
+      "down": 1446.75,
+      "net": -1127,
+      "coverage": 0.968568,
+      "edges": 481,
+      "valid": 458,
+      "imbalance": -9,
+      "water": false
+    },
+    {
+      "batch": "traces18",
+      "place": "庐山—九江",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 310.75,
+      "down": 1446.75,
+      "net": -1127,
+      "coverage": 0.968568,
+      "edges": 481,
+      "valid": 458,
+      "imbalance": -9,
+      "water": false
+    },
+    {
+      "batch": "traces18",
+      "place": "阳江—开平",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 672.5,
+      "down": 683.5,
+      "net": -2.75,
+      "coverage": 1,
+      "edges": 1072,
+      "valid": 1072,
+      "imbalance": -8.25,
+      "water": false,
+      "strategyUp": 673
+    },
+    {
+      "batch": "traces18",
+      "place": "阳江—开平",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 568.5,
+      "down": 572.75,
+      "net": -2.75,
+      "coverage": 1,
+      "edges": 929,
+      "valid": 929,
+      "imbalance": -1.5,
+      "water": false,
+      "strategyUp": 569
+    },
+    {
+      "batch": "traces18",
+      "place": "阳江—开平",
+      "leg": 0,
+      "mode": "cycle-shortest",
+      "up": 699.75,
+      "down": 702.5,
+      "net": -2.75,
+      "coverage": 1,
+      "edges": 1130,
+      "valid": 1130,
+      "imbalance": 0,
+      "water": false,
+      "strategyUp": 700
+    },
+    {
+      "batch": "traces18",
+      "place": "厦门岛",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 103.75,
+      "down": 96.5,
+      "net": 7.5,
+      "coverage": 1,
+      "edges": 166,
+      "valid": 166,
+      "imbalance": -0.25,
+      "water": false,
+      "strategyUp": 104
+    },
+    {
+      "batch": "traces18",
+      "place": "厦门岛",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 90.75,
+      "down": 84.5,
+      "net": 7.5,
+      "coverage": 1,
+      "edges": 165,
+      "valid": 165,
+      "imbalance": -1.25,
+      "water": false,
+      "strategyUp": 91
+    },
+    {
+      "batch": "traces18",
+      "place": "广州—佛山",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 259.75,
+      "down": 261.25,
+      "net": -4,
+      "coverage": 1,
+      "edges": 477,
+      "valid": 477,
+      "imbalance": 2.5,
+      "water": false,
+      "strategyUp": 260
+    },
+    {
+      "batch": "traces18",
+      "place": "广州—佛山",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 232.5,
+      "down": 233,
+      "net": -4,
+      "coverage": 1,
+      "edges": 492,
+      "valid": 492,
+      "imbalance": 3.5,
+      "water": false,
+      "strategyUp": 233
+    },
+    {
+      "batch": "traces18",
+      "place": "景德镇—婺源",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 1077.5,
+      "down": 1051.75,
+      "net": 20.5,
+      "coverage": 1,
+      "edges": 1207,
+      "valid": 1207,
+      "imbalance": 5.25,
+      "water": false,
+      "strategyUp": 1078
+    },
+    {
+      "batch": "traces18",
+      "place": "景德镇—婺源",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 791,
+      "down": 772.25,
+      "net": 20.5,
+      "coverage": 1,
+      "edges": 862,
+      "valid": 862,
+      "imbalance": -1.75,
+      "water": false,
+      "strategyUp": 791
+    },
+    {
+      "batch": "traces18",
+      "place": "南昌—九江",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 978.75,
+      "down": 981,
+      "net": 2.25,
+      "coverage": 0.988668,
+      "edges": 1100,
+      "valid": 1093,
+      "imbalance": -4.5,
+      "water": false
+    },
+    {
+      "batch": "traces18",
+      "place": "南昌—九江",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 961.25,
+      "down": 960,
+      "net": 2.25,
+      "coverage": 0.988662,
+      "edges": 1113,
+      "valid": 1106,
+      "imbalance": -1,
+      "water": false
+    },
+    {
+      "batch": "traces18",
+      "place": "南昌—九江",
+      "leg": 0,
+      "mode": "cycle-shortest",
+      "up": 1186.25,
+      "down": 1180.5,
+      "net": 2.25,
+      "coverage": 0.988619,
+      "edges": 1000,
+      "valid": 993,
+      "imbalance": 3.5,
+      "water": false
+    },
+    {
+      "batch": "traces18",
+      "place": "肇庆—德庆",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 1115,
+      "down": 1119.5,
+      "net": 1.75,
+      "coverage": 1,
+      "edges": 1306,
+      "valid": 1306,
+      "imbalance": -6.25,
+      "water": false,
+      "strategyUp": 1115
+    },
+    {
+      "batch": "traces18",
+      "place": "肇庆—德庆",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 1005.5,
+      "down": 1005,
+      "net": 1.75,
+      "coverage": 1,
+      "edges": 970,
+      "valid": 970,
+      "imbalance": -1.25,
+      "water": false,
+      "strategyUp": 1006
+    },
+    {
+      "batch": "traces18",
+      "place": "泉州—晋江",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 81,
+      "down": 72.25,
+      "net": 7.25,
+      "coverage": 1,
+      "edges": 163,
+      "valid": 163,
+      "imbalance": 1.5,
+      "water": false,
+      "strategyUp": 81
+    },
+    {
+      "batch": "traces18",
+      "place": "泉州—晋江",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 53.25,
+      "down": 46.25,
+      "net": 7.25,
+      "coverage": 1,
+      "edges": 186,
+      "valid": 186,
+      "imbalance": -0.25,
+      "water": false,
+      "strategyUp": 53
+    },
+    {
+      "batch": "traces18",
+      "place": "深圳—东莞",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 768.75,
+      "down": 761.5,
+      "net": 8.5,
+      "coverage": 1,
+      "edges": 1241,
+      "valid": 1241,
+      "imbalance": -1.25,
+      "water": false,
+      "strategyUp": 769
+    },
+    {
+      "batch": "traces18",
+      "place": "深圳—东莞",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 699.25,
+      "down": 689.25,
+      "net": 8.5,
+      "coverage": 1,
+      "edges": 1182,
+      "valid": 1182,
+      "imbalance": 1.5,
+      "water": false,
+      "strategyUp": 699
+    },
+    {
+      "batch": "traces18",
+      "place": "深圳—东莞",
+      "leg": 0,
+      "mode": "cycle-shortest",
+      "up": 952.25,
+      "down": 953.25,
+      "net": 8.5,
+      "coverage": 1,
+      "edges": 1319,
+      "valid": 1319,
+      "imbalance": -9.5,
+      "water": false,
+      "strategyUp": 952
+    },
+    {
+      "batch": "traces18",
+      "place": "黄山—歙县",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 194.5,
+      "down": 186.5,
+      "net": 8.75,
+      "coverage": 1,
+      "edges": 258,
+      "valid": 258,
+      "imbalance": -0.75,
+      "water": false,
+      "strategyUp": 195
+    },
+    {
+      "batch": "traces18",
+      "place": "黄山—歙县",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 193.25,
+      "down": 186.75,
+      "net": 8.75,
+      "coverage": 1,
+      "edges": 270,
+      "valid": 270,
+      "imbalance": -2.25,
+      "water": false,
+      "strategyUp": 193
+    },
+    {
+      "batch": "traces18",
+      "place": "南昌跨江",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 43,
+      "down": 40,
+      "net": 2,
+      "coverage": 1,
+      "edges": 117,
+      "valid": 117,
+      "imbalance": 1,
+      "water": false,
+      "strategyUp": 43
+    },
+    {
+      "batch": "traces18",
+      "place": "江门—中山",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 250.25,
+      "down": 265.25,
+      "net": -14,
+      "coverage": 1,
+      "edges": 529,
+      "valid": 529,
+      "imbalance": -1,
+      "water": false,
+      "strategyUp": 250
+    },
+    {
+      "batch": "traces18",
+      "place": "江门—中山",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 216.5,
+      "down": 230.75,
+      "net": -14,
+      "coverage": 1,
+      "edges": 493,
+      "valid": 493,
+      "imbalance": -0.25,
+      "water": false,
+      "strategyUp": 217
+    },
+    {
+      "batch": "traces18",
+      "place": "江门—中山",
+      "leg": 0,
+      "mode": "cycle-shortest",
+      "up": 221.75,
+      "down": 236.5,
+      "net": -14,
+      "coverage": 1,
+      "edges": 499,
+      "valid": 499,
+      "imbalance": -0.75,
+      "water": false,
+      "strategyUp": 222
+    },
+    {
+      "batch": "traces18",
+      "place": "漳州—南靖",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 223.75,
+      "down": 200.75,
+      "net": 20.25,
+      "coverage": 1,
+      "edges": 380,
+      "valid": 380,
+      "imbalance": 2.75,
+      "water": false,
+      "strategyUp": 224
+    },
+    {
+      "batch": "traces18",
+      "place": "漳州—南靖",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 217.25,
+      "down": 194.25,
+      "net": 20.25,
+      "coverage": 1,
+      "edges": 378,
+      "valid": 378,
+      "imbalance": 2.75,
+      "water": false,
+      "strategyUp": 217
+    },
+    {
+      "batch": "traces18",
+      "place": "龙岩—永定",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 1097.75,
+      "down": 1246.5,
+      "net": -149.75,
+      "coverage": 1,
+      "edges": 877,
+      "valid": 877,
+      "imbalance": 1,
+      "water": false,
+      "strategyUp": 1098
+    },
+    {
+      "batch": "traces18",
+      "place": "武夷山—建阳",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 506,
+      "down": 582.75,
+      "net": -66.25,
+      "coverage": 1,
+      "edges": 830,
+      "valid": 830,
+      "imbalance": -10.5,
+      "water": false,
+      "strategyUp": 506
+    },
+    {
+      "batch": "traces18",
+      "place": "武夷山—建阳",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 499.5,
+      "down": 581.5,
+      "net": -66.25,
+      "coverage": 1,
+      "edges": 724,
+      "valid": 724,
+      "imbalance": -15.75,
+      "water": false,
+      "strategyUp": 500
+    },
+    {
+      "batch": "traces18",
+      "place": "新兴—罗定",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 2691.75,
+      "down": 2671.5,
+      "net": 25,
+      "coverage": 0.998403,
+      "edges": 2170,
+      "valid": 2160,
+      "imbalance": -4.75,
+      "water": false
+    },
+    {
+      "batch": "traces18",
+      "place": "新兴—罗定",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 2125.25,
+      "down": 2117.25,
+      "net": 25.5,
+      "coverage": 1,
+      "edges": 1871,
+      "valid": 1871,
+      "imbalance": -17.5,
+      "water": false,
+      "strategyUp": 2125
+    },
+    {
+      "batch": "split18",
+      "place": "珠海—开平",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 221,
+      "down": 245.5,
+      "net": -24.75,
+      "coverage": 1,
+      "edges": 568,
+      "valid": 568,
+      "imbalance": 0.25,
+      "water": false,
+      "strategyUp": 221
+    },
+    {
+      "batch": "split18",
+      "place": "珠海—开平",
+      "leg": 1,
+      "mode": "cycle-main",
+      "up": 330.25,
+      "down": 309.25,
+      "net": 13.25,
+      "coverage": 1,
+      "edges": 741,
+      "valid": 741,
+      "imbalance": 7.75,
+      "water": false,
+      "strategyUp": 330
+    },
+    {
+      "batch": "split18",
+      "place": "珠海—开平",
+      "leg": 2,
+      "mode": "cycle-main",
+      "up": 392,
+      "down": 407.75,
+      "net": -7.75,
+      "coverage": 1,
+      "edges": 876,
+      "valid": 876,
+      "imbalance": -8,
+      "water": false,
+      "strategyUp": 392
+    },
+    {
+      "batch": "split18",
+      "place": "珠海—开平",
+      "leg": 1,
+      "mode": "cycle-low-climb",
+      "up": 302,
+      "down": 281.75,
+      "net": 13.25,
+      "coverage": 1,
+      "edges": 724,
+      "valid": 724,
+      "imbalance": 7,
+      "water": false,
+      "strategyUp": 302
+    },
+    {
+      "batch": "split18",
+      "place": "珠海—开平",
+      "leg": 2,
+      "mode": "cycle-low-climb",
+      "up": 392,
+      "down": 407.75,
+      "net": -7.75,
+      "coverage": 1,
+      "edges": 876,
+      "valid": 876,
+      "imbalance": -8,
+      "water": false,
+      "strategyUp": 392
+    },
+    {
+      "batch": "split18",
+      "place": "珠海—开平",
+      "leg": 1,
+      "mode": "cycle-shortest",
+      "up": 330.25,
+      "down": 309.25,
+      "net": 13.25,
+      "coverage": 1,
+      "edges": 741,
+      "valid": 741,
+      "imbalance": 7.75,
+      "water": false,
+      "strategyUp": 330
+    },
+    {
+      "batch": "split18",
+      "place": "珠海—开平",
+      "leg": 2,
+      "mode": "cycle-shortest",
+      "up": 392,
+      "down": 407.75,
+      "net": -7.75,
+      "coverage": 1,
+      "edges": 876,
+      "valid": 876,
+      "imbalance": -8,
+      "water": false,
+      "strategyUp": 392
+    },
+    {
+      "batch": "split18",
+      "place": "福州—闽清",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 117.25,
+      "down": 117.25,
+      "net": -1,
+      "coverage": 1,
+      "edges": 382,
+      "valid": 382,
+      "imbalance": 1,
+      "water": false,
+      "strategyUp": 117
+    },
+    {
+      "batch": "split18",
+      "place": "福州—闽清",
+      "leg": 1,
+      "mode": "cycle-main",
+      "up": 285.5,
+      "down": 278,
+      "net": 9.5,
+      "coverage": 1,
+      "edges": 239,
+      "valid": 239,
+      "imbalance": -2,
+      "water": false,
+      "strategyUp": 286
+    },
+    {
+      "batch": "split18",
+      "place": "福州—闽清",
+      "leg": 2,
+      "mode": "cycle-main",
+      "up": 323.5,
+      "down": 316.5,
+      "net": 3,
+      "coverage": 1,
+      "edges": 466,
+      "valid": 466,
+      "imbalance": 4,
+      "water": false,
+      "strategyUp": 324
+    },
+    {
+      "batch": "split18",
+      "place": "福州—闽清",
+      "leg": 1,
+      "mode": "cycle-low-climb",
+      "up": 263.25,
+      "down": 259.5,
+      "net": 9.5,
+      "coverage": 1,
+      "edges": 248,
+      "valid": 248,
+      "imbalance": -5.75,
+      "water": false,
+      "strategyUp": 263
+    },
+    {
+      "batch": "split18",
+      "place": "庐山—九江",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 283,
+      "down": 1023.25,
+      "net": -734.5,
+      "coverage": 0.914862,
+      "edges": 325,
+      "valid": 302,
+      "imbalance": -5.75,
+      "water": false
+    },
+    {
+      "batch": "split18",
+      "place": "庐山—九江",
+      "leg": 1,
+      "mode": "cycle-main",
+      "up": 8.25,
+      "down": 358,
+      "net": -348,
+      "coverage": 1,
+      "edges": 108,
+      "valid": 108,
+      "imbalance": -1.75,
+      "water": false,
+      "strategyUp": 8
+    },
+    {
+      "batch": "split18",
+      "place": "庐山—九江",
+      "leg": 2,
+      "mode": "cycle-main",
+      "up": 37.75,
+      "down": 84,
+      "net": -44,
+      "coverage": 1,
+      "edges": 69,
+      "valid": 69,
+      "imbalance": -2.25,
+      "water": false,
+      "strategyUp": 38
+    },
+    {
+      "batch": "split18",
+      "place": "庐山—九江",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 283,
+      "down": 1023.25,
+      "net": -734.5,
+      "coverage": 0.914861,
+      "edges": 325,
+      "valid": 302,
+      "imbalance": -5.75,
+      "water": false
+    },
+    {
+      "batch": "split18",
+      "place": "阳江—开平",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 297.5,
+      "down": 275.5,
+      "net": 23,
+      "coverage": 1,
+      "edges": 410,
+      "valid": 410,
+      "imbalance": -1,
+      "water": false,
+      "strategyUp": 298
+    },
+    {
+      "batch": "split18",
+      "place": "阳江—开平",
+      "leg": 1,
+      "mode": "cycle-main",
+      "up": 346.75,
+      "down": 364.75,
+      "net": -17,
+      "coverage": 1,
+      "edges": 582,
+      "valid": 582,
+      "imbalance": -1,
+      "water": false,
+      "strategyUp": 347
+    },
+    {
+      "batch": "split18",
+      "place": "阳江—开平",
+      "leg": 2,
+      "mode": "cycle-main",
+      "up": 227.25,
+      "down": 241,
+      "net": -9,
+      "coverage": 1,
+      "edges": 363,
+      "valid": 363,
+      "imbalance": -4.75,
+      "water": false,
+      "strategyUp": 227
+    },
+    {
+      "batch": "split18",
+      "place": "阳江—开平",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 297,
+      "down": 275,
+      "net": 23,
+      "coverage": 1,
+      "edges": 413,
+      "valid": 413,
+      "imbalance": -1,
+      "water": false,
+      "strategyUp": 297
+    },
+    {
+      "batch": "split18",
+      "place": "阳江—开平",
+      "leg": 1,
+      "mode": "cycle-low-climb",
+      "up": 346.5,
+      "down": 361.75,
+      "net": -17,
+      "coverage": 1,
+      "edges": 434,
+      "valid": 434,
+      "imbalance": 1.75,
+      "water": false,
+      "strategyUp": 347
+    },
+    {
+      "batch": "split18",
+      "place": "阳江—开平",
+      "leg": 2,
+      "mode": "cycle-low-climb",
+      "up": 227.25,
+      "down": 241,
+      "net": -9,
+      "coverage": 1,
+      "edges": 363,
+      "valid": 363,
+      "imbalance": -4.75,
+      "water": false,
+      "strategyUp": 227
+    },
+    {
+      "batch": "split18",
+      "place": "阳江—开平",
+      "leg": 1,
+      "mode": "cycle-shortest",
+      "up": 346.5,
+      "down": 361.75,
+      "net": -17,
+      "coverage": 1,
+      "edges": 434,
+      "valid": 434,
+      "imbalance": 1.75,
+      "water": false,
+      "strategyUp": 347
+    },
+    {
+      "batch": "split18",
+      "place": "阳江—开平",
+      "leg": 2,
+      "mode": "cycle-shortest",
+      "up": 243.5,
+      "down": 250.75,
+      "net": -9,
+      "coverage": 1,
+      "edges": 534,
+      "valid": 534,
+      "imbalance": 1.75,
+      "water": false,
+      "strategyUp": 244
+    },
+    {
+      "batch": "split18",
+      "place": "厦门岛",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 37.75,
+      "down": 42.75,
+      "net": -5.75,
+      "coverage": 1,
+      "edges": 53,
+      "valid": 53,
+      "imbalance": 0.75,
+      "water": false,
+      "strategyUp": 38
+    },
+    {
+      "batch": "split18",
+      "place": "厦门岛",
+      "leg": 1,
+      "mode": "cycle-main",
+      "up": 50,
+      "down": 35,
+      "net": 13,
+      "coverage": 1,
+      "edges": 57,
+      "valid": 57,
+      "imbalance": 2,
+      "water": false,
+      "strategyUp": 50
+    },
+    {
+      "batch": "split18",
+      "place": "厦门岛",
+      "leg": 2,
+      "mode": "cycle-main",
+      "up": 34,
+      "down": 34,
+      "net": 0.25,
+      "coverage": 1,
+      "edges": 51,
+      "valid": 51,
+      "imbalance": -0.25,
+      "water": false,
+      "strategyUp": 34
+    },
+    {
+      "batch": "split18",
+      "place": "厦门岛",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 25,
+      "down": 31,
+      "net": -5.75,
+      "coverage": 1,
+      "edges": 50,
+      "valid": 50,
+      "imbalance": -0.25,
+      "water": false,
+      "strategyUp": 25
+    },
+    {
+      "batch": "split18",
+      "place": "厦门岛",
+      "leg": 1,
+      "mode": "cycle-low-climb",
+      "up": 50,
+      "down": 35,
+      "net": 13,
+      "coverage": 1,
+      "edges": 57,
+      "valid": 57,
+      "imbalance": 2,
+      "water": false,
+      "strategyUp": 50
+    },
+    {
+      "batch": "split18",
+      "place": "厦门岛",
+      "leg": 2,
+      "mode": "cycle-low-climb",
+      "up": 31,
+      "down": 31.75,
+      "net": 0.25,
+      "coverage": 1,
+      "edges": 46,
+      "valid": 46,
+      "imbalance": -1,
+      "water": false,
+      "strategyUp": 31
+    },
+    {
+      "batch": "split18",
+      "place": "厦门岛",
+      "leg": 0,
+      "mode": "cycle-shortest",
+      "up": 37.75,
+      "down": 42.75,
+      "net": -5.75,
+      "coverage": 1,
+      "edges": 53,
+      "valid": 53,
+      "imbalance": 0.75,
+      "water": false,
+      "strategyUp": 38
+    },
+    {
+      "batch": "split18",
+      "place": "厦门岛",
+      "leg": 1,
+      "mode": "cycle-shortest",
+      "up": 61.25,
+      "down": 44.25,
+      "net": 15.5,
+      "coverage": 1,
+      "edges": 66,
+      "valid": 66,
+      "imbalance": 1.5,
+      "water": false,
+      "strategyUp": 61
+    },
+    {
+      "batch": "split18",
+      "place": "厦门岛",
+      "leg": 2,
+      "mode": "cycle-shortest",
+      "up": 35.75,
+      "down": 34.5,
+      "net": 0.25,
+      "coverage": 1,
+      "edges": 64,
+      "valid": 64,
+      "imbalance": 1,
+      "water": false,
+      "strategyUp": 36
+    },
+    {
+      "batch": "split18",
+      "place": "广州—佛山",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 172.5,
+      "down": 177.75,
+      "net": -9.25,
+      "coverage": 1,
+      "edges": 360,
+      "valid": 360,
+      "imbalance": 4,
+      "water": false,
+      "strategyUp": 173
+    },
+    {
+      "batch": "split18",
+      "place": "广州—佛山",
+      "leg": 1,
+      "mode": "cycle-main",
+      "up": 84.75,
+      "down": 87.5,
+      "net": -4.5,
+      "coverage": 1,
+      "edges": 211,
+      "valid": 211,
+      "imbalance": 1.75,
+      "water": false,
+      "strategyUp": 85
+    },
+    {
+      "batch": "split18",
+      "place": "广州—佛山",
+      "leg": 2,
+      "mode": "cycle-main",
+      "up": 97.75,
+      "down": 82.75,
+      "net": 10.5,
+      "coverage": 1,
+      "edges": 208,
+      "valid": 208,
+      "imbalance": 4.5,
+      "water": false,
+      "strategyUp": 98
+    },
+    {
+      "batch": "split18",
+      "place": "广州—佛山",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 145.25,
+      "down": 149.5,
+      "net": -9.25,
+      "coverage": 1,
+      "edges": 375,
+      "valid": 375,
+      "imbalance": 5,
+      "water": false,
+      "strategyUp": 145
+    },
+    {
+      "batch": "split18",
+      "place": "广州—佛山",
+      "leg": 1,
+      "mode": "cycle-low-climb",
+      "up": 70.75,
+      "down": 75,
+      "net": -4.5,
+      "coverage": 1,
+      "edges": 215,
+      "valid": 215,
+      "imbalance": 0.25,
+      "water": false,
+      "strategyUp": 71
+    },
+    {
+      "batch": "split18",
+      "place": "广州—佛山",
+      "leg": 0,
+      "mode": "cycle-shortest",
+      "up": 172.5,
+      "down": 177.75,
+      "net": -9.25,
+      "coverage": 1,
+      "edges": 360,
+      "valid": 360,
+      "imbalance": 4,
+      "water": false,
+      "strategyUp": 173
+    },
+    {
+      "batch": "split18",
+      "place": "广州—佛山",
+      "leg": 1,
+      "mode": "cycle-shortest",
+      "up": 84.75,
+      "down": 87.5,
+      "net": -4.5,
+      "coverage": 1,
+      "edges": 211,
+      "valid": 211,
+      "imbalance": 1.75,
+      "water": false,
+      "strategyUp": 85
+    },
+    {
+      "batch": "split18",
+      "place": "景德镇—婺源",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 226.75,
+      "down": 187.25,
+      "net": 34.25,
+      "coverage": 1,
+      "edges": 232,
+      "valid": 232,
+      "imbalance": 5.25,
+      "water": false,
+      "strategyUp": 227
+    },
+    {
+      "batch": "split18",
+      "place": "景德镇—婺源",
+      "leg": 1,
+      "mode": "cycle-main",
+      "up": 723.25,
+      "down": 732,
+      "net": -3,
+      "coverage": 0.993044,
+      "edges": 728,
+      "valid": 713,
+      "imbalance": -5.75,
+      "water": false
+    },
+    {
+      "batch": "split18",
+      "place": "景德镇—婺源",
+      "leg": 2,
+      "mode": "cycle-main",
+      "up": 310.75,
+      "down": 332.5,
+      "net": -16.5,
+      "coverage": 1,
+      "edges": 413,
+      "valid": 413,
+      "imbalance": -5.25,
+      "water": false,
+      "strategyUp": 311
+    },
+    {
+      "batch": "split18",
+      "place": "景德镇—婺源",
+      "leg": 0,
+      "mode": "cycle-shortest",
+      "up": 229,
+      "down": 188.75,
+      "net": 34.25,
+      "coverage": 1,
+      "edges": 233,
+      "valid": 233,
+      "imbalance": 6,
+      "water": false,
+      "strategyUp": 229
+    },
+    {
+      "batch": "split18",
+      "place": "南昌—九江",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 228.75,
+      "down": 231.75,
+      "net": -5,
+      "coverage": 0.96423,
+      "edges": 405,
+      "valid": 398,
+      "imbalance": 2,
+      "water": false
+    },
+    {
+      "batch": "split18",
+      "place": "南昌—九江",
+      "leg": 1,
+      "mode": "cycle-main",
+      "up": 258.25,
+      "down": 247.25,
+      "net": 7.5,
+      "coverage": 1,
+      "edges": 463,
+      "valid": 463,
+      "imbalance": 3.5,
+      "water": false,
+      "strategyUp": 258
+    },
+    {
+      "batch": "split18",
+      "place": "南昌—九江",
+      "leg": 2,
+      "mode": "cycle-main",
+      "up": 524.25,
+      "down": 537,
+      "net": -2.25,
+      "coverage": 1,
+      "edges": 569,
+      "valid": 569,
+      "imbalance": -10.5,
+      "water": false,
+      "strategyUp": 524
+    },
+    {
+      "batch": "split18",
+      "place": "南昌—九江",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 226,
+      "down": 230.25,
+      "net": -5,
+      "coverage": 0.964193,
+      "edges": 403,
+      "valid": 396,
+      "imbalance": 0.75,
+      "water": false
+    },
+    {
+      "batch": "split18",
+      "place": "南昌—九江",
+      "leg": 1,
+      "mode": "cycle-low-climb",
+      "up": 258.25,
+      "down": 247.25,
+      "net": 7.5,
+      "coverage": 1,
+      "edges": 463,
+      "valid": 463,
+      "imbalance": 3.5,
+      "water": false,
+      "strategyUp": 258
+    },
+    {
+      "batch": "split18",
+      "place": "南昌—九江",
+      "leg": 2,
+      "mode": "cycle-low-climb",
+      "up": 524.25,
+      "down": 537,
+      "net": -2.25,
+      "coverage": 1,
+      "edges": 569,
+      "valid": 569,
+      "imbalance": -10.5,
+      "water": false,
+      "strategyUp": 524
+    },
+    {
+      "batch": "split18",
+      "place": "南昌—九江",
+      "leg": 0,
+      "mode": "cycle-shortest",
+      "up": 226,
+      "down": 230.25,
+      "net": -5,
+      "coverage": 0.964193,
+      "edges": 403,
+      "valid": 396,
+      "imbalance": 0.75,
+      "water": false
+    },
+    {
+      "batch": "split18",
+      "place": "南昌—九江",
+      "leg": 1,
+      "mode": "cycle-shortest",
+      "up": 258.25,
+      "down": 247.25,
+      "net": 7.5,
+      "coverage": 1,
+      "edges": 463,
+      "valid": 463,
+      "imbalance": 3.5,
+      "water": false,
+      "strategyUp": 258
+    },
+    {
+      "batch": "split18",
+      "place": "南昌—九江",
+      "leg": 2,
+      "mode": "cycle-shortest",
+      "up": 751,
+      "down": 757.25,
+      "net": -2.25,
+      "coverage": 1,
+      "edges": 457,
+      "valid": 457,
+      "imbalance": -4,
+      "water": false,
+      "strategyUp": 751
+    },
+    {
+      "batch": "split18",
+      "place": "肇庆—德庆",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 997.75,
+      "down": 809.25,
+      "net": 191,
+      "coverage": 0.994847,
+      "edges": 790,
+      "valid": 783,
+      "imbalance": -2.5,
+      "water": false
+    },
+    {
+      "batch": "split18",
+      "place": "肇庆—德庆",
+      "leg": 1,
+      "mode": "cycle-main",
+      "up": 1120.25,
+      "down": 1301.25,
+      "net": -184.25,
+      "coverage": 1,
+      "edges": 837,
+      "valid": 837,
+      "imbalance": 3.25,
+      "water": true,
+      "strategyUp": 1119
+    },
+    {
+      "batch": "split18",
+      "place": "肇庆—德庆",
+      "leg": 2,
+      "mode": "cycle-main",
+      "up": 316.75,
+      "down": 319.5,
+      "net": -2.25,
+      "coverage": 1,
+      "edges": 311,
+      "valid": 311,
+      "imbalance": -0.5,
+      "water": false,
+      "strategyUp": 317
+    },
+    {
+      "batch": "split18",
+      "place": "肇庆—德庆",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 997.75,
+      "down": 809.25,
+      "net": 191,
+      "coverage": 0.994847,
+      "edges": 790,
+      "valid": 783,
+      "imbalance": -2.5,
+      "water": false
+    },
+    {
+      "batch": "split18",
+      "place": "肇庆—德庆",
+      "leg": 1,
+      "mode": "cycle-low-climb",
+      "up": 1120.25,
+      "down": 1301.25,
+      "net": -184.25,
+      "coverage": 1,
+      "edges": 837,
+      "valid": 837,
+      "imbalance": 3.25,
+      "water": true,
+      "strategyUp": 1119
+    },
+    {
+      "batch": "split18",
+      "place": "肇庆—德庆",
+      "leg": 0,
+      "mode": "cycle-shortest",
+      "up": 997.75,
+      "down": 809.25,
+      "net": 191,
+      "coverage": 0.994847,
+      "edges": 790,
+      "valid": 783,
+      "imbalance": -2.5,
+      "water": false
+    },
+    {
+      "batch": "split18",
+      "place": "肇庆—德庆",
+      "leg": 1,
+      "mode": "cycle-shortest",
+      "up": 1120.25,
+      "down": 1301.25,
+      "net": -184.25,
+      "coverage": 1,
+      "edges": 837,
+      "valid": 837,
+      "imbalance": 3.25,
+      "water": true,
+      "strategyUp": 1119
+    },
+    {
+      "batch": "split18",
+      "place": "泉州—晋江",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 38.25,
+      "down": 51,
+      "net": -12,
+      "coverage": 1,
+      "edges": 100,
+      "valid": 100,
+      "imbalance": -0.75,
+      "water": false,
+      "strategyUp": 38
+    },
+    {
+      "batch": "split18",
+      "place": "泉州—晋江",
+      "leg": 1,
+      "mode": "cycle-main",
+      "up": 36.25,
+      "down": 28,
+      "net": 5.75,
+      "coverage": 1,
+      "edges": 94,
+      "valid": 94,
+      "imbalance": 2.5,
+      "water": false,
+      "strategyUp": 36
+    },
+    {
+      "batch": "split18",
+      "place": "泉州—晋江",
+      "leg": 2,
+      "mode": "cycle-main",
+      "up": 38.25,
+      "down": 20,
+      "net": 15,
+      "coverage": 1,
+      "edges": 54,
+      "valid": 54,
+      "imbalance": 3.25,
+      "water": false,
+      "strategyUp": 38
+    },
+    {
+      "batch": "split18",
+      "place": "泉州—晋江",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 37.25,
+      "down": 49.75,
+      "net": -12,
+      "coverage": 1,
+      "edges": 100,
+      "valid": 100,
+      "imbalance": -0.5,
+      "water": false,
+      "strategyUp": 37
+    },
+    {
+      "batch": "split18",
+      "place": "泉州—晋江",
+      "leg": 1,
+      "mode": "cycle-low-climb",
+      "up": 36.25,
+      "down": 28.75,
+      "net": 5.75,
+      "coverage": 1,
+      "edges": 96,
+      "valid": 96,
+      "imbalance": 1.75,
+      "water": false,
+      "strategyUp": 36
+    },
+    {
+      "batch": "split18",
+      "place": "泉州—晋江",
+      "leg": 0,
+      "mode": "cycle-shortest",
+      "up": 38.25,
+      "down": 51,
+      "net": -12,
+      "coverage": 1,
+      "edges": 100,
+      "valid": 100,
+      "imbalance": -0.75,
+      "water": false,
+      "strategyUp": 38
+    },
+    {
+      "batch": "split18",
+      "place": "泉州—晋江",
+      "leg": 1,
+      "mode": "cycle-shortest",
+      "up": 38.5,
+      "down": 29.75,
+      "net": 5.75,
+      "coverage": 1,
+      "edges": 88,
+      "valid": 88,
+      "imbalance": 3,
+      "water": false,
+      "strategyUp": 39
+    },
+    {
+      "batch": "split18",
+      "place": "深圳—东莞",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 704.25,
+      "down": 628,
+      "net": 76,
+      "coverage": 1,
+      "edges": 683,
+      "valid": 683,
+      "imbalance": 0.25,
+      "water": false,
+      "strategyUp": 704
+    },
+    {
+      "batch": "split18",
+      "place": "深圳—东莞",
+      "leg": 1,
+      "mode": "cycle-main",
+      "up": 284.5,
+      "down": 322.25,
+      "net": -36.75,
+      "coverage": 1,
+      "edges": 595,
+      "valid": 595,
+      "imbalance": -1,
+      "water": false,
+      "strategyUp": 285
+    },
+    {
+      "batch": "split18",
+      "place": "深圳—东莞",
+      "leg": 2,
+      "mode": "cycle-main",
+      "up": 209.25,
+      "down": 236.25,
+      "net": -21,
+      "coverage": 1,
+      "edges": 404,
+      "valid": 404,
+      "imbalance": -6,
+      "water": false,
+      "strategyUp": 209
+    },
+    {
+      "batch": "split18",
+      "place": "深圳—东莞",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 704.25,
+      "down": 628,
+      "net": 76,
+      "coverage": 1,
+      "edges": 683,
+      "valid": 683,
+      "imbalance": 0.25,
+      "water": false,
+      "strategyUp": 704
+    },
+    {
+      "batch": "split18",
+      "place": "深圳—东莞",
+      "leg": 1,
+      "mode": "cycle-low-climb",
+      "up": 281.25,
+      "down": 323,
+      "net": -36.75,
+      "coverage": 1,
+      "edges": 579,
+      "valid": 579,
+      "imbalance": -5,
+      "water": false,
+      "strategyUp": 281
+    },
+    {
+      "batch": "split18",
+      "place": "深圳—东莞",
+      "leg": 2,
+      "mode": "cycle-low-climb",
+      "up": 196.75,
+      "down": 224,
+      "net": -21,
+      "coverage": 1,
+      "edges": 391,
+      "valid": 391,
+      "imbalance": -6.25,
+      "water": false,
+      "strategyUp": 197
+    },
+    {
+      "batch": "split18",
+      "place": "深圳—东莞",
+      "leg": 0,
+      "mode": "cycle-shortest",
+      "up": 704.25,
+      "down": 628,
+      "net": 76,
+      "coverage": 1,
+      "edges": 683,
+      "valid": 683,
+      "imbalance": 0.25,
+      "water": false,
+      "strategyUp": 704
+    },
+    {
+      "batch": "split18",
+      "place": "深圳—东莞",
+      "leg": 1,
+      "mode": "cycle-shortest",
+      "up": 354.5,
+      "down": 395,
+      "net": -36.75,
+      "coverage": 1,
+      "edges": 688,
+      "valid": 688,
+      "imbalance": -3.75,
+      "water": false,
+      "strategyUp": 355
+    },
+    {
+      "batch": "split18",
+      "place": "深圳—东莞",
+      "leg": 2,
+      "mode": "cycle-shortest",
+      "up": 196.75,
+      "down": 224,
+      "net": -21,
+      "coverage": 1,
+      "edges": 391,
+      "valid": 391,
+      "imbalance": -6.25,
+      "water": false,
+      "strategyUp": 197
+    },
+    {
+      "batch": "split18",
+      "place": "黄山—歙县",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 37.75,
+      "down": 43.75,
+      "net": -8.75,
+      "coverage": 1,
+      "edges": 77,
+      "valid": 77,
+      "imbalance": 2.75,
+      "water": false,
+      "strategyUp": 38
+    },
+    {
+      "batch": "split18",
+      "place": "黄山—歙县",
+      "leg": 1,
+      "mode": "cycle-main",
+      "up": 198.5,
+      "down": 178,
+      "net": 22.5,
+      "coverage": 1,
+      "edges": 445,
+      "valid": 445,
+      "imbalance": -2,
+      "water": false,
+      "strategyUp": 199
+    },
+    {
+      "batch": "split18",
+      "place": "黄山—歙县",
+      "leg": 2,
+      "mode": "cycle-main",
+      "up": 178.5,
+      "down": 189.75,
+      "net": -4.75,
+      "coverage": 1,
+      "edges": 391,
+      "valid": 391,
+      "imbalance": -6.5,
+      "water": false,
+      "strategyUp": 179
+    },
+    {
+      "batch": "split18",
+      "place": "黄山—歙县",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 35.5,
+      "down": 43.75,
+      "net": -8.75,
+      "coverage": 1,
+      "edges": 82,
+      "valid": 82,
+      "imbalance": 0.5,
+      "water": false,
+      "strategyUp": 36
+    },
+    {
+      "batch": "split18",
+      "place": "黄山—歙县",
+      "leg": 1,
+      "mode": "cycle-low-climb",
+      "up": 198.5,
+      "down": 178,
+      "net": 22.5,
+      "coverage": 1,
+      "edges": 445,
+      "valid": 445,
+      "imbalance": -2,
+      "water": false,
+      "strategyUp": 199
+    },
+    {
+      "batch": "split18",
+      "place": "黄山—歙县",
+      "leg": 2,
+      "mode": "cycle-low-climb",
+      "up": 178.5,
+      "down": 189.75,
+      "net": -4.75,
+      "coverage": 1,
+      "edges": 391,
+      "valid": 391,
+      "imbalance": -6.5,
+      "water": false,
+      "strategyUp": 179
+    },
+    {
+      "batch": "split18",
+      "place": "黄山—歙县",
+      "leg": 0,
+      "mode": "cycle-shortest",
+      "up": 35.5,
+      "down": 43.75,
+      "net": -8.75,
+      "coverage": 1,
+      "edges": 82,
+      "valid": 82,
+      "imbalance": 0.5,
+      "water": false,
+      "strategyUp": 36
+    },
+    {
+      "batch": "split18",
+      "place": "黄山—歙县",
+      "leg": 1,
+      "mode": "cycle-shortest",
+      "up": 218.5,
+      "down": 194.75,
+      "net": 22.5,
+      "coverage": 1,
+      "edges": 195,
+      "valid": 195,
+      "imbalance": 1.25,
+      "water": false,
+      "strategyUp": 219
+    },
+    {
+      "batch": "split18",
+      "place": "黄山—歙县",
+      "leg": 2,
+      "mode": "cycle-shortest",
+      "up": 178.5,
+      "down": 189.75,
+      "net": -4.75,
+      "coverage": 1,
+      "edges": 391,
+      "valid": 391,
+      "imbalance": -6.5,
+      "water": false,
+      "strategyUp": 179
+    },
+    {
+      "batch": "split18",
+      "place": "南昌跨江",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 52.75,
+      "down": 55,
+      "net": -1.5,
+      "coverage": 1,
+      "edges": 197,
+      "valid": 197,
+      "imbalance": -0.75,
+      "water": false,
+      "strategyUp": 53
+    },
+    {
+      "batch": "split18",
+      "place": "南昌跨江",
+      "leg": 1,
+      "mode": "cycle-main",
+      "up": 48.75,
+      "down": 39.75,
+      "net": 9,
+      "coverage": 1,
+      "edges": 129,
+      "valid": 129,
+      "imbalance": 0,
+      "water": false,
+      "strategyUp": 49
+    },
+    {
+      "batch": "split18",
+      "place": "南昌跨江",
+      "leg": 2,
+      "mode": "cycle-main",
+      "up": 20,
+      "down": 26.5,
+      "net": -4.75,
+      "coverage": 1,
+      "edges": 36,
+      "valid": 36,
+      "imbalance": -1.75,
+      "water": false,
+      "strategyUp": 20
+    },
+    {
+      "batch": "split18",
+      "place": "南昌跨江",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 52.75,
+      "down": 55,
+      "net": -1.5,
+      "coverage": 1,
+      "edges": 197,
+      "valid": 197,
+      "imbalance": -0.75,
+      "water": false,
+      "strategyUp": 53
+    },
+    {
+      "batch": "split18",
+      "place": "南昌跨江",
+      "leg": 1,
+      "mode": "cycle-low-climb",
+      "up": 48.75,
+      "down": 39.75,
+      "net": 9,
+      "coverage": 1,
+      "edges": 129,
+      "valid": 129,
+      "imbalance": 0,
+      "water": false,
+      "strategyUp": 49
+    },
+    {
+      "batch": "split18",
+      "place": "南昌跨江",
+      "leg": 0,
+      "mode": "cycle-shortest",
+      "up": 52.75,
+      "down": 55,
+      "net": -1.5,
+      "coverage": 1,
+      "edges": 197,
+      "valid": 197,
+      "imbalance": -0.75,
+      "water": false,
+      "strategyUp": 53
+    },
+    {
+      "batch": "split18",
+      "place": "南昌跨江",
+      "leg": 1,
+      "mode": "cycle-shortest",
+      "up": 48.75,
+      "down": 39.75,
+      "net": 9,
+      "coverage": 1,
+      "edges": 129,
+      "valid": 129,
+      "imbalance": 0,
+      "water": false,
+      "strategyUp": 49
+    },
+    {
+      "batch": "split18",
+      "place": "漳州—南靖",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 106,
+      "down": 106.75,
+      "net": 1.5,
+      "coverage": 1,
+      "edges": 150,
+      "valid": 150,
+      "imbalance": -2.25,
+      "water": false,
+      "strategyUp": 106
+    },
+    {
+      "batch": "split18",
+      "place": "漳州—南靖",
+      "leg": 1,
+      "mode": "cycle-main",
+      "up": 146.25,
+      "down": 140,
+      "net": 2.5,
+      "coverage": 1,
+      "edges": 221,
+      "valid": 221,
+      "imbalance": 3.75,
+      "water": false,
+      "strategyUp": 146
+    },
+    {
+      "batch": "split18",
+      "place": "漳州—南靖",
+      "leg": 2,
+      "mode": "cycle-main",
+      "up": 125.75,
+      "down": 114,
+      "net": 15.25,
+      "coverage": 1,
+      "edges": 179,
+      "valid": 179,
+      "imbalance": -3.5,
+      "water": false,
+      "strategyUp": 126
+    },
+    {
+      "batch": "split18",
+      "place": "漳州—南靖",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 99.5,
+      "down": 100.25,
+      "net": 1.5,
+      "coverage": 1,
+      "edges": 148,
+      "valid": 148,
+      "imbalance": -2.25,
+      "water": false,
+      "strategyUp": 100
+    },
+    {
+      "batch": "split18",
+      "place": "漳州—南靖",
+      "leg": 2,
+      "mode": "cycle-low-climb",
+      "up": 124.75,
+      "down": 114,
+      "net": 15.25,
+      "coverage": 1,
+      "edges": 179,
+      "valid": 179,
+      "imbalance": -4.5,
+      "water": false,
+      "strategyUp": 125
+    },
+    {
+      "batch": "split18",
+      "place": "龙岩—永定",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 657.25,
+      "down": 630.75,
+      "net": 23.25,
+      "coverage": 1,
+      "edges": 487,
+      "valid": 487,
+      "imbalance": 3.25,
+      "water": false,
+      "strategyUp": 657
+    },
+    {
+      "batch": "split18",
+      "place": "龙岩—永定",
+      "leg": 1,
+      "mode": "cycle-main",
+      "up": 405.5,
+      "down": 522.75,
+      "net": -116.5,
+      "coverage": 1,
+      "edges": 357,
+      "valid": 357,
+      "imbalance": -0.75,
+      "water": false,
+      "strategyUp": 406
+    },
+    {
+      "batch": "split18",
+      "place": "龙岩—永定",
+      "leg": 2,
+      "mode": "cycle-main",
+      "up": 368.5,
+      "down": 429.75,
+      "net": -56.25,
+      "coverage": 1,
+      "edges": 274,
+      "valid": 274,
+      "imbalance": -5,
+      "water": false,
+      "strategyUp": 369
+    },
+    {
+      "batch": "split18",
+      "place": "龙岩—永定",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 655.5,
+      "down": 627,
+      "net": 23.25,
+      "coverage": 1,
+      "edges": 497,
+      "valid": 497,
+      "imbalance": 5.25,
+      "water": false,
+      "strategyUp": 656
+    },
+    {
+      "batch": "split18",
+      "place": "龙岩—永定",
+      "leg": 1,
+      "mode": "cycle-low-climb",
+      "up": 405.5,
+      "down": 522.75,
+      "net": -116.5,
+      "coverage": 1,
+      "edges": 357,
+      "valid": 357,
+      "imbalance": -0.75,
+      "water": false,
+      "strategyUp": 406
+    },
+    {
+      "batch": "split18",
+      "place": "龙岩—永定",
+      "leg": 2,
+      "mode": "cycle-low-climb",
+      "up": 368.5,
+      "down": 429.75,
+      "net": -56.25,
+      "coverage": 1,
+      "edges": 274,
+      "valid": 274,
+      "imbalance": -5,
+      "water": false,
+      "strategyUp": 369
+    },
+    {
+      "batch": "split18",
+      "place": "龙岩—永定",
+      "leg": 1,
+      "mode": "cycle-shortest",
+      "up": 405.5,
+      "down": 522.75,
+      "net": -116.5,
+      "coverage": 1,
+      "edges": 357,
+      "valid": 357,
+      "imbalance": -0.75,
+      "water": false,
+      "strategyUp": 406
+    },
+    {
+      "batch": "split18",
+      "place": "龙岩—永定",
+      "leg": 2,
+      "mode": "cycle-shortest",
+      "up": 368.5,
+      "down": 429.75,
+      "net": -56.25,
+      "coverage": 1,
+      "edges": 274,
+      "valid": 274,
+      "imbalance": -5,
+      "water": false,
+      "strategyUp": 369
+    },
+    {
+      "batch": "split18",
+      "place": "武夷山—建阳",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 545.25,
+      "down": 343.75,
+      "net": 198.25,
+      "coverage": 1,
+      "edges": 350,
+      "valid": 350,
+      "imbalance": 3.25,
+      "water": false,
+      "strategyUp": 545
+    },
+    {
+      "batch": "split18",
+      "place": "武夷山—建阳",
+      "leg": 1,
+      "mode": "cycle-main",
+      "up": 564.5,
+      "down": 814.5,
+      "net": -237.75,
+      "coverage": 1,
+      "edges": 616,
+      "valid": 616,
+      "imbalance": -12.25,
+      "water": false,
+      "strategyUp": 565
+    },
+    {
+      "batch": "split18",
+      "place": "武夷山—建阳",
+      "leg": 2,
+      "mode": "cycle-main",
+      "up": 207,
+      "down": 231,
+      "net": -22.25,
+      "coverage": 1,
+      "edges": 461,
+      "valid": 461,
+      "imbalance": -1.75,
+      "water": false,
+      "strategyUp": 207
+    },
+    {
+      "batch": "split18",
+      "place": "武夷山—建阳",
+      "leg": 0,
+      "mode": "cycle-low-climb",
+      "up": 528.75,
+      "down": 331,
+      "net": 198.25,
+      "coverage": 1,
+      "edges": 355,
+      "valid": 355,
+      "imbalance": -0.5,
+      "water": false,
+      "strategyUp": 529
+    },
+    {
+      "batch": "split18",
+      "place": "武夷山—建阳",
+      "leg": 1,
+      "mode": "cycle-low-climb",
+      "up": 564.5,
+      "down": 814.5,
+      "net": -237.75,
+      "coverage": 1,
+      "edges": 616,
+      "valid": 616,
+      "imbalance": -12.25,
+      "water": false,
+      "strategyUp": 565
+    },
+    {
+      "batch": "split18",
+      "place": "武夷山—建阳",
+      "leg": 2,
+      "mode": "cycle-low-climb",
+      "up": 205.5,
+      "down": 232.75,
+      "net": -22.5,
+      "coverage": 1,
+      "edges": 481,
+      "valid": 481,
+      "imbalance": -4.75,
+      "water": false,
+      "strategyUp": 206
+    },
+    {
+      "batch": "split18",
+      "place": "武夷山—建阳",
+      "leg": 0,
+      "mode": "cycle-shortest",
+      "up": 545.25,
+      "down": 343.75,
+      "net": 198.25,
+      "coverage": 1,
+      "edges": 350,
+      "valid": 350,
+      "imbalance": 3.25,
+      "water": false,
+      "strategyUp": 545
+    },
+    {
+      "batch": "split18",
+      "place": "武夷山—建阳",
+      "leg": 1,
+      "mode": "cycle-shortest",
+      "up": 605.25,
+      "down": 853.5,
+      "net": -237.75,
+      "coverage": 1,
+      "edges": 533,
+      "valid": 533,
+      "imbalance": -10.5,
+      "water": false,
+      "strategyUp": 605
+    },
+    {
+      "batch": "split18",
+      "place": "武夷山—建阳",
+      "leg": 2,
+      "mode": "cycle-shortest",
+      "up": 206.75,
+      "down": 231,
+      "net": -22.5,
+      "coverage": 1,
+      "edges": 461,
+      "valid": 461,
+      "imbalance": -1.75,
+      "water": false,
+      "strategyUp": 207
+    },
+    {
+      "batch": "split18",
+      "place": "新兴—罗定",
+      "leg": 0,
+      "mode": "cycle-main",
+      "up": 1033.75,
+      "down": 787.75,
+      "net": 247.5,
+      "coverage": 1,
+      "edges": 756,
+      "valid": 756,
+      "imbalance": -1.5,
+      "water": false,
+      "strategyUp": 1034
+    },
+    {
+      "batch": "split18",
+      "place": "新兴—罗定",
+      "leg": 1,
+      "mode": "cycle-main",
+      "up": 941,
+      "down": 1009.25,
+      "net": -59,
+      "coverage": 1,
+      "edges": 786,
+      "valid": 786,
+      "imbalance": -9.25,
+      "water": false,
+      "strategyUp": 941
+    },
+    {
+      "batch": "split18",
+      "place": "新兴—罗定",
+      "leg": 2,
+      "mode": "cycle-main",
+      "up": 238,
+      "down": 407.25,
+      "net": -163,
+      "coverage": 1,
+      "edges": 520,
+      "valid": 520,
+      "imbalance": -6.25,
+      "water": false,
+      "strategyUp": 238
+    },
+    {
+      "batch": "split18",
+      "place": "新兴—罗定",
+      "leg": 1,
+      "mode": "cycle-shortest",
+      "up": 1104.25,
+      "down": 1168,
+      "net": -59,
+      "coverage": 1,
+      "edges": 966,
+      "valid": 966,
+      "imbalance": -4.75,
+      "water": false,
+      "strategyUp": 1104
+    },
+    {
+      "batch": "split18",
+      "place": "新兴—罗定",
+      "leg": 2,
+      "mode": "cycle-shortest",
+      "up": 242.75,
+      "down": 411.75,
+      "net": -163,
+      "coverage": 1,
+      "edges": 521,
+      "valid": 521,
+      "imbalance": -6,
+      "water": false,
+      "strategyUp": 243
+    }
+  ],
+  "joins": [
+    {
+      "place": "珠海—开平",
+      "mode": "cycle-main",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "珠海—开平",
+      "mode": "cycle-main",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0.75,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "珠海—开平",
+      "mode": "cycle-low-climb",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "珠海—开平",
+      "mode": "cycle-low-climb",
+      "slot": 2,
+      "dx": 0.206,
+      "dz": 0.75,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "珠海—开平",
+      "mode": "cycle-shortest",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "珠海—开平",
+      "mode": "cycle-shortest",
+      "slot": 2,
+      "dx": 0.151,
+      "dz": 0.75,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "福州—闽清",
+      "mode": "cycle-main",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0.5,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "福州—闽清",
+      "mode": "cycle-main",
+      "slot": 2,
+      "dx": 0,
+      "dz": 3.25,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "福州—闽清",
+      "mode": "cycle-low-climb",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0.5,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "福州—闽清",
+      "mode": "cycle-low-climb",
+      "slot": 2,
+      "dx": 0,
+      "dz": 3.25,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "福州—闽清",
+      "mode": "cycle-shortest",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0.5,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "福州—闽清",
+      "mode": "cycle-shortest",
+      "slot": 2,
+      "dx": 0,
+      "dz": 3.25,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "庐山—九江",
+      "mode": "cycle-main",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0.5,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "庐山—九江",
+      "mode": "cycle-main",
+      "slot": 2,
+      "dx": 0,
+      "dz": 1,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "庐山—九江",
+      "mode": "cycle-low-climb",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0.5,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "庐山—九江",
+      "mode": "cycle-low-climb",
+      "slot": 2,
+      "dx": 0,
+      "dz": 1,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "庐山—九江",
+      "mode": "cycle-shortest",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0.5,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "庐山—九江",
+      "mode": "cycle-shortest",
+      "slot": 2,
+      "dx": 0,
+      "dz": 1,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "阳江—开平",
+      "mode": "cycle-main",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "阳江—开平",
+      "mode": "cycle-main",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0.25,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "阳江—开平",
+      "mode": "cycle-low-climb",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "阳江—开平",
+      "mode": "cycle-low-climb",
+      "slot": 2,
+      "dx": 0.152,
+      "dz": 0.25,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "阳江—开平",
+      "mode": "cycle-shortest",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "阳江—开平",
+      "mode": "cycle-shortest",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0.25,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "厦门岛",
+      "mode": "cycle-main",
+      "slot": 1,
+      "dx": 0.15,
+      "dz": 0,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "厦门岛",
+      "mode": "cycle-main",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "厦门岛",
+      "mode": "cycle-low-climb",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "厦门岛",
+      "mode": "cycle-low-climb",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "厦门岛",
+      "mode": "cycle-shortest",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "厦门岛",
+      "mode": "cycle-shortest",
+      "slot": 2,
+      "dx": 0,
+      "dz": 2.5,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "广州—佛山",
+      "mode": "cycle-main",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0.75,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "广州—佛山",
+      "mode": "cycle-main",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "广州—佛山",
+      "mode": "cycle-low-climb",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0.75,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "广州—佛山",
+      "mode": "cycle-low-climb",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "广州—佛山",
+      "mode": "cycle-shortest",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0.75,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "广州—佛山",
+      "mode": "cycle-shortest",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "景德镇—婺源",
+      "mode": "cycle-main",
+      "slot": 1,
+      "dx": 0,
+      "dz": 3.5,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "景德镇—婺源",
+      "mode": "cycle-main",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "景德镇—婺源",
+      "mode": "cycle-low-climb",
+      "slot": 1,
+      "dx": 0,
+      "dz": 3.5,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "景德镇—婺源",
+      "mode": "cycle-low-climb",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "景德镇—婺源",
+      "mode": "cycle-shortest",
+      "slot": 1,
+      "dx": 0,
+      "dz": 3.5,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "景德镇—婺源",
+      "mode": "cycle-shortest",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "南昌—九江",
+      "mode": "cycle-main",
+      "slot": 1,
+      "dx": 0.222,
+      "dz": 2,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "南昌—九江",
+      "mode": "cycle-main",
+      "slot": 2,
+      "dx": 0.295,
+      "dz": 0,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "南昌—九江",
+      "mode": "cycle-low-climb",
+      "slot": 1,
+      "dx": 0,
+      "dz": 2,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "南昌—九江",
+      "mode": "cycle-low-climb",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "南昌—九江",
+      "mode": "cycle-shortest",
+      "slot": 1,
+      "dx": 0,
+      "dz": 2,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "南昌—九江",
+      "mode": "cycle-shortest",
+      "slot": 2,
+      "dx": 0.222,
+      "dz": 0,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "肇庆—德庆",
+      "mode": "cycle-main",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0.5,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "肇庆—德庆",
+      "mode": "cycle-main",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "肇庆—德庆",
+      "mode": "cycle-low-climb",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0.5,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "肇庆—德庆",
+      "mode": "cycle-low-climb",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "肇庆—德庆",
+      "mode": "cycle-shortest",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0.5,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "肇庆—德庆",
+      "mode": "cycle-shortest",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "泉州—晋江",
+      "mode": "cycle-main",
+      "slot": 1,
+      "dx": 0.222,
+      "dz": 0.25,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "泉州—晋江",
+      "mode": "cycle-main",
+      "slot": 2,
+      "dx": 0,
+      "dz": 1.75,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "泉州—晋江",
+      "mode": "cycle-low-climb",
+      "slot": 1,
+      "dx": 0.445,
+      "dz": 0.25,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "泉州—晋江",
+      "mode": "cycle-low-climb",
+      "slot": 2,
+      "dx": 0,
+      "dz": 1.75,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "泉州—晋江",
+      "mode": "cycle-shortest",
+      "slot": 1,
+      "dx": 0.445,
+      "dz": 0.25,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "泉州—晋江",
+      "mode": "cycle-shortest",
+      "slot": 2,
+      "dx": 0,
+      "dz": 1.75,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "深圳—东莞",
+      "mode": "cycle-main",
+      "slot": 1,
+      "dx": 0,
+      "dz": 9.5,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "深圳—东莞",
+      "mode": "cycle-main",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0.25,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "深圳—东莞",
+      "mode": "cycle-low-climb",
+      "slot": 1,
+      "dx": 0,
+      "dz": 9.5,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "深圳—东莞",
+      "mode": "cycle-low-climb",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0.25,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "深圳—东莞",
+      "mode": "cycle-shortest",
+      "slot": 1,
+      "dx": 0,
+      "dz": 9.5,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "深圳—东莞",
+      "mode": "cycle-shortest",
+      "slot": 2,
+      "dx": 0.205,
+      "dz": 0.25,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "黄山—歙县",
+      "mode": "cycle-main",
+      "slot": 1,
+      "dx": 0.147,
+      "dz": 0,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "黄山—歙县",
+      "mode": "cycle-main",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0.25,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "黄山—歙县",
+      "mode": "cycle-low-climb",
+      "slot": 1,
+      "dx": 0.222,
+      "dz": 0,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "黄山—歙县",
+      "mode": "cycle-low-climb",
+      "slot": 2,
+      "dx": 0.222,
+      "dz": 0.25,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "黄山—歙县",
+      "mode": "cycle-shortest",
+      "slot": 1,
+      "dx": 0.147,
+      "dz": 0,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "黄山—歙县",
+      "mode": "cycle-shortest",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0.25,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "南昌跨江",
+      "mode": "cycle-main",
+      "slot": 1,
+      "dx": 0,
+      "dz": 1.5,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "南昌跨江",
+      "mode": "cycle-main",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0.75,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "南昌跨江",
+      "mode": "cycle-low-climb",
+      "slot": 1,
+      "dx": 0,
+      "dz": 1.5,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "南昌跨江",
+      "mode": "cycle-low-climb",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0.75,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "南昌跨江",
+      "mode": "cycle-shortest",
+      "slot": 1,
+      "dx": 0,
+      "dz": 1.5,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "南昌跨江",
+      "mode": "cycle-shortest",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0.75,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "漳州—南靖",
+      "mode": "cycle-main",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "漳州—南靖",
+      "mode": "cycle-main",
+      "slot": 2,
+      "dx": 0,
+      "dz": 1,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "漳州—南靖",
+      "mode": "cycle-low-climb",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "漳州—南靖",
+      "mode": "cycle-low-climb",
+      "slot": 2,
+      "dx": 0,
+      "dz": 1,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "漳州—南靖",
+      "mode": "cycle-shortest",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "漳州—南靖",
+      "mode": "cycle-shortest",
+      "slot": 2,
+      "dx": 0,
+      "dz": 1,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "龙岩—永定",
+      "mode": "cycle-main",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "龙岩—永定",
+      "mode": "cycle-main",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0.25,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "龙岩—永定",
+      "mode": "cycle-low-climb",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "龙岩—永定",
+      "mode": "cycle-low-climb",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0.25,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "龙岩—永定",
+      "mode": "cycle-shortest",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "龙岩—永定",
+      "mode": "cycle-shortest",
+      "slot": 2,
+      "dx": 0.202,
+      "dz": 0.25,
+      "same": false,
+      "guarded": false,
+      "eligible": true
+    },
+    {
+      "place": "武夷山—建阳",
+      "mode": "cycle-main",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "武夷山—建阳",
+      "mode": "cycle-main",
+      "slot": 2,
+      "dx": 0,
+      "dz": 4.5,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "武夷山—建阳",
+      "mode": "cycle-low-climb",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "武夷山—建阳",
+      "mode": "cycle-low-climb",
+      "slot": 2,
+      "dx": 0,
+      "dz": 4.25,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "武夷山—建阳",
+      "mode": "cycle-shortest",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "武夷山—建阳",
+      "mode": "cycle-shortest",
+      "slot": 2,
+      "dx": 0.149,
+      "dz": 4.25,
+      "same": false,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "新兴—罗定",
+      "mode": "cycle-main",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "新兴—罗定",
+      "mode": "cycle-main",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "新兴—罗定",
+      "mode": "cycle-low-climb",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "新兴—罗定",
+      "mode": "cycle-low-climb",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "新兴—罗定",
+      "mode": "cycle-shortest",
+      "slot": 1,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    },
+    {
+      "place": "新兴—罗定",
+      "mode": "cycle-shortest",
+      "slot": 2,
+      "dx": 0,
+      "dz": 0,
+      "same": true,
+      "guarded": false,
+      "eligible": false
+    }
+  ],
+  "impacts": [
+    {
+      "place": "珠海—开平",
+      "m": "cycle-main",
+      "current": [
+        943,
+        2
+      ],
+      "auditOnly": [
+        943,
+        2
+      ]
+    },
+    {
+      "place": "珠海—开平",
+      "m": "cycle-low-climb",
+      "current": [
+        915,
+        2
+      ],
+      "auditOnly": [
+        915,
+        2
+      ]
+    },
+    {
+      "place": "珠海—开平",
+      "m": "cycle-shortest",
+      "current": [
+        943,
+        2
+      ],
+      "auditOnly": [
+        943,
+        2
+      ]
+    },
+    {
+      "place": "福州—闽清",
+      "m": "cycle-main",
+      "current": [
+        726,
+        2
+      ],
+      "auditOnly": [
+        726,
+        2
+      ]
+    },
+    {
+      "place": "福州—闽清",
+      "m": "cycle-low-climb",
+      "current": [
+        704,
+        1
+      ],
+      "auditOnly": [
+        704,
+        1
+      ]
+    },
+    {
+      "place": "福州—闽清",
+      "m": "cycle-shortest",
+      "current": [
+        726,
+        2
+      ],
+      "auditOnly": [
+        726,
+        2
+      ]
+    },
+    {
+      "place": "庐山—九江",
+      "m": "cycle-main",
+      "current": [
+        329,
+        9
+      ],
+      "auditOnly": [
+        329,
+        8
+      ]
+    },
+    {
+      "place": "庐山—九江",
+      "m": "cycle-low-climb",
+      "current": [
+        329,
+        9
+      ],
+      "auditOnly": [
+        329,
+        8
+      ]
+    },
+    {
+      "place": "庐山—九江",
+      "m": "cycle-shortest",
+      "current": [
+        329,
+        9
+      ],
+      "auditOnly": [
+        329,
+        8
+      ]
+    },
+    {
+      "place": "阳江—开平",
+      "m": "cycle-main",
+      "current": [
+        872,
+        2
+      ],
+      "auditOnly": [
+        873,
+        2
+      ]
+    },
+    {
+      "place": "阳江—开平",
+      "m": "cycle-low-climb",
+      "current": [
+        871,
+        2
+      ],
+      "auditOnly": [
+        872,
+        2
+      ]
+    },
+    {
+      "place": "阳江—开平",
+      "m": "cycle-shortest",
+      "current": [
+        888,
+        2
+      ],
+      "auditOnly": [
+        889,
+        2
+      ]
+    },
+    {
+      "place": "厦门岛",
+      "m": "cycle-main",
+      "current": [
+        122,
+        0
+      ],
+      "auditOnly": [
+        122,
+        0
+      ]
+    },
+    {
+      "place": "厦门岛",
+      "m": "cycle-low-climb",
+      "current": [
+        106,
+        0
+      ],
+      "auditOnly": [
+        106,
+        0
+      ]
+    },
+    {
+      "place": "厦门岛",
+      "m": "cycle-shortest",
+      "current": [
+        135,
+        0
+      ],
+      "auditOnly": [
+        135,
+        0
+      ]
+    },
+    {
+      "place": "广州—佛山",
+      "m": "cycle-main",
+      "current": [
+        355,
+        1
+      ],
+      "auditOnly": [
+        355,
+        1
+      ]
+    },
+    {
+      "place": "广州—佛山",
+      "m": "cycle-low-climb",
+      "current": [
+        314,
+        0
+      ],
+      "auditOnly": [
+        314,
+        0
+      ]
+    },
+    {
+      "place": "广州—佛山",
+      "m": "cycle-shortest",
+      "current": [
+        355,
+        1
+      ],
+      "auditOnly": [
+        355,
+        1
+      ]
+    },
+    {
+      "place": "景德镇—婺源",
+      "m": "cycle-main",
+      "current": [
+        1263,
+        3
+      ],
+      "auditOnly": [
+        1263,
+        3
+      ]
+    },
+    {
+      "place": "景德镇—婺源",
+      "m": "cycle-low-climb",
+      "current": [
+        1263,
+        3
+      ],
+      "auditOnly": [
+        1263,
+        3
+      ]
+    },
+    {
+      "place": "景德镇—婺源",
+      "m": "cycle-shortest",
+      "current": [
+        1265,
+        3
+      ],
+      "auditOnly": [
+        1265,
+        3
+      ]
+    },
+    {
+      "place": "南昌—九江",
+      "m": "cycle-main",
+      "current": [
+        1011,
+        0
+      ],
+      "auditOnly": [
+        1011,
+        0
+      ]
+    },
+    {
+      "place": "南昌—九江",
+      "m": "cycle-low-climb",
+      "current": [
+        1009,
+        0
+      ],
+      "auditOnly": [
+        1009,
+        0
+      ]
+    },
+    {
+      "place": "南昌—九江",
+      "m": "cycle-shortest",
+      "current": [
+        1235,
+        4
+      ],
+      "auditOnly": [
+        1235,
+        4
+      ]
+    },
+    {
+      "place": "肇庆—德庆",
+      "m": "cycle-main",
+      "current": [
+        2435,
+        21
+      ],
+      "auditOnly": [
+        2435,
+        21
+      ]
+    },
+    {
+      "place": "肇庆—德庆",
+      "m": "cycle-low-climb",
+      "current": [
+        2435,
+        21
+      ],
+      "auditOnly": [
+        2435,
+        21
+      ]
+    },
+    {
+      "place": "肇庆—德庆",
+      "m": "cycle-shortest",
+      "current": [
+        2435,
+        21
+      ],
+      "auditOnly": [
+        2435,
+        21
+      ]
+    },
+    {
+      "place": "泉州—晋江",
+      "m": "cycle-main",
+      "current": [
+        113,
+        0
+      ],
+      "auditOnly": [
+        113,
+        0
+      ]
+    },
+    {
+      "place": "泉州—晋江",
+      "m": "cycle-low-climb",
+      "current": [
+        112,
+        0
+      ],
+      "auditOnly": [
+        112,
+        0
+      ]
+    },
+    {
+      "place": "泉州—晋江",
+      "m": "cycle-shortest",
+      "current": [
+        115,
+        0
+      ],
+      "auditOnly": [
+        115,
+        0
+      ]
+    },
+    {
+      "place": "深圳—东莞",
+      "m": "cycle-main",
+      "current": [
+        1198,
+        5
+      ],
+      "auditOnly": [
+        1199,
+        5
+      ]
+    },
+    {
+      "place": "深圳—东莞",
+      "m": "cycle-low-climb",
+      "current": [
+        1182,
+        5
+      ],
+      "auditOnly": [
+        1184,
+        5
+      ]
+    },
+    {
+      "place": "深圳—东莞",
+      "m": "cycle-shortest",
+      "current": [
+        1256,
+        6
+      ],
+      "auditOnly": [
+        1257,
+        6
+      ]
+    },
+    {
+      "place": "黄山—歙县",
+      "m": "cycle-main",
+      "current": [
+        415,
+        1
+      ],
+      "auditOnly": [
+        415,
+        1
+      ]
+    },
+    {
+      "place": "黄山—歙县",
+      "m": "cycle-low-climb",
+      "current": [
+        413,
+        1
+      ],
+      "auditOnly": [
+        412,
+        1
+      ]
+    },
+    {
+      "place": "黄山—歙县",
+      "m": "cycle-shortest",
+      "current": [
+        433,
+        2
+      ],
+      "auditOnly": [
+        432,
+        2
+      ]
+    },
+    {
+      "place": "南昌跨江",
+      "m": "cycle-main",
+      "current": [
+        122,
+        0
+      ],
+      "auditOnly": [
+        122,
+        0
+      ]
+    },
+    {
+      "place": "南昌跨江",
+      "m": "cycle-low-climb",
+      "current": [
+        122,
+        0
+      ],
+      "auditOnly": [
+        122,
+        0
+      ]
+    },
+    {
+      "place": "南昌跨江",
+      "m": "cycle-shortest",
+      "current": [
+        122,
+        0
+      ],
+      "auditOnly": [
+        122,
+        0
+      ]
+    },
+    {
+      "place": "漳州—南靖",
+      "m": "cycle-main",
+      "current": [
+        378,
+        0
+      ],
+      "auditOnly": [
+        379,
+        0
+      ]
+    },
+    {
+      "place": "漳州—南靖",
+      "m": "cycle-low-climb",
+      "current": [
+        371,
+        0
+      ],
+      "auditOnly": [
+        371,
+        0
+      ]
+    },
+    {
+      "place": "漳州—南靖",
+      "m": "cycle-shortest",
+      "current": [
+        378,
+        0
+      ],
+      "auditOnly": [
+        379,
+        0
+      ]
+    },
+    {
+      "place": "龙岩—永定",
+      "m": "cycle-main",
+      "current": [
+        1431,
+        7
+      ],
+      "auditOnly": [
+        1431,
+        7
+      ]
+    },
+    {
+      "place": "龙岩—永定",
+      "m": "cycle-low-climb",
+      "current": [
+        1430,
+        7
+      ],
+      "auditOnly": [
+        1430,
+        7
+      ]
+    },
+    {
+      "place": "龙岩—永定",
+      "m": "cycle-shortest",
+      "current": [
+        1430,
+        7
+      ],
+      "auditOnly": [
+        1430,
+        7
+      ]
+    },
+    {
+      "place": "武夷山—建阳",
+      "m": "cycle-main",
+      "current": [
+        1317,
+        8
+      ],
+      "auditOnly": [
+        1317,
+        8
+      ]
+    },
+    {
+      "place": "武夷山—建阳",
+      "m": "cycle-low-climb",
+      "current": [
+        1299,
+        7
+      ],
+      "auditOnly": [
+        1299,
+        7
+      ]
+    },
+    {
+      "place": "武夷山—建阳",
+      "m": "cycle-shortest",
+      "current": [
+        1357,
+        9
+      ],
+      "auditOnly": [
+        1357,
+        9
+      ]
+    },
+    {
+      "place": "新兴—罗定",
+      "m": "cycle-main",
+      "current": [
+        2213,
+        15
+      ],
+      "auditOnly": [
+        2213,
+        15
+      ]
+    },
+    {
+      "place": "新兴—罗定",
+      "m": "cycle-low-climb",
+      "current": [
+        2213,
+        15
+      ],
+      "auditOnly": [
+        2213,
+        15
+      ]
+    },
+    {
+      "place": "新兴—罗定",
+      "m": "cycle-shortest",
+      "current": [
+        2381,
+        20
+      ],
+      "auditOnly": [
+        2381,
+        20
+      ]
+    }
+  ],
+  "snaps": [
+    {
+      "batch": "split18",
+      "place": "武夷山—建阳",
+      "stop": 1,
+      "d": 3449.008
+    },
+    {
+      "batch": "split18",
+      "place": "珠海—开平",
+      "stop": 2,
+      "d": 2506.121
+    },
+    {
+      "batch": "split18",
+      "place": "新兴—罗定",
+      "stop": 2,
+      "d": 624.969
+    },
+    {
+      "batch": "split18",
+      "place": "景德镇—婺源",
+      "stop": 2,
+      "d": 524.762
+    },
+    {
+      "batch": "split18",
+      "place": "福州—闽清",
+      "stop": 2,
+      "d": 494.172
+    },
+    {
+      "batch": "traces18",
+      "place": "龙岩—永定",
+      "stop": 1,
+      "d": 444.751
+    },
+    {
+      "batch": "split18",
+      "place": "龙岩—永定",
+      "stop": 3,
+      "d": 444.751
+    },
+    {
+      "batch": "traces18",
+      "place": "庐山—九江",
+      "stop": 0,
+      "d": 321.735
+    },
+    {
+      "batch": "split18",
+      "place": "庐山—九江",
+      "stop": 0,
+      "d": 321.735
+    },
+    {
+      "batch": "split18",
+      "place": "肇庆—德庆",
+      "stop": 2,
+      "d": 321.289
+    },
+    {
+      "batch": "split18",
+      "place": "景德镇—婺源",
+      "stop": 1,
+      "d": 233.789
+    },
+    {
+      "batch": "split18",
+      "place": "龙岩—永定",
+      "stop": 2,
+      "d": 219.605
+    },
+    {
+      "batch": "split18",
+      "place": "武夷山—建阳",
+      "stop": 0,
+      "d": 179.821
+    },
+    {
+      "batch": "traces18",
+      "place": "武夷山—建阳",
+      "stop": 0,
+      "d": 179.82
+    },
+    {
+      "batch": "split18",
+      "place": "南昌—九江",
+      "stop": 2,
+      "d": 160.309
+    },
+    {
+      "batch": "split18",
+      "place": "南昌跨江",
+      "stop": 1,
+      "d": 141.667
+    },
+    {
+      "batch": "split18",
+      "place": "阳江—开平",
+      "stop": 1,
+      "d": 136.553
+    },
+    {
+      "batch": "traces18",
+      "place": "江门—中山",
+      "stop": 0,
+      "d": 126.496
+    },
+    {
+      "batch": "traces18",
+      "place": "深圳—东莞",
+      "stop": 1,
+      "d": 123.256
+    },
+    {
+      "batch": "split18",
+      "place": "深圳—东莞",
+      "stop": 3,
+      "d": 123.256
+    },
+    {
+      "batch": "traces18",
+      "place": "阳江—开平",
+      "stop": 0,
+      "d": 114.782
+    },
+    {
+      "batch": "split18",
+      "place": "阳江—开平",
+      "stop": 0,
+      "d": 114.708
+    },
+    {
+      "batch": "split18",
+      "place": "黄山—歙县",
+      "stop": 2,
+      "d": 111.537
+    },
+    {
+      "batch": "traces18",
+      "place": "黄山—歙县",
+      "stop": 0,
+      "d": 105.755
+    },
+    {
+      "batch": "split18",
+      "place": "黄山—歙县",
+      "stop": 0,
+      "d": 105.755
+    },
+    {
+      "batch": "split18",
+      "place": "南昌跨江",
+      "stop": 2,
+      "d": 96.345
+    },
+    {
+      "batch": "traces18",
+      "place": "新兴—罗定",
+      "stop": 1,
+      "d": 96.293
+    },
+    {
+      "batch": "split18",
+      "place": "新兴—罗定",
+      "stop": 3,
+      "d": 96.293
+    },
+    {
+      "batch": "traces18",
+      "place": "南昌—九江",
+      "stop": 1,
+      "d": 86.105
+    },
+    {
+      "batch": "split18",
+      "place": "南昌—九江",
+      "stop": 3,
+      "d": 86.105
+    },
+    {
+      "batch": "traces18",
+      "place": "泉州—晋江",
+      "stop": 1,
+      "d": 84.46
+    },
+    {
+      "batch": "split18",
+      "place": "泉州—晋江",
+      "stop": 3,
+      "d": 84.46
+    },
+    {
+      "batch": "split18",
+      "place": "新兴—罗定",
+      "stop": 1,
+      "d": 81.885
+    },
+    {
+      "batch": "traces18",
+      "place": "南昌—九江",
+      "stop": 0,
+      "d": 63.716
+    },
+    {
+      "batch": "split18",
+      "place": "南昌—九江",
+      "stop": 0,
+      "d": 63.716
+    },
+    {
+      "batch": "split18",
+      "place": "庐山—九江",
+      "stop": 1,
+      "d": 62.98
+    },
+    {
+      "batch": "split18",
+      "place": "漳州—南靖",
+      "stop": 1,
+      "d": 58.42
+    },
+    {
+      "batch": "split18",
+      "place": "龙岩—永定",
+      "stop": 1,
+      "d": 50.391
+    },
+    {
+      "batch": "traces18",
+      "place": "庐山—九江",
+      "stop": 1,
+      "d": 49.959
+    },
+    {
+      "batch": "split18",
+      "place": "庐山—九江",
+      "stop": 3,
+      "d": 49.959
+    },
+    {
+      "batch": "split18",
+      "place": "南昌—九江",
+      "stop": 1,
+      "d": 49.859
+    },
+    {
+      "batch": "traces18",
+      "place": "广州—佛山",
+      "stop": 0,
+      "d": 48.422
+    },
+    {
+      "batch": "split18",
+      "place": "广州—佛山",
+      "stop": 0,
+      "d": 48.422
+    },
+    {
+      "batch": "split18",
+      "place": "泉州—晋江",
+      "stop": 1,
+      "d": 46.951
+    },
+    {
+      "batch": "split18",
+      "place": "泉州—晋江",
+      "stop": 0,
+      "d": 43.646
+    },
+    {
+      "batch": "traces18",
+      "place": "泉州—晋江",
+      "stop": 0,
+      "d": 43.618
+    },
+    {
+      "batch": "traces18",
+      "place": "厦门岛",
+      "stop": 1,
+      "d": 43.191
+    },
+    {
+      "batch": "split18",
+      "place": "厦门岛",
+      "stop": 3,
+      "d": 43.191
+    },
+    {
+      "batch": "traces18",
+      "place": "南昌跨江",
+      "stop": 1,
+      "d": 38.819
+    },
+    {
+      "batch": "split18",
+      "place": "南昌跨江",
+      "stop": 3,
+      "d": 38.819
+    },
+    {
+      "batch": "split18",
+      "place": "黄山—歙县",
+      "stop": 1,
+      "d": 35.996
+    },
+    {
+      "batch": "traces18",
+      "place": "黄山—歙县",
+      "stop": 1,
+      "d": 32.338
+    },
+    {
+      "batch": "split18",
+      "place": "黄山—歙县",
+      "stop": 3,
+      "d": 32.338
+    },
+    {
+      "batch": "traces18",
+      "place": "武夷山—建阳",
+      "stop": 1,
+      "d": 32.313
+    },
+    {
+      "batch": "split18",
+      "place": "武夷山—建阳",
+      "stop": 3,
+      "d": 32.313
+    },
+    {
+      "batch": "split18",
+      "place": "深圳—东莞",
+      "stop": 2,
+      "d": 31.629
+    },
+    {
+      "batch": "traces18",
+      "place": "龙岩—永定",
+      "stop": 0,
+      "d": 26.951
+    },
+    {
+      "batch": "split18",
+      "place": "龙岩—永定",
+      "stop": 0,
+      "d": 26.951
+    },
+    {
+      "batch": "split18",
+      "place": "肇庆—德庆",
+      "stop": 1,
+      "d": 26.579
+    },
+    {
+      "batch": "split18",
+      "place": "漳州—南靖",
+      "stop": 2,
+      "d": 25.767
+    },
+    {
+      "batch": "traces18",
+      "place": "景德镇—婺源",
+      "stop": 1,
+      "d": 24.643
+    },
+    {
+      "batch": "split18",
+      "place": "景德镇—婺源",
+      "stop": 3,
+      "d": 24.643
+    },
+    {
+      "batch": "split18",
+      "place": "阳江—开平",
+      "stop": 2,
+      "d": 22.662
+    },
+    {
+      "batch": "traces18",
+      "place": "深圳—东莞",
+      "stop": 0,
+      "d": 21.038
+    },
+    {
+      "batch": "split18",
+      "place": "深圳—东莞",
+      "stop": 0,
+      "d": 21.038
+    },
+    {
+      "batch": "split18",
+      "place": "广州—佛山",
+      "stop": 2,
+      "d": 20.256
+    },
+    {
+      "batch": "split18",
+      "place": "厦门岛",
+      "stop": 2,
+      "d": 17.806
+    },
+    {
+      "batch": "traces18",
+      "place": "景德镇—婺源",
+      "stop": 0,
+      "d": 17.793
+    },
+    {
+      "batch": "split18",
+      "place": "景德镇—婺源",
+      "stop": 0,
+      "d": 17.793
+    },
+    {
+      "batch": "split18",
+      "place": "庐山—九江",
+      "stop": 2,
+      "d": 17.583
+    },
+    {
+      "batch": "split18",
+      "place": "珠海—开平",
+      "stop": 1,
+      "d": 17.505
+    },
+    {
+      "batch": "traces18",
+      "place": "厦门岛",
+      "stop": 0,
+      "d": 16.21
+    },
+    {
+      "batch": "split18",
+      "place": "厦门岛",
+      "stop": 0,
+      "d": 16.21
+    },
+    {
+      "batch": "traces18",
+      "place": "福州—闽清",
+      "stop": 0,
+      "d": 14.654
+    },
+    {
+      "batch": "split18",
+      "place": "福州—闽清",
+      "stop": 0,
+      "d": 14.654
+    },
+    {
+      "batch": "traces18",
+      "place": "福州—闽清",
+      "stop": 1,
+      "d": 14.259
+    },
+    {
+      "batch": "split18",
+      "place": "福州—闽清",
+      "stop": 3,
+      "d": 14.259
+    },
+    {
+      "batch": "traces18",
+      "place": "肇庆—德庆",
+      "stop": 1,
+      "d": 14.254
+    },
+    {
+      "batch": "split18",
+      "place": "肇庆—德庆",
+      "stop": 3,
+      "d": 14.254
+    },
+    {
+      "batch": "split18",
+      "place": "广州—佛山",
+      "stop": 1,
+      "d": 13.719
+    },
+    {
+      "batch": "traces18",
+      "place": "肇庆—德庆",
+      "stop": 0,
+      "d": 12.798
+    },
+    {
+      "batch": "split18",
+      "place": "肇庆—德庆",
+      "stop": 0,
+      "d": 12.798
+    },
+    {
+      "batch": "split18",
+      "place": "泉州—晋江",
+      "stop": 2,
+      "d": 10.916
+    },
+    {
+      "batch": "split18",
+      "place": "深圳—东莞",
+      "stop": 1,
+      "d": 9.975
+    },
+    {
+      "batch": "traces18",
+      "place": "珠海—开平",
+      "stop": 1,
+      "d": 8.96
+    },
+    {
+      "batch": "split18",
+      "place": "珠海—开平",
+      "stop": 3,
+      "d": 8.96
+    },
+    {
+      "batch": "split18",
+      "place": "武夷山—建阳",
+      "stop": 2,
+      "d": 8.512
+    },
+    {
+      "batch": "traces18",
+      "place": "珠海—开平",
+      "stop": 0,
+      "d": 5.872
+    },
+    {
+      "batch": "split18",
+      "place": "珠海—开平",
+      "stop": 0,
+      "d": 5.872
+    },
+    {
+      "batch": "traces18",
+      "place": "新兴—罗定",
+      "stop": 0,
+      "d": 4.753
+    },
+    {
+      "batch": "split18",
+      "place": "新兴—罗定",
+      "stop": 0,
+      "d": 4.753
+    },
+    {
+      "batch": "traces18",
+      "place": "江门—中山",
+      "stop": 1,
+      "d": 3.891
+    },
+    {
+      "batch": "traces18",
+      "place": "南昌跨江",
+      "stop": 0,
+      "d": 3.622
+    },
+    {
+      "batch": "split18",
+      "place": "南昌跨江",
+      "stop": 0,
+      "d": 3.622
+    },
+    {
+      "batch": "split18",
+      "place": "福州—闽清",
+      "stop": 1,
+      "d": 2.935
+    },
+    {
+      "batch": "traces18",
+      "place": "广州—佛山",
+      "stop": 1,
+      "d": 2.835
+    },
+    {
+      "batch": "split18",
+      "place": "广州—佛山",
+      "stop": 3,
+      "d": 2.835
+    },
+    {
+      "batch": "split18",
+      "place": "厦门岛",
+      "stop": 1,
+      "d": 1.742
+    },
+    {
+      "batch": "traces18",
+      "place": "漳州—南靖",
+      "stop": 0,
+      "d": 1.4
+    },
+    {
+      "batch": "split18",
+      "place": "漳州—南靖",
+      "stop": 0,
+      "d": 1.4
+    },
+    {
+      "batch": "traces18",
+      "place": "阳江—开平",
+      "stop": 1,
+      "d": 1.13
+    },
+    {
+      "batch": "split18",
+      "place": "阳江—开平",
+      "stop": 3,
+      "d": 1.13
+    },
+    {
+      "batch": "traces18",
+      "place": "漳州—南靖",
+      "stop": 1,
+      "d": 0.113
+    },
+    {
+      "batch": "split18",
+      "place": "漳州—南靖",
+      "stop": 3,
+      "d": 0.113
+    }
+  ]
+}

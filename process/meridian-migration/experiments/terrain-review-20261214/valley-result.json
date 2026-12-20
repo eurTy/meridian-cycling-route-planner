@@ -1,0 +1,28 @@
+{
+  "electron": "35.7.5",
+  "ok": true,
+  "synthetic": true,
+  "maplibre": "6.21.0",
+  "flatCamera": {
+    "center": [
+      0,
+      0
+    ],
+    "zoom": 13.5,
+    "pitch": 46,
+    "bearing": 0
+  },
+  "terrainCamera": {
+    "center": [
+      0,
+      0
+    ],
+    "zoom": 13.5,
+    "pitch": 46,
+    "bearing": 0
+  },
+  "check": 1207.4750987834739,
+  "tiles": 50,
+  "errors": [],
+  "denied": 0
+}

@@ -10,6 +10,8 @@ import { mkdirSync } from 'node:fs'
 import { app, BrowserWindow, shell } from 'electron'
 import { GeoPackageStore } from './db/geopackage'
 import { closeCompanionWindows, registerIpcHandlers } from './ipc-handlers'
+import { readMeridianBookFile } from './io/meridian-exchange'
+import { stopLanTransfer } from './io/lan-transfer'
 import { BRouterService } from './routing/brouter-service'
 import { NationalRoadTiles } from './routing/national-roads'
 import { IPC } from '../shared/ipc'
@@ -24,7 +26,29 @@ if (process.platform === 'win32' && !app.commandLine.hasSwitch('user-data-dir') 
 }
 
 let mainWindow: BrowserWindow | null = null
+let pendingBookPath: string | null = null
+let rendererReady = false
 const store = new GeoPackageStore()
+
+function findMeridianArg(argv: string[]): string | null {
+  for (const arg of argv.slice(1)) {
+    if (!arg || arg.startsWith('-')) continue
+    if (arg.toLowerCase().endsWith('.meridian')) return arg
+  }
+  return null
+}
+
+function dispatchIncomingBook(filePath: string): void {
+  if (!mainWindow || mainWindow.webContents.isDestroyed() || !rendererReady) {
+    pendingBookPath = filePath
+    return
+  }
+  void readMeridianBookFile(filePath).then((book) => {
+    if (mainWindow && !mainWindow.webContents.isDestroyed()) {
+      mainWindow.webContents.send(IPC.BOOK_INCOMING, { source: 'file', book, filePath })
+    }
+  }).catch(() => undefined)
+}
 let routing: BRouterService | undefined
 let quitCleanupStarted = false
 let quitCleanupFinished = false
@@ -126,6 +150,14 @@ function createWindow(): void {
   } else {
     mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'))
   }
+  mainWindow.webContents.on('did-finish-load', () => {
+    rendererReady = true
+    if (pendingBookPath) {
+      const target = pendingBookPath
+      pendingBookPath = null
+      dispatchIncomingBook(target)
+    }
+  })
 }
 
 if (fixtureRequested && !hiddenFixture) {
@@ -134,7 +166,15 @@ if (fixtureRequested && !hiddenFixture) {
 } else if (process.env.ROADPLAN_ALLOW_MULTI_INSTANCE !== '1' && !app.requestSingleInstanceLock()) {
   app.quit()
 } else {
-  app.on('second-instance', () => {
+  pendingBookPath = findMeridianArg(process.argv)
+  app.on('open-file', (event, filePath) => {
+    if (!filePath.toLowerCase().endsWith('.meridian')) return
+    event.preventDefault()
+    dispatchIncomingBook(filePath)
+  })
+  app.on('second-instance', (_event, argv) => {
+    const filePath = findMeridianArg(argv)
+    if (filePath) dispatchIncomingBook(filePath)
     if (mainWindow && !hiddenFixture) {
       if (mainWindow.isMinimized()) mainWindow.restore()
       mainWindow.focus()
@@ -175,7 +215,7 @@ app.on('before-quit', (event) => {
   if (quitCleanupStarted) return
   quitCleanupStarted = true
   closeCompanionWindows()
-  void routing.close().catch(() => undefined).finally(() => {
+  void Promise.allSettled([stopLanTransfer(), routing.close()]).finally(() => {
     quitCleanupFinished = true
     app.quit()
   })

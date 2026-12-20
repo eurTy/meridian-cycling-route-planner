@@ -1,0 +1,91 @@
+{
+  "version": "1.1.6",
+  "commit": "f78c747b9e76e8563ecf11e701815e4c078d2347",
+  "build": "npm run build:win -- --publish never",
+  "signed": false,
+  "source": {
+    "bytes": 1475116,
+    "sha256": "6bd2eea0703857e19d0fb42df420b5cba8db9126bbced5d3f8f5541cb182ef53",
+    "files": 275,
+    "gitArchive": true,
+    "crc": true
+  },
+  "asar": {
+    "bytes": 81504179,
+    "sha256": "14924d4e185099242297f32b0c6ded5a3849be9555fd535b048cefd08a410d27"
+  },
+  "compiled": {
+    "matched": 13,
+    "treeSha256": "5930ca04707f06a3256d9fe2418ddb6c419ecbc1d7e342558ac7b4dad082faa0"
+  },
+  "routingCore": {
+    "matched": 116,
+    "treeSha256": "371a80769638dee42ac76983060de95315022c41f3f9809929fbfa7330111b09"
+  },
+  "cycling-distance.brf": {
+    "bytes": 3354,
+    "sha256": "908d99d559f630c044e00888f501e812f08260696e723aae286f52bebbc75e55"
+  },
+  "cycling-frontage-first.brf": {
+    "bytes": 9059,
+    "sha256": "e0e7ec94d4ea0d1fcf16c0aa7dbce9a31295002c31abfd692ece1c8675a65cd9"
+  },
+  "cycling-main-road.brf": {
+    "bytes": 7259,
+    "sha256": "747935de878f81320719c91e3498dc264e2972ef83dbf9d34daa0e2bf67f919b"
+  },
+  "E115_N20.rd5": {
+    "bytes": 11025723,
+    "sha256": "104b296813f9fb668aeedc22d5d8b79e8551b4d24aa06b0b0b0d3054267335b7"
+  },
+  "E115_N25.rd5": {
+    "bytes": 25454122,
+    "sha256": "9d3a93d25cd90f0b24ffab24d5159637ac5a54ddf1482dafa1beab2673341929"
+  },
+  "java": {
+    "modules": [
+      "java.base@17.0.21.1"
+    ],
+    "files": 91,
+    "brouter": "1.7.10"
+  },
+  "versions": [
+    {
+      "name": "RoadPlan-Studio-1.1.6-Portable.exe",
+      "file": "1.1.6",
+      "product": "1.1.6"
+    },
+    {
+      "name": "RoadPlan-Studio-Setup-1.1.6.exe",
+      "file": "1.1.6",
+      "product": "1.1.6"
+    },
+    {
+      "name": "RoadPlan Studio.exe",
+      "file": "1.1.6",
+      "product": "1.1.6.0"
+    }
+  ],
+  "latestYmlSha512": true,
+  "executables": {
+    "RoadPlan-Studio-Setup-1.1.6.exe": {
+      "bytes": 155111624,
+      "sha256": "1ae89deec24dbaad8c595266c88259d19fcd25e04e73f0daef8b2a897ca75165",
+      "matched": 191,
+      "treeSha256": "5ccd58d62b96ccaae7a15c8322a1736cb8603fdd038c2d5d16ee38425c35849f",
+      "internal7zTest": "passed"
+    },
+    "RoadPlan-Studio-1.1.6-Portable.exe": {
+      "bytes": 141892343,
+      "sha256": "939d9ebf5e3f0ed693cd2370bc931d47c3baea404274bf917d8eb94c21721522",
+      "matched": 191,
+      "treeSha256": "5ccd58d62b96ccaae7a15c8322a1736cb8603fdd038c2d5d16ee38425c35849f",
+      "internal7zTest": "passed"
+    }
+  },
+  "unpacked": {
+    "matched": 191,
+    "treeSha256": "5ccd58d62b96ccaae7a15c8322a1736cb8603fdd038c2d5d16ee38425c35849f"
+  },
+  "checkedAt": "2026-12-15T13:10:15.260Z"
+}

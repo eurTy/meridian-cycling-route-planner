@@ -1,0 +1,2525 @@
+{
+  "summary": {
+    "total": 39,
+    "valid": 38,
+    "partial": 29,
+    "second": 114,
+    "extra": 0,
+    "incomplete": 1
+  },
+  "before": {
+    "sevenLegs": {
+      "all": 9,
+      "partial": 5,
+      "calls": 0,
+      "ipc": {
+        "n": 0
+      },
+      "switchTime": {
+        "n": 9,
+        "min": 117,
+        "p50": 131,
+        "p95": 146,
+        "max": 146,
+        "mean": 130.556
+      },
+      "updates": {
+        "n": 9,
+        "min": 6,
+        "p50": 6,
+        "p95": 6,
+        "max": 6,
+        "mean": 6
+      },
+      "longTasks": {
+        "n": 9,
+        "min": 92,
+        "p50": 102,
+        "p95": 107,
+        "max": 107,
+        "mean": 100.333
+      },
+      "setData": {
+        "planner-route": {
+          "total": 18
+        },
+        "planner-risks": {
+          "total": 18
+        },
+        "planner-route-review": {
+          "total": 18
+        }
+      }
+    },
+    "sevenLegsWithProbe": {
+      "all": 9,
+      "partial": 5,
+      "calls": 0,
+      "ipc": {
+        "n": 0
+      },
+      "switchTime": {
+        "n": 9,
+        "min": 124,
+        "p50": 138,
+        "p95": 152,
+        "max": 152,
+        "mean": 138.111
+      },
+      "updates": {
+        "n": 9,
+        "min": 6,
+        "p50": 6,
+        "p95": 6,
+        "max": 6,
+        "mean": 6
+      },
+      "longTasks": {
+        "n": 9,
+        "min": 96,
+        "p50": 104,
+        "p95": 116,
+        "max": 116,
+        "mean": 105.444
+      },
+      "setData": {
+        "planner-route": {
+          "total": 18,
+          "identical": 9,
+          "totalChars": 2590470
+        },
+        "planner-risks": {
+          "total": 18,
+          "identical": 9,
+          "totalChars": 130184
+        },
+        "planner-route-review": {
+          "total": 18,
+          "identical": 9,
+          "totalChars": 1671558
+        }
+      }
+    },
+    "gainNoise": [
+      [
+        0,
+        120,
+        120
+      ],
+      [
+        0.59,
+        120,
+        120
+      ],
+      [
+        0.61,
+        0,
+        0
+      ],
+      [
+        0.65,
+        0,
+        0
+      ],
+      [
+        0.8,
+        0,
+        0
+      ],
+      [
+        0.89,
+        0,
+        0
+      ],
+      [
+        0.91,
+        151,
+        151
+      ],
+      [
+        1,
+        160,
+        160
+      ],
+      [
+        1.49,
+        209,
+        209
+      ],
+      [
+        1.51,
+        211,
+        211
+      ],
+      [
+        2.11,
+        271,
+        271
+      ]
+    ],
+    "gaps": [
+      {
+        "dx": 0,
+        "dz": 0,
+        "gate": "OK",
+        "distanceM": 320,
+        "ascentM": 38,
+        "partial": false,
+        "profiles": [
+          17
+        ],
+        "risk": [
+          "陡上坡 12.0% · 320 m"
+        ]
+      },
+      {
+        "dx": 0,
+        "dz": 0.25,
+        "gate": "OK",
+        "distanceM": 320,
+        "ascentM": 38,
+        "partial": false,
+        "profiles": [
+          9,
+          9
+        ],
+        "risk": []
+      },
+      {
+        "dx": 0.1,
+        "dz": 0,
+        "gate": "OK",
+        "distanceM": 319.9,
+        "ascentM": 38,
+        "partial": false,
+        "profiles": [
+          9,
+          9
+        ],
+        "risk": []
+      },
+      {
+        "dx": 1.95,
+        "dz": 0,
+        "gate": "OK",
+        "distanceM": 318.05,
+        "ascentM": 38,
+        "partial": false,
+        "profiles": [
+          9,
+          9
+        ],
+        "risk": []
+      },
+      {
+        "dx": 2.1,
+        "dz": 0,
+        "gate": "第 2 个途经点两侧道路未接通（2 米），请调整点位后重算",
+        "distanceM": 317.9,
+        "ascentM": 38,
+        "partial": false,
+        "profiles": [
+          9,
+          9
+        ],
+        "risk": []
+      }
+    ],
+    "sampledTerrain": [
+      [
+        2,
+        14,
+        0
+      ],
+      [
+        3,
+        14,
+        0
+      ],
+      [
+        5,
+        21,
+        7
+      ],
+      [
+        9,
+        25,
+        10
+      ],
+      [
+        17,
+        28,
+        14
+      ],
+      [
+        33,
+        50,
+        34
+      ],
+      [
+        65,
+        93,
+        78
+      ],
+      [
+        113,
+        103,
+        89
+      ],
+      [
+        224,
+        128,
+        112
+      ],
+      [
+        447,
+        128,
+        112
+      ],
+      [
+        893,
+        128,
+        112
+      ]
+    ],
+    "projection": {
+      "count": 100000,
+      "legs": 10,
+      "distanceM": 1271741.491,
+      "cacheHit": {
+        "n": 20,
+        "min": 0,
+        "p50": 0,
+        "p95": 0,
+        "max": 0,
+        "mean": 0
+      },
+      "rebuild": {
+        "n": 20,
+        "min": 77.885,
+        "p50": 82.043,
+        "p95": 86.124,
+        "max": 118.29,
+        "mean": 83.308
+      },
+      "analysis": {
+        "n": 20,
+        "min": 64.72,
+        "p50": 70.381,
+        "p95": 79.813,
+        "max": 123.183,
+        "mean": 73.243
+      },
+      "chart": {
+        "n": 20,
+        "min": 0.829,
+        "p50": 1.157,
+        "p95": 1.947,
+        "max": 3.942,
+        "mean": 1.372
+      },
+      "oneProjection": {
+        "n": 20,
+        "min": 3.373,
+        "p50": 3.69,
+        "p95": 4.051,
+        "max": 4.09,
+        "mean": 3.709
+      },
+      "cues30": {
+        "n": 15,
+        "min": 113.138,
+        "p50": 116.277,
+        "p95": 120.508,
+        "max": 120.508,
+        "mean": 116.754
+      },
+      "snapshotMs": {
+        "n": 20,
+        "min": 1.063,
+        "p50": 1.391,
+        "p95": 1.78,
+        "max": 2.122,
+        "mean": 1.443
+      },
+      "serialization": {
+        "n": 10,
+        "min": 23.166,
+        "p50": 24.31,
+        "p95": 25.214,
+        "max": 25.214,
+        "mean": 24.129
+      },
+      "extraHeapMiB": 190.906
+    },
+    "timedPreview": [
+      [
+        90,
+        125
+      ],
+      [
+        650,
+        649
+      ],
+      [
+        1400,
+        1398
+      ]
+    ],
+    "contours": {
+      "tiles": 116,
+      "inputs": 310,
+      "bytes": 23177442,
+      "raw": 1187,
+      "main": 700,
+      "detail": 31,
+      "final": 736,
+      "pairings": 157,
+      "withLines": 120,
+      "totalMatchedOrUnmatched": 565,
+      "unmatched": 75,
+      "pairMismatch": 44,
+      "edgesDifferent": 7,
+      "sameModeNoMatch": 66,
+      "sameModeRawMatch": 65,
+      "looseNoMatch": 74,
+      "detailRecover": 2,
+      "solverMs": {
+        "n": 116,
+        "min": 4.915,
+        "p50": 8.31,
+        "p95": 15.96,
+        "max": 36.902,
+        "mean": 8.923
+      }
+    },
+    "syntheticRings": [
+      {
+        "base": -200,
+        "before": 221,
+        "after": 0,
+        "afterDetail": 0
+      },
+      {
+        "base": 0,
+        "before": 221,
+        "after": 0,
+        "afterDetail": 0
+      },
+      {
+        "base": 400,
+        "before": 221,
+        "after": 0,
+        "afterDetail": 0
+      },
+      {
+        "base": 3000,
+        "before": 221,
+        "after": 0,
+        "afterDetail": 0
+      },
+      {
+        "base": 5000,
+        "before": 221,
+        "after": 0,
+        "afterDetail": 0
+      }
+    ],
+    "save64MiB": {
+      "size": 64,
+      "ms": 182.624,
+      "eventLoop": 182.699,
+      "exportMs": 50.379
+    },
+    "minWindow": {
+      "w": 512,
+      "h": 350,
+      "dpr": 2.5,
+      "theme": "dark",
+      "frames": {
+        "sidebar": [
+          12,
+          44,
+          328,
+          294
+        ],
+        "tools": [
+          364,
+          44,
+          372,
+          40
+        ],
+        "layers": [
+          460,
+          274,
+          40,
+          40
+        ],
+        "mode": [
+          172,
+          61,
+          152,
+          36
+        ],
+        "title": [
+          67,
+          59,
+          81,
+          41
+        ],
+        "elevation": [
+          404,
+          181,
+          44,
+          153
+        ],
+        "axis": [
+          417,
+          222,
+          18,
+          104
+        ],
+        "fit": [
+          27,
+          291,
+          97,
+          34
+        ],
+        "route": [
+          584,
+          44,
+          107,
+          40
+        ],
+        "theme": [
+          696,
+          44,
+          40,
+          40
+        ],
+        "active": [
+          30,
+          218,
+          94,
+          30
+        ],
+        "inactive": [
+          126,
+          218,
+          94,
+          30
+        ],
+        "legend": [
+          133,
+          144,
+          93,
+          27
+        ],
+        "sub": [
+          67,
+          84,
+          81,
+          16
+        ]
+      },
+      "inactive": [
+        "28.67703, 115.84900",
+        "28.67903, 115.93000",
+        "本次算路详情",
+        "添加路点提示",
+        "管理路书与分段",
+        "算路与缓存",
+        "切换日间模式",
+        "收起"
+      ],
+      "occluded": [
+        [
+          "北向上（N）",
+          "海拔与坡度 (12.9 km)"
+        ],
+        [
+          "撤销",
+          "svg"
+        ],
+        [
+          "返程",
+          "GPX"
+        ],
+        [
+          "清空路线",
+          "GeoJSON"
+        ],
+        [
+          "地图手绘无路网折线 (Survey)",
+          "GeoJSON"
+        ],
+        [
+          "打开 .gpkg",
+          "拖动搜索栏"
+        ],
+        [
+          "新建",
+          "搜索"
+        ],
+        [
+          "底图",
+          null
+        ]
+      ],
+      "noNames": [],
+      "overflow": [],
+      "tiny": [
+        [
+          "全程",
+          22,
+          19
+        ],
+        [
+          "下一段",
+          42,
+          19
+        ],
+        [
+          "28.67703, 115.84900",
+          265,
+          16
+        ],
+        [
+          "28.67903, 115.93000",
+          206,
+          16
+        ],
+        [
+          "搜索地址、地标或经纬度",
+          8,
+          38
+        ]
+      ]
+    },
+    "archive": {
+      "bytes": 145870158,
+      "sha256": "21a5a5f825d342b404dcba9d64e1d43c7321532bcc1c57143d59fa708891aead",
+      "maps": 3030,
+      "sqlZip": 1,
+      "version": "1.1.5",
+      "deflateBytes": 34915789
+    }
+  },
+  "after": {
+    "sevenLegs": {
+      "all": 9,
+      "partial": 9,
+      "calls": 0,
+      "ipc": {
+        "n": 0
+      },
+      "switchTime": {
+        "n": 9,
+        "min": 42,
+        "p50": 48,
+        "p95": 60,
+        "max": 60,
+        "mean": 49.111
+      },
+      "updates": {
+        "n": 9,
+        "min": 3,
+        "p50": 3,
+        "p95": 3,
+        "max": 3,
+        "mean": 3
+      },
+      "longTasks": {
+        "n": 0
+      },
+      "setData": {
+        "planner-route": {
+          "total": 9
+        },
+        "planner-risks": {
+          "total": 9
+        },
+        "planner-route-review": {
+          "total": 9
+        }
+      }
+    },
+    "sevenLegsWithProbe": {
+      "all": 9,
+      "partial": 9,
+      "calls": 0,
+      "ipc": {
+        "n": 0
+      },
+      "switchTime": {
+        "n": 9,
+        "min": 43,
+        "p50": 48,
+        "p95": 60,
+        "max": 60,
+        "mean": 49.111
+      },
+      "updates": {
+        "n": 9,
+        "min": 3,
+        "p50": 3,
+        "p95": 3,
+        "max": 3,
+        "mean": 3
+      },
+      "longTasks": {
+        "n": 0
+      },
+      "setData": {
+        "planner-route": {
+          "total": 9,
+          "identical": 0,
+          "totalChars": 1295235
+        },
+        "planner-risks": {
+          "total": 9,
+          "identical": 0,
+          "totalChars": 65092
+        },
+        "planner-route-review": {
+          "total": 9,
+          "identical": 0,
+          "totalChars": 835779
+        }
+      }
+    },
+    "gainNoise": [
+      [
+        0,
+        120,
+        120
+      ],
+      [
+        0.59,
+        120,
+        120
+      ],
+      [
+        0.61,
+        120,
+        120
+      ],
+      [
+        0.65,
+        120,
+        120
+      ],
+      [
+        0.8,
+        120,
+        120
+      ],
+      [
+        0.89,
+        120,
+        120
+      ],
+      [
+        0.91,
+        120,
+        120
+      ],
+      [
+        1,
+        120,
+        120
+      ],
+      [
+        1.49,
+        120,
+        120
+      ],
+      [
+        1.51,
+        120,
+        120
+      ],
+      [
+        2.11,
+        271,
+        271
+      ]
+    ],
+    "gaps": [
+      {
+        "dx": 0,
+        "dz": 0,
+        "gate": "OK",
+        "distanceM": 320,
+        "ascentM": 38,
+        "partial": false,
+        "profiles": [
+          17
+        ],
+        "risk": [
+          "陡上坡 12.0% · 320 m"
+        ]
+      },
+      {
+        "dx": 0,
+        "dz": 0.25,
+        "gate": "OK",
+        "distanceM": 320,
+        "ascentM": 38,
+        "partial": false,
+        "profiles": [
+          17
+        ],
+        "risk": [
+          "陡上坡 12.0% · 320 m"
+        ]
+      },
+      {
+        "dx": 0.1,
+        "dz": 0,
+        "gate": "OK",
+        "distanceM": 319.9,
+        "ascentM": 38,
+        "partial": false,
+        "profiles": [
+          17
+        ],
+        "risk": [
+          "陡上坡 12.0% · 320 m"
+        ]
+      },
+      {
+        "dx": 1.95,
+        "dz": 0,
+        "gate": "OK",
+        "distanceM": 318.05,
+        "ascentM": 38,
+        "partial": false,
+        "profiles": [
+          17
+        ],
+        "risk": [
+          "陡上坡 12.1% · 318 m"
+        ]
+      },
+      {
+        "dx": 2.1,
+        "dz": 0,
+        "gate": "第 2 个途经点两侧道路未接通（2.10 米），请调整点位后重算",
+        "distanceM": 317.9,
+        "ascentM": 38,
+        "partial": false,
+        "profiles": [
+          9,
+          9
+        ],
+        "risk": []
+      }
+    ],
+    "sampledTerrain": [
+      [
+        2,
+        126,
+        112
+      ],
+      [
+        3,
+        126,
+        112
+      ],
+      [
+        5,
+        126,
+        112
+      ],
+      [
+        9,
+        126,
+        112
+      ],
+      [
+        17,
+        126,
+        112
+      ],
+      [
+        33,
+        126,
+        112
+      ],
+      [
+        65,
+        126,
+        112
+      ],
+      [
+        113,
+        126,
+        112
+      ],
+      [
+        224,
+        126,
+        112
+      ],
+      [
+        447,
+        126,
+        112
+      ],
+      [
+        893,
+        126,
+        112
+      ]
+    ],
+    "projection": {
+      "count": 100000,
+      "legs": 10,
+      "distanceM": 1271741.491,
+      "cacheHit": {
+        "n": 20,
+        "min": 0,
+        "p50": 0,
+        "p95": 0,
+        "max": 0,
+        "mean": 0
+      },
+      "rebuild": {
+        "n": 20,
+        "min": 75.865,
+        "p50": 98.95,
+        "p95": 134.745,
+        "max": 153.487,
+        "mean": 103.334
+      },
+      "analysis": {
+        "n": 20,
+        "min": 57.825,
+        "p50": 72.173,
+        "p95": 82.974,
+        "max": 121.207,
+        "mean": 74.983
+      },
+      "chart": {
+        "n": 20,
+        "min": 2.022,
+        "p50": 2.538,
+        "p95": 3.002,
+        "max": 3.701,
+        "mean": 2.607
+      },
+      "oneProjection": {
+        "n": 20,
+        "min": 0.17,
+        "p50": 0.44,
+        "p95": 0.608,
+        "max": 0.963,
+        "mean": 0.436
+      },
+      "cues30": {
+        "n": 15,
+        "min": 3.003,
+        "p50": 3.651,
+        "p95": 5.522,
+        "max": 5.522,
+        "mean": 3.908
+      },
+      "snapshotMs": {
+        "n": 20,
+        "min": 0.008,
+        "p50": 0.008,
+        "p95": 0.041,
+        "max": 0.075,
+        "mean": 0.013
+      },
+      "serialization": {
+        "n": 10,
+        "min": 55.415,
+        "p50": 57.581,
+        "p95": 66.59,
+        "max": 66.59,
+        "mean": 59.226
+      },
+      "extraHeapMiB": 0.142
+    },
+    "timedPreview": [
+      [
+        90,
+        123
+      ],
+      [
+        650,
+        637
+      ],
+      [
+        1400,
+        1391
+      ]
+    ],
+    "contours": {
+      "tiles": 116,
+      "inputs": 310,
+      "bytes": 23177442,
+      "raw": 1650,
+      "main": 792,
+      "detail": 0,
+      "final": 792,
+      "pairings": 157,
+      "withLines": 115,
+      "totalMatchedOrUnmatched": 568,
+      "unmatched": 23,
+      "pairMismatch": 14,
+      "edgesDifferent": 17,
+      "sameModeNoMatch": 20,
+      "sameModeRawMatch": 19,
+      "looseNoMatch": 22,
+      "detailRecover": 0,
+      "solverMs": {
+        "n": 116,
+        "min": 10.212,
+        "p50": 21.003,
+        "p95": 43.671,
+        "max": 84.336,
+        "mean": 23.846
+      }
+    },
+    "syntheticRings": [
+      {
+        "base": -200,
+        "before": 221,
+        "after": 0,
+        "afterDetail": 0
+      },
+      {
+        "base": 0,
+        "before": 221,
+        "after": 0,
+        "afterDetail": 0
+      },
+      {
+        "base": 400,
+        "before": 221,
+        "after": 0,
+        "afterDetail": 0
+      },
+      {
+        "base": 3000,
+        "before": 221,
+        "after": 0,
+        "afterDetail": 0
+      },
+      {
+        "base": 5000,
+        "before": 221,
+        "after": 0,
+        "afterDetail": 0
+      }
+    ],
+    "save64MiB": {
+      "size": 64,
+      "ms": 149.918,
+      "eventLoop": 58.694,
+      "exportMs": 56.291
+    },
+    "minWindow": {
+      "w": 512,
+      "h": 350,
+      "dpr": 2.5,
+      "theme": "dark",
+      "frames": {
+        "search": [
+          64,
+          38,
+          236,
+          34
+        ],
+        "tools": [
+          306,
+          38,
+          194,
+          34
+        ],
+        "layers": [
+          466,
+          226,
+          34,
+          34
+        ],
+        "elevation": [
+          121,
+          290,
+          222,
+          38
+        ],
+        "route": [
+          426,
+          38,
+          34,
+          34
+        ],
+        "theme": [
+          466,
+          38,
+          34,
+          34
+        ]
+      },
+      "inactive": [],
+      "occluded": [],
+      "noNames": [],
+      "overflow": [],
+      "tiny": []
+    },
+    "archive": {
+      "bytes": 81488645,
+      "sha256": "d9bdc7e188ad72c7789a70acca98172d69d2fe2081124d577bf087c479310093",
+      "maps": 0,
+      "sqlZip": 0,
+      "version": "1.1.5",
+      "deflateBytes": 17348307
+    }
+  },
+  "extra": {
+    "cooperativePreview": [
+      [
+        90,
+        123
+      ],
+      [
+        650,
+        341
+      ],
+      [
+        1400,
+        340
+      ]
+    ],
+    "slopeScans": [
+      {
+        "name": "traces18",
+        "n": 54,
+        "ok": 54,
+        "risks": 144,
+        "pts": 44250
+      },
+      {
+        "name": "split18",
+        "n": 159,
+        "ok": 159,
+        "risks": 238,
+        "pts": 57761
+      },
+      {
+        "name": "tours",
+        "n": 63,
+        "ok": 63,
+        "risks": 39,
+        "pts": 55859
+      },
+      {
+        "name": "random",
+        "n": 1000,
+        "ok": 1000,
+        "risks": 8028,
+        "pts": 391057
+      },
+      {
+        "name": "synthetic-large",
+        "n": 1,
+        "ok": 1,
+        "risks": 0,
+        "pts": 100001
+      }
+    ],
+    "projectionChecks": [
+      [
+        "synthetic-2000",
+        100,
+        0
+      ],
+      [
+        "synthetic-10000",
+        100,
+        0
+      ],
+      [
+        "synthetic-40000",
+        100,
+        0
+      ],
+      [
+        "synthetic-100000",
+        100,
+        0
+      ],
+      [
+        "tour-1",
+        100,
+        0
+      ],
+      [
+        "tour-2",
+        100,
+        0
+      ],
+      [
+        "tour-3",
+        100,
+        0
+      ]
+    ],
+    "contrast": [
+      [
+        "light-paper",
+        4.75
+      ],
+      [
+        "light-forest",
+        4.75
+      ],
+      [
+        "light-water",
+        4.75
+      ],
+      [
+        "dark-paper",
+        4.6
+      ],
+      [
+        "dark-forest",
+        4.75
+      ],
+      [
+        "dark-water",
+        4.75
+      ]
+    ],
+    "offline": [
+      {
+        "startupMs": 1039,
+        "routeMs": 540,
+        "distanceM": 7579
+      }
+    ],
+    "package": {
+      "previous": {
+        "bytes": 145870158,
+        "sha256": "21a5a5f825d342b404dcba9d64e1d43c7321532bcc1c57143d59fa708891aead",
+        "maps": 3030,
+        "sqlZip": 1,
+        "version": "1.1.5"
+      },
+      "current": {
+        "bytes": 81488645,
+        "sha256": "d9bdc7e188ad72c7789a70acca98172d69d2fe2081124d577bf087c479310093",
+        "maps": 0,
+        "sqlZip": 0,
+        "version": "1.1.5"
+      },
+      "outFiles": 13,
+      "checked": 116,
+      "profileCount": 3,
+      "tiles": 2,
+      "nativeAssets": {
+        "brouter.jar": "598b647f2384a22a43495de7aee44f31e037062ec9c317e3bcc58cf799dbd972",
+        "jre\\bin\\java.exe": "259e6971cbe409fc3fafd3c7b15d59b94bcc143c442ace4c6a0c96e470d44010",
+        "jre\\lib\\jrt-fs.jar": "4e5e73509c0b9053ddf5190d7830cb9aa4a957f523da9fe2f74352e50ac585b1",
+        "profiles2\\cycling-distance.brf": "908d99d559f630c044e00888f501e812f08260696e723aae286f52bebbc75e55",
+        "profiles2\\cycling-frontage-first.brf": "e0e7ec94d4ea0d1fcf16c0aa7dbce9a31295002c31abfd692ece1c8675a65cd9",
+        "profiles2\\cycling-main-road.brf": "747935de878f81320719c91e3498dc264e2972ef83dbf9d34daa0e2bf67f919b",
+        "segments4\\E115_N20.rd5": "104b296813f9fb668aeedc22d5d8b79e8551b4d24aa06b0b0b0d3054267335b7",
+        "segments4\\E115_N25.rd5": "9d3a93d25cd90f0b24ffab24d5159637ac5a54ddf1482dafa1beab2673341929"
+      }
+    }
+  },
+  "details": [
+    {
+      "title": "珠海—开平",
+      "number": 1,
+      "type": "单段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 130.53,
+          "ascentM": 668,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 36
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 130.53,
+          "ascentM": 668,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 37
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 130.53,
+          "ascentM": 668,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 36
+        }
+      ]
+    },
+    {
+      "title": "福州—闽清",
+      "number": 2,
+      "type": "单段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 57.93,
+          "ascentM": 715,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 31
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 60.9,
+          "ascentM": 681,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 44
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 57.93,
+          "ascentM": 715,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 51
+        }
+      ]
+    },
+    {
+      "title": "庐山—九江",
+      "number": 3,
+      "type": "单段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 20.09,
+          "ascentM": 310,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 28
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 20.09,
+          "ascentM": 310,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 31
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 20.09,
+          "ascentM": 310,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 30
+        }
+      ]
+    },
+    {
+      "title": "阳江—开平",
+      "number": 4,
+      "type": "单段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 116.32,
+          "ascentM": 656,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 29
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 112.47,
+          "ascentM": 555,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 32
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 112.15,
+          "ascentM": 677,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 34
+        }
+      ]
+    },
+    {
+      "title": "厦门岛",
+      "number": 5,
+      "type": "单段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 11.21,
+          "ascentM": 101,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 31
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 11.33,
+          "ascentM": 90,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 31
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 11.21,
+          "ascentM": 101,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 27
+        }
+      ]
+    },
+    {
+      "title": "广州—佛山",
+      "number": 6,
+      "type": "单段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 27.91,
+          "ascentM": 257,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 31
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 28.16,
+          "ascentM": 228,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 25
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 27.91,
+          "ascentM": 257,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 32
+        }
+      ]
+    },
+    {
+      "title": "景德镇—婺源",
+      "number": 7,
+      "type": "单段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 78.7,
+          "ascentM": 1058,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 31
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 81.47,
+          "ascentM": 783,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 32
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 78.7,
+          "ascentM": 1058,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 31
+        }
+      ]
+    },
+    {
+      "title": "南昌—九江",
+      "number": 8,
+      "type": "单段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 134.13,
+          "ascentM": 974,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 32
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 134.05,
+          "ascentM": 953,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 30
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 133.55,
+          "ascentM": 1177,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 36
+        }
+      ]
+    },
+    {
+      "title": "肇庆—德庆",
+      "number": 9,
+      "type": "单段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 94.24,
+          "ascentM": 1107,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 35
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 94.64,
+          "ascentM": 998,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 39
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 94.24,
+          "ascentM": 1107,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 48
+        }
+      ]
+    },
+    {
+      "title": "泉州—晋江",
+      "number": 10,
+      "type": "单段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 14.22,
+          "ascentM": 78,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 31
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 13.65,
+          "ascentM": 51,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 32
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 13.65,
+          "ascentM": 51,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 31
+        }
+      ]
+    },
+    {
+      "title": "深圳—东莞",
+      "number": 11,
+      "type": "单段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 79.91,
+          "ascentM": 754,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 34
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 78.19,
+          "ascentM": 687,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 39
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 78.14,
+          "ascentM": 943,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 46
+        }
+      ]
+    },
+    {
+      "title": "黄山—歙县",
+      "number": 12,
+      "type": "单段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 25.86,
+          "ascentM": 191,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 30
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 25.77,
+          "ascentM": 191,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 28
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 25.77,
+          "ascentM": 191,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 25
+        }
+      ]
+    },
+    {
+      "title": "南昌跨江",
+      "number": 13,
+      "type": "单段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 9.97,
+          "ascentM": 41,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 28
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 9.97,
+          "ascentM": 41,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 29
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 9.97,
+          "ascentM": 41,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 27
+        }
+      ]
+    },
+    {
+      "title": "江门—中山",
+      "number": 14,
+      "type": "单段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 42.19,
+          "ascentM": 249,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 31
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 40.87,
+          "ascentM": 213,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 29
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 40.85,
+          "ascentM": 219,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 32
+        }
+      ]
+    },
+    {
+      "title": "漳州—南靖",
+      "number": 15,
+      "type": "单段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 38.44,
+          "ascentM": 219,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 34
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 38.44,
+          "ascentM": 213,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 30
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 38.44,
+          "ascentM": 219,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 29
+        }
+      ]
+    },
+    {
+      "title": "龙岩—永定",
+      "number": 16,
+      "type": "单段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 66.54,
+          "ascentM": 1088,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 31
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 66.54,
+          "ascentM": 1088,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 41
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 66.54,
+          "ascentM": 1088,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 35
+        }
+      ]
+    },
+    {
+      "title": "武夷山—建阳",
+      "number": 17,
+      "type": "单段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 62.22,
+          "ascentM": 505,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 34
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 62.27,
+          "ascentM": 498,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 37
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 62.22,
+          "ascentM": 505,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 29
+        }
+      ]
+    },
+    {
+      "title": "新兴—罗定",
+      "number": 18,
+      "type": "单段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 103.83,
+          "ascentM": 2673,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 52
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 106.45,
+          "ascentM": 2111,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 65
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 103.83,
+          "ascentM": 2673,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 51
+        }
+      ]
+    },
+    {
+      "title": "珠海—开平",
+      "number": 1,
+      "type": "三段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 181.14,
+          "ascentM": 930,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 52
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 181.24,
+          "ascentM": 903,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 41
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 181.14,
+          "ascentM": 930,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 39
+        }
+      ]
+    },
+    {
+      "title": "福州—闽清",
+      "number": 2,
+      "type": "三段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 58.22,
+          "ascentM": 722,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 31
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 58.44,
+          "ascentM": 699,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 33
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 58.22,
+          "ascentM": 722,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 38
+        }
+      ]
+    },
+    {
+      "title": "庐山—九江",
+      "number": 3,
+      "type": "三段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 20.33,
+          "ascentM": 328,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 37
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 20.33,
+          "ascentM": 328,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 34
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 20.33,
+          "ascentM": 328,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 32
+        }
+      ]
+    },
+    {
+      "title": "阳江—开平",
+      "number": 4,
+      "type": "三段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 125.87,
+          "ascentM": 853,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 35
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 123.95,
+          "ascentM": 851,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 35
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 122.24,
+          "ascentM": 862,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 36
+        }
+      ]
+    },
+    {
+      "title": "厦门岛",
+      "number": 5,
+      "type": "三段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 12.62,
+          "ascentM": 119,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 29
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 12.68,
+          "ascentM": 106,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 28
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 12.48,
+          "ascentM": 131,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 26
+        }
+      ]
+    },
+    {
+      "title": "广州—佛山",
+      "number": 6,
+      "type": "三段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 35.48,
+          "ascentM": 349,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 32
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 35.96,
+          "ascentM": 306,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 25
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 35.48,
+          "ascentM": 349,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 29
+        }
+      ]
+    },
+    {
+      "title": "景德镇—婺源",
+      "number": 7,
+      "type": "三段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 88.94,
+          "ascentM": 1244,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 35
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 88.94,
+          "ascentM": 1244,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 36
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 88.8,
+          "ascentM": 1245,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 37
+        }
+      ]
+    },
+    {
+      "title": "南昌—九江",
+      "number": 8,
+      "type": "三段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 147.13,
+          "ascentM": 1007,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 33
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 147.04,
+          "ascentM": 1005,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 34
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 146.53,
+          "ascentM": 1229,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 39
+        }
+      ]
+    },
+    {
+      "title": "肇庆—德庆",
+      "number": 9,
+      "type": "三段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 121.36,
+          "ascentM": 2415,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 36
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 121.36,
+          "ascentM": 2415,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 43
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 121.36,
+          "ascentM": 2415,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 46
+        }
+      ]
+    },
+    {
+      "title": "泉州—晋江",
+      "number": 10,
+      "type": "三段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 18.48,
+          "ascentM": 109,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 28
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 18.53,
+          "ascentM": 107,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 29
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 18.3,
+          "ascentM": 109,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 28
+        }
+      ]
+    },
+    {
+      "title": "深圳—东莞",
+      "number": 11,
+      "type": "三段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 84.9,
+          "ascentM": 1187,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 36
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 84.5,
+          "ascentM": 1174,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 38
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 84.11,
+          "ascentM": 1248,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 48
+        }
+      ]
+    },
+    {
+      "title": "黄山—歙县",
+      "number": 12,
+      "type": "三段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 31.83,
+          "ascentM": 406,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 35
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 31.74,
+          "ascentM": 404,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 32
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 31.24,
+          "ascentM": 424,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 33
+        }
+      ]
+    },
+    {
+      "title": "南昌跨江",
+      "number": 13,
+      "type": "三段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 26.3,
+          "ascentM": 117,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 29
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 26.3,
+          "ascentM": 117,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 27
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 26.3,
+          "ascentM": 117,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 31
+        }
+      ]
+    },
+    {
+      "title": "江门—中山",
+      "number": 14,
+      "type": "三段",
+      "valid": false,
+      "rerun": true,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 14.08,
+          "ascentM": 82,
+          "knownOnly": true,
+          "secondRequests": 2,
+          "secondReadyMs": 55
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 14.38,
+          "ascentM": 61,
+          "knownOnly": true,
+          "secondRequests": 2,
+          "secondReadyMs": 55
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 14.08,
+          "ascentM": 82,
+          "knownOnly": true,
+          "secondRequests": 2,
+          "secondReadyMs": 62
+        }
+      ]
+    },
+    {
+      "title": "漳州—南靖",
+      "number": 15,
+      "type": "三段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 45.72,
+          "ascentM": 371,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 29
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 45.73,
+          "ascentM": 365,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 30
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 45.72,
+          "ascentM": 371,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 35
+        }
+      ]
+    },
+    {
+      "title": "龙岩—永定",
+      "number": 16,
+      "type": "三段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 86.21,
+          "ascentM": 1421,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 34
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 86.14,
+          "ascentM": 1417,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 38
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 86.14,
+          "ascentM": 1417,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 39
+        }
+      ]
+    },
+    {
+      "title": "武夷山—建阳",
+      "number": 17,
+      "type": "三段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 88.32,
+          "ascentM": 1317,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 38
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 89.33,
+          "ascentM": 1300,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 41
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 86.25,
+          "ascentM": 1357,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 35
+        }
+      ]
+    },
+    {
+      "title": "新兴—罗定",
+      "number": 18,
+      "type": "三段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 111.48,
+          "ascentM": 2195,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 43
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 111.48,
+          "ascentM": 2195,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 46
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 111.29,
+          "ascentM": 2357,
+          "knownOnly": false,
+          "secondRequests": 0,
+          "secondReadyMs": 48
+        }
+      ]
+    },
+    {
+      "title": "广东多段长线",
+      "number": 1,
+      "type": "七段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 537.69,
+          "ascentM": 3899,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 60
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 532.78,
+          "ascentM": 3703,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 47
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 529.68,
+          "ascentM": 3774,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 52
+        }
+      ]
+    },
+    {
+      "title": "广东多段长线",
+      "number": 2,
+      "type": "七段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 543.99,
+          "ascentM": 3931,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 42
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 535.91,
+          "ascentM": 3757,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 49
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 534.4,
+          "ascentM": 3782,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 48
+        }
+      ]
+    },
+    {
+      "title": "广东多段长线",
+      "number": 3,
+      "type": "七段",
+      "valid": true,
+      "rerun": false,
+      "data": [
+        {
+          "mode": "cycle-main",
+          "km": 548.58,
+          "ascentM": 4471,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 45
+        },
+        {
+          "mode": "cycle-low-climb",
+          "km": 537.85,
+          "ascentM": 4275,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 47
+        },
+        {
+          "mode": "cycle-shortest",
+          "km": 537.77,
+          "ascentM": 4281,
+          "knownOnly": true,
+          "secondRequests": 0,
+          "secondReadyMs": 52
+        }
+      ]
+    }
+  ]
+}

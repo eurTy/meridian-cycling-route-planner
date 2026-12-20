@@ -1,0 +1,14 @@
+preview-02 heading #f3f7f8 on #161b20  contrast 16.07:1  inkPixels=3683
+preview-02 distance #f3f7f8 on #161b20  contrast 16.07:1  inkPixels=2732
+preview-02 ascent #f3f7f8 on #161b20  contrast 16.07:1  inkPixels=1496
+preview-02 descent #f3f7f8 on #161b20  contrast 16.07:1  inkPixels=1671
+preview-02 labels #b7c1c9 on #161b20  contrast 9.48:1  inkPixels=603
+preview-02 delta #76ebbd on #161b20  contrast 11.87:1  inkPixels=1655
+preview-02 apply #08291f on #76ebbd  contrast 10.68:1  inkPixels=1578
+third-preview heading #132e29 on #fcfdfa  contrast 14.18:1  inkPixels=3683
+third-preview distance #132e29 on #fcfdfa  contrast 14.18:1  inkPixels=2337
+third-preview ascent #132e29 on #fcfdfa  contrast 14.18:1  inkPixels=1288
+third-preview descent #132e29 on #fcfdfa  contrast 14.18:1  inkPixels=1602
+third-preview labels #506560 on #fcfdfa  contrast 6.1:1  inkPixels=603
+third-preview delta #007556 on #fcfdfa  contrast 5.59:1  inkPixels=1531
+third-preview apply #ffffff on #007556  contrast 5.71:1  inkPixels=1578

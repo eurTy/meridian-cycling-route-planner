@@ -65,6 +65,79 @@ export const Modals: React.FC = () => {
     return () => { active = false }
   }, [activeModal, downloading, routingActive, routingBusy, setLocalRoutingStatus])
 
+  const bookOrigin = useAppStore((s) => s.bookOrigin)
+  const bookReadOnly = useAppStore((s) => s.bookReadOnly)
+  const incomingBook = useAppStore((s) => s.incomingBook)
+  const acceptIncomingBook = useAppStore((s) => s.acceptIncomingBook)
+  const saveIncomingAsCopy = useAppStore((s) => s.saveIncomingAsCopy)
+  const applyIncomingStrategiesOnly = useAppStore((s) => s.applyIncomingStrategiesOnly)
+  const setIncomingBook = useAppStore((s) => s.setIncomingBook)
+  const buildMeridianBookInput = useAppStore((s) => s.buildMeridianBookInput)
+  const [bookCopies, setBookCopies] = useState<import('@shared/meridian-book').MeridianBookCopyMeta[]>([])
+  const [copiesLoading, setCopiesLoading] = useState(false)
+  const [lanInfo, setLanInfo] = useState<import('@shared/meridian-book').LanTransferStartResult | null>(null)
+  const [lanError, setLanError] = useState<string | null>(null)
+  const [lanAddr, setLanAddr] = useState<string | undefined>(undefined)
+  const [lanRemainSec, setLanRemainSec] = useState(0)
+
+  const startLan = async (preferredAddress?: string) => {
+    setLanError(null)
+    try {
+      const input = buildMeridianBookInput()
+      const res = await window.roadplan.startLanTransfer({ input, origin: bookOrigin, preferredAddress })
+      setLanInfo(res)
+      setLanAddr(res.address)
+      setLanRemainSec(Math.max(0, Math.round((res.expiresAt - Date.now()) / 1000)))
+    } catch (err) {
+      setLanInfo(null)
+      setLanError((err as Error).message)
+    }
+  }
+
+  useEffect(() => {
+    if (activeModal !== 'book-copies') return
+    let active = true
+    setCopiesLoading(true)
+    void window.roadplan.listBookCopies().then((items) => {
+      if (active) setBookCopies(items)
+    }).catch(() => {
+      if (active) pushToast('读取本机副本失败', 'error')
+    }).finally(() => {
+      if (active) setCopiesLoading(false)
+    })
+    return () => { active = false }
+  }, [activeModal, pushToast])
+
+  useEffect(() => {
+    if (activeModal !== 'phone-transfer') {
+      if (lanInfo) {
+        setLanInfo(null)
+        void window.roadplan.stopLanTransfer().catch(() => undefined)
+      }
+      setLanError(null)
+      return
+    }
+    void startLan(lanAddr)
+    return () => {
+      void window.roadplan.stopLanTransfer().catch(() => undefined)
+    }
+  }, [activeModal])
+
+  useEffect(() => {
+    if (!lanInfo) return
+    const tick = setInterval(() => {
+      const left = Math.max(0, Math.round((lanInfo.expiresAt - Date.now()) / 1000))
+      setLanRemainSec(left)
+      if (left === 0) clearInterval(tick)
+    }, 1000)
+    return () => clearInterval(tick)
+  }, [lanInfo])
+
+  const closeModal = () => {
+    if (activeModal === 'incoming-book') setIncomingBook(null)
+    setActiveModal('none')
+  }
+
   if (activeModal === 'none') return null
   const retryLegs = activeModal === 'local-routing'
     ? legs.filter((leg) => canPrepareRoutingCoverage(leg) && (!coverageLegId || leg.id === coverageLegId))
@@ -112,7 +185,7 @@ export const Modals: React.FC = () => {
   }
 
   return (
-    <dialog ref={dialog} aria-labelledby="studio-dialog-title" onCancel={() => setActiveModal('none')}
+    <dialog ref={dialog} aria-labelledby="studio-dialog-title" onCancel={closeModal}
       className={`ui-glass m-auto w-full max-w-xl overflow-hidden rounded-2xl text-xs${activeModal === 'local-routing' ? ' routing-dialog' : ''}`}>
       <div data-move-handle="" className="flex items-center justify-between px-4 py-2 border-b border-line">
         <h2 id="studio-dialog-title" className="font-semibold text-sm flex items-center gap-2">
@@ -136,8 +209,23 @@ export const Modals: React.FC = () => {
               <CheckCircle2 className="w-4 h-4 text-ink" /> 脱敏交付与校验报告
             </>
           )}
+          {activeModal === 'phone-transfer' && (
+            <>
+              <Download className="w-4 h-4 text-ink" /> 手机扫码互传 (.meridian)
+            </>
+          )}
+          {activeModal === 'incoming-book' && (
+            <>
+              <Download className="w-4 h-4 text-ink" /> 确认打开路书 (.meridian)
+            </>
+          )}
+          {activeModal === 'book-copies' && (
+            <>
+              <History className="w-4 h-4 text-ink" /> 本机路书副本 (.meridian)
+            </>
+          )}
         </h2>
-        <button type="button" aria-label="关闭弹窗" onClick={() => setActiveModal('none')} className="ui-icon-btn">
+        <button type="button" aria-label="关闭弹窗" onClick={closeModal} className="ui-icon-btn">
           <X className="w-4 h-4" />
         </button>
       </div>
@@ -391,6 +479,199 @@ export const Modals: React.FC = () => {
               <div className="break-all text-muted">SHA-256: {lastAuditReport.geojsonSha256}</div>
               <div className="break-all text-muted">校验报告: {lastAuditReport.reportPath}</div>
             </div>
+          </div>
+        )}
+
+        {activeModal === 'phone-transfer' && (
+          <div className="space-y-3 text-[12px]">
+            {lanError && (
+              <div role="alert" className="rounded-md border border-line bg-panel p-3 text-ink">
+                无法启动局域网传输：{lanError}
+              </div>
+            )}
+            {!lanInfo && !lanError && <p className="text-muted">正在生成二维码与临时链接…</p>}
+            {lanInfo && (
+              <>
+                <div className="flex flex-col items-center gap-2 rounded-lg border border-line bg-panel p-3">
+                  <img src={lanInfo.qrDataUrl} alt="手机扫码传输二维码" className="h-52 w-52 rounded bg-white p-1" />
+                  <div className="text-center font-medium text-ink">
+                    {lanInfo.summary.name} · {(lanInfo.summary.distanceM / 1000).toFixed(2)} km · {lanInfo.summary.legCount} 段
+                    {lanInfo.summary.isMixedStrategy ? ' · 混合策略' : ''}
+                  </div>
+                  <div className="text-center text-[11px] text-muted">{lanInfo.boundsText}</div>
+                  <div className="flex w-full items-center gap-1.5">
+                    <input readOnly value={lanInfo.url} aria-label="局域网传输链接"
+                      className="min-w-0 flex-1 rounded border border-line bg-workspace px-2 py-1 text-[11px] tabular-nums" />
+                    <button type="button" className="ui-key shrink-0 rounded bg-workspace px-2.5 py-1 text-[11px] hover:bg-hover"
+                      onClick={() => void navigator.clipboard.writeText(lanInfo.url).then(() => pushToast('已复制局域网链接', 'success')).catch(() => undefined)}>
+                      复制
+                    </button>
+                  </div>
+                </div>
+                {lanInfo.interfaces.length > 1 && (
+                  <label className="flex items-center gap-2 text-[11px] text-muted">
+                    <span>局域网网卡：</span>
+                    <select value={lanAddr ?? lanInfo.address}
+                      onChange={(e) => void startLan(e.target.value)}
+                      className="flex-1 rounded border border-line bg-panel px-2 py-1 text-ink">
+                      {lanInfo.interfaces.map((nic) => (
+                        <option key={nic.address} value={nic.address}>
+                          {nic.name} ({nic.address}){nic.virtual ? ' · 虚拟' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                <div className="flex items-center justify-between text-[11px] text-muted">
+                  <span>{lanRemainSec > 0 ? `一次性链接，${lanRemainSec} 秒后自动关闭` : '链接已过期，请重新打开'}</span>
+                  <button type="button" className="ui-key rounded bg-panel px-2.5 py-1 text-ink hover:bg-hover"
+                    onClick={() => void startLan(lanAddr)}>
+                    刷新令牌
+                  </button>
+                </div>
+                <p className="text-[11px] text-muted">
+                  用手机相机扫码下载 .meridian 并在 Meridian 打开；编辑导出后，可在同一页面选择文件传回电脑。文件包含真实路线坐标，不含高德 Key 或隐私区配置。
+                </p>
+              </>
+            )}
+          </div>
+        )}
+
+        {activeModal === 'incoming-book' && incomingBook && (() => {
+          const currentDistM = legs.reduce((sum, l) => sum + l.distanceM, 0)
+          const currentWpCount = useAppStore.getState().waypoints.length
+          const isBranchConflict = Boolean(
+            bookOrigin &&
+            bookOrigin.documentId === incomingBook.book.origin.documentId &&
+            bookOrigin.manifestHash !== incomingBook.book.origin.parentManifestSha256 &&
+            bookOrigin.manifestHash !== incomingBook.book.origin.manifestHash
+          )
+          const deviceLabel = incomingBook.book.origin.sourceDevice === 'android'
+            ? '来自手机'
+            : incomingBook.book.origin.sourceDevice === 'desktop'
+              ? '来自电脑'
+              : '来源未知'
+          const canSyncStrategies = legs.length > 0 &&
+            legs.length === incomingBook.book.legs.length &&
+            incomingBook.book.legs.some((l, i) => l.mode !== legs[i].mode)
+          const modeName = (m: string) => m === 'cycle-low-climb' ? '最小爬坡' : m === 'cycle-shortest' ? '最近距离' : '大路优先'
+          return (
+          <div className="space-y-3 text-[12px]">
+            <div className="rounded-lg border border-line bg-panel p-3 space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <div className="font-semibold text-sm text-ink">{incomingBook.book.name}</div>
+                <span className="shrink-0 rounded bg-workspace px-2 py-0.5 text-[10px] text-muted tabular-nums">
+                  {deviceLabel} · r{incomingBook.book.origin.revision}
+                </span>
+              </div>
+              <div className="text-muted tabular-nums">
+                通道：{incomingBook.source === 'lan' ? '局域网扫码' : '本地文件'} ·{' '}
+                {(incomingBook.book.summary.distanceM / 1000).toFixed(2)} km ·{' '}
+                {incomingBook.book.summary.waypointCount} 个路点 · {incomingBook.book.summary.legCount} 段
+              </div>
+              <div className="text-[11px] text-muted">
+                策略：{incomingBook.book.summary.isMixedStrategy
+                  ? incomingBook.book.summary.legModes.map((m, idx) => `第${idx + 1}段${modeName(m)}`).join(' / ')
+                  : modeName(incomingBook.book.summary.legModes[0])}
+              </div>
+              <div className="text-[11px] text-muted">{incomingBook.book.boundsText}</div>
+              <div className="text-[11px] text-muted tabular-nums">
+                改道点 {incomingBook.book.summary.bendCount} · 备选 {incomingBook.book.summary.alternativeCount}
+                {incomingBook.book.summary.hasMissingElevation ? ' · 含缺测高程' : ''}
+              </div>
+            </div>
+            {incomingBook.book.readOnly && (
+              <div role="alert" className="rounded-md border border-line bg-panel p-2.5 text-[11px] text-ink">
+                仅供查看：{incomingBook.book.readOnly}
+              </div>
+            )}
+            {isBranchConflict && (
+              <div role="alert" className="rounded-md border border-line bg-panel p-2.5 text-[11px] text-ink space-y-1">
+                <div className="font-medium">检测到同一份路书的并行修订分支</div>
+                <div className="text-muted tabular-nums">
+                  里程变化：{((incomingBook.book.summary.distanceM - currentDistM) / 1000 >= 0 ? '+' : '')}
+                  {((incomingBook.book.summary.distanceM - currentDistM) / 1000).toFixed(2)} km ·{' '}
+                  路点：{currentWpCount} → {incomingBook.book.summary.waypointCount}
+                </div>
+                {canSyncStrategies && (
+                  <div className="text-muted">
+                    策略差异：{incomingBook.book.legs.flatMap((l, i) =>
+                      l.mode !== legs[i].mode ? [`第${i + 1}段 ${modeName(legs[i].mode)}→${modeName(l.mode)}`] : []
+                    ).join('，')}
+                  </div>
+                )}
+              </div>
+            )}
+            {bookReadOnly && <p className="text-[11px] text-muted">当前路线处于只读模式：{bookReadOnly}</p>}
+            <p className="text-[11px] text-muted">打开路书不会触发重算或外部网络请求，原规划将自动存为本机副本并留入撤销栈。</p>
+            <div className="flex flex-wrap justify-end gap-2">
+              <button type="button" className="ui-key rounded-md bg-panel px-3 py-1.5 text-ink hover:bg-hover" onClick={closeModal}>
+                取消
+              </button>
+              {canSyncStrategies && (
+                <button type="button" className="ui-key rounded-md bg-panel px-3 py-1.5 text-ink hover:bg-hover"
+                  onClick={() => void applyIncomingStrategiesOnly()}>
+                  仅同步分段策略
+                </button>
+              )}
+              <button type="button" className="ui-key rounded-md bg-panel px-3 py-1.5 text-ink hover:bg-hover"
+                onClick={() => void saveIncomingAsCopy()}>
+                仅存为副本
+              </button>
+              <button type="button" className="ui-key ui-primary rounded-md px-3 py-1.5 font-medium" onClick={acceptIncomingBook}>
+                {isBranchConflict ? '采用传入版本' : '打开路书'}
+              </button>
+            </div>
+          </div>
+          )
+        })()}
+
+        {activeModal === 'book-copies' && (
+          <div className="space-y-2.5 text-[12px]">
+            <p className="text-[11px] text-muted">打开外来路书或保留并行分支时，完整 `.meridian` 副本会自动保存于此（最多保留 30 份）。</p>
+            {copiesLoading && <p className="text-muted">正在加载副本…</p>}
+            {!copiesLoading && bookCopies.length === 0 && (
+              <p className="rounded-md border border-line bg-panel p-3 text-muted">暂无已保存的本机路书副本。</p>
+            )}
+            {!copiesLoading && bookCopies.length > 0 && (
+              <ul className="space-y-1.5">
+                {bookCopies.map((item) => {
+                  const src = item.sourceDevice === 'android' ? '来自手机' : item.sourceDevice === 'desktop' ? '来自电脑' : '来源未知'
+                  return (
+                    <li key={item.id} className="flex items-center gap-2 rounded-md border border-line bg-panel p-2.5">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate font-medium text-ink">{item.name}</span>
+                          <span className="shrink-0 rounded bg-workspace px-1.5 py-0.5 text-[10px] text-muted tabular-nums">
+                            {src} · r{item.revision}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-muted tabular-nums">
+                          {(item.distanceM / 1000).toFixed(2)} km · {item.waypointCount} 点 · {item.legCount} 段 ·{' '}
+                          {new Date(item.savedAt).toLocaleString('zh-CN')}
+                        </div>
+                      </div>
+                      <button type="button" className="ui-key shrink-0 rounded bg-workspace px-2.5 py-1 text-[11px] text-ink hover:bg-hover"
+                        onClick={() => {
+                          void window.roadplan.openBookCopy(item.id).then((book) => {
+                            setIncomingBook({ source: 'file', book })
+                          }).catch((err) => pushToast(`打开副本失败: ${(err as Error).message}`, 'error'))
+                        }}>
+                        打开
+                      </button>
+                      <button type="button" aria-label="删除副本" className="ui-icon-btn shrink-0"
+                        onClick={() => {
+                          void window.roadplan.deleteBookCopy(item.id).then(() => {
+                            setBookCopies((prev) => prev.filter((c) => c.id !== item.id))
+                          }).catch((err) => pushToast(`删除副本失败: ${(err as Error).message}`, 'error'))
+                        }}>
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
           </div>
         )}
       </div>

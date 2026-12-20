@@ -1,0 +1,237 @@
+{
+  "block": 64,
+  "result": [
+    {
+      "name": "synthetic-2000",
+      "count": 2000,
+      "queries": 100,
+      "different": 0,
+      "oldDoubleRound": 0,
+      "worstEarlierDeltaM": 0,
+      "bytes": 1280,
+      "old": {
+        "n": 12,
+        "min": 0.165,
+        "p50": 0.216,
+        "p95": 0.843,
+        "max": 0.843,
+        "mean": 0.288
+      },
+      "scratch": {
+        "n": 12,
+        "min": 0.232,
+        "p50": 0.248,
+        "p95": 0.423,
+        "max": 0.423,
+        "mean": 0.297
+      },
+      "build": {
+        "n": 12,
+        "min": 0.16,
+        "p50": 0.181,
+        "p95": 0.348,
+        "max": 0.348,
+        "mean": 0.207
+      }
+    },
+    {
+      "name": "synthetic-10000",
+      "count": 10000,
+      "queries": 100,
+      "different": 0,
+      "oldDoubleRound": 0,
+      "worstEarlierDeltaM": 0,
+      "bytes": 6280,
+      "old": {
+        "n": 12,
+        "min": 0.243,
+        "p50": 0.262,
+        "p95": 0.929,
+        "max": 0.929,
+        "mean": 0.335
+      },
+      "scratch": {
+        "n": 12,
+        "min": 0.297,
+        "p50": 0.369,
+        "p95": 0.49,
+        "max": 0.49,
+        "mean": 0.385
+      },
+      "build": {
+        "n": 12,
+        "min": 0.313,
+        "p50": 0.319,
+        "p95": 0.499,
+        "max": 0.499,
+        "mean": 0.344
+      }
+    },
+    {
+      "name": "synthetic-40000",
+      "count": 40000,
+      "queries": 100,
+      "different": 0,
+      "oldDoubleRound": 12,
+      "worstEarlierDeltaM": 1,
+      "bytes": 25120,
+      "old": {
+        "n": 12,
+        "min": 0.536,
+        "p50": 0.565,
+        "p95": 1.033,
+        "max": 1.033,
+        "mean": 0.604
+      },
+      "scratch": {
+        "n": 12,
+        "min": 0.608,
+        "p50": 0.739,
+        "p95": 0.953,
+        "max": 0.953,
+        "mean": 0.754
+      },
+      "build": {
+        "n": 12,
+        "min": 1.284,
+        "p50": 1.307,
+        "p95": 1.467,
+        "max": 1.467,
+        "mean": 1.335
+      }
+    },
+    {
+      "name": "synthetic-100000",
+      "count": 100000,
+      "queries": 100,
+      "different": 0,
+      "oldDoubleRound": 17,
+      "worstEarlierDeltaM": 1,
+      "bytes": 62800,
+      "old": {
+        "n": 12,
+        "min": 1.183,
+        "p50": 1.206,
+        "p95": 1.489,
+        "max": 1.489,
+        "mean": 1.253
+      },
+      "scratch": {
+        "n": 12,
+        "min": 1.163,
+        "p50": 1.267,
+        "p95": 1.45,
+        "max": 1.45,
+        "mean": 1.29
+      },
+      "build": {
+        "n": 12,
+        "min": 3.256,
+        "p50": 3.379,
+        "p95": 3.727,
+        "max": 3.727,
+        "mean": 3.443
+      }
+    },
+    {
+      "name": "tour-1",
+      "count": 5944,
+      "queries": 100,
+      "different": 0,
+      "oldDoubleRound": 36,
+      "worstEarlierDeltaM": 1,
+      "bytes": 3840,
+      "old": {
+        "n": 12,
+        "min": 0.645,
+        "p50": 0.67,
+        "p95": 1.643,
+        "max": 1.643,
+        "mean": 0.802
+      },
+      "scratch": {
+        "n": 12,
+        "min": 0.949,
+        "p50": 1.028,
+        "p95": 1.479,
+        "max": 1.479,
+        "mean": 1.118
+      },
+      "build": {
+        "n": 12,
+        "min": 0.205,
+        "p50": 0.495,
+        "p95": 1.01,
+        "max": 1.01,
+        "mean": 0.508
+      }
+    },
+    {
+      "name": "tour-2",
+      "count": 6105,
+      "queries": 100,
+      "different": 0,
+      "oldDoubleRound": 19,
+      "worstEarlierDeltaM": 1,
+      "bytes": 3960,
+      "old": {
+        "n": 12,
+        "min": 0.689,
+        "p50": 0.778,
+        "p95": 1.245,
+        "max": 1.245,
+        "mean": 0.829
+      },
+      "scratch": {
+        "n": 12,
+        "min": 1.005,
+        "p50": 1.046,
+        "p95": 1.532,
+        "max": 1.532,
+        "mean": 1.111
+      },
+      "build": {
+        "n": 12,
+        "min": 0.422,
+        "p50": 0.463,
+        "p95": 2.05,
+        "max": 2.05,
+        "mean": 0.662
+      }
+    },
+    {
+      "name": "tour-3",
+      "count": 6895,
+      "queries": 100,
+      "different": 0,
+      "oldDoubleRound": 28,
+      "worstEarlierDeltaM": 1,
+      "bytes": 4440,
+      "old": {
+        "n": 12,
+        "min": 0.621,
+        "p50": 0.668,
+        "p95": 0.734,
+        "max": 0.734,
+        "mean": 0.665
+      },
+      "scratch": {
+        "n": 12,
+        "min": 0.812,
+        "p50": 0.82,
+        "p95": 0.965,
+        "max": 0.965,
+        "mean": 0.844
+      },
+      "build": {
+        "n": 12,
+        "min": 0.216,
+        "p50": 0.223,
+        "p95": 0.281,
+        "max": 0.281,
+        "mean": 0.233
+      }
+    }
+  ],
+  "sink": 1742919600
+}

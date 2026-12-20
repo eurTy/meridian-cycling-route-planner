@@ -1,0 +1,19 @@
+{
+  "baseline": false,
+  "workspace": false,
+  "hardBlockedNavigationExports": 4,
+  "savedBridgeDrafts": 4,
+  "testedSources": [
+    "local-brouter",
+    "online-brouter",
+    "amap-cycling"
+  ],
+  "directNavigationExports": 0,
+  "pendingReviewExports": 0,
+  "navigationExportsWithoutReviewableRisks": 2,
+  "outboundRoutingRequests": 0,
+  "localStatusPanelVerified": true,
+  "cacheLimitAndBackupVerified": true,
+  "cacheDeletionVerified": false,
+  "bundledTiles": 2
+}

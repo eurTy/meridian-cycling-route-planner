@@ -1,0 +1,3012 @@
+diff --git a/e2e/app.e2e.mjs b/e2e/app.e2e.mjs
+index e0fa403..98710f1 100644
+--- a/e2e/app.e2e.mjs
++++ b/e2e/app.e2e.mjs
+@@ -182,6 +182,7 @@ async function main() {
+         const rawLonlats = parsed.searchParams.get('lonlats') || '116.39,39.9|116.41,39.91'
+         const pairs = rawLonlats.split('|').map((p) => p.split(',').map(Number))
+         if (process.argv.includes('--map-input')) pairs.at(-1)[1] += .00025
++        if (process.argv.includes('--map-offset')) pairs.at(-1)[1] += .0008
+         if (process.argv.includes('--port-transfer') && Math.abs(pairs[0][0] - 114.118) < .001 &&
+             Math.abs(pairs.at(-1)[0] - 114.11906) < .001) {
+           res.writeHead(400)
+@@ -511,6 +512,34 @@ async function main() {
+       console.log('E2E PASS: GeoIP centered a fresh project, late position did not override navigation')
+       return
+     }
++    if (process.argv.includes('--map-offset')) {
++      await clickReviewStops([[9, 49.6], [9.16, 49.6]])
++      const detail = win.getByTestId('stop-road-match-1')
++      await detail.waitFor()
++      const pin = win.locator('button.matched-stop').first()
++      await pin.waitFor()
++      const original = win.locator('[data-stop-coordinates]').nth(1)
++      const xy = await original.getAttribute('data-stop-coordinates')
++      await win.evaluate(() => window.__roadplanMap.jumpTo({ center: [9.16, 49.6004], zoom: 16 }))
++      await pin.click()
++      await win.waitForFunction(() => document.querySelector('.road-match[open]') && !window.__roadplanMap.isMoving())
++      const visible = await win.evaluate(() => {
++        const stop = document.querySelector('[data-waypoint-index="1"]')
++        const pin = document.querySelector('.matched-stop')
++        const left = document.querySelector('#workbench').getBoundingClientRect().right
++        const bottom = document.querySelector('.elevation-island').getBoundingClientRect().top
++        return [stop, pin].every(el => {
++          const rect = el.getBoundingClientRect()
++          return rect.left > left && rect.right < innerWidth && rect.top > 0 && rect.bottom < bottom
++        })
++      })
++      assert(visible, 'Both the selected point and its matched road must remain visible')
++      assert.equal(await original.getAttribute('data-stop-coordinates'), xy)
++      assert.equal(await win.locator('[data-stop-coordinates]').count(), 2)
++      assert.deepEqual(runtimeErrors, [])
++      console.log('E2E PASS: offset pin opens details and fits both points without editing stops')
++      return
++    }
+     if (process.argv.includes('--map-input')) {
+       const camera = () => win.evaluate(() => {
+         const map = window.__roadplanMap
+diff --git a/e2e/brouter-profile-weights.e2e.mjs b/e2e/brouter-profile-weights.e2e.mjs
+index 5c93866..260c482 100644
+--- a/e2e/brouter-profile-weights.e2e.mjs
++++ b/e2e/brouter-profile-weights.e2e.mjs
+@@ -72,6 +72,10 @@ const crossings = [
+   ['ferry', 'way', 'route=ferry', 'bicycle=yes'],
+   ['unknown-ferry', 'way', 'route=ferry'],
+   ['blocked-ferry', 'way', 'route=ferry', 'bicycle=no'],
++  ['footway', 'way', 'highway=footway'],
++  ['pedestrian', 'way', 'highway=pedestrian'],
++  ['cycle-footway', 'way', 'highway=footway', 'bicycle=designated'],
++  ['cycle-pedestrian', 'way', 'highway=pedestrian', 'bicycle=yes'],
+   ['tunnel', 'way', 'highway=primary', 'tunnel=yes', 'bicycle=yes'],
+   ['exposed', 'way', 'highway=primary', 'tunnel=yes', 'lanes=3'],
+   ['blocked-tunnel', 'way', 'highway=primary', 'tunnel=yes', 'bicycle=no'],
+@@ -177,9 +181,10 @@ try {
+   for (const name of [...profiles, 'cycling-distance']) {
+     const probe = (river, mountain) => {
+       const rows = measure(updated, name, crossings, [`roadplan_ferry_pref=${river}`, `roadplan_tunnel_pref=${mountain}`])
+-      for (const id of ['blocked-ferry', 'blocked-tunnel', 'blocked-access', 'motorway', 'motorroad']) {
++      for (const id of ['blocked-ferry', 'blocked-tunnel', 'blocked-access', 'motorway', 'motorroad', 'footway', 'pedestrian']) {
+         assert.equal(rows[id].cost, 10000, name + ' ' + id)
+       }
++      for (const id of ['cycle-footway', 'cycle-pedestrian']) assert(rows[id].cost < 10000, name + ' ' + id)
+       return rows
+     }
+     const defaults = probe(0, 0), prefer = probe(20, 100), pass = probe(10, 200)
+diff --git a/e2e/elevation-layout.e2e.mjs b/e2e/elevation-layout.e2e.mjs
+index ab358ba..fef1b2b 100644
+--- a/e2e/elevation-layout.e2e.mjs
++++ b/e2e/elevation-layout.e2e.mjs
+@@ -147,13 +147,25 @@ async function test() {
+           const fill = [...chart.ctx.getImageData(Math.round(x * dpr), Math.round((y + 9) * dpr), 1, 1).data]
+           const bounds = chart.canvas.getBoundingClientRect()
+           const xAt = fraction => bounds.left + chart.scales.x.getPixelForValue(fraction * chart.scales.x.max)
+-          return { color, fill, background: segment.style.backgroundColor, startX: xAt(2.5 / 6), endX: xAt(4 / 6),
++          const ctx = document.createElement('canvas').getContext('2d')
++          const pixel = (value, alpha = 1) => {
++            ctx.clearRect(0, 0, 1, 1)
++            ctx.globalAlpha = alpha
++            ctx.fillStyle = value
++            ctx.fillRect(0, 0, 1, 1)
++            return [...ctx.getImageData(0, 0, 1, 1).data]
++          }
++          return { color, fill, background: pixel(segment.style.backgroundColor), expected: pixel(color, 0x30 / 255),
++            startX: xAt(2.5 / 6), endX: xAt(4 / 6),
+             y: bounds.top + chart.chartArea.top + chart.chartArea.height / 2, continuous: data.every(p => Number.isFinite(p.y)),
+             shoulders: [data[segment.start].y, data[segment.end].y] }
+         })
+         assert(gray?.continuous, 'The missing profile should be continuous and gray')
+         assert.deepEqual(gray.shoulders, [30, 35])
+-        assert.equal(gray.background, gray.color + '30')
++        const premultiplied = ([r, g, b, a]) => [r, g, b].map(v => Math.round(v * a / 255)).concat(a)
++        const expected = premultiplied(gray.expected)
++        assert(premultiplied(gray.background).every((v, i) => Math.abs(v - expected[i]) <= 1),
++          'The rendered background should match the muted theme color at 19% opacity: ' + JSON.stringify(gray))
+         assert(gray.fill[3] > 20 && gray.fill[3] < 100, 'The gray segment should have a translucent fill')
+         await page.mouse.move(gray.startX, gray.y)
+         await page.waitForFunction(() => /估算海拔 .*坡度未知/.test(window.getChart().tooltip.body?.[0]?.lines[0]), null, { timeout: 3000 })
+diff --git a/resources/profiles/cycling-distance.brf b/resources/profiles/cycling-distance.brf
+index cd9bdc1..da2b33d 100644
+--- a/resources/profiles/cycling-distance.brf
++++ b/resources/profiles/cycling-distance.brf
+@@ -36,7 +36,6 @@ assign is_ridable =
+   or route=ferry
+   or highway=trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link
+   or highway=unclassified|residential|living_street|service|cycleway|track|road|path
+-  or and highway=footway not footway=sidewalk
+   and bicycle_allowed highway=footway|pedestrian
+ 
+ assign has_opposite_cycleway =
+@@ -56,8 +55,8 @@ assign badoneway =
+ assign road_cost =
+   if not equal roadplan_strategy 1 then 1
+   else if route=ferry then 1.111111111
+-  else if highway=trunk|primary then 1
+-  else if highway=secondary then 1.066666667
++  else if highway=trunk|trunk_link|primary|primary_link then 1
++  else if highway=secondary|secondary_link then 1.066666667
+   else 1.111111111
+ # Shortest distance is already at BRouter's cost floor for legal tunnels.
+ assign costfactor =
+diff --git a/resources/profiles/cycling-frontage-first.brf b/resources/profiles/cycling-frontage-first.brf
+index d20741f..f2d5b0a 100644
+--- a/resources/profiles/cycling-frontage-first.brf
++++ b/resources/profiles/cycling-frontage-first.brf
+@@ -188,6 +188,7 @@ assign tunnel_discount =
+ 
+ assign costfactor =
+   if or is_non_road or is_unbuilt or is_private is_motorway then 10000
++  else if and not route=ferry and highway=footway|pedestrian not bicycle_allowed then 10000
+   else if or equal road_cost 10000 equal oneway_extra 10000 then 10000
+   else min 9999 ( add ( max 1 ( add road_cost add cycleway_discount tunnel_discount ) )
+     add oneway_extra add surface_penalty add traffic_penalty structure_penalty )
+diff --git a/scripts/BRouterStructureGrades.java b/scripts/BRouterStructureGrades.java
+index 2cc14cd..daf0179 100644
+--- a/scripts/BRouterStructureGrades.java
++++ b/scripts/BRouterStructureGrades.java
+@@ -49,7 +49,7 @@ final class BRouterStructureGrades implements AutoCloseable {
+   private final BExpressionContextWay tags;
+   private final boolean forceSecondaryData;
+   private final int[] lookup;
+-  private final int highway, route, bridge, tunnel, ferry, noTunnel, culvert;
++  private final int highway, route, bridge, tunnel, ferry, noBridge, noTunnel, culvert;
+   private NodesCache reader;
+   private final GeometryDecoder geometry = new GeometryDecoder();
+   private final Map<byte[], Integer> mainKinds = new IdentityHashMap<>();
+@@ -69,6 +69,7 @@ final class BRouterStructureGrades implements AutoCloseable {
+       if (key >= 0) tags.markLookupIdxUsed(key);
+     }
+     ferry = lookupValue("route", route, "ferry");
++    noBridge = lookupValue("bridge", bridge, "no");
+     noTunnel = lookupValue("tunnel", tunnel, "no");
+     culvert = lookupValue("tunnel", tunnel, "culvert");
+   }
+@@ -144,7 +145,7 @@ final class BRouterStructureGrades implements AutoCloseable {
+     tags.decode(lookup, false, description);
+     if (route >= 0 && lookup[route] == ferry) return NON_ROAD;
+     if (tunnel >= 0 && lookup[tunnel] > 1 && lookup[tunnel] != noTunnel && lookup[tunnel] != culvert) return TUNNEL;
+-    if (bridge >= 0 && lookup[bridge] > 1) return BRIDGE;
++    if (bridge >= 0 && lookup[bridge] > 1 && lookup[bridge] != noBridge) return BRIDGE;
+     return highway >= 0 && lookup[highway] > 0 ? ROAD : NON_ROAD;
+   }
+ 
+diff --git a/src/main/io/route-exporter.ts b/src/main/io/route-exporter.ts
+index cacd8eb..d31e061 100644
+--- a/src/main/io/route-exporter.ts
++++ b/src/main/io/route-exporter.ts
+@@ -95,23 +95,14 @@ function prepareExport(plan: RoutePlan, mode: 'navigation' | 'draft') {
+ 
+ type PreparedExport = ReturnType<typeof prepareExport>
+ 
+-function sampleCoordAtDist(coords: Coord[], cumDist: number[], targetDist: number): [number, number] {
+-  if (coords.length === 0) return [0, 0]
+-  if (targetDist <= 0) return [coords[0][0], coords[0][1]]
+-  const lastIdx = coords.length - 1
+-  if (targetDist >= cumDist[lastIdx]) return [coords[lastIdx][0], coords[lastIdx][1]]
+-  for (let i = 1; i < coords.length; i++) {
+-    if (cumDist[i] >= targetDist) {
+-      const span = cumDist[i] - cumDist[i - 1]
+-      if (span <= 0) return [coords[i][0], coords[i][1]]
+-      const t = (targetDist - cumDist[i - 1]) / span
+-      return [
+-        longitudeAt(coords[i - 1][0], coords[i][0], t),
+-        coords[i - 1][1] + t * (coords[i][1] - coords[i - 1][1])
+-      ]
+-    }
++function forwardSampler(coords: Coord[], cumDist: number[]) {
++  let i = 1
++  return (target: number): [number, number] => {
++    while (i < coords.length - 1 && cumDist[i] < target) i++
++    const a = coords[i - 1], b = coords[i], span = cumDist[i] - cumDist[i - 1]
++    const t = span > 0 ? (target - cumDist[i - 1]) / span : 1
++    return [longitudeAt(a[0], b[0], t), a[1] + t * (b[1] - a[1])]
+   }
+-  return [coords[lastIdx][0], coords[lastIdx][1]]
+ }
+ 
+ /**
+@@ -145,13 +136,14 @@ function autoNavigationCues(plan: PreparedExport): ExportNavCuePoint[] {
+ 
+   // 1. Turn-by-Turn detection using 25m pre/post chord bearings
+   let lastTurnDistM = -Infinity
++  const behind = forwardSampler(coords, cumDist), ahead = forwardSampler(coords, cumDist)
+   for (let i = 1; i < coords.length - 1; i++) {
+     const d = cumDist[i]
+     if (d < 35 || totalLen - d < 35) continue
+     if (d - lastTurnDistM < 180) continue
+ 
+-    const backPt = sampleCoordAtDist(coords, cumDist, Math.max(0, d - 25))
+-    const aheadPt = sampleCoordAtDist(coords, cumDist, Math.min(totalLen, d + 25))
++    const backPt = behind(d - 25)
++    const aheadPt = ahead(d + 25)
+     const bIn = bearingRadians(backPt[0], backPt[1], coords[i][0], coords[i][1])
+     const bOut = bearingRadians(coords[i][0], coords[i][1], aheadPt[0], aheadPt[1])
+     let deltaDeg = ((bOut - bIn) * 180) / Math.PI
+@@ -173,9 +165,9 @@ function autoNavigationCues(plan: PreparedExport): ExportNavCuePoint[] {
+   }
+ 
+   // 2. ClimbPro summit detection on sustained uphill segments
+-  const ranges = measureCompletedRoutes(plan.legs).ranges
++  const origins = new Map(measureCompletedRoutes(plan.legs).ranges.map(r => [r.legIndex, r.startM]))
+   const steepRisks = plan.legs.flatMap((leg, index) => (leg.risks ?? []).filter(r => r.kind === 'steep')
+-    .map(r => ({ r, origin: ranges.find(range => range.legIndex === index)?.startM ?? 0 })))
++    .map(r => ({ r, origin: origins.get(index) ?? 0 })))
+   for (let rIdx = 0; rIdx < steepRisks.length; rIdx++) {
+     const { r, origin } = steepRisks[rIdx]
+     if (r.coordinates.length < 2 || (r.elevationChangeM === undefined ? r.label.includes('下坡') : r.elevationChangeM <= 0)) continue
+@@ -207,18 +199,23 @@ function autoNavigationCues(plan: PreparedExport): ExportNavCuePoint[] {
+ 
+   // Deduplicate against manual cues (within 100m) and among auto cues of the same type
+   const kept: ExportNavCuePoint[] = []
++  const manual = plan.cuePoints.map(m => m.distanceM).sort((a, b) => a - b)
++  let cursor = 0
++  const last = new Map<ExportNavCueType, number>()
+   for (const cand of candidates.sort((a, b) => a.distanceM - b.distanceM)) {
+-    const nearManual = plan.cuePoints.some((m) => Math.abs(m.distanceM - cand.distanceM) < 100)
+-    if (nearManual) continue
+-    const nearSameAuto = kept.some(
+-      (k) => k.type === cand.type && Math.abs(k.distanceM - cand.distanceM) < 100
+-    )
+-    if (nearSameAuto) continue
++    while (cursor < manual.length && manual[cursor] <= cand.distanceM - 100) cursor++
++    if (manual[cursor] < cand.distanceM + 100 || cand.distanceM - (last.get(cand.type) ?? -Infinity) < 100) continue
+     kept.push(cand)
+-    if (kept.length >= 80) break
++    last.set(cand.type, cand.distanceM)
+   }
+-
+-  return kept
++  if (kept.length <= 80) return kept
++  // Reserve summits and spread remaining turns over the whole course, including the final approach.
++  const summits = kept.filter(c => c.type === 'summit')
++  const turns = kept.filter(c => c.type !== 'summit')
++  const spread = (items: ExportNavCuePoint[], slots: number) => Array.from({ length: slots }, (_, i) =>
++    items[slots === 1 ? items.length - 1 : Math.round(i * (items.length - 1) / (slots - 1))])
++  const count = Math.min(summits.length, Math.max(40, 80 - turns.length))
++  return [...spread(summits, count), ...spread(turns, 80 - count)].sort((a, b) => a.distanceM - b.distanceM)
+ }
+ 
+ function getAllExportCuePoints(plan: PreparedExport): ExportNavCuePoint[] {
+diff --git a/src/main/ipc-handlers.ts b/src/main/ipc-handlers.ts
+index 602d9ee..37f1955 100644
+--- a/src/main/ipc-handlers.ts
++++ b/src/main/ipc-handlers.ts
+@@ -159,7 +159,8 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
+       const { createdDrafts, skippedWithdrawnCount } = await generateDraftCandidates(
+         store,
+         { route: (points, mode) => routing.route(points, mode, undefined, undefined, privacyZones) },
+-        track
++        track,
++        privacyZones
+       )
+       await store.save()
+       return {
+@@ -363,6 +364,7 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
+       !Array.isArray(bbox) ||
+       bbox.length !== 4 ||
+       bbox.some((n) => !Number.isFinite(n)) ||
++      bbox[0] < -180 || bbox[2] > 180 || bbox[1] < -90 || bbox[3] > 90 ||
+       bbox[0] >= bbox[2] ||
+       bbox[1] >= bbox[3] ||
+       bbox[2] - bbox[0] > 1.5 ||
+@@ -370,7 +372,7 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
+     ) {
+       throw new Error('视野范围无效或跨度过大（单次查询限制 1.5° 以内，请适当放大地图）')
+     }
+-    return fetchParallelRoadCandidates(bbox)
++    return fetchParallelRoadCandidates(bbox, routingPrivacyZones())
+   })
+ 
+   ipcMain.handle(IPC.AMAP_DEFAULT_AVAILABLE, () => !!resolveAmapKey())
+diff --git a/src/main/routing/amap-cycling-review.ts b/src/main/routing/amap-cycling-review.ts
+index ac02107..13a71b9 100644
+--- a/src/main/routing/amap-cycling-review.ts
++++ b/src/main/routing/amap-cycling-review.ts
+@@ -27,10 +27,58 @@ interface AmapResponse {
+ }
+ type BicycleReply = { status: number; data: AmapResponse | null; code: string; limited: boolean }
+ type Ends = ReturnType<typeof reviewEndpoints>
++type SharedQuery = { pair: string; reply: Promise<BicycleReply>; controller: AbortController; readers: number; done: boolean }
+ export class CyclingQueryCache {
+-  readonly exact = new Map<string, Promise<BicycleReply>>()
+-  readonly corridors: { ends: Ends; window: ReviewWindow; reply: Promise<BicycleReply> }[] = []
++  private readonly exact = new Map<string, SharedQuery>()
++  private readonly corridors = new Map<SharedQuery, { ends: Ends; window: ReviewWindow }>()
+   constructor(readonly timings?: RouteTimings) {}
++
++  async query(pair: string, ends: Ends, window: ReviewWindow | undefined, signal: AbortSignal,
++    request: (shared: AbortSignal) => Promise<BicycleReply>) {
++    signal.throwIfAborted()
++    let item = this.exact.get(pair)
++    if (!item && window?.crossing) {
++      for (const [candidate, nearby] of this.corridors) {
++        if (nearby.ends.every((p, i) => gap(p, ends[i]) <= 15) && sameReviewCorridor(nearby.window, window)) {
++          item = candidate
++          break
++        }
++      }
++    }
++    if (!item) {
++      const controller = new AbortController()
++      const query = { pair, controller, readers: 0, done: false, reply: request(controller.signal) }
++      this.exact.set(pair, query)
++      if (window?.crossing) this.corridors.set(query, { ends, window })
++      // This cache lives for one solve. Do not repeatedly hit a provider returning
++      // 429/503 for the same crossing. A rejected or cancelled promise is never reused.
++      void query.reply.then(() => { query.done = true }, () => this.drop(query))
++      item = query
++    } else if (this.timings) this.timings.amapReuses++
++    const entry = item
++    entry.readers++
++    let released = false
++    const release = () => {
++      if (released) return
++      released = true
++      if (--entry.readers === 0 && !entry.done) {
++        this.drop(entry)
++        entry.controller.abort()
++      }
++    }
++    signal.addEventListener('abort', release, { once: true })
++    try {
++      return await untilCancelled(entry.reply, signal)
++    } finally {
++      signal.removeEventListener('abort', release)
++      release()
++    }
++  }
++
++  private drop(query: SharedQuery) {
++    this.corridors.delete(query)
++    if (this.exact.get(query.pair) === query) this.exact.delete(query.pair)
++  }
+ }
+ 
+ // Sharing applies only to the raw response. The graph checks every connection again.
+@@ -239,18 +287,12 @@ export async function queryAmapCyclingPaths(ends: ReturnType<typeof reviewEndpoi
+     const { cache, window } = settings
+     const pair = JSON.stringify([origin, destination, window?.reason, window?.kind, window?.roadEvidence, window?.waypointSpan])
+     const priority = !window ? 2 : window.crossing && !settings.optional ? 1 : 0
+-    let pending = cache?.exact.get(pair)
+-    if (!pending && window?.crossing) {
+-      pending = cache?.corridors.find(item => item.ends.every((p, i) => gap(p, ends[i]) <= 15) &&
+-        sameReviewCorridor(item.window, window))?.reply
++    const query = async (shared: AbortSignal) => {
++      const request = () => requestBicycleRoute(params, shared, priority, cache?.timings)
++      const first = await request()
++      return first.limited ? request() : first
+     }
+-    if (!pending) {
+-      const request = () => requestBicycleRoute(params, signal, priority, cache?.timings)
+-      pending = request().then(reply => reply.limited ? request() : reply)
+-      cache?.exact.set(pair, pending)
+-      if (window?.crossing) cache?.corridors.push({ ends, window, reply: pending })
+-    } else if (cache?.timings) cache.timings.amapReuses++
+-    const reply = await untilCancelled(pending, signal)
++    const reply = await (cache ? cache.query(pair, ends, window, signal, query) : query(signal))
+     signal.throwIfAborted()
+     const { data, code, limited, status } = reply
+     if (limited) return { failure: { status: 'rate-limited', detail: '高德请求频率受限，可稍后重新核对' } }
+diff --git a/src/main/routing/brouter-service.ts b/src/main/routing/brouter-service.ts
+index d8cd14f..17f7f0c 100644
+--- a/src/main/routing/brouter-service.ts
++++ b/src/main/routing/brouter-service.ts
+@@ -344,6 +344,26 @@ function mapRouteRows(
+   let cursor = 0
+   let lost = false
+   let complete = true
++  const blocks: [number, number, number, number][] = []
++  const blockSize = 64
++  const outside = (start: number, lon: number, lat: number) => {
++    const index = start / blockSize
++    if (!blocks[index]) {
++      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
++      for (let i = start; i < Math.min(start + blockSize, coords.length); i++) {
++        const [x, y] = coords[i]
++        minX = Math.min(minX, x)
++        minY = Math.min(minY, y)
++        maxX = Math.max(maxX, x)
++        maxY = Math.max(maxY, y)
++      }
++      blocks[index] = [minX, minY, maxX, maxY]
++    }
++    const [x0, y0, x1, y1] = blocks[index]
++    if (lat < y0 - .00004 || lat > y1 + .00004) return true
++    const dx = .00004 / Math.cos(lat * Math.PI / 180)
++    return Math.abs(lon) < 180 - dx && (lon < x0 - dx || lon > x1 + dx)
++  }
+   for (let r = 1; r < rawMessages.length; r++) {
+     const message = rawMessages[r]
+     const [rawLon, rawLat, , rawDistance] = Array.isArray(message) ? message : []
+@@ -354,8 +374,15 @@ function mapRouteRows(
+     let end = -1
+     if (Number.isFinite(endLon) && Number.isFinite(endLat)) {
+       let closestM = 4
++      // Stay on the first visit. A later return along the same road may have a
++      // closer rounded vertex, but it belongs to a different audit row.
+       for (let j = cursor + 1; j < coords.length; j++) {
++        if (end < 0 && j % blockSize === 0 && j - cursor > blockSize && outside(j, endLon, endLat)) {
++          j += blockSize - 1
++          continue
++        }
+         const distanceM = fastHaversineMeters(coords[j][0], coords[j][1], endLon, endLat)
++        if (end >= 0 && distanceM > 4) break
+         if (distanceM < closestM) {
+           end = j
+           closestM = distanceM
+@@ -383,12 +410,13 @@ function mapRouteRows(
+     lost = false
+     cursor = end
+   }
+-  const auditedUntil = coords[cursor]
+-  const last = coords.at(-1)!
++  let unaudited = 0
++  for (let i = cursor + 1; i < coords.length && unaudited <= 4; i++) {
++    unaudited += fastHaversineMeters(coords[i - 1][0], coords[i - 1][1], coords[i][0], coords[i][1])
++  }
+   return {
+     rows,
+-    complete: complete && rows.length > 0 &&
+-      fastHaversineMeters(auditedUntil[0], auditedUntil[1], last[0], last[1]) <= 4
++    complete: complete && rows.length > 0 && unaudited <= 4
+   }
+ }
+ 
+@@ -439,7 +467,9 @@ function prepareRouteElevations(rows: (StructureAuditRow | null)[], raw: Coord[]
+   }
+ 
+   for (const [index, row] of rows.entries()) {
+-    const end = row && row.slice.length >= 2 ? raw.indexOf(row.slice[row.slice.length - 1], cursor + 1) : -1
++    const expected = cursor + (row?.slice.length ?? 0) - 1
++    const tail = row && row.slice.length >= 2 ? row.slice.at(-1) : undefined
++    const end = !tail ? -1 : raw[expected] === tail ? expected : raw.indexOf(tail, cursor + 1)
+     const start = end - (row?.slice.length ?? 0) + 1
+     const first = row?.slice[0], matched = raw[start]
+     const matchesStart = first && matched && (first === matched || start === cursor &&
+@@ -777,7 +807,7 @@ export class BRouterService {
+   private readonly uploadedProfiles: OnlineProfileCache
+   private readonly transientFailures = new Map<string, number>()
+   private lastRecoveryAt = 0
+-  private readonly graphResponses = new Map<string, { json: string; expires: number }>()
++  private readonly graphResponses = new Map<string, { data: GeoJSON.FeatureCollection; bytes: number; expires: number }>()
+   private graphResponseBytes = 0
+   private readonly localMisses = new Map<string, number>()
+   private readonly roadCandidates = new Map<string, { expires: number; route: RouteSpanResult }>()
+@@ -822,17 +852,18 @@ export class BRouterService {
+     this.graphResponses.delete(key)
+     if (read && hit.expires > Date.now()) {
+       this.graphResponses.set(key, hit)
+-      return JSON.parse(hit.json)
++      // extractLineCoords always copies every tuple before a route can mutate it.
++      return hit.data
+     }
+-    this.graphResponseBytes -= hit.json.length * 2
++    this.graphResponseBytes -= hit.bytes
+   }
+ 
+-  private rememberGraph(key: string, data: GeoJSON.FeatureCollection): void {
+-    const json = JSON.stringify(data)
+-    if (json.length > 2 * 1024 * 1024) return
++  private rememberGraph(key: string, data: GeoJSON.FeatureCollection, chars: number): void {
++    if (!chars || chars > 2 * 1024 * 1024) return
++    const bytes = 4 * chars + 512
+     this.graphReply(key, false)
+-    this.graphResponses.set(key, { json, expires: Date.now() + 10 * 60_000 })
+-    this.graphResponseBytes += json.length * 2
++    this.graphResponses.set(key, { data, bytes, expires: Date.now() + 10 * 60_000 })
++    this.graphResponseBytes += bytes
+     while (this.graphResponseBytes > 20 * 1024 * 1024 || this.graphResponses.size > 64) {
+       this.graphReply(this.graphResponses.keys().next().value!, false)
+     }
+@@ -1662,11 +1693,13 @@ export class BRouterService {
+         nogos.some(n => fastHaversineMeters(...p, n.lon, n.lat) <= n.radiusM)
+       const guides: CorridorGuide[] = []
+       for (const window of splits.windows.slice(0, 2)) {
++        if (guides.length && options.onlineBase && (options.publicGraphs?.remaining ?? 0) < 4) break
+         const probe = await solve(window.probe, 'cycle-shortest')
++        if (probe.transientFailure && guides.length) break
+         if (probe.transientFailure) return { error: probe.warning || '路网探测超时，请稍后重试' }
+         if (!auditedGraphRoute(probe)) continue
+         const guide = graphGuide(target, window, probe.auditRows!, exclude)
+-        if (guide) { guides.push(guide); break }
++        if (guide && guides.every(other => Math.abs(other.along - guide.along) >= 100)) guides.push(guide)
+       }
+       if (!guides.length) return { error: '未找到同向、连续且远离桥隧的地面路网引导点' }
+       const stops = () => {
+@@ -1696,7 +1729,7 @@ export class BRouterService {
+             const guide = graphGuide(target, window, terrain.auditRows!, exclude)
+             if (guide) guides.push(guide)
+           }
+-          if (guides.length > 1) {
++          if (guides.length + pins.length > points.length) {
+             points = stops()
+             raw = await solve(points, mode)
+           }
+@@ -1828,7 +1861,7 @@ export class BRouterService {
+     const localOnly = opts.onlineFallback === 'never' || priority === 'local'
+     const privacy = retry?.retainPrivacy || privacyZones === null || waypoints.some((point) => isPrivateWaypoint(point, privacyZones))
+     if (identity && !privacy) opts.graphScope = crypto.createHash('sha256').update(JSON.stringify([
+-      identity.projectRevision, privacyZones, input?.nogos, priority
++      identity.projectRevision, identity.legId, privacyZones, input?.nogos, priority
+     ])).digest('hex')
+     const onlineAllowed = !this.offlineOnly && !privacy && onlineNetworkAvailable()
+     const diagnostics: RouteDiagnostics = {
+@@ -3753,7 +3786,7 @@ export class BRouterService {
+         }
+         const cacheKey = replyKey(url)
+         const reuse = !!options?.strategyChange && !options.refreshGraph
+-        const hit = cacheKey && this.graphReply(cacheKey, reuse)
++        const hit = cacheKey && this.graphReply(cacheKey, !options?.refreshGraph)
+         // A definite local graph miss is scoped to this exact query, not to
+         // the whole leg. Never suppress a fresh online attempt or a retry.
+         const missKey = cacheKey && this.bundled && !options?.onlineAllowed ? cacheKey : undefined
+@@ -3780,12 +3813,14 @@ export class BRouterService {
+             const signal = AbortSignal.timeout(LOCAL_SOLVE_SECONDS * 1000 + 1500)
+             const response = await (this.bundled ? localHttp(url, signal) : fetchWithProxy(url, { signal }))
+             if (response.ok) {
+-              const json = (await response.json()) as GeoJSON.FeatureCollection
++              const body = await response.text()
++              const json = JSON.parse(body) as GeoJSON.FeatureCollection
+               const coords = extractLineCoords(json)
+               const result = finishMatched(json, coords, 'local-brouter')
+               if (result) {
+-                if (cacheKey && !externalSignal?.aborted && this.isResolvedRoute(result) && !result.accessDataMissing) {
+-                  this.rememberGraph(cacheKey, json)
++                if (cacheKey && !externalSignal?.aborted && this.isResolvedRoute(result) && !result.accessDataMissing &&
++                    !result.risks?.some(r => r.access === 'prohibited')) {
++                  this.rememberGraph(cacheKey, json, body.length)
+                 }
+                 if (!isPreview && !options?.preview) await this.tiles?.touch(brouterTileNames(coords.map(([lon, lat]) => [lon, lat])))
+                 return result
+@@ -3839,6 +3874,7 @@ export class BRouterService {
+         const { key, getId } = this.onlineProfile(onlineBase, mode, options?.deadlines?.upload)
+         const cachedId = this.uploadedProfiles.get(key)
+         let cacheKey: string | undefined
++        let responseChars = 0
+         const request = async () => {
+           const budget = options?.publicGraphs
+           const limitReached = () => {
+@@ -3852,7 +3888,7 @@ export class BRouterService {
+           const existing = budget?.replies.get(url)
+           if (existing) return untilCancelled(existing, externalSignal)
+           cacheKey = replyKey(url)
+-          const hit = cacheKey && this.graphReply(cacheKey, !!options?.strategyChange && !options.refreshGraph)
++          const hit = cacheKey && this.graphReply(cacheKey, !options?.refreshGraph)
+           if (hit) {
+             budget?.replies.set(url, Promise.resolve(hit))
+             cacheKey = undefined
+@@ -3860,7 +3896,10 @@ export class BRouterService {
+           }
+           if (options?.reserveEndpoints && budget && budget.remaining <= 2) throw new PublicGraphLimit('保留公网接驳额度')
+           if (budget && !budget.remaining) limitReached()
+-          const reply = this.onlineRequest(onlineBase, url, (body) => JSON.parse(body) as GeoJSON.FeatureCollection,
++          const reply = this.onlineRequest(onlineBase, url, (body) => {
++            responseChars = body.length
++            return JSON.parse(body) as GeoJSON.FeatureCollection
++          },
+             budget?.signal ?? externalSignal, undefined, options?.deadlines?.route)
+           if (budget) {
+             budget.remaining--
+@@ -3891,8 +3930,9 @@ export class BRouterService {
+           }
+         }
+         const result = finishMatched(json, coords, 'online-brouter', onlineBase === resolveOnlineBRouterUrl() ? undefined : '已使用备用 BRouter')
+-        if (cacheKey && result && !externalSignal?.aborted && this.isResolvedRoute(result) && !result.accessDataMissing) {
+-          this.rememberGraph(cacheKey, json)
++        if (cacheKey && result && !externalSignal?.aborted && this.isResolvedRoute(result) && !result.accessDataMissing &&
++            !result.risks?.some(r => r.access === 'prohibited')) {
++          this.rememberGraph(cacheKey, json, responseChars)
+         }
+         return result ?? unavailable('在线算路结果未覆盖全部途经点')
+       }, background, review)
+diff --git a/src/main/routing/corridor-reconstruction.ts b/src/main/routing/corridor-reconstruction.ts
+index 112c3bb..83b1b16 100644
+--- a/src/main/routing/corridor-reconstruction.ts
++++ b/src/main/routing/corridor-reconstruction.ts
+@@ -2,6 +2,7 @@ import { geojsonRbush, lineString } from '@turf/turf'
+ import { computeDistanceAlongRouteMeters, computeGeodesicLengthMeters, fastHaversineMeters,
+   interpolateRouteCoordinate, pointToSegmentMeters } from '../../shared/geo'
+ import type { Coord } from '../../shared/types'
++import { alongTrack, pointAtDistance } from '../../shared/elevation-quality'
+ import { distanceSamples } from './local-route-review'
+ import { isTrueContraflowTags, parseTags, structureKind, taggedAccess, type StructureAuditRow } from './structure-access'
+ 
+@@ -43,8 +44,8 @@ export function divergentRuns(target: Coord[], reference: Coord[]) {
+   }
+ }
+ 
+-/** Use the middle of a straight graph edge with three same-direction matches
+- * to the provider line. No road tags, no guide. Stay clear of nodes and ramps. */
++/** Require 60 m of continuous, same-direction evidence on one audited road.
++ * A change in vertex density must not turn that road into an unusable guide. */
+ export function graphGuide(target: Coord[], window: { start: number; end: number },
+   rows: readonly (StructureAuditRow | null)[], excluded: (point: Point) => boolean): CorridorGuide | undefined {
+   let best: CorridorGuide | undefined, score = -Infinity
+@@ -60,7 +61,7 @@ export function graphGuide(target: Coord[], window: { start: number; end: number
+     edges.insert(lineString([target[i - 1], target[i]], { index: i, along: offsetM }))
+   }
+   const locate = ([x, y]: Point) => {
+-    const dy = 10 / 110000, dx = dy / Math.max(0.001, Math.cos(y * Math.PI / 180))
++    const dy = 16 / 110000, dx = dy / Math.max(0.001, Math.cos(y * Math.PI / 180))
+     let error = Infinity, along = 0
+     for (const { properties } of edges.search([x - dx, y - dy, x + dx, y + dy]).features) {
+       const i = properties.index
+@@ -73,24 +74,32 @@ export function graphGuide(target: Coord[], window: { start: number; end: number
+   for (const row of rows) {
+     if (!row || row.gradeUnknown) continue
+     const tags = parseTags(row.tags)
+-    if (!/^(trunk|primary|secondary|tertiary|cycleway)$/.test(tags.get('highway') ?? '') ||
++    const facility = ['cycleway', 'cycleway:both', 'cycleway:right', 'cycleway:left']
++      .some(key => /^(lane|track|protected_lane)$/.test(tags.get(key) ?? ''))
++    if (!/^(trunk|primary|secondary|tertiary|cycleway|residential|unclassified)$/.test(tags.get('highway') ?? '') ||
+         taggedAccess(tags) || isTrueContraflowTags(row.tags) || structureKind(tags) ||
+         tags.has('junction') || tags.get('route') === 'ferry' || tags.has('covered') ||
+-        Number(tags.get('layer') ?? 0) !== 0 || Number(tags.get('lanes')) >= 3 ||
++        Number(tags.get('layer') ?? 0) !== 0 || (Number(tags.get('lanes')) >= 3 && !facility) ||
+         Number(tags.get('maxspeed')) >= 80 || row.nodeTags?.trim()) continue
++    const tolerance = facility ? 15 : 9
++    const d = alongTrack(row.slice), end = d.length - 1
++    if (end < 1 || d[end] < 60) continue
++    const at = (m: number) => xy(pointAtDistance(row.slice, d, 0, end, m))
+     for (let i = 1; i < row.slice.length; i++) {
+-      const a = row.slice[i - 1], b = row.slice[i], length = gap(a, b)
+-      if (length < 60) continue
+-      const at = (f: number) => xy(interpolateRouteCoordinate(a, b, f))
+-      const point = at(0.5)
++      const length = d[i] - d[i - 1]
++      if (length < 1) continue
++      const middle = (d[i - 1] + d[i]) / 2
++      const half = Math.min(middle, d[end] - middle)
++      if (length < 60 && half < 30) continue
++      const point = xy(interpolateRouteCoordinate(row.slice[i - 1], row.slice[i], .5))
+       if (excluded(point)) continue
+       const { along, error } = locate(point)
+-      if (along < window.start || along > window.end || error > 9) continue
+-      const offset = Math.min(45, length / 3)
+-      const left = locate(at(0.5 - offset / length)), right = locate(at(0.5 + offset / length))
++      if (along < window.start || along > window.end || error > tolerance) continue
++      const offset = Math.min(45, half)
++      const left = locate(at(middle - offset)), right = locate(at(middle + offset))
+       const worst = Math.max(error, left.error, right.error)
+-      if (worst > 9 || Math.abs(along - left.along - offset) > 5 || Math.abs(right.along - along - offset) > 5) continue
+-      const quality = Math.min(160, length) - worst * 6 - 80 * Math.abs(along - center) / (window.end - window.start)
++      if (worst > tolerance || Math.abs(along - left.along - offset) > 5 || Math.abs(right.along - along - offset) > 5) continue
++      const quality = Math.min(160, 2 * half) - worst * 6 - 80 * Math.abs(along - center) / (window.end - window.start)
+       if (quality > score) {
+         score = quality
+         best = { point, along }
+diff --git a/src/main/routing/cycling-strategy.ts b/src/main/routing/cycling-strategy.ts
+index 8f60083..7588c06 100644
+--- a/src/main/routing/cycling-strategy.ts
++++ b/src/main/routing/cycling-strategy.ts
+@@ -67,8 +67,8 @@ export function cyclingRouteMetrics(route: MeasuredRoute): CyclingRouteMetrics {
+     const highway = tags.get('highway'), ferry = tags.get('route') === 'ferry'
+     const length = computeGeodesicLengthMeters(row.slice)
+     if (highway || ferry) classifiedM += length
+-    if (!ferry && (highway === 'trunk' || highway === 'primary')) mainRoadM += length
+-    else if (!ferry && highway === 'secondary') secondaryRoadM += length
++    if (!ferry && /^(trunk|primary)(_link)?$/.test(highway ?? '')) mainRoadM += length
++    else if (!ferry && /^secondary(_link)?$/.test(highway ?? '')) secondaryRoadM += length
+     if (!ferry) {
+       roadAdjustmentM += mainRoadAdjustment(tags, highway, length)
+       if (row.nodeTags && /(?:^|\s)highway=traffic_signals(?:\s|$)/.test(row.nodeTags)) roadAdjustmentM += 55
+@@ -236,8 +236,7 @@ export function mainRoadSelection(baseline: CyclingRouteMetrics, candidates: Cyc
+   }
+   const cap = detourBudget(baseline.distanceM)
+   const eligible = candidates.flatMap((route, i) => route.distanceM > 0 && route.distanceM <= ROUTE_LEG_LIMIT_M &&
+-    route.distanceM - baseline.distanceM <= cap + scoreEpsilon && route.classifiedM + 2 >= route.distanceM &&
+-    baseline.classifiedM + 2 >= baseline.distanceM ? [i + 1] : [])
++    route.distanceM - baseline.distanceM <= cap + scoreEpsilon && route.classifiedM + 2 >= route.distanceM ? [i + 1] : [])
+   const gains = [0, ...candidates.map((route) => comparableAscentSaving(baseline, route))]
+   const known = eligible.filter(i => gains[i] !== undefined)
+   const better = (index: number, i: number, weight: number) => {
+@@ -247,7 +246,7 @@ export function mainRoadSelection(baseline: CyclingRouteMetrics, candidates: Cyc
+     return costDiff < -scoreEpsilon || Math.abs(costDiff) <= scoreEpsilon &&
+       (distanceDiff < -scoreEpsilon || Math.abs(distanceDiff) <= scoreEpsilon && pool[i].continuityM > pool[index].continuityM)
+   }
+-  let index = 0
++  let index = baseline.classifiedM + 2 >= baseline.distanceM ? 0 : known[0] ?? eligible[0] ?? 0
+   for (const i of known) if (better(index, i, 8)) index = i
+   for (const i of eligible) if (gains[i] === undefined && better(index, i, 0)) index = i
+   const elevationComparable = index === 0
+diff --git a/src/main/routing/draft-generator.ts b/src/main/routing/draft-generator.ts
+index 8aaa38b..4adab4b 100644
+--- a/src/main/routing/draft-generator.ts
++++ b/src/main/routing/draft-generator.ts
+@@ -5,25 +5,84 @@
+  * 同时校检 `decisions` 撤回锁定哈希（geom_hash）防止已撤回草线复活。
+  */
+ import crypto from 'crypto'
+-import * as turf from '@turf/turf'
+-import { computeGeodesicLengthMeters, computeGeometryHash } from '../../shared/geo'
+-import type { Coord, FootprintSegment, ParsedTrack, RouteResult, SegmentKind } from '../../shared/types'
++import { canRequestBounds, computeGeodesicLengthMeters, computeGeometryHash,
++  fastHaversineMeters, pointToSegmentMeters } from '../../shared/geo'
++import { alongTrack, pointAtDistance } from '../../shared/elevation-quality'
++import { projectLine } from '../../shared/route-projection'
++import type { Coord, FootprintSegment, ParsedTrack, PrivacyZone, RouteResult, SegmentKind } from '../../shared/types'
+ import type { GeoPackageStore } from '../db/geopackage'
+ 
+-function sampleAnchors(coords: [number, number][], maxAnchors = 12): [number, number][] {
+-  if (coords.length <= 2) return coords
+-  const line = turf.lineString(coords)
+-  const totalKm = turf.length(line, { units: 'kilometers' })
+-  if (totalKm < 0.25) return [coords[0], coords[coords.length - 1]]
++type Point = [number, number]
++type Router = { route: (points: Point[], mode: 'cycle-shortest') => Promise<RouteResult> }
+ 
+-  const stepKm = Math.max(0.5, totalKm / (maxAnchors - 1))
+-  const anchors: [number, number][] = [coords[0]]
+-  for (let d = stepKm; d < totalKm - 0.1; d += stepKm) {
+-    const pt = turf.along(line, d, { units: 'kilometers' })
+-    anchors.push(pt.geometry.coordinates as [number, number])
++// Reserve distance coverage first. Spend the rest of the waypoint budget
++// on bends farthest from their chord, using recorded fixes only.
++export function sampleAnchors(coords: Point[]) {
++  const d = alongTrack(coords), last = coords.length - 1
++  const indices = [0]
++  for (let i = 1; i < last; i++) {
++    if (d[i] - d[indices.at(-1)!] >= 2400 && d[last] - d[i] >= 80) indices.push(i)
+   }
+-  anchors.push(coords[coords.length - 1])
+-  return anchors
++  indices.push(last)
++  const split = (a: number, b: number) => {
++    let error = 35, at = -1
++    for (let i = a + 1; i < b; i++) {
++      if (d[i] - d[a] < 80 || d[b] - d[i] < 80) continue
++      const deviation = pointToSegmentMeters(...coords[i], ...coords[a], ...coords[b])
++      if (deviation > error) { at = i; error = deviation }
++    }
++    return { a, b, at, error }
++  }
++  const spans = indices.slice(1).map((end, i) => split(indices[i], end))
++  while (indices.length < 48 && spans.length) {
++    const best = spans.sort((a, b) => a.error - b.error).pop()!
++    if (best.at < 0) break
++    indices.push(best.at)
++    spans.push(split(best.a, best.at), split(best.at, best.b))
++  }
++  return indices.sort((a, b) => a - b).map(i => coords[i])
++}
++
++function follows(line: Coord[], reference: Coord[]) {
++  const d = alongTrack(line), last = d.length - 1
++  for (let at = 0; at < d[last]; at += 250) {
++    const [x, y] = pointAtDistance(line, d, 0, last, at)
++    const hit = projectLine(reference, x, y)
++    if (fastHaversineMeters(x, y, hit.snappedLon, hit.snappedLat) > 100) return false
++  }
++  return true
++}
++
++async function matchTrack(raw: Point[], routing: Router, zones: PrivacyZone[] | null) {
++  if (!zones) return { warning: '无法读取隐私设置，保留原轨迹' }
++  const d = alongTrack(raw)
++  const breaks = [0]
++  for (let i = 1; i < raw.length; i++) {
++    const [x, y] = raw[i - 1], [u, v] = raw[i]
++    if (zones.length && !canRequestBounds([Math.min(x, u) - 1e-6, Math.min(y, v) - 1e-6,
++      Math.max(x, u) + 1e-6, Math.max(y, v) + 1e-6], zones)) return { warning: '涉及隐私区，保留原轨迹' }
++    if (d[i] - d[i - 1] > 3000) return { warning: '轨迹采样间隔过大，保留原轨迹' }
++    if (d[i] - d[breaks.at(-1)!] > 80000) breaks.push(i - 1)
++  }
++  breaks.push(raw.length - 1)
++  const coordinates: Coord[] = []
++  const warnings = new Set<string>()
++  for (let i = 1; i < breaks.length; i++) {
++    const fixes = raw.slice(breaks[i - 1], breaks[i] + 1)
++    const result = await routing.route(sampleAnchors(fixes), 'cycle-shortest')
++    const line = result.coordinates, previous = coordinates.at(-1)
++    if (result.source === 'direct' || result.routingIssue || result.aborted || line.length < 2 ||
++        result.parts?.some(p => p.source === 'direct') || result.risks?.some(r => r.access === 'prohibited')) {
++      return { warning: result.warning || '未找到连续可骑道路，保留原轨迹' }
++    }
++    const span = d[breaks[i]] - d[breaks[i - 1]]
++    if ((previous && fastHaversineMeters(previous[0], previous[1], line[0][0], line[0][1]) > 2) ||
++        Math.abs(computeGeodesicLengthMeters(line) - span) > Math.max(100, span * .15) ||
++        !follows(line, fixes) || !follows(fixes, line)) return { warning: '道路与记录不符，保留原轨迹' }
++    for (let k = previous ? 1 : 0; k < line.length; k++) coordinates.push(line[k])
++    if (result.warning) warnings.add(result.warning)
++  }
++  return { coordinates, warning: [...warnings].join('，') }
+ }
+ 
+ /**
+@@ -34,8 +93,9 @@ function sampleAnchors(coords: [number, number][], maxAnchors = 12): [number, nu
+  */
+ export async function generateDraftCandidates(
+   store: GeoPackageStore,
+-  routing: { route: (points: [number, number][], mode: 'cycle-main') => Promise<RouteResult> },
+-  track: ParsedTrack
++  routing: Router,
++  track: ParsedTrack,
++  zones: PrivacyZone[] | null
+ ): Promise<{
+   createdDrafts: FootprintSegment[]
+   skippedWithdrawnCount: number
+@@ -49,25 +109,26 @@ export async function generateDraftCandidates(
+   const createdDrafts: FootprintSegment[] = []
+   let skippedWithdrawnCount = 0
+   const now = new Date().toISOString()
++  const known = new Set(store.listSegments().filter(s => s.status === 'draft' && s.recordId === recordId)
++    .map(s => computeGeometryHash(s.coordinates, s.kind)))
+ 
+   for (let idx = 0; idx < track.subTracks.length; idx++) {
+     const sub = track.subTracks[idx]
+     if (sub.length < 2) continue
+ 
+     const raw2d: [number, number][] = sub.map((p) => [p.lon, p.lat])
+-    const anchors = sampleAnchors(raw2d)
+-
+-    let candidateCoords: Coord[] = raw2d
++    const rawHash = computeGeometryHash(raw2d, kind)
++    if (store.isGeometryWithdrawn(rawHash)) {
++      skippedWithdrawnCount++
++      continue
++    }
+     let notes = `由 ${track.fileName} 第 ${idx + 1} 连续段生成草线`
+ 
+-    const routeRes = await routing.route(anchors, 'cycle-main')
+-    if (routeRes.source !== 'direct' && routeRes.coordinates.length >= 2) {
+-      candidateCoords = routeRes.coordinates
+-    }
++    const routeRes = await matchTrack(raw2d, routing, zones)
++    const candidateCoords = routeRes.coordinates ?? raw2d
+     if (routeRes.warning) notes += ` (${routeRes.warning})`
+ 
+     const geomHash = computeGeometryHash(candidateCoords, kind)
+-    const rawHash = computeGeometryHash(raw2d, kind)
+     // D1: Check BOTH routed and raw hashes so routing fallback never circumvents withdrawal lock
+     if (store.isGeometryWithdrawn(geomHash) || store.isGeometryWithdrawn(rawHash)) {
+       skippedWithdrawnCount++
+@@ -75,17 +136,8 @@ export async function generateDraftCandidates(
+     }
+ 
+     // D2: Idempotency check - skip if identical draft already exists for this record
+-    const existingDraft = store
+-      .listSegments()
+-      .find(
+-        (s) =>
+-          s.status === 'draft' &&
+-          s.recordId === recordId &&
+-          computeGeometryHash(s.coordinates, s.kind) === geomHash
+-      )
+-    if (existingDraft) {
+-      continue
+-    }
++    if (known.has(geomHash)) continue
++    known.add(geomHash)
+ 
+     const seg: FootprintSegment = {
+       segmentId: `seg_${crypto.randomUUID()}`,
+diff --git a/src/main/routing/national-roads.ts b/src/main/routing/national-roads.ts
+index d8da6bd..5f84318 100644
+--- a/src/main/routing/national-roads.ts
++++ b/src/main/routing/national-roads.ts
+@@ -1,5 +1,6 @@
+ import { VectorTile } from '@mapbox/vector-tile'
+ import { PbfReader } from 'pbf'
++import { geojsonRbush, lineString } from '@turf/turf'
+ import { bearingRadians, computeDistanceAlongRouteMeters, fastHaversineMeters, interpolateRouteCoordinate, pointToSegmentMeters } from '../../shared/geo'
+ import type { Coord } from '../../shared/types'
+ import { fetchWithProxy } from './net-fetch'
+@@ -152,9 +153,30 @@ export class NationalRoadTiles implements NationalRoadSource {
+   }
+ }
+ 
++function buildRoadIndex(lines: NationalRoadLine[]) {
++  const tree = geojsonRbush<GeoJSON.LineString, { line: number; start: number }>()
++  const features = []
++  for (const [line, { coordinates }] of lines.entries()) {
++    for (let start = 0; start < coordinates.length - 1; start += 16) {
++      features.push(lineString(coordinates.slice(start, start + 17), { line, start }))
++    }
++  }
++  return tree.load(features)
++}
++
++const roadIndexes = new WeakMap<NationalRoadLine[], ReturnType<typeof buildRoadIndex>>()
++
+ function isNearRoad(point: Coord, lines: NationalRoadLine[], toleranceM: number, heading?: number): boolean {
+-  for (const { coordinates } of lines) {
+-    for (let i = 1; i < coordinates.length; i++) {
++  let tree = roadIndexes.get(lines)
++  if (!tree) {
++    tree = buildRoadIndex(lines)
++    roadIndexes.set(lines, tree)
++  }
++  const [x, y] = point
++  const dy = toleranceM / 110000, dx = dy / Math.cos(y * Math.PI / 180)
++  for (const { properties: { line, start } } of tree.search([x - dx, y - dy, x + dx, y + dy]).features) {
++    const { coordinates } = lines[line]
++    for (let i = start + 1; i <= start + 16 && i < coordinates.length; i++) {
+       const a = coordinates[i - 1]
+       const b = coordinates[i]
+       if (pointToSegmentMeters(point[0], point[1], a[0], a[1], b[0], b[1]) > toleranceM) continue
+diff --git a/src/main/routing/overpass-service.ts b/src/main/routing/overpass-service.ts
+index 7e1d0d9..55e71e7 100644
+--- a/src/main/routing/overpass-service.ts
++++ b/src/main/routing/overpass-service.ts
+@@ -3,8 +3,9 @@
+  * @description OSM Overpass API 平行道路与辅路候选查询服务。
+  * 用于在足迹核验模式下抓取指定边界框内的道路要素及其 `highway`、`oneway`、`layer` 属性。
+  */
+-import type { RoadCandidate, RoadRole } from '../../shared/types'
+-import { fetchWithProxy } from './net-fetch'
++import type { PrivacyZone, RoadCandidate, RoadRole } from '../../shared/types'
++import { canRequestBounds } from '../../shared/geo'
++import { fetchWithProxy, onlineNetworkAvailable } from './net-fetch'
+ 
+ const OVERPASS_URL = 'https://overpass-api.de/api/interpreter'
+ 
+@@ -18,8 +19,12 @@ interface OverpassElement {
+ }
+ 
+ export async function fetchParallelRoadCandidates(
+-  bbox: [number, number, number, number]
++  bbox: [number, number, number, number], zones: PrivacyZone[] | null
+ ): Promise<RoadCandidate[]> {
++  if (process.argv.includes('--offline-routing') || !onlineNetworkAvailable()) {
++    throw new Error('离线时无法查询附近道路')
++  }
++  if (!canRequestBounds(bbox, zones)) throw new Error('当前视野受隐私保护，未查询附近道路')
+   const [minLon, minLat, maxLon, maxLat] = bbox
+   const query = `
+     [out:json][timeout:15];
+diff --git a/src/renderer/src/components/ElevationChart.tsx b/src/renderer/src/components/ElevationChart.tsx
+index 23a4d4e..6e5cde8 100644
+--- a/src/renderer/src/components/ElevationChart.tsx
++++ b/src/renderer/src/components/ElevationChart.tsx
+@@ -31,9 +31,13 @@ ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler,
+ function chartPalette() {
+   const style = getComputedStyle(document.documentElement)
+   const token = (name: string) => style.getPropertyValue(name).trim()
++  const tint = (color: string, percent: number) => `color-mix(in srgb, ${color} ${percent}%, transparent)`
++  const profileColor = token('--profile'), estimate = token('--color-muted')
+   return {
+-    profileColor: token('--profile'), focusColor: token('--color-ink'), gradeColor: token('--warn'),
+-    estimate: token('--color-muted'), text: token('--color-ink'), surface: token('--color-workspace'), grid: token('--key-edge')
++    profileColor, focusColor: token('--color-ink'), gradeColor: token('--warn'),
++    gradientTop: tint(profileColor, 60), gradientBottom: tint(profileColor, 2),
++    estimate, estimateFill: tint(estimate, 19), estimateShade: tint(estimate, 12.5),
++    text: token('--color-ink'), surface: token('--color-workspace'), grid: token('--key-edge')
+   }
+ }
+ 
+@@ -263,7 +267,8 @@ type ChartPointer = React.PointerEvent<HTMLCanvasElement>
+ export function elevationPointerControls(
+   sampleAt: (event: ChartPointer) => ProfilePoint | null | undefined,
+   locate: (coord: [number, number] | null) => void,
+-  focusAt: (distanceM: number) => void
++  focusAt: (distanceM: number) => void,
++  follow: (coord: [number, number]) => void = locate
+ ) {
+   let press: { id: number; x: number; y: number; dragged: boolean } | undefined
+   let cursor: ProfilePoint | undefined
+@@ -278,7 +283,7 @@ export function elevationPointerControls(
+   const track = (event: ChartPointer) => {
+     const point = sampleAt(event)
+     if (!point) return reset()
+-    if (point !== cursor) locate([point.lon, point.lat])
++    if (point !== cursor || !press?.dragged) (press?.dragged ? follow : locate)([point.lon, point.lat])
+     cursor = point
+   }
+   return {
+@@ -293,7 +298,7 @@ export function elevationPointerControls(
+         if (!press || event.pointerId !== press.id) return
+         if (!(event.buttons & 1)) return reset()
+         press.dragged ||= draggedPastThreshold(event.clientX - press.x, event.clientY - press.y)
+-        track(event)
++        if (press.dragged) track(event)
+       },
+       onPointerUp(event: ChartPointer) {
+         if (!press || event.pointerId !== press.id) return
+@@ -317,7 +322,7 @@ export const ElevationChart: React.FC = () => {
+   const { profileColor, focusColor, gradeColor } = palette
+   const focus = useAppStore((s) => s.focusedRisk)
+   const measurements = measureCompletedRoutes(legs)
+-  const focusedRisk = focus && measuredRiskSpan(focus, measurements) || null
++  const focusedRisk = useMemo(() => focus && measuredRiskSpan(focus, measurements) || null, [focus, measurements])
+   const setHoverCoord = useAppStore((s) => s.setHoverCoord)
+   const focusRiskSegment = useAppStore((s) => s.focusRiskSegment)
+ 
+@@ -341,7 +346,7 @@ export const ElevationChart: React.FC = () => {
+   }, setHoverCoord, distance => {
+     const hit = steepBands.find(b => distance >= b.startDistM - 150 && distance <= b.endDistM + 150)
+     if (hit) focusRiskSegment(hit.legIndex, hit.risk)
+-  }), [sampled, setHoverCoord, steepBands, focusRiskSegment])
++  }, coord => setHoverCoord(coord, true)), [sampled, setHoverCoord, steepBands, focusRiskSegment])
+ 
+   useEffect(() => {
+     window.addEventListener('blur', controls.reset)
+@@ -377,7 +382,7 @@ export const ElevationChart: React.FC = () => {
+         const rightEdge = points.at(-1)?.x ?? chartArea.right
+         for (const [from, to] of [[chartArea.left, leftEdge], [rightEdge, chartArea.right]]) {
+           if (to - from < 2) continue
+-          ctx.fillStyle = overlayRef.current.palette.estimate + '20'
++          ctx.fillStyle = overlayRef.current.palette.estimateShade
+           ctx.fillRect(from, chartArea.top, to - from, chartArea.height)
+           if (to - from >= 60) {
+             ctx.fillStyle = overlayRef.current.palette.text
+@@ -546,167 +551,181 @@ export const ElevationChart: React.FC = () => {
+       if (band) focusRiskSegment(band.legIndex, band.risk)
+     }
+   }
+-  if (!domain || !sampled.length || !sampled.some((p, i) => p && i && sampled[i - 1] && p.distanceM > sampled[i - 1]!.distanceM)) {
+-    return (
+-      <div data-testid="elevation-empty" className="flex h-full items-center justify-center text-xs text-muted">
+-        {legs.some((leg) => leg.isPending) ? '等待算路' : domain ? '有效海拔点不足' : legs.length ? '暂无可用海拔' : '添加途经点后显示海拔'}
+-      </div>
+-    )
+-  }
+-
+-  const maxDistKm = distanceM / 1000
+-  const estimated = (i: number) => sampled[i]?.estimated || sampled[i]?.terrain
+-  const estimatedEdge = ({ p0DataIndex, p1DataIndex }: ScriptableLineSegmentContext) =>
+-    estimated(p0DataIndex) || estimated(p1DataIndex)
+-
+-  const hasEstimates = sampled.some((_, i) => estimated(i))
+-  const hasIsland = sampled.some((p, i) => p && !sampled[i - 1] && !sampled[i + 1])
+-  // A distance gradient gives exact risk boundaries in a single canvas stroke.
+-  // Estimated traces retain per-edge styling and their separate fill.
+-  const stroke = ({ chart }: { chart: Chart }) => {
+-    const area = chart.chartArea
+-    if (!area || (!steepBands.length && !focusedRisk)) return profileColor
+-    const line = chart.ctx.createLinearGradient(area.left, 0, area.right, 0)
+-    const edges = [0, distanceM]
+-    for (const band of steepBands) edges.push(band.startDistM, band.endDistM)
+-    if (focusedRisk) edges.push(focusedRisk.startDistM, focusedRisk.endDistM)
+-    edges.sort((a, b) => a - b)
+-    let j = 0
+-    for (let i = 1; i < edges.length; i++) {
+-      const a = Math.max(0, edges[i - 1]), b = Math.min(distanceM, edges[i])
+-      if (a >= b) continue
+-      const mid = (a + b) / 2
+-      while (j < steepBands.length && steepBands[j].endDistM < mid) j++
+-      const color = focusedRisk && mid >= focusedRisk.startDistM && mid <= focusedRisk.endDistM ? focusColor :
+-        steepBands[j]?.startDistM <= mid ? gradeColor : profileColor
+-      line.addColorStop(a / distanceM, color)
+-      line.addColorStop(b / distanceM, color)
++  const chart = useMemo(() => {
++    if (!domain || !sampled.length || !sampled.some((p, i) => p && i && sampled[i - 1] && p.distanceM > sampled[i - 1]!.distanceM)) return null
++    const maxDistKm = distanceM / 1000
++    const estimated = (i: number) => sampled[i]?.estimated || sampled[i]?.terrain
++    const estimatedEdge = ({ p0DataIndex, p1DataIndex }: ScriptableLineSegmentContext) =>
++      estimated(p0DataIndex) || estimated(p1DataIndex)
++
++    const hasEstimates = sampled.some((_, i) => estimated(i))
++    const hasIsland = sampled.some((p, i) => p && !sampled[i - 1] && !sampled[i + 1])
++    // A distance gradient gives exact risk boundaries in a single canvas stroke.
++    // Estimated traces retain per-edge styling and their separate fill.
++    const stroke = ({ chart }: { chart: Chart }) => {
++      const area = chart.chartArea
++      if (!area || (!steepBands.length && !focusedRisk)) return profileColor
++      const line = chart.ctx.createLinearGradient(area.left, 0, area.right, 0)
++      const edges = [0, distanceM]
++      for (const band of steepBands) edges.push(band.startDistM, band.endDistM)
++      if (focusedRisk) edges.push(focusedRisk.startDistM, focusedRisk.endDistM)
++      edges.sort((a, b) => a - b)
++      let j = 0
++      for (let i = 1; i < edges.length; i++) {
++        const a = Math.max(0, edges[i - 1]), b = Math.min(distanceM, edges[i])
++        if (a >= b) continue
++        const mid = (a + b) / 2
++        while (j < steepBands.length && steepBands[j].endDistM < mid) j++
++        const color = focusedRisk && mid >= focusedRisk.startDistM && mid <= focusedRisk.endDistM ? focusColor :
++          steepBands[j]?.startDistM <= mid ? gradeColor : profileColor
++        line.addColorStop(a / distanceM, color)
++        line.addColorStop(b / distanceM, color)
++      }
++      return line
+     }
+-    return line
+-  }
+-  const data = {
+-    datasets: [
+-      {
+-        label: '海拔 (m)',
+-        data: sampled.map((s, i) => ({
+-          x: (s?.distanceM ?? sampled[i - 1]?.distanceM ?? 0) / 1000,
+-          y: s?.ele ?? Number.NaN
+-        })),
+-        fill: true,
+-        borderColor: hasEstimates ? profileColor : stroke,
+-        backgroundColor: ({ chart }: { chart: Chart }) => {
+-          const area = chart.chartArea
+-          if (!area) return 'transparent'
+-          const gradient = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom)
+-          gradient.addColorStop(0, profileColor + '99')
+-          gradient.addColorStop(1, profileColor + '05')
+-          return gradient
+-        },
+-        borderWidth: 2,
+-        pointRadius: !hasIsland ? 0 : ({ dataIndex }: { dataIndex: number }) =>
+-          sampled[dataIndex] && !sampled[dataIndex - 1] && !sampled[dataIndex + 1] ? 3 : 0,
+-        pointHoverRadius: 4,
+-        pointHoverBackgroundColor: !hasEstimates ? profileColor : ({ dataIndex }: { dataIndex: number }) =>
+-          estimated(dataIndex) ? palette.estimate : profileColor,
+-        cubicInterpolationMode: 'monotone' as const,
+-        spanGaps: false,
+-        segment: !hasEstimates ? undefined : {
+-          backgroundColor: (ctx: ScriptableLineSegmentContext) => estimatedEdge(ctx) ? palette.estimate + '30' : undefined,
+-          borderColor: (ctx: ScriptableLineSegmentContext) => {
+-            if (estimatedEdge(ctx)) return palette.estimate
+-            const a = sampled[ctx.p0DataIndex]
+-            const b = sampled[ctx.p1DataIndex]
+-            if (!a || !b) return profileColor
+-            const midDistM = (a.distanceM + b.distanceM) / 2
+-            if (
+-              focusedRisk &&
+-              midDistM >= focusedRisk.startDistM &&
+-              midDistM <= focusedRisk.endDistM
+-            ) {
+-              return focusColor
+-            }
+-            if (steepBands.some((sb) => midDistM >= sb.startDistM && midDistM <= sb.endDistM)) {
+-              return gradeColor
++    const steepEdges = new Set<number>()
++    if (hasEstimates) {
++      for (let i = 1, band = 0; i < sampled.length; i++) {
++        const a = sampled[i - 1], b = sampled[i]
++        if (!a || !b) continue
++        const mid = (a.distanceM + b.distanceM) / 2
++        while (band < steepBands.length && steepBands[band].endDistM < mid) band++
++        if (steepBands[band]?.startDistM <= mid) steepEdges.add(i)
++      }
++    }
++    const data = {
++      datasets: [
++        {
++          label: '海拔 (m)',
++          data: sampled.map((s, i) => ({
++            x: (s?.distanceM ?? sampled[i - 1]?.distanceM ?? 0) / 1000,
++            y: s?.ele ?? Number.NaN
++          })),
++          fill: true,
++          borderColor: hasEstimates ? profileColor : stroke,
++          backgroundColor: ({ chart }: { chart: Chart }) => {
++            const area = chart.chartArea
++            if (!area) return 'transparent'
++            const gradient = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom)
++            gradient.addColorStop(0, palette.gradientTop)
++            gradient.addColorStop(1, palette.gradientBottom)
++            return gradient
++          },
++          borderWidth: 2,
++          pointRadius: !hasIsland ? 0 : ({ dataIndex }: { dataIndex: number }) =>
++            sampled[dataIndex] && !sampled[dataIndex - 1] && !sampled[dataIndex + 1] ? 3 : 0,
++          pointHoverRadius: 4,
++          pointHoverBackgroundColor: !hasEstimates ? profileColor : ({ dataIndex }: { dataIndex: number }) =>
++            estimated(dataIndex) ? palette.estimate : profileColor,
++          cubicInterpolationMode: 'monotone' as const,
++          spanGaps: false,
++          segment: !hasEstimates ? undefined : {
++            backgroundColor: (ctx: ScriptableLineSegmentContext) => estimatedEdge(ctx) ? palette.estimateFill : undefined,
++            borderColor: (ctx: ScriptableLineSegmentContext) => {
++              if (estimatedEdge(ctx)) return palette.estimate
++              const a = sampled[ctx.p0DataIndex]
++              const b = sampled[ctx.p1DataIndex]
++              if (!a || !b) return profileColor
++              const midDistM = (a.distanceM + b.distanceM) / 2
++              if (
++                focusedRisk &&
++                midDistM >= focusedRisk.startDistM &&
++                midDistM <= focusedRisk.endDistM
++              ) {
++                return focusColor
++              }
++              if (steepEdges.has(ctx.p1DataIndex)) {
++                return gradeColor
++              }
++              return profileColor
+             }
+-            return profileColor
+           }
+         }
+-      }
+-    ]
+-  }
++      ]
++    }
+ 
+-  const options = {
+-    responsive: true,
+-    maintainAspectRatio: false,
+-    layout: { padding: { bottom: 3 } },
+-    animation: false as const,
+-    parsing: false as const,
+-    interaction: { mode: 'nearest' as const, axis: 'x' as const, intersect: false },
+-    plugins: {
+-      legend: { display: false },
+-      tooltip: {
+-        backgroundColor: palette.surface,
+-        titleColor: focusColor,
+-        bodyColor: palette.text,
+-        borderColor: palette.grid,
+-        borderWidth: 1,
+-        displayColors: false,
+-        padding: 8,
+-        callbacks: {
+-          title: (items: { dataIndex: number }[]) => {
+-            const idx = items[0]?.dataIndex ?? 0
+-            const s = sampled[idx]
+-            return s ? `里程 ${(s.distanceM / 1000).toFixed(2)} km` : ''
+-          },
+-          label: (ctx: { dataIndex: number }) => {
+-            const s = sampled[ctx.dataIndex]
+-            if (!s) return ''
+-            if (s.terrain) return `地形估算 ${Math.round(s.ele)} m · 道路坡度未知`
+-            if (s.estimated) return `估算海拔 ${Math.round(s.ele)} m · 坡度未知`
+-            const steepHit = steepBands.find(
+-              (b) => s.distanceM >= b.startDistM && s.distanceM <= b.endDistM
+-            )
+-            const grade = s.gradePct === null ? '坡度未知' : `坡度 ${s.gradePct.toFixed(1)}%`
+-            const base = `海拔 ${Math.round(s.ele)} m · ${grade}`
+-            return steepHit ? [base, steepHit.risk.label, steepRiskDetails(steepHit.risk)].filter(Boolean) : base
++    const options = {
++      responsive: true,
++      maintainAspectRatio: false,
++      layout: { padding: { bottom: 3 } },
++      animation: false as const,
++      parsing: false as const,
++      interaction: { mode: 'nearest' as const, axis: 'x' as const, intersect: false },
++      plugins: {
++        legend: { display: false },
++        tooltip: {
++          backgroundColor: palette.surface,
++          titleColor: focusColor,
++          bodyColor: palette.text,
++          borderColor: palette.grid,
++          borderWidth: 1,
++          displayColors: false,
++          padding: 8,
++          callbacks: {
++            title: (items: { dataIndex: number }[]) => {
++              const idx = items[0]?.dataIndex ?? 0
++              const s = sampled[idx]
++              return s ? `里程 ${(s.distanceM / 1000).toFixed(2)} km` : ''
++            },
++            label: (ctx: { dataIndex: number }) => {
++              const s = sampled[ctx.dataIndex]
++              if (!s) return ''
++              if (s.terrain) return `地形估算 ${Math.round(s.ele)} m · 道路坡度未知`
++              if (s.estimated) return `估算海拔 ${Math.round(s.ele)} m · 坡度未知`
++              const steepHit = steepBands.find(
++                (b) => s.distanceM >= b.startDistM && s.distanceM <= b.endDistM
++              )
++              const grade = s.gradePct === null ? '坡度未知' : `坡度 ${s.gradePct.toFixed(1)}%`
++              const base = `海拔 ${Math.round(s.ele)} m · ${grade}`
++              return steepHit ? [base, steepHit.risk.label, steepRiskDetails(steepHit.risk)].filter(Boolean) : base
++            }
+           }
+         }
+-      }
+-    },
+-    scales: {
+-      x: {
+-        type: 'linear' as const,
+-        min: 0,
+-        max: maxDistKm > 0 ? maxDistKm : 1,
+-        ticks: {
+-          maxTicksLimit: 5,
+-          maxRotation: 0,
+-          align: 'inner' as const,
+-          padding: 6,
+-          callback: (val: string | number) => `${Number(val).toFixed(1)} km`,
+-          color: palette.text,
+-          font: { size: 10 }
+-        },
+-        grid: { color: palette.grid, drawTicks: false },
+-        border: { dash: [3, 4] }
+       },
+-      y: {
+-        min: domain.min,
+-        max: domain.max,
+-        bounds: 'data' as const,
+-        afterBuildTicks: (scale: Scale) => { scale.ticks = domain.ticks.map(value => ({ value })) },
+-        ticks: {
+-          maxTicksLimit: 5,
+-          callback: (val: string | number) => `${val}m`,
+-          color: palette.text,
+-          font: { size: 10 }
++      scales: {
++        x: {
++          type: 'linear' as const,
++          min: 0,
++          max: maxDistKm > 0 ? maxDistKm : 1,
++          ticks: {
++            maxTicksLimit: 5,
++            maxRotation: 0,
++            align: 'inner' as const,
++            padding: 6,
++            callback: (val: string | number) => `${Number(val).toFixed(1)} km`,
++            color: palette.text,
++            font: { size: 10 }
++          },
++          grid: { color: palette.grid, drawTicks: false },
++          border: { dash: [3, 4] }
+         },
+-        grid: {
+-          color: palette.grid, drawTicks: false
++        y: {
++          min: domain.min,
++          max: domain.max,
++          bounds: 'data' as const,
++          afterBuildTicks: (scale: Scale) => { scale.ticks = domain.ticks.map(value => ({ value })) },
++          ticks: {
++            maxTicksLimit: 5,
++            callback: (val: string | number) => `${val}m`,
++            color: palette.text,
++            font: { size: 10 }
++          },
++          grid: {
++            color: palette.grid, drawTicks: false
++          }
+         }
+       }
+     }
++    return { data, options }
++  }, [sampled, distanceM, domain, palette, focusedRisk, steepBands])
++  if (!chart) {
++    return (
++      <div data-testid="elevation-empty" className="flex h-full items-center justify-center text-xs text-muted">
++        {legs.some((leg) => leg.isPending) ? '等待算路' : domain ? '有效海拔点不足' : legs.length ? '暂无可用海拔' : '添加途经点后显示海拔'}
++      </div>
++    )
+   }
++  const { data, options } = chart
+ 
+   return (
+     <div data-testid="elevation-chart-container" className="w-full h-full px-3 py-1">
+diff --git a/src/renderer/src/components/MapCanvas.tsx b/src/renderer/src/components/MapCanvas.tsx
+index b75152e..1c2acae 100644
+--- a/src/renderer/src/components/MapCanvas.tsx
++++ b/src/renderer/src/components/MapCanvas.tsx
+@@ -31,9 +31,7 @@ import {
+   CUE_TYPE_META,
+   formatCueDisplayText,
+   inferCueTypeFromText,
+-  passesToOpacity,
+-  CYCLING_ROUTE_PALETTE,
+-  SEGMENT_COLORS
++  CYCLING_ROUTE_PALETTE
+ } from '@shared/opacity'
+ import type { BasemapId, Coord, CuePoint, PrivacyZone, RouteLeg } from '@shared/types'
+ import { isCyclingMode } from '@shared/route-choices'
+@@ -44,6 +42,8 @@ import { watchDoubleTap } from './map-taps'
+ import { projectBends } from '@shared/route-bends'
+ import { roadMatches, matchLabel, routedWaypoint } from '@shared/waypoint-snap'
+ import { sourceNeedsUpdate, sameDisplayLine } from './map-source-data'
++import { syncFootprintLayers } from './footprint-layers'
++import { inProfileView, matchDetailsId, matchLevel, showRoadMatch } from './map-viewport'
+ import { prepareLegBend, projectOnCompletedRoute } from '@shared/route-measurements'
+ import { MapRouteChoices } from './MapRouteChoices'
+ import { routeChoiceAt, draggedPastThreshold, DRAG_THRESHOLD_PX } from './route-hit'
+@@ -268,6 +268,7 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({ onInitialFrame, terrainCon
+   const searchResults = useAppStore((s) => s.searchResults)
+   const selectedSearchId = useAppStore((s) => s.selectedSearchId)
+   const hoverCoord = useAppStore((s) => s.hoverCoord)
++  const draggingProfile = useAppStore((s) => s.draggingProfile)
+   const focusedRisk = useAppStore((s) => s.focusedRisk)
+   const selectedSegmentId = useAppStore((s) => s.selectedSegmentId)
+ 
+@@ -1064,155 +1065,10 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({ onInitialFrame, terrainCon
+   useEffect(() => {
+     const map = mapRef.current
+     if (!map || !styleLoadedRef.current) return
+-    const crs = getActiveBasemap().crs
+-
+-    const setSourceData = (id: string, fc: GeoJSON.FeatureCollection) => {
+-      const src = map.getSource(id) as maplibregl.GeoJSONSource | undefined
+-      if (!src) return
+-      src.setData(transformGeoJSONForDisplay(fc, crs))
+-    }
+-
+-    // 1. Official accepted footprints
+-    const segments = project?.segments ?? []
+-    const officialFc: GeoJSON.FeatureCollection = showOfficialFootprints
+-      ? {
+-          type: 'FeatureCollection',
+-          features: segments
+-            .filter((s) => s.status === 'accepted' && s.coordinates.length >= 2)
+-            .map((s) => ({
+-              type: 'Feature',
+-              properties: {
+-                segmentId: s.segmentId,
+-                kind: s.kind,
+-                passes: s.passes,
+-                color: SEGMENT_COLORS[s.kind],
+-                opacity: passesToOpacity(s.passes)
+-              },
+-              geometry: {
+-                type: 'LineString',
+-                coordinates: s.coordinates.map((c) => [c[0], c[1]])
+-              }
+-            }))
+-        }
+-      : EMPTY_FC
+-    setSourceData('official-footprints', officialFc)
+-
+-    // 2. Hold segments
+-    const holdFc: GeoJSON.FeatureCollection = showDraftLayer
+-      ? {
+-          type: 'FeatureCollection',
+-          features: segments
+-            .filter((s) => s.status === 'hold' && s.coordinates.length >= 2)
+-            .map((s) => ({
+-              type: 'Feature',
+-              properties: { segmentId: s.segmentId },
+-              geometry: {
+-                type: 'LineString',
+-                coordinates: s.coordinates.map((c) => [c[0], c[1]])
+-              }
+-            }))
+-        }
+-      : EMPTY_FC
+-    setSourceData('hold-segments', holdFc)
+-
+-    // 3. Draft segments
+-    const draftFc: GeoJSON.FeatureCollection = showDraftLayer
+-      ? {
+-          type: 'FeatureCollection',
+-          features: segments
+-            .filter((s) => s.status === 'draft' && s.coordinates.length >= 2)
+-            .map((s) => ({
+-              type: 'Feature',
+-              properties: {
+-                segmentId: s.segmentId,
+-                selected: s.segmentId === selectedSegmentId
+-              },
+-              geometry: {
+-                type: 'LineString',
+-                coordinates: s.coordinates.map((c) => [c[0], c[1]])
+-              }
+-            }))
+-        }
+-      : EMPTY_FC
+-    setSourceData('draft-segments', draftFc)
+-
+-    // 4. Raw GPS reference tracks & pause markers
+-    if (showRawTracks && importedRawTracks.length > 0) {
+-      const trackFeats: GeoJSON.Feature[] = []
+-      const pauseFeats: GeoJSON.Feature[] = []
+-      for (const tr of importedRawTracks) {
+-        for (const sub of tr.subTracks) {
+-          if (sub.length >= 2) {
+-            trackFeats.push({
+-              type: 'Feature',
+-              properties: { fileName: tr.fileName },
+-              geometry: {
+-                type: 'LineString',
+-                coordinates: sub.map((p) => [p.lon, p.lat])
+-              }
+-            })
+-          }
+-        }
+-        for (const anom of tr.anomalies) {
+-          pauseFeats.push({
+-            type: 'Feature',
+-            properties: { message: anom.message },
+-            geometry: {
+-              type: 'Point',
+-              coordinates: anom.startCoord
+-            }
+-          })
+-        }
+-      }
+-      setSourceData('raw-tracks', { type: 'FeatureCollection', features: trackFeats })
+-      setSourceData('raw-pauses', { type: 'FeatureCollection', features: pauseFeats })
+-    } else {
+-      setSourceData('raw-tracks', EMPTY_FC)
+-      setSourceData('raw-pauses', EMPTY_FC)
+-    }
+-
+-    // 5. Privacy zones
+-    const zones = project?.privacyZones ?? []
+-    if (showPrivacyZones && zones.length > 0) {
+-      const zFeats: GeoJSON.Feature[] = []
+-      for (const z of zones) {
+-        if (!z.enabled) continue
+-        if (z.shapeType === 'circle' && z.coordinates.length > 0) {
+-          zFeats.push(createCirclePolygonFeature(z.coordinates[0], z.radiusM, 36))
+-        } else if (z.shapeType === 'polygon' && z.coordinates.length >= 3) {
+-          const ring = [...z.coordinates]
+-          if (ring[0][0] !== ring[ring.length - 1][0] || ring[0][1] !== ring[ring.length - 1][1]) {
+-            ring.push(ring[0])
+-          }
+-          zFeats.push({
+-            type: 'Feature',
+-            properties: {},
+-            geometry: { type: 'Polygon', coordinates: [ring] }
+-          })
+-        }
+-      }
+-      setSourceData('privacy-zones', { type: 'FeatureCollection', features: zFeats })
+-    } else {
+-      setSourceData('privacy-zones', EMPTY_FC)
+-    }
+-
+-    // 6. Overpass A/B parallel road candidates
+-    const candFc: GeoJSON.FeatureCollection = {
+-      type: 'FeatureCollection',
+-      features: roadCandidates.map((c) => ({
+-        type: 'Feature',
+-        properties: {
+-          osmId: c.osmId,
+-          name: c.name,
+-          color: c.role === 'cycleway' || c.role === 'frontage' ? '#22c55e' : '#ef4444'
+-        },
+-        geometry: {
+-          type: 'LineString',
+-          coordinates: c.coordinates
+-        }
+-      }))
+-    }
+-    setSourceData('road-candidates', candFc)
++    syncFootprintLayers(map, activeCrs, styleEpoch, {
++      project, importedRawTracks, roadCandidates, selectedSegmentId, showOfficialFootprints,
++      showDraftLayer, showRawTracks, showPrivacyZones
++    })
+   }, [
+     project,
+     importedRawTracks,
+@@ -1606,10 +1462,29 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({ onInitialFrame, terrainCon
+       if (!entry) return
+       entry.badge.classList.toggle('requested-stop', !!matches.length)
+       entry.wrapper.style.zIndex = matches.length ? '1' : ''
+-      for (const { lon, lat, distanceM } of matches) {
+-        const el = document.createElement('div')
++      for (const match of matches) {
++        const { lon, lat, distanceM } = match
++        const el = document.createElement('button')
++        el.type = 'button'
+         el.className = 'matched-stop'
+-        el.title = '接道点 · 偏移 ' + matchLabel(distanceM)
++        el.dataset.level = matchLevel(distanceM)
++        el.title = '查看接道点 · 偏移 ' + matchLabel(distanceM)
++        el.setAttribute('aria-label', el.title)
++        el.addEventListener('pointerdown', e => e.stopPropagation())
++        el.addEventListener('mousedown', e => e.stopPropagation())
++        el.addEventListener('dblclick', e => e.stopPropagation())
++        el.addEventListener('click', e => {
++          e.stopPropagation()
++          showRoadMatch(map, activeCrs, wp, match)
++          const panel = document.getElementById(matchDetailsId(idx, match.leg))
++          if (panel instanceof HTMLDetailsElement && !panel.closest('[inert]') && panel.getClientRects().length) {
++            panel.open = true
++            panel.scrollIntoView({ block: 'nearest' })
++            panel.querySelector('summary')?.focus({ preventScroll: true })
++          } else {
++            useAppStore.getState().pushToast('接道偏移 ' + matchLabel(distanceM) + ' · 可在侧栏采用接道点', 'info')
++          }
++        })
+         const [x, y] = activeCrs === 'GCJ02' ? wgs84ToGcj02Coord([lon, lat]) : [lon, lat]
+         const pin = new maplibregl.Marker({ element: el }).setLngLat([x, y]).addTo(map)
+         pins.push({ pin, stop: entry.marker })
+@@ -1787,8 +1662,10 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({ onInitialFrame, terrainCon
+     } else {
+       hoverMarkerRef.current.setLngLat([disp[0], disp[1]])
+     }
+-    map.easeTo({ center: [disp[0], disp[1]], duration: 60, essential: true })
+-  }, [hoverCoord, activeCrs, styleEpoch])
++    if (!draggingProfile || !inProfileView(map, disp[0], disp[1])) {
++      map.easeTo({ center: [disp[0], disp[1]], duration: 60, essential: true })
++    }
++  }, [hoverCoord, draggingProfile, activeCrs, styleEpoch])
+ 
+   // Sync Risk / Steep Focus Marker & Fly Camera when clicked in Elevation Chart or Sidebar
+   useEffect(() => {
+diff --git a/src/renderer/src/components/MapRouteChoices.tsx b/src/renderer/src/components/MapRouteChoices.tsx
+index ac19e18..5469791 100644
+--- a/src/renderer/src/components/MapRouteChoices.tsx
++++ b/src/renderer/src/components/MapRouteChoices.tsx
+@@ -179,7 +179,7 @@ export function MapRouteChoices({ map, legs, crs, enabled, interactive, styleEpo
+       })
+     }
+     const close = () => setOpen(null)
+-    const moving = () => { dirty = true; close(); setSlots(new Map()) }
++    const moving = () => { dirty = true; close() }
+     const changed = () => { dirty = true; schedule() }
+     const surface = map.getContainer().parentElement
+     surface?.addEventListener(controlsMoved, changed)
+diff --git a/src/renderer/src/components/PlannerSidebar.tsx b/src/renderer/src/components/PlannerSidebar.tsx
+index cdce1ac..f4a3e21 100644
+--- a/src/renderer/src/components/PlannerSidebar.tsx
++++ b/src/renderer/src/components/PlannerSidebar.tsx
+@@ -29,6 +29,7 @@ import { wgs84ToGcj02Coord } from '@shared/coords'
+ import { normalizeWaypointPlace } from '@shared/waypoint-place'
+ import { canResolvePlace, exceedsSegmentLimit, hasProhibitedCrossing, navigationExportIssue, resolveRiskDistanceSpan, ROUTE_LEG_LIMIT_MESSAGE } from '@shared/geo'
+ import { matchLabel, roadMatches, routedWaypoint } from '@shared/waypoint-snap'
++import { matchDetailsId, matchLevel, showRoadMatch } from './map-viewport'
+ import { footprintDraftRuns, measureCompletedRoutes, measuredRiskSpan } from '@shared/route-measurements'
+ import { ferryStatus } from '@shared/route-ferry'
+ import { canPrepareRoutingCoverage, isCyclingMode, lacksRoutingCoverage } from '@shared/route-choices'
+@@ -707,10 +708,14 @@ export const PlannerSidebar: React.FC = () => {
+                     </div>
+                   </div>
+                   {roadMatches(legs, wp, idx).map(match => (
+-                    <details key={match.leg} className="ml-6 text-xs text-muted" data-testid={'stop-road-match-' + idx}>
+-                      <summary className="cursor-pointer py-1 hover:text-ink">接道偏移 {matchLabel(match.distanceM)}</summary>
++                    <details key={match.leg} id={matchDetailsId(idx, match.leg)} data-level={matchLevel(match.distanceM)}
++                      className="road-match ml-6 text-xs text-muted" data-testid={'stop-road-match-' + idx}>
++                      <summary className="cursor-pointer py-1 hover:text-ink">接道偏移 {matchLabel(match.distanceM)}{matchLevel(match.distanceM) === 'far' && ' · 建议重选'}</summary>
+                       <div className="flex gap-1 pb-1">
+-                        <button type="button" className="ui-tool" onClick={() => flyToWaypoint(match)}>定位接道点</button>
++                        <button type="button" className="ui-tool" onClick={() => {
++                          const map = (window as Window & { __roadplanMap?: import('maplibre-gl').Map }).__roadplanMap
++                          if (map) showRoadMatch(map, getActiveBasemap().crs, wp, match)
++                        }}>定位接道点</button>
+                         <button type="button" className="ui-tool" title="点位移到当前路线，可撤销"
+                           onClick={() => void useAppStore.getState().moveWaypoint(idx, match.lon, match.lat)}>采用接道点</button>
+                         <button type="button" className="ui-tool" title="定位后拖动编号重新选点"
+diff --git a/src/renderer/src/components/route-terrain.ts b/src/renderer/src/components/route-terrain.ts
+index 78488c1..22f64bd 100644
+--- a/src/renderer/src/components/route-terrain.ts
++++ b/src/renderer/src/components/route-terrain.ts
+@@ -4,16 +4,24 @@ import { isCyclingMode } from '@shared/route-choices'
+ import type { Coord, PrivacyZone, RouteLeg, RouteWaypoint } from '@shared/types'
+ import { terrainTileAllowed } from './terrain-view'
+ 
+-type Sample = { leg: number; index: number; x: number; y: number }
++type Sample = { leg: number; index: number; base?: number; delta: number; remaining: number }
++type Pixel = { sample: Sample; offset: number; weight: number }
+ export type ReadHeights = (url: string, signal: AbortSignal) => Promise<Float32Array>
+ 
+ // Terrarium pixels are cell centres. Z12 gives ~38 m at the equator.
+-function height(tile: Float32Array, x: number, y: number) {
+-  const u = Math.max(0, Math.min(255, x * 256 - .5)), v = Math.max(0, Math.min(255, y * 256 - .5))
+-  const i = Math.min(254, Math.floor(u)), j = Math.min(254, Math.floor(v)), k = j * 256 + i
+-  const a = tile[k], b = tile[k + 1], c = tile[k + 256], d = tile[k + 257]
+-  if (![a, b, c, d].every(isValidElevation)) return
+-  return (a + (b - a) * (u - i)) * (1 - v + j) + (c + (d - c) * (u - i)) * (v - j)
++function samplePixels(lon: number, lat: number) {
++  const size = 4096 * 256
++  const u = (lon + 180) / 360 * size - .5
++  const v = Math.min(size - 1, Math.max(0, (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) * size / 2 - .5))
++  const left = Math.floor(u), top = Math.floor(v)
++  const pixels: { key: string; offset: number; weight: number }[] = []
++  for (let j = top; j <= top + 1; j++) for (let i = left; i <= left + 1; i++) {
++    const weight = (1 - Math.abs(u - i)) * (1 - Math.abs(v - j))
++    if (weight <= 0) continue
++    const x = (i + size) % size
++    pixels.push({ key: 'dem-shared://12/' + (x >> 8) + '/' + (j >> 8), offset: (j % 256) * 256 + x % 256, weight })
++  }
++  return pixels
+ }
+ 
+ const estimated = new WeakSet<Coord>()
+@@ -63,18 +71,24 @@ export async function terrainProfile(
+   read: ReadHeights, signal: AbortSignal
+ ): Promise<RouteLeg[] | undefined> {
+   if (!zones || signal.aborted || !legs.some(l => l.parts?.some(p => p.source === 'amap-cycling'))) return
+-  if (zones.length && (stops.some(p => !canResolvePlace([p.lon, p.lat], zones)) ||
+-    legs.some(l => l.viaCoords?.some(p => !canResolvePlace(p, zones))))) return
+-  const requests = new Map<string, Sample[]>()
++  const requests = new Map<string, Pixel[]>()
++  const allowed = new Map<string, boolean>()
++  const permitted = (key: string) => {
++    if (!allowed.has(key)) allowed.set(key, terrainTileAllowed(key, zones, false))
++    return allowed.get(key)
++  }
++  const protectedLeg = (l: RouteLeg) => zones.length && (
++    [stops[l.fromIndex], stops[l.toIndex]].some(p => p && !canResolvePlace([p.lon, p.lat], zones)) ||
++    l.viaCoords?.some(p => !canResolvePlace(p, zones)))
+   let remaining = 32768
+   const views = legs.map(l => {
+-    if (remaining <= 0 || !isCyclingMode(l.mode)) return l
++    if (remaining <= 0 || !isCyclingMode(l.mode) || protectedLeg(l)) return l
+     const view = resample(l, Math.min(8192, remaining))
+     remaining -= view.coordinates.length - l.coordinates.length
+     return view
+   })
+   for (const [leg, l] of views.entries()) {
+-    if (!isCyclingMode(l.mode)) continue
++    if (!isCyclingMode(l.mode) || protectedLeg(l)) continue
+     const parts = completedRouteParts(l)
+     const eligible = new Set<number>()
+     for (const p of parts) {
+@@ -91,16 +105,15 @@ export async function terrainProfile(
+     }
+     for (const index of eligible) {
+       const [lon, lat] = l.coordinates[index]
+-      if (!canResolvePlace([lon, lat], zones) || Math.abs(lat) > 85.05112878) return
+-      const u = (lon + 180) / 360 * 4096, v = (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) * 2048
+-      const x = Math.min(4095, Math.floor(u)), y = Math.max(0, Math.min(4095, Math.floor(v)))
+-      const key = 'dem-shared://12/' + x + '/' + y
+-      let group = requests.get(key)
+-      if (!group) {
+-        if (!terrainTileAllowed(key, zones, false)) return
+-        requests.set(key, group = [])
++      if (!canResolvePlace([lon, lat], zones) || Math.abs(lat) > 85.05112878) continue
++      const pixels = samplePixels(lon, lat)
++      if (!pixels.every(p => permitted(p.key))) continue
++      const sample: Sample = { leg, index, remaining: pixels.length, delta: 0 }
++      for (const { key, offset, weight } of pixels) {
++        let group = requests.get(key)
++        if (!group) requests.set(key, group = [])
++        group.push({ sample, offset, weight })
+       }
+-      group.push({ leg, index, x: u - x, y: v - y })
+     }
+   }
+   if (!requests.size) return
+@@ -111,12 +124,15 @@ export async function terrainProfile(
+       let tile: Float32Array
+       try { tile = await read(key, signal) } catch { continue }
+       if (tile.length !== 256 * 256 || signal.aborted) continue
+-      for (const { leg, index, x, y } of samples) {
+-        const z = height(tile, x, y)
+-        if (z === undefined) continue
++      for (const { sample, offset, weight } of samples) {
++        if (!isValidElevation(tile[offset])) continue
++        sample.base ??= tile[offset]
++        sample.delta += (tile[offset] - sample.base) * weight
++        if (--sample.remaining) continue
++        const { leg, index } = sample
+         if (legs[leg] === result[leg]) result[leg] = { ...views[leg], coordinates: views[leg].coordinates.slice() }
+         const line = result[leg].coordinates
+-        line[index] = [line[index][0], line[index][1], z]
++        line[index] = [line[index][0], line[index][1], sample.base + sample.delta]
+         estimated.add(line[index])
+       }
+     }
+diff --git a/src/renderer/src/components/terrain-view.ts b/src/renderer/src/components/terrain-view.ts
+index 8536172..7ae7f87 100644
+--- a/src/renderer/src/components/terrain-view.ts
++++ b/src/renderer/src/components/terrain-view.ts
+@@ -1,5 +1,5 @@
+ import type { LayerSpecification, Map as MapLibreMap, MapSourceDataEvent } from 'maplibre-gl'
+-import { canResolvePlace } from '@shared/geo'
++import { canRequestBounds, canResolvePlace } from '@shared/geo'
+ import type { BasemapId, PrivacyZone, RouteLeg, RouteWaypoint } from '@shared/types'
+ 
+ interface Camera {
+@@ -56,27 +56,7 @@ export function terrainTileAllowed(url: string, zones: PrivacyZone[] | undefined
+   const latitude = (v: number) => Math.atan(Math.sinh(Math.PI * (1 - 2 * v / size))) * 180 / Math.PI
+   const west = longitude(x - margin), east = longitude(x + 1 + margin)
+   const north = latitude(y - margin), south = latitude(y + 1 + margin)
+-  return zones.every(zone => {
+-    if (zone?.enabled === false) return true
+-    if (!canResolvePlace([longitude(x + .5), latitude(y + .5)], [zone])) return false
+-    let left = 180, right = -180, top = -90, bottom = 90
+-    for (const [lon, lat] of zone.coordinates) {
+-      left = Math.min(lon, left)
+-      right = Math.max(lon, right)
+-      top = Math.max(lat, top)
+-      bottom = Math.min(lat, bottom)
+-    }
+-    if (zone.shapeType === 'circle') {
+-      const radius = zone.radiusM / 110000
+-      top += radius
+-      bottom -= radius
+-      const phi = Math.max(Math.abs(top), Math.abs(bottom))
+-      const dx = phi >= 90 ? 360 : radius / Math.cos(phi * Math.PI / 180)
+-      left -= dx
+-      right += dx
+-    }
+-    return top < south || bottom > north || [-360, 0, 360].every(offset => left + offset > east || right + offset < west)
+-  })
++  return canRequestBounds([west, south, east, north], zones)
+ }
+ 
+ interface TerrainOptions {
+diff --git a/src/renderer/src/components/terrain.worker.ts b/src/renderer/src/components/terrain.worker.ts
+index b6ed23b..f74713a 100644
+--- a/src/renderer/src/components/terrain.worker.ts
++++ b/src/renderer/src/components/terrain.worker.ts
+@@ -70,14 +70,17 @@ async function neighbourhood(z: number, x: number, y: number, source: Blob | Abo
+   })
+   if (source instanceof Blob) await Promise.race([Promise.allSettled(shared), new Promise(resolve => setTimeout(resolve, 180))])
+   else await Promise.all(shared)
+-  return mlcontour.HeightTile.combineNeighbors(tiles)!
++  return { surface: mlcontour.HeightTile.combineNeighbors(tiles)!, complete: tiles.includes(undefined) === false }
+ }
+ 
+ async function shade(data: Blob, z: number, x: number, y: number) {
+   const spacing = terrainResolution(z, y)
+   if (spacing > MAX_SHADE_SPACING_M) return data
+   const ground = decoded.get(data)!.data
+-  const lit = terrainLighting(ground, size, spacing, (await neighbourhood(z, x, y, data)).get)
++  const { surface, complete } = await neighbourhood(z, x, y, data)
++  // A quick first frame may lack a neighbour. Do not retain its one-sided lighting.
++  if (!complete) shading.delete(data)
++  const lit = terrainLighting(ground, size, spacing, surface.get)
+   return lit === ground ? data : encode(lit)
+ }
+ 
+@@ -93,10 +96,11 @@ self.onmessage = serveTile(async (url, controller) => {
+     if (!image) {
+       image = shade(data, z, x, y)
+       shading.set(data, image)
++      void image.catch(() => { if (shading.get(data) === image) shading.delete(data) })
+     }
+     return (await image).arrayBuffer()
+   }
+-  const surface = await neighbourhood(z, x, y, controller)
++  const { surface } = await neighbourhood(z, x, y, controller)
+   controller.signal.throwIfAborted()
+   const { levels, primary } = contourPlan(z, surface)
+   const tile = await manager.fetchContourTile(z, x, y, { levels }, controller)
+diff --git a/src/renderer/src/index.css b/src/renderer/src/index.css
+index b98bf8f..eda4ddc 100644
+--- a/src/renderer/src/index.css
++++ b/src/renderer/src/index.css
+@@ -647,19 +647,33 @@ html[data-theme="dark"] .routing-dialog input::placeholder { color: rgb(245 251
+ }
+ 
+ .requested-stop {
+-  background: var(--color-workspace) !important;
+-  color: var(--color-ink);
+-  border-color: currentColor;
++  outline: 2px dashed var(--warn);
++  outline-offset: 2px;
+ }
++.road-match[data-level=warning] summary { color: var(--warn); font-weight: 600; }
++.road-match[data-level=far] summary { color: var(--danger); font-weight: 600; }
++.matched-stop[data-level=warning] { --pin-color: var(--warn); }
++.matched-stop[data-level=far] { --pin-color: var(--danger); }
+ .matched-stop {
+-  width: 10px;
+-  height: 10px;
++  display: grid;
++  place-items: center;
++  width: 24px;
++  height: 24px;
++  padding: 0;
++  cursor: pointer;
++  background: transparent;
++  border-radius: 50%;
++}
++.matched-stop::after {
++  content: "";
++  width: 12px;
++  height: 12px;
+   border: 2px solid white;
+   border-radius: 50%;
+-  background: #087957;
++  background: var(--pin-color, #087957);
+   box-shadow: 0 1px 4px #0006;
+-  pointer-events: none;
+ }
++.matched-stop:is(:hover, :focus-visible)::after { outline: 3px solid var(--pin-color, #087957); }
+ [data-theme=light] :is(.project-tools .project-action, .search-island > .ui-glass, .elevation-island) {
+   background-image: radial-gradient(ellipse at center, rgb(255 255 255 / 46%) 45%, transparent 100%);
+ }
+diff --git a/src/renderer/src/store/useAppStore.ts b/src/renderer/src/store/useAppStore.ts
+index 344ddd9..672e325 100644
+--- a/src/renderer/src/store/useAppStore.ts
++++ b/src/renderer/src/store/useAppStore.ts
+@@ -199,6 +199,7 @@ interface ToastItem {
+   id: string
+   message: string
+   type: 'info' | 'success' | 'warning' | 'error'
++  group?: 'strategy'
+ }
+ 
+ interface PlannerSnapshot {
+@@ -254,6 +255,7 @@ interface AppState {
+   undoStack: PlannerSnapshot[]
+   redoStack: PlannerSnapshot[]
+   hoverCoord: [number, number] | null
++  draggingProfile: boolean
+   focusedRisk: FocusedRiskHighlight | null
+   dismissedRiskKeys: string[]
+ 
+@@ -290,7 +292,7 @@ interface AppState {
+   addImportedTracks: (tracks: ParsedTrack[]) => void
+   setSelectedSegmentId: (id: string | null) => void
+   setRoadCandidates: (cands: RoadCandidate[]) => void
+-  setHoverCoord: (coord: [number, number] | null) => void
++  setHoverCoord: (coord: [number, number] | null, dragging?: boolean) => void
+   focusRiskSegment: (legIndex: number, risk: RouteRiskSegment) => void
+   clearFocusedRisk: () => void
+   selectRouteAlternative: (legId: string, choiceId?: string, at?: ChoicePoint) => void
+@@ -300,7 +302,7 @@ interface AppState {
+   setLastAuditReport: (report: AuditReportSummary | null) => void
+   setDrawingPrivacyPolygon: (v: boolean) => void
+   setDrawingFreehand: (v: boolean) => void
+-  pushToast: (message: string, type?: ToastItem['type']) => void
++  pushToast: (message: string, type?: ToastItem['type'], group?: ToastItem['group']) => void
+   dismissToast: (id: string) => void
+ 
+   // Search Actions
+@@ -1360,13 +1362,13 @@ function checkTransferJoin(legs: RouteLeg[], i: number, result: ComputedLeg): Co
+ type SetAppState = (partial: Partial<AppState> | ((curr: AppState) => Partial<AppState> | AppState)) => void
+ 
+ function reuseStrategy(state: AppState, requested: RouteLeg[], jobs: number[], mode: CyclingStrategy) {
+-  if (!jobs.length) return
+   const legs = requested.slice()
++  const reused = new Set<number>()
+   const started = performance.now()
+   for (const i of jobs) {
+     const leg = state.legs[i], from = state.waypoints[i], to = state.waypoints[i + 1]
+     if (!from || !to || leg.isPending || leg.isDirectFallback || activeLegTokens.has(leg.id) ||
+-        leg.mergedBreaks?.length || mergedStopIndices(leg)?.length || reviews.has(leg.id)) return
++        leg.mergedBreaks?.length || mergedStopIndices(leg)?.length || reviews.has(leg.id)) continue
+     const start = routedAnchor(state.legs[i - 1], true), end = routedAnchor(state.legs[i + 1], false)
+     const a = start ? { ...from, lon: start[0], lat: start[1] } : from
+     const b = end ? { ...to, lon: end[0], lat: end[1] } : to
+@@ -1374,23 +1376,27 @@ function reuseStrategy(state: AppState, requested: RouteLeg[], jobs: number[], m
+     const read = (id: string) => getCachedLeg(a, b, i, i + 1, mode, leg.viaCoords, leg.id, id)
+     const hit = read(key) ?? read(strategySnapshotKey(key, leg.id))
+     if (!hit || hit.mode !== mode || hit.reviewPending || hit.isPending || hit.selectedAlternativeId ||
+-        !keepsRoadEndpoints(leg.coordinates, hit.coordinates)) return
++        !keepsRoadEndpoints(leg.coordinates, hit.coordinates) || checkTransferJoin(legs, i, hit).isDirectFallback) continue
++    // Test against neighbours already accepted in this pass as well as the old geometry of pending legs.
++    if (!joinsRoadNeighbours(legs, i, hit)) continue
+     legs[i] = hit
++    reused.add(i)
+   }
+-  for (const i of jobs) {
+-    if (checkTransferJoin(legs, i, legs[i]).isDirectFallback) return
+-    for (const [a, b] of [[i - 1, i], [i, i + 1]]) {
+-      const start = routedAnchor(legs[a], true), end = routedAnchor(legs[b], false)
+-      if (start && end && fastHaversineMeters(start[0], start[1], end[0], end[1]) > 2) return
+-    }
+-  }
+-  legCache.reuseMeasurements(legs)
++  if (!reused.size) return
++  if (reused.size === jobs.length) legCache.reuseMeasurements(legs)
+   let routingLogs = state.routingLogs
+-  for (const i of jobs) routingLogs = appendLog(routingLogs,
++  for (const i of reused) routingLogs = appendLog(routingLogs,
+     routeLog(routeJobKey(++legJobTokenSeq), legs[i], performance.now() - started, state.passagePreferences))
+-  return { legs, routingLogs, cuePoints: syncCueDistances(state.cuePoints, legs) }
++  return { reused, update: { legs, routingLogs, cuePoints: syncCueDistances(state.cuePoints, legs) } }
++}
++
++function joinsRoadNeighbours(legs: RouteLeg[], i: number, hit: RouteLeg) {
++  const points = [[routedAnchor(legs[i - 1], true), routedAnchor(hit, false)],
++    [routedAnchor(hit, true), routedAnchor(legs[i + 1], false)]]
++  return points.every(([a, b]) => !a || !b || fastHaversineMeters(a[0], a[1], b[0], b[1]) <= 2)
+ }
+ 
++let strategyRevision = 0
+ async function changeCyclingStrategy(get: () => AppState, set: SetAppState, mode: CyclingStrategy, legIndex?: number): Promise<void> {
+   const s = get()
+   const indices = legIndex === undefined ? s.legs.flatMap((leg, i) => isCyclingMode(leg.mode) ? [i] : []) : [legIndex]
+@@ -1415,11 +1421,22 @@ async function changeCyclingStrategy(get: () => AppState, set: SetAppState, mode
+   }
+   if (!changed) return
+   legCache.rememberMeasurements(s.legs)
+-  const reused = reuseStrategy(get(), legs, jobs, mode)
+-  set({ legs, isRouting: activeLegTokens.size > 0, ...cyclingHistory(s, mode, legIndex), focusedRisk: null, ...reused })
+-  if (reused) return
+-  await recomputeLegsBatch(get, set, jobs, { strategyChange: true, refreshInPlace: true,
++  const revision = ++strategyRevision
++  const cache = reuseStrategy(s, legs, jobs, mode)
++  const pending = jobs.filter(i => !cache?.reused.has(i))
++  set({ legs, isRouting: activeLegTokens.size > 0, ...cyclingHistory(s, mode, legIndex), focusedRisk: null, ...cache?.update })
++  if (pending.length) await recomputeLegsBatch(get, set, pending, { strategyChange: true, refreshInPlace: true,
+     keepSolvedOnFailure: true, surfaceWarningToast: false })
++  const current = get()
++  if (revision !== strategyRevision || !jobs.length || current.legs.length !== s.legs.length ||
++      current.waypoints.some((p, i) => p.lon !== s.waypoints[i]?.lon || p.lat !== s.waypoints[i]?.lat) ||
++      current.legs.some((l, i) => l.id !== s.legs[i].id || l.isPending || l.isDirectFallback || l.requestedMode ||
++        s.legs[i].isPending || s.legs[i].isDirectFallback) || jobs.some(i => current.legs[i].mode !== mode)) return
++  const before = measureCompletedRoutes(s.legs), after = measureCompletedRoutes(current.legs)
++  const delta = (n: number, digits = 0) => (n > 0 ? '+' : '') + n.toFixed(digits)
++  const summary = [pending.length ? '较上条路线' : '已复用路线', delta((after.distanceM - before.distanceM) / 1000, 2) + ' km']
++  if (!before.partialElevation && !after.partialElevation) summary.push('爬升 ' + delta(after.ascentM - before.ascentM) + ' m')
++  current.pushToast(summary.join(' · '), 'info', 'strategy')
+ }
+ 
+ async function recomputeLegsBatch(
+@@ -1499,11 +1516,15 @@ async function recomputeLegsBatch(
+           if (resolved.aborted || !isLegJobActive(legId, token)) {
+             return
+           }
+-          resolved = checkTransferJoin(s.legs, i, resolved)
++          const currentLegs = get().legs
++          const liveIndex = currentLegs.findIndex(l => l.id === legId)
++          if (liveIndex < 0) return
++          resolved = checkTransferJoin(currentLegs, liveIndex, resolved)
+           const matches = (expected: Coord | undefined, actual: Coord | undefined) =>
+             !expected || (actual && fastHaversineMeters(expected[0], expected[1], actual[0], actual[1]) <= 2)
+-          const connected = matches(resolved.accessRerouted ? previousEnd : start, resolved.coordinates[0]) &&
+-            matches(resolved.accessRerouted ? followingStart : end, resolved.coordinates.at(-1))
++          const checkNeighbours = resolved.accessRerouted || strategyChange
++          const connected = matches(checkNeighbours ? routedAnchor(currentLegs[liveIndex - 1], true) : start, resolved.coordinates[0]) &&
++            matches(checkNeighbours ? routedAnchor(currentLegs[liveIndex + 1], false) : end, resolved.coordinates.at(-1))
+           if (!connected && resolved.accessRerouted === 'prohibition' && (strategyChange || keepGeometry)) {
+             resolved = { ...resolved, coordinates: [], distanceM: 0, ascentM: 0, descentM: 0,
+               isDirectFallback: true, blockedByProhibition: true, parts: undefined, review: undefined,
+@@ -1634,6 +1655,7 @@ export const useAppStore = create<AppState>((set, get) => ({
+   undoStack: [],
+   redoStack: [],
+   hoverCoord: null,
++  draggingProfile: false,
+   focusedRisk: null,
+   dismissedRiskKeys: currentDismissedRiskKeys,
+ 
+@@ -1712,7 +1734,7 @@ export const useAppStore = create<AppState>((set, get) => ({
+     set((s) => ({ importedRawTracks: [...s.importedRawTracks, ...tracks] })),
+   setSelectedSegmentId: (selectedSegmentId) => set({ selectedSegmentId }),
+   setRoadCandidates: (roadCandidates) => set({ roadCandidates }),
+-  setHoverCoord: (hoverCoord) => set({ hoverCoord }),
++  setHoverCoord: (hoverCoord, draggingProfile = false) => set({ hoverCoord, draggingProfile }),
+   reconstructCorridor: async (legId, choiceId) => {
+     const s = get()
+     const leg = s.legs.find(l => l.id === legId)
+@@ -1912,12 +1934,12 @@ export const useAppStore = create<AppState>((set, get) => ({
+   setDrawingPrivacyPolygon: (isDrawingPrivacyPolygon) => set({ isDrawingPrivacyPolygon }),
+   setDrawingFreehand: (isDrawingFreehand) => set({ isDrawingFreehand }),
+ 
+-  pushToast: (message, type = 'info') => {
++  pushToast: (message, type = 'info', group) => {
+     const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
+     set((s) => {
+       // Deduplicate identical active toast messages and keep at most 4 visible toasts
+-      const filtered = s.toasts.filter((t) => t.message !== message)
+-      return { toasts: [...filtered.slice(-3), { id, message, type }] }
++      const filtered = s.toasts.filter((t) => t.message !== message && (!group || t.group !== group))
++      return { toasts: [...filtered.slice(-3), { id, message, type, group }] }
+     })
+     setTimeout(() => {
+       set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }))
+@@ -2032,6 +2054,7 @@ export const useAppStore = create<AppState>((set, get) => ({
+     }
+     await recomputeLegsBatch(get, set, targetIndices, {
+       onlyCycling: true,
++      bypassCache: true,
+       toastOnErrorPrefix: '禁行绕行重算失败',
+       mapViaCoords: (leg) =>
+         leg.viaCoords?.filter((v) => fastHaversineMeters(v[0], v[1], lon, lat) > radiusM * 1.25)
+@@ -2060,6 +2083,7 @@ export const useAppStore = create<AppState>((set, get) => ({
+     }
+     await recomputeLegsBatch(get, set, targetIndices, {
+       onlyCycling: true,
++      bypassCache: true,
+       skipLockedLongVia: true,
+       surfaceWarningToast: false
+     })
+@@ -2075,6 +2099,7 @@ export const useAppStore = create<AppState>((set, get) => ({
+ 
+     await recomputeLegsBatch(get, set, 'all', {
+       onlyCycling: true,
++      bypassCache: true,
+       skipLockedLongVia: true,
+       surfaceWarningToast: false
+     })
+diff --git a/src/shared/contour-quality.ts b/src/shared/contour-quality.ts
+index 63e8f2f..351c103 100644
+--- a/src/shared/contour-quality.ts
++++ b/src/shared/contour-quality.ts
+@@ -14,6 +14,7 @@ export function contourIntervalsFor(mode: 'auto' | 200 | 100 | 50) {
+   const finest = mode === 'auto' ? 50 : mode
+   return {
+     10: [200, 200],
++    13: [Math.max(100, finest), 200],
+     14: [Math.max(100, finest), 200],
+     15: [finest, 200]
+   }
+@@ -98,16 +99,21 @@ function landforms(surface: Surface, extent: number, detail: boolean, interval?:
+     return (path: readonly Vertex[]) => {
+       const samples = Math.min(12, path.length)
+       let supported = 0, crowded = 0
+-      if (secondary) {
+-        const mid = path[path.length >> 1]
+-        const ix = cell(Math.round(2 * mid.x / extent) * extent / 2)
+-        const iy = cell(Math.round(2 * mid.y / extent) * extent / 2)
+-        let lo = Infinity, hi = -Infinity
+-        for (let y = iy - 16; y <= iy + 16; y += 4) for (let x = ix - 16; x <= ix + 16; x += 4) {
+-          const v = heights[y * side + x]
+-          if (Number.isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v) }
++      if (secondary && primary) {
++        const fitsRelief = (p: Vertex) => {
++          const ix = cell(Math.round(2 * p.x / extent) * extent / 2)
++          const iy = cell(Math.round(2 * p.y / extent) * extent / 2)
++          let lo = Infinity, hi = -Infinity
++          for (let y = iy - 16; y <= iy + 16; y += 4) for (let x = ix - 16; x <= ix + 16; x += 4) {
++            const v = heights[y * side + x]
++            if (Number.isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v) }
++          }
++          return hi - lo >= 2 && hi - lo <= primary * .55
+         }
+-        if (primary && hi - lo > primary * .55) return false
++        // Adjacent tiles share the same world-aligned relief test at a clipped end.
++        const first = path[0], last = path[path.length - 1]
++        if ((edge(first, extent) && !fitsRelief(first)) || (edge(last, extent) && !fitsRelief(last)) ||
++            !fitsRelief(path[path.length >> 1])) return false
+       }
+       for (let n = 0; n < samples; n++) {
+         const p = path[Math.floor((n + .5) * path.length / samples)]
+diff --git a/src/shared/elevation-gain.ts b/src/shared/elevation-gain.ts
+index 0728283..543cc0b 100644
+--- a/src/shared/elevation-gain.ts
++++ b/src/shared/elevation-gain.ts
+@@ -5,49 +5,49 @@ export function elevationGain(line: readonly Coord[], gaps: ReadonlySet<number>
+   const band = 1.5
+   let ascentM = 0, descentM = 0
+   let anchor = start, peak = start, direction = 0
+-  let low = Infinity, high = -Infinity
+-  function commit(last: number) {
+-    if (!direction || last <= anchor) return
+-    const delta = line[last][2]! - line[anchor][2]!
++  let low = start, high = start
++  function commitPeak() {
++    if (!direction || peak <= anchor) return
++    const delta = line[peak][2]! - line[anchor][2]!
+     if (delta > 0) ascentM += delta
+     else descentM -= delta
+-    if (gains && delta) {
+-      const sign = Math.sign(delta)
+-      let weight = 0
+-      for (let i = anchor + 1; i <= last; i++) {
+-        weight += Math.max(0, sign * (line[i][2]! - line[i - 1][2]!))
+-      }
+-      for (let i = anchor + 1; i <= last; i++) {
+-        const change = sign * (line[i][2]! - line[i - 1][2]!)
+-        if (change > 0) gains[i] = delta * (change / weight)
++    if (gains) {
++      // Only new extremes contribute. Extending the run cannot redistribute earlier legs' gain.
++      let extreme = line[anchor][2]!
++      for (let i = anchor + 1; i <= peak; i++) {
++        const z = line[i][2]!
++        if (direction * (z - extreme) > 0) {
++          gains[i] = z - extreme
++          extreme = z
++        }
+       }
+     }
+-    anchor = last
++    anchor = peak
+   }
+   for (let i = start; i <= end; i++) {
+     const z = line[i][2]
+-    if (i === start || gaps?.has(i) || z === undefined || line[i - 1][2] === undefined) {
+-      commit(i - 1)
++    if (i === start || gaps?.has(i) || !Number.isFinite(z) || !Number.isFinite(line[i - 1][2])) {
++      commitPeak()
+       direction = 0
+-      anchor = peak = i
+-      low = high = z ?? 0
++      anchor = peak = low = high = i
+     } else if (!direction) {
+-      low = Math.min(low, z)
+-      high = Math.max(high, z)
+-      if (high - low > band) {
+-        direction = z === high ? 1 : -1
++      if (z! < line[low][2]!) low = i
++      if (z! > line[high][2]!) high = i
++      if (line[high][2]! - line[low][2]! > band) {
++        direction = i === high ? 1 : -1
++        anchor = direction === 1 ? low : high
+         peak = i
+       }
+     } else {
+-      const step = direction * (z - line[peak][2]!)
++      const step = direction * (z! - line[peak][2]!)
+       if (step > 0) peak = i
+       else if (step < -band) {
+-        commit(peak)
++        commitPeak()
+         peak = i
+         direction = -direction
+       }
+     }
+   }
+-  commit(end)
++  commitPeak()
+   return { ascentM, descentM }
+ }
+diff --git a/src/shared/geo.ts b/src/shared/geo.ts
+index 2d5d427..181f7e6 100644
+--- a/src/shared/geo.ts
++++ b/src/shared/geo.ts
+@@ -146,17 +146,30 @@ export function sampleElevationProfile(coords: readonly Coord[], unknown?: Grade
+   return sampleTrack(prepareTrack(coords, unknown))
+ }
+ 
++function heightCursor(line: readonly Coord[], d: Float64Array, start: number, end: number) {
++  let lo = start
++  return (t: number) => {
++    if (t <= d[start]) return line[start][2]!
++    if (t >= d[end]) return line[end][2]!
++    while (lo + 1 < end && d[lo + 1] < t) lo++
++    if (d[lo + 1] === t) return line[lo + 1][2]!
++    const z = line[lo][2]!
++    return z + (line[lo + 1][2]! - z) * ((t - d[lo]) / (d[lo + 1] - d[lo]))
++  }
++}
++
+ function sampleTrack({ line, d, gradeGaps }: Track): ElevationSample[] {
+   const samples: ElevationSample[] = line.map(([lon, lat, ele], i) =>
+     ({ distanceM: d[i], lon, lat, ele: ele ?? NaN, gradePct: null }))
+   for (const { start, end } of elevationRuns(line, gradeGaps)) {
++    const width = Math.min(50, d[end] - d[start])
++    if (width < 3) continue
++    const from = heightCursor(line, d, start, end)
++    const initial = pointAtDistance(line, d, start, end, d[start] + width)[2]!
+     for (let i = start + 1; i <= end; i++) {
+-      const width = Math.min(50, d[end] - d[start])
+-      if (width < 3) continue
+       const x = Math.max(d[start], d[i] - width)
+-      const from = pointAtDistance(line, d, start, i, x)
+-      const to = d[i] - d[start] >= width ? line[i] : pointAtDistance(line, d, start, end, x + width)
+-      samples[i].gradePct = (to[2]! - from[2]!) * 100 / width
++      const to = d[i] - d[start] >= width ? line[i][2]! : initial
++      samples[i].gradePct = (to - from(x)) * 100 / width
+     }
+   }
+   return samples
+@@ -470,21 +483,24 @@ function steepIntervals({ line, d, gradeGaps }: Track): RouteRiskSegment[] {
+     }
+     // The grade varies linearly between events where either end of the window hits a vertex.
+     // Intersect with the threshold continuously, without anchoring a sampling grid at the first stop.
+-    const cursorHeight = () => {
+-      let lo = start
+-      return (t: number) => {
+-        if (t <= d[start]) return line[start][2]!
+-        if (t >= d[end]) return line[end][2]!
+-        while (lo + 1 < end && d[lo + 1] < t) lo++
+-        if (d[lo + 1] === t) return line[lo + 1][2]!
+-        const z = line[lo][2]!
+-        return z + (line[lo + 1][2]! - z) * ((t - d[lo]) / (d[lo + 1] - d[lo]))
+-      }
+-    }
+-    const left = cursorHeight(), right = cursorHeight()
++    const left = heightCursor(line, d, start, end), right = heightCursor(line, d, start, end)
+     const grade = (t: number) => (right(t + width) - left(t)) * 100 / width
+     const limit = d[end] - width
+     let x = d[start], g = grade(x), u = start + 1, v = start + 1
++    const include = (dir: number, y: number, h: number) => {
++      const p = dir * g, q = dir * h
++      if (Math.max(p, q) < threshold - 1e-8 || Math.min(p, q) > 35) return
++      // Only the part of the linear interval inside [threshold, 35] is evidence.
++      const crossing = (at: number) => x + (y - x) * (at - p) / (q - p)
++      const a = p < threshold - 1e-8 ? crossing(threshold) : p > 35 ? crossing(35) : x
++      const b = q < threshold - 1e-8 ? crossing(threshold) : q > 35 ? crossing(35) : y
++      if (a > b) return
++      if (sign && (dir !== sign || a - last > 150)) flush()
++      if (!sign) first = a
++      sign = dir
++      last = b + width
++      peak = Math.max(peak, Math.min(35, Math.max(p, q)))
++    }
+     while (v < end && d[v] <= d[start] + width) v++
+     while (x < limit) {
+       const y = Math.min(d[u], d[v] - width, limit)
+@@ -492,21 +508,12 @@ function steepIntervals({ line, d, gradeGaps }: Track): RouteRiskSegment[] {
+       if (v < end && d[v] - width <= y) v++
+       if (y <= x) continue
+       const h = grade(y)
+-      if (Math.max(Math.abs(g), Math.abs(h)) > 35) {
+-        flush()
+-      } else {
+-        const dir = Math.sign(Math.abs(g) > Math.abs(h) ? g : h)
+-        if (Math.max(Math.abs(g), Math.abs(h)) >= threshold - 1e-8) {
+-          const crossing = g === h ? x : x + (y - x) * (dir * threshold - g) / (h - g)
+-          const a = dir * g >= threshold - 1e-8 ? x : crossing
+-          const b = dir * h >= threshold - 1e-8 ? y : crossing
+-          if (sign && (dir !== sign || a - last > 150)) flush()
+-          if (!sign) first = a
+-          sign = dir
+-          last = b + width
+-          peak = Math.max(peak, Math.abs(g), Math.abs(h))
+-        }
++      if (Math.max(Math.abs(g), Math.abs(h)) >= threshold - 1e-8) {
++        const firstSign = g <= h ? -1 : 1
++        include(firstSign, y, h)
++        include(-firstSign, y, h)
+       }
++      if (Math.abs(h) > 35) flush()
+       x = y
+       g = h
+     }
+@@ -619,3 +626,32 @@ export function canResolvePlace(p: [number, number], zones: PrivacyZone[] | null
+       z.shapeType === 'polygon' && z.coordinates.length >= 3) &&
+     !isPointInsidePrivacyZone(p, z) && !isPointInsidePrivacyZone(rounded, z)))
+ }
++
++/** Conservative bounds for requests which disclose an entire rectangle, including the date line. */
++export function canRequestBounds([west, south, east, north]: [number, number, number, number],
++  zones: PrivacyZone[] | null | undefined) {
++  if (!Array.isArray(zones) || ![west, south, east, north].every(Number.isFinite) ||
++      east <= west || north <= south || north > 90 || south < -90) return false
++  const center: [number, number] = [(west + east) / 2, (south + north) / 2]
++  if (!canResolvePlace(center, zones)) return false
++  return zones.every(zone => {
++    if (!zone.enabled) return true
++    let left = 180, right = -180, top = -90, bottom = 90
++    for (const [lon, lat] of zone.coordinates) {
++      left = Math.min(lon, left)
++      right = Math.max(lon, right)
++      top = Math.max(lat, top)
++      bottom = Math.min(lat, bottom)
++    }
++    if (zone.shapeType === 'circle') {
++      const radius = zone.radiusM / 110000
++      top += radius
++      bottom -= radius
++      const phi = Math.max(Math.abs(top), Math.abs(bottom))
++      const dx = phi >= 90 ? 360 : radius / Math.cos(phi * Math.PI / 180)
++      left -= dx
++      right += dx
++    }
++    return top < south || bottom > north || [-360, 0, 360].every(offset => left + offset > east || right + offset < west)
++  })
++}
+diff --git a/src/shared/route-projection.ts b/src/shared/route-projection.ts
+index 58fa8f8..0dcd526 100644
+--- a/src/shared/route-projection.ts
++++ b/src/shared/route-projection.ts
+@@ -58,10 +58,13 @@ export function projectLine(line: Coord[], lon: number, lat: number, start = 0,
+     }
+     return offset
+   }
+-  if (end - start <= BLOCK * 2 || start || end !== line.length - 1) {
++  if (end - start <= BLOCK * 2) {
+     scan(start, end, 0)
+   } else {
+     const data = blocks(line)
++    const first = Math.floor(start / BLOCK) * 5, limit = Math.ceil(end / BLOCK) * 5
++    let origin = data[first + 4]
++    for (let i = first / 5 * BLOCK; i < start; i++) origin += length(line[i], line[i + 1])
+     const gap = (i: number) => {
+       const a = data[i], b = data[i + 2]
+       const dx = b - a > 180 || (lon >= a && lon <= b) ? 0 :
+@@ -69,17 +72,17 @@ export function projectLine(line: Coord[], lon: number, lat: number, start = 0,
+       const dy = Math.max(data[i + 1] - lat, 0, lat - data[i + 3])
+       return dx * dx + dy * dy
+     }
+-    let near = Infinity, at = 0
+-    for (let i = 0; i < data.length; i += 5) {
++    let near = Infinity, at = first
++    for (let i = first; i < limit; i += 5) {
+       const d = gap(i)
+       if (d < near) { near = d; at = i }
+     }
+     const visit = (i: number) => {
+       const lo = i / 5 * BLOCK
+-      scan(lo, Math.min(lo + BLOCK, end), data[i + 4])
++      scan(Math.max(start, lo), Math.min(lo + BLOCK, end), i === first ? 0 : data[i + 4] - origin)
+     }
+     visit(at)
+-    for (let i = 0; i < data.length; i += 5) if (i !== at && gap(i) <= best + 1e-18) visit(i)
++    for (let i = first; i < limit; i += 5) if (i !== at && gap(i) <= best + 1e-18) visit(i)
+   }
+   return { distanceM, snappedLon, snappedLat, segmentEndIndex, fraction, gap: best }
+ }
+diff --git a/src/tests/brouter-online-priority.test.ts b/src/tests/brouter-online-priority.test.ts
+index e883d61..bc9469d 100644
+--- a/src/tests/brouter-online-priority.test.ts
++++ b/src/tests/brouter-online-priority.test.ts
+@@ -163,7 +163,11 @@ describe('online BRouter and bundled fallback', () => {
+     await route('cycle-low-climb', { ...change, reviewContext: { ...args.reviewContext, projectRevision: 3 } })
+     expect(queries).toHaveLength(9)
+     await route('cycle-main', args)
++    expect(queries).toHaveLength(9)
++    await route('cycle-main', { ...args, refreshGraph: true })
+     expect(queries).toHaveLength(11)
++    await route('cycle-main', { ...args, reviewContext: { ...args.reviewContext, legId: 'other-leg' } })
++    expect(queries).toHaveLength(13)
+     expect(graph.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(engine === 'online' ? 2 : 0)
+   })
+ 
+diff --git a/src/tests/brouter-profile.test.ts b/src/tests/brouter-profile.test.ts
+index 3daca66..380876a 100644
+--- a/src/tests/brouter-profile.test.ts
++++ b/src/tests/brouter-profile.test.ts
+@@ -73,6 +73,15 @@ afterEach(() => {
+   vi.unstubAllEnvs()
+ })
+ 
++it('keeps a prohibited bridge on the outbound leg when a later return is a closer coordinate match', async () => {
++  const coords: Coord[] = [[9, 49, 0], [9.01, 49.00001, 0], [9.02, 49, 0], [9.01, 49, 0], [9, 49, 0]]
++  const gj = await routeResponse(coords, i => i === 1
++    ? 'highway=primary bridge=yes bicycle=no' : 'highway=secondary').json()
++  gj.features[0].properties.messages[1][1] = 49000000
++  const { risks } = auditRouteRisks(gj, coords)
++  expect(risks.some(r => r.access === 'prohibited' && r.kind === 'bridge')).toBe(true)
++})
++
+ describe('BRouter China Cycling Profiles, Risk Auditor, Profile Migration & Nogo Blacklist', () => {
+   const profilesDir = path.resolve(process.cwd(), 'resources', 'profiles')
+ 
+diff --git a/src/tests/contour-quality.test.ts b/src/tests/contour-quality.test.ts
+index fdd5fef..8b7c41b 100644
+--- a/src/tests/contour-quality.test.ts
++++ b/src/tests/contour-quality.test.ts
+@@ -227,7 +227,7 @@ it.each([
+     return { width: 128, height: 128, data }
+   }
+   const template = source.contourProtocolUrl({ thresholds: contourIntervalsFor(mode) })
+-  for (const [z, step] of [[10, 200], [13, 200], [14, mid], [15, near]]) {
++  for (const [z, step] of [[10, 200], [11, 200], [12, 200], [13, mid], [14, mid], [15, near]]) {
+     const url = template.replace('{z}/{x}/{y}', `${z}/1/1`)
+     const { data } = await source.contourProtocolV4({ url }, new AbortController())
+     const layer = new VectorTile(new PbfReader(new Uint8Array(filterContourTile(data)))).layers.contours
+diff --git a/src/tests/corridor-reconstruction.test.ts b/src/tests/corridor-reconstruction.test.ts
+index d4136db..d324c3d 100644
+--- a/src/tests/corridor-reconstruction.test.ts
++++ b/src/tests/corridor-reconstruction.test.ts
+@@ -43,6 +43,22 @@ describe('manual corridor proof', () => {
+     expect(graphGuide(target, window, [row], () => true)).toBeUndefined()
+   })
+ 
++  it('uses continuous short edges but never treats a ramp, a blocked lane or the opposite direction as a guide', () => {
++    const window = divergentRuns(target, original).windows[0]
++    const dense = Array.from({ length: 17 }, (_, i): Coord => [10.019 + i * .000125, 48.00603, 51])
++    const pick = (tags: string, slice = dense) => graphGuide(target, window, [{ ...row, tags, slice }], () => false)
++    expect(pick('highway=residential')).toBeDefined()
++    expect(pick('highway=unclassified')).toBeDefined()
++    expect(pick('highway=unclassified', dense.slice(0, 4))).toBeUndefined()
++    expect(pick('highway=unclassified', [...dense].reverse())).toBeUndefined()
++    const offset = dense.map(([x]): Coord => [x, 48.00611, 51])
++    expect(pick('highway=primary lanes=4 cycleway=track', offset)).toBeDefined()
++    for (const tags of ['highway=primary lanes=4', 'highway=primary_link cycleway=track',
++      'highway=residential bicycle=no cycleway=lane', 'highway=primary lanes=4 cycleway=separate']) {
++      expect(pick(tags, offset)).toBeUndefined()
++    }
++  })
++
+   it('does not offer blocked, oversized or already audited lines', () => {
+     const { choice } = request()
+     expect(canReconstructCorridor(choice)).toBe(true)
+diff --git a/src/tests/cycling-strategy.test.ts b/src/tests/cycling-strategy.test.ts
+index ece07c5..be483f0 100644
+--- a/src/tests/cycling-strategy.test.ts
++++ b/src/tests/cycling-strategy.test.ts
+@@ -11,6 +11,19 @@ function road(distanceM: number, override: Partial<Metrics> = {}): Metrics {
+ }
+ 
+ describe('Cycling strategy decisions relative to the shortest legal road', () => {
++  it.each(['primary', 'secondary', 'trunk'])('counts %s ramps in the same class as their parent roads', type => {
++    const coordinates: Coord[] = [[36, 0, 1], [36, .01, 1]]
++    const metrics = (name: string) => cyclingRouteMetrics({ source: 'local-brouter', coordinates, ascentM: 0,
++      auditRows: [{ tags: 'highway=' + name, slice: coordinates, distM: 1112 }] })
++    const { mainRoadM, secondaryRoadM, roadAdjustmentM } = metrics(type)
++    expect(mainRoadM + secondaryRoadM).toBeGreaterThan(1100)
++    expect(metrics(type + '_link')).toMatchObject({ mainRoadM, secondaryRoadM, roadAdjustmentM })
++  })
++  it('can replace an incompletely classified baseline only with a complete legal option inside the budget', () => {
++    const baseline = road(10000, { classifiedM: 2000 })
++    expect(mainRoadSelection(baseline, [road(10010, { classifiedM: 9000 }), road(10200)]).index).toBe(2)
++    expect(mainRoadSelection(baseline, [road(18000)]).index).toBe(0)
++  })
+   it('only prioritizes a distance-constrained comparison when the absolute leg limit binds', () => {
+     for (const distance of [18000, 51000, 140000, 230000, 250000, 260000]) expect(mainRoadBudgetClipped(distance)).toBe(false)
+     expect(mainRoadBudgetClipped(240000)).toBe(true)
+diff --git a/src/tests/elevation-quality.test.ts b/src/tests/elevation-quality.test.ts
+index 6e83f82..2c7c90f 100644
+--- a/src/tests/elevation-quality.test.ts
++++ b/src/tests/elevation-quality.test.ts
+@@ -6,6 +6,17 @@ import type { Coord, RouteLeg } from '../shared/types'
+ 
+ const at = (m: number, z: number): Coord => [m * 180 / (6371008.8 * Math.PI), 0, z]
+ const series = (values: number[], step = 50) => values.map((z, i) => at(i * step, z))
++
++it('clips an extreme window at the crossing without losing the adjacent sustained slope in either direction', () => {
++  const line = [at(0, 0), at(185, 16.65), at(285, 56.65), at(385, 96.65)]
++  const up = detectSteepGradeRisks(line), down = detectSteepGradeRisks([...line].reverse())
++  expect(up).toHaveLength(1)
++  expect(up[0].distanceM).toBeGreaterThan(200)
++  expect(up[0].maxGradePct).toBe(35)
++  expect(down[0].distanceM).toBe(up[0].distanceM)
++  expect(down[0].averageGradePct).toBe(up[0].averageGradePct)
++  expect(detectSteepGradeRisks(series([0, 20, 40, 60, 80, 100]))).toEqual([])
++})
+ const leg = (coordinates: Coord[], index = 0): RouteLeg => ({
+   id: String(index), mode: 'cycle-main', fromIndex: index, toIndex: index + 1, coordinates,
+   distanceM: Math.round(computeGeodesicLengthMeters(coordinates)), ascentM: 999, descentM: 999
+diff --git a/src/tests/leg-cache-joins.test.ts b/src/tests/leg-cache-joins.test.ts
+index e6395ce..a6b47c9 100644
+--- a/src/tests/leg-cache-joins.test.ts
++++ b/src/tests/leg-cache-joins.test.ts
+@@ -54,6 +54,24 @@ it('retains the previous connected cache entry when a different snap fails to jo
+   expect(state().legs[0]).toMatchObject({ mode: 'cycle-low-climb', coordinates: [start, via] })
+ })
+ 
++it('checks the live neighbour after awaiting a strategy solve and does not cache a stale join', async () => {
++  let finish!: (result: RouteResult) => void
++  solve.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
++  const pending = state().setLegMode(0, 'cycle-shortest')
++  await vi.waitFor(() => expect(solve).toHaveBeenCalledTimes(1))
++  const [first, second] = state().legs
++  useAppStore.setState({ legs: [first, { ...second, coordinates: [otherLane, end] }] })
++  finish(trace([start, via]))
++  await pending
++  expect(state().legs[0].mode).toBe('cycle-main')
++  expect(state().legs[0].strategyIssue).toContain('未接通')
++  expect(state().legs[1].coordinates[0]).toEqual(otherLane)
++  useAppStore.setState({ legs: [state().legs[0], second] })
++  await state().setLegMode(0, 'cycle-shortest')
++  expect(solve).toHaveBeenCalledTimes(2)
++  expect(state().legs[0].mode).toBe('cycle-shortest')
++})
++
+ it('discards a transfer approach rejected by its outer riding neighbour', async () => {
+   const gate: Point = [5.07, 45]
+   const [first, second] = state().legs
+@@ -69,6 +87,27 @@ it('discards a transfer approach rejected by its outer riding neighbour', async
+   expect(state().legs[1].mode).toBe('transfer')
+ })
+ 
++it('reuses a ready leg immediately while the uncached part of a strategy change is still pending', async () => {
++  await state().setLegMode(0, 'cycle-shortest')
++  await state().setLegMode(0, 'cycle-main')
++  let finish!: (result: RouteResult) => void
++  solve.mockClear()
++  solve.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
++  const transition = state().setCyclingStrategy('cycle-shortest')
++  expect(state().legs[0].mode).toBe('cycle-shortest')
++  expect(state().legs[0].requestedMode).toBeUndefined()
++  await vi.waitFor(() => expect(solve).toHaveBeenCalledTimes(1))
++  finish(trace([via, end]))
++  await transition
++  expect(state().legs.map(l => l.mode)).toEqual(['cycle-shortest', 'cycle-shortest'])
++  expect(solve).toHaveBeenCalledTimes(1)
++  await state().setCyclingStrategy('cycle-main')
++  await state().setCyclingStrategy('cycle-shortest')
++  expect(state().toasts.filter(t => t.group === 'strategy')).toHaveLength(1)
++  expect(state().toasts.at(-1)?.message).toContain('已复用')
++  expect(state().toasts.at(-1)?.message).not.toContain('爬升')
++})
++
+ it('discards a completed strategy solve cancelled before the store applies it', async () => {
+   const stop = useAppStore.subscribe((s, previous) => {
+     if (s.routingLogs === previous.routingLogs) return
+diff --git a/src/tests/route-consistency.test.ts b/src/tests/route-consistency.test.ts
+index b296bb5..124ba17 100644
+--- a/src/tests/route-consistency.test.ts
++++ b/src/tests/route-consistency.test.ts
+@@ -16,9 +16,22 @@ const leg = (coordinates: Coord[], id = 'a'): RouteLeg => ({
+ describe('continuous route measurements', () => {
+   it.each([.59, .61, .91, 1.49])('preserves a sustained rise under %s m alternating noise', noise => {
+     const line = Array.from({ length: 201 }, (_, i) => at(10 * i, 100 + .6 * i + i % 2 * noise))
+-    expect(computeElevationGain(line)).toEqual({ ascentM: 120, descentM: 0 })
+-    expect(computeElevationGain([...line].reverse())).toEqual({ ascentM: 0, descentM: 120 })
+-    expect(measureCompletedRoutes([leg(line.slice(0, 96)), leg(line.slice(95))])).toMatchObject({ ascentM: 120, descentM: 0 })
++    const rise = Math.max(...line.map(p => p[2]!)) - 100
++    expect(computeElevationGain(line)).toEqual({ ascentM: rise, descentM: 0 })
++    expect(computeElevationGain([...line].reverse())).toEqual({ ascentM: 0, descentM: rise })
++    expect(measureCompletedRoutes([leg(line.slice(0, 96)), leg(line.slice(95))])).toMatchObject({ ascentM: Math.round(rise), descentM: 0 })
++  })
++  it('commits extrema before an unknown edge and never subtracts a small reversal from the previous leg', () => {
++    const line = [0, 100, 98.6, 300, 250, 251].map((z, i) => at(i * 1000, z))
++    expect(computeElevationGain(line, 0, 5, new Set([3]))).toEqual({ ascentM: 100, descentM: 50 })
++    const measured = measureCompletedRoutes([leg(line.slice(0, 2)), leg(line.slice(1, 3), 'b')])
++    expect(measured.legs.map(l => l.ascentM)).toEqual([100, 0])
++    expect(measured.descentM).toBe(0)
++  })
++  it('starts a descent at the local high even when the initial rise is below the noise threshold', () => {
++    const line = [10, 11.4, 9.8, 11.2].map((z, i) => at(i * 50, z))
++    expect(computeElevationGain(line).descentM).toBeCloseTo(1.6)
++    expect(computeElevationGain(line).ascentM).toBe(0)
+   })
+   it.each([[0, .25], [.1, 0], [1.95, 0], [2.01, 0], [0, 5]])('checks both axes of a %s m / %s m seam', (dx, dz) => {
+     const line = Array.from({ length: 17 }, (_, i) => at(i * 20, 100 + 2.4 * i))
+diff --git a/src/tests/route-export-elevation.test.ts b/src/tests/route-export-elevation.test.ts
+index a3195ef..14c041f 100644
+--- a/src/tests/route-export-elevation.test.ts
++++ b/src/tests/route-export-elevation.test.ts
+@@ -102,9 +102,9 @@ describe('exported road elevations', () => {
+     const { gpx, fit, lap } = readExports(plan)
+     expect(gpx).toEqual([undefined, 42, 47, 46])
+     expect(fit).toEqual(gpx)
+-    expect(lap).toMatchObject({ totalAscent: 4, totalDescent: 0 })
++    expect(lap).toMatchObject({ totalAscent: 5, totalDescent: 0 })
+     const reversed = route([...plan.legs[1].coordinates].reverse())
+-    expect(readExports(reversed).lap).toMatchObject({ totalAscent: 0, totalDescent: 4 })
++    expect(readExports(reversed).lap).toMatchObject({ totalAscent: 0, totalDescent: 5 })
+   })
+ 
+   it('respects verified merged boundaries over 250 km without weakening the navigation limit', () => {
+diff --git a/src/tests/route-exporter.test.ts b/src/tests/route-exporter.test.ts
+index 66024a2..ba77ee3 100644
+--- a/src/tests/route-exporter.test.ts
++++ b/src/tests/route-exporter.test.ts
+@@ -197,6 +197,17 @@ it('refuses to invent a cycling connection at independently snapped via points',
+ })
+ 
+ describe('Route Exporter (GPX & Garmin FIT Course Round-Trip)', () => {
++  it('spreads the cue quota over the entire itinerary including the last turns', () => {
++    const coordinates = Array.from({ length: 121 }, (_, i): [number, number, number] =>
++      [Math.floor(i / 2) * .003, Math.ceil(i / 2) * .003, 100])
++    const distanceM = computeGeodesicLengthMeters(coordinates)
++    const cues = generateAutoNavigationCuePoints({ ...SAMPLE_PLAN, cuePoints: [], totalDistanceM: distanceM,
++      legs: [{ ...SAMPLE_PLAN.legs[0], coordinates, distanceM }] })
++    expect(cues).toHaveLength(80)
++    expect(cues[0].distanceM).toBeLessThan(.05 * distanceM)
++    expect(cues.at(-1)!.distanceM).toBeGreaterThan(.95 * distanceM)
++    expect(cues.every((c, i) => !i || c.distanceM > cues[i - 1].distanceM)).toBe(true)
++  })
+   it('generates valid GPX 1.1 XML with trkpt and wpt', () => {
+     const xml = buildRouteGpxXml(SAMPLE_PLAN)
+     expect(xml).toContain('<gpx version="1.1"')
+diff --git a/src/tests/route-terrain.test.ts b/src/tests/route-terrain.test.ts
+index d1138b1..c1ecae7 100644
+--- a/src/tests/route-terrain.test.ts
++++ b/src/tests/route-terrain.test.ts
+@@ -8,7 +8,7 @@ import type { Coord, PrivacyZone, ProjectStatePayload, RouteLeg } from '../share
+ const signal = new AbortController().signal
+ const tile = (z: number) => new Float32Array(256 * 256).fill(z)
+ function mixed(): RouteLeg {
+-  const coordinates: Coord[] = [[.001, 0, 7], [.002, 0, 10], [.003, 0], [.004, 0], [.005, 0, 9]]
++  const coordinates: Coord[] = [[.001, -.005, 7], [.002, -.005, 10], [.003, -.005], [.004, -.005], [.005, -.005, 9]]
+   return { id: 'test', fromIndex: 0, toIndex: 1, mode: 'cycle-main', coordinates, distanceM: 445,
+     ascentM: 3, descentM: 0, parts: [
+       { source: 'local-brouter', startIndex: 0, endIndex: 1 },
+@@ -42,11 +42,26 @@ describe('terrain profile after road edits', () => {
+     l.coordinates = [[step, 0], [step * 2, 0]]
+     l.parts = [{ source: 'amap-cycling', startIndex: 0, endIndex: 1 }]
+     const data = tile(-12)
+-    data[0] = -10
++    data[0] = data[255 * 256] = -10
+     const view = await terrainProfile([l], [], [], async () => data, signal)
+     expect(view![0].coordinates.map(c => c[2])).toEqual([-11, -12])
+   })
+ 
++  it('blends four neighbouring tiles at a seam and refuses incomplete samples', async () => {
++    const l = mixed()
++    l.coordinates = [[0, 0], [0.0001, 0, 20]]
++    l.parts = [{ source: 'amap-cycling', startIndex: 0, endIndex: 1 }]
++    const read = vi.fn(async (url: string) => {
++      const [x, y] = url.split('/').slice(-2).map(Number)
++      return tile((x - 2047) * 8 + (y - 2047) * 4)
++    })
++    const view = await terrainProfile([l], [], [], read, signal)
++    expect(read).toHaveBeenCalledTimes(4)
++    expect(view![0].coordinates[0][2]).toBeCloseTo(6)
++    read.mockRejectedValueOnce(new Error('tile unavailable'))
++    expect(await terrainProfile([l], [], [], read, signal)).toBeUndefined()
++  })
++
+   it('skips ferries, flagged structures, previews, incomplete legs and graph-only gaps', async () => {
+     const read = vi.fn(async () => tile(15))
+     const variants = [{ ferry: { bicycle: 'allowed' as const } }, { gradeUnknown: true as const },
+@@ -70,6 +85,17 @@ describe('terrain profile after road edits', () => {
+     expect(read).not.toHaveBeenCalled()
+   })
+ 
++  it('limits a private waypoint to affected legs without requesting the protected tile', async () => {
++    const zone = { enabled: true, shapeType: 'circle', coordinates: [[.5, -.05]], radiusM: 10 } as PrivacyZone
++    const read = vi.fn(async () => tile(15))
++    const privateLeg: RouteLeg = { ...mixed(), viaCoords: [[.5, -.05]] }
++    const view = await terrainProfile([privateLeg, mixed()], [], [zone], read, signal)
++    expect(view![0]).toBe(privateLeg)
++    expect(view![1].coordinates[2][2]).toBeCloseTo(15)
++    expect(read).toHaveBeenCalledTimes(1)
++    expect(read).toHaveBeenCalledWith('dem-shared://12/2048/2048', signal)
++  })
++
+   it('keeps the original gap on errors or no-data and ignores stale results after a new drag', async () => {
+     const legs = [mixed()], c = new AbortController()
+     expect(await terrainProfile(legs, [], [], async () => { throw Error() }, signal)).toBeUndefined()
+diff --git a/tsconfig.node.json b/tsconfig.node.json
+index 41ed997..6abc3bd 100644
+--- a/tsconfig.node.json
++++ b/tsconfig.node.json
+@@ -33,6 +33,8 @@
+     "src/renderer/src/components/terrain-channel.ts",
+     "src/renderer/src/components/map-tile-progress.ts",
+     "src/renderer/src/components/map-source-data.ts",
++    "src/renderer/src/components/footprint-layers.ts",
++    "src/renderer/src/components/map-viewport.ts",
+     "src/renderer/src/components/preview-context.ts",
+     "src/renderer/src/components/elevation-profile.ts",
+     "src/tests/**/*"
+diff --git a/src/renderer/src/components/footprint-layers.ts b/src/renderer/src/components/footprint-layers.ts
+new file mode 100644
+index 0000000..57a9e21
+--- /dev/null
++++ b/src/renderer/src/components/footprint-layers.ts
+@@ -0,0 +1,74 @@
++import type { GeoJSONSource, Map as RoadMap } from 'maplibre-gl'
++import { transformGeoJSONForDisplay } from '@shared/coords'
++import { createCirclePolygonFeature } from '@shared/geo'
++import { passesToOpacity, SEGMENT_COLORS } from '@shared/opacity'
++import type { ParsedTrack, ProjectStatePayload, RoadCandidate } from '@shared/types'
++import { sourceNeedsUpdate } from './map-source-data'
++
++interface Layers {
++  project: ProjectStatePayload | null
++  importedRawTracks: ParsedTrack[]
++  roadCandidates: RoadCandidate[]
++  selectedSegmentId?: string | null
++  showOfficialFootprints: boolean
++  showDraftLayer: boolean
++  showRawTracks: boolean
++  showPrivacyZones: boolean
++}
++
++export function syncFootprintLayers(map: RoadMap, crs: 'WGS84' | 'GCJ02', epoch: number, state: Layers) {
++  const update = (id: string, inputs: unknown[], build: () => GeoJSON.Feature[]) => {
++    const src = map.getSource(id) as GeoJSONSource | undefined
++    if (!src || !sourceNeedsUpdate(src, [epoch, crs, ...inputs])) return
++    src.setData(transformGeoJSONForDisplay({ type: 'FeatureCollection', features: build() }, crs))
++  }
++  const segments = state.project?.segments
++  const accepted = state.showOfficialFootprints ? segments : undefined
++  const drafts = state.showDraftLayer ? segments : undefined
++  const tracks = state.showRawTracks ? state.importedRawTracks : undefined
++  const zones = state.showPrivacyZones ? state.project?.privacyZones : undefined
++  const lines = (items: typeof segments, status: 'accepted' | 'hold' | 'draft'): GeoJSON.Feature[] =>
++    (items ?? []).filter(s => s.status === status && s.coordinates.length >= 2).map(s => ({
++      type: 'Feature',
++      properties: {
++        segmentId: s.segmentId,
++        ...(status === 'draft' && { selected: s.segmentId === state.selectedSegmentId }),
++        ...(status === 'accepted' && { kind: s.kind, passes: s.passes,
++          color: SEGMENT_COLORS[s.kind], opacity: passesToOpacity(s.passes) })
++      },
++      geometry: { type: 'LineString', coordinates: s.coordinates.map(([x, y]) => [x, y]) }
++    }))
++  update('official-footprints', [accepted], () => lines(accepted, 'accepted'))
++  update('hold-segments', [drafts], () => lines(drafts, 'hold'))
++  update('draft-segments', [drafts, drafts && state.selectedSegmentId], () => lines(drafts, 'draft'))
++  update('raw-tracks', [tracks], () => (tracks ?? []).flatMap(tr =>
++    tr.subTracks.filter(sub => sub.length >= 2).map((sub): GeoJSON.Feature => ({
++      type: 'Feature', properties: { fileName: tr.fileName },
++      geometry: { type: 'LineString', coordinates: sub.map(p => [p.lon, p.lat]) }
++    }))))
++  update('raw-pauses', [tracks], () => (tracks ?? []).flatMap(tr =>
++    tr.anomalies.map((a): GeoJSON.Feature => ({
++      type: 'Feature', properties: { message: a.message },
++      geometry: { type: 'Point', coordinates: a.startCoord }
++    }))))
++  update('privacy-zones', [zones], () => {
++    const features: GeoJSON.Feature[] = []
++    for (const zone of zones ?? []) {
++      if (!zone.enabled) continue
++      if (zone.shapeType === 'circle' && zone.coordinates.length) {
++        features.push(createCirclePolygonFeature(zone.coordinates[0], zone.radiusM, 36))
++      } else if (zone.shapeType === 'polygon' && zone.coordinates.length >= 3) {
++        const ring = [...zone.coordinates]
++        const last = ring[ring.length - 1]
++        if (ring[0][0] !== last[0] || ring[0][1] !== last[1]) ring.push(ring[0])
++        features.push({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } })
++      }
++    }
++    return features
++  })
++  update('road-candidates', [state.roadCandidates], () => state.roadCandidates.map(c => ({
++    type: 'Feature', properties: { osmId: c.osmId, name: c.name,
++      color: c.role === 'cycleway' || c.role === 'frontage' ? '#22c55e' : '#ef4444' },
++    geometry: { type: 'LineString', coordinates: c.coordinates }
++  })))
++}
+diff --git a/src/renderer/src/components/map-viewport.ts b/src/renderer/src/components/map-viewport.ts
+new file mode 100644
+index 0000000..4ea3a30
+--- /dev/null
++++ b/src/renderer/src/components/map-viewport.ts
+@@ -0,0 +1,33 @@
++import type { Map as RoadMap } from 'maplibre-gl'
++import { transformLineCoordsForDisplay } from '@shared/coords'
++
++type Point = { lon: number; lat: number }
++export const matchDetailsId = (stop: number, leg: number) => 'road-match-' + stop + '-' + leg
++export const matchLevel = (m: number) => m >= 1000 ? 'far' : m >= 250 ? 'warning' : 'near'
++
++function viewport(map: RoadMap) {
++  const rect = map.getContainer().getBoundingClientRect()
++  const side = document.querySelector('#workbench:not([inert])')
++  const chart = document.querySelector('.elevation-island[data-open=true]')
++  const visible = (el: Element | null) => el && getComputedStyle(el).visibility !== 'hidden' && el.getClientRects().length
++  const left = visible(side) ? Math.max(0, side!.getBoundingClientRect().right - rect.left) : 0
++  const bottom = visible(chart) ? Math.max(0, rect.bottom - chart!.getBoundingClientRect().top) : 0
++  return { width: rect.width, height: rect.height, left: Math.min(left, rect.width * .55),
++    bottom: Math.min(bottom, rect.height * .4) }
++}
++
++export function showRoadMatch(map: RoadMap, crs: 'GCJ02' | 'WGS84', requested: Point, road: Point) {
++  const [a, b] = transformLineCoordsForDisplay([[requested.lon, requested.lat], [road.lon, road.lat]], crs)
++  const lon = b[0] + 360 * Math.round((a[0] - b[0]) / 360)
++  const { left, bottom, width, height } = viewport(map)
++  const margin = Math.min(70, (width - left) / 5, (height - bottom) / 5)
++  map.fitBounds([[Math.min(a[0], lon), Math.min(a[1], b[1])], [Math.max(a[0], lon), Math.max(a[1], b[1])]],
++    { maxZoom: 18, duration: 400, padding: { left: left + margin, right: margin, top: margin, bottom: bottom + margin } })
++}
++
++export function inProfileView(map: RoadMap, lon: number, lat: number) {
++  const { width, height, left, bottom } = viewport(map)
++  const { x, y } = map.project([lon, lat])
++  const dx = .15 * (width - left), dy = .15 * (height - bottom)
++  return x >= left + dx && x <= width - dx && y >= dy && y <= height - bottom - dy
++}
+diff --git a/src/tests/draft-matching.test.ts b/src/tests/draft-matching.test.ts
+new file mode 100644
+index 0000000..ef72721
+--- /dev/null
++++ b/src/tests/draft-matching.test.ts
+@@ -0,0 +1,70 @@
++import { describe, expect, it, vi } from 'vitest'
++import { generateDraftCandidates, sampleAnchors } from '../main/routing/draft-generator'
++import { computeGeodesicLengthMeters } from '../shared/geo'
++import type { Coord, FootprintSegment, ParsedTrack, PrivacyZone, RouteResult } from '../shared/types'
++
++type Point = [number, number]
++const track = (subTracks: Point[][]) => ({
++  fileName: 'ride.gpx', fileSha256: 'test',
++  subTracks: subTracks.map(fixes => fixes.map(([lon, lat]) => ({ lon, lat })))
++} as ParsedTrack)
++const solved = (coordinates: Coord[]): RouteResult => ({
++  coordinates, distanceM: computeGeodesicLengthMeters(coordinates), source: 'local-brouter', ascentM: 0, descentM: 0
++})
++function fixture() {
++  const segments: FootprintSegment[] = []
++  const store = {
++    listSegments: () => segments, listRecords: () => [], isGeometryWithdrawn: vi.fn(() => false),
++    upsertSegment: (item: FootprintSegment) => segments.push(item)
++  }
++  const route = vi.fn(async (points: Point[]) => solved(points))
++  const generate = (parts: Point[][], zones: PrivacyZone[] | null = []) =>
++    generateDraftCandidates(store as unknown as Parameters<typeof generateDraftCandidates>[0], { route }, track(parts), zones)
++  return { generate, store, route }
++}
++
++describe('adaptive footprint matching', () => {
++  it('keeps significant bends, in order, within the observation budget', () => {
++    const fixes: Point[] = [[0, 0], [.01, 0], [.01, .002], [.013, .002], [.013, 0], [.02, 0]]
++    expect(sampleAnchors(fixes)).toEqual(fixes)
++    const dense = Array.from({ length: 2000 }, (_, i): Point => [i * .0002, Math.sin(i * .1) / 1000])
++    const anchors = sampleAnchors(dense)
++    expect(anchors.length).toBeLessThanOrEqual(48)
++    expect(anchors.every((a, i) => !i || a[0] > anchors[i - 1][0])).toBe(true)
++  })
++  it('matches over 250 km in bounded requests without bridging a timer stop or producing duplicate drafts', async () => {
++    const { generate, route } = fixture()
++    const long = Array.from({ length: 280 }, (_, i): Point => [100 + .01 * i, 10])
++    const parts: Point[][] = [long, [[104, 10], [104.01, 10]]]
++    const { createdDrafts } = await generate(parts)
++    expect(createdDrafts).toHaveLength(2)
++    expect(route.mock.calls.length).toBeGreaterThan(3)
++    for (const [points] of route.mock.calls) {
++      expect(computeGeodesicLengthMeters(points)).toBeLessThanOrEqual(80001)
++      expect(points.length).toBeLessThanOrEqual(48)
++    }
++    expect(createdDrafts[0].lengthM).toBeGreaterThan(250000)
++    expect(createdDrafts[0].coordinates.length).toBeLessThan(long.length)
++    expect(createdDrafts[0].coordinates.at(-1)).toEqual(long.at(-1))
++    expect(createdDrafts[1].coordinates[0]).toEqual(parts[1][0])
++    expect((await generate(parts)).createdDrafts).toEqual([])
++  })
++  it('preserves the raw track when the solved road cuts off a long bend or makes an extra detour', async () => {
++    const { generate, route } = fixture()
++    const points: Point[] = [[110, 20], [110.01, 20.003], [110.02, 20]]
++    route.mockResolvedValueOnce(solved([points[0], points[2]]))
++    const { createdDrafts } = await generate([points])
++    expect(createdDrafts[0]).toMatchObject({ status: 'draft', passes: 0, coordinates: points })
++    expect(createdDrafts[0].notes).toContain('保留原轨迹')
++  })
++  it('checks privacy on the recorded geometry before sampling, and honours withdrawn inputs without a request', async () => {
++    const { generate, route, store } = fixture()
++    const parts: Point[][] = [[[110, 24], [110.01, 24], [110.02, 24]]]
++    const zone = { enabled: true, shapeType: 'circle', radiusM: 70, coordinates: [[110.005, 24]] } as PrivacyZone
++    await generate(parts, [zone])
++    await generate(parts, null)
++    store.isGeometryWithdrawn.mockReturnValue(true)
++    expect((await generate(parts)).skippedWithdrawnCount).toBe(1)
++    expect(route).not.toHaveBeenCalled()
++  })
++})
+diff --git a/src/tests/map-viewport.test.ts b/src/tests/map-viewport.test.ts
+new file mode 100644
+index 0000000..e920459
+--- /dev/null
++++ b/src/tests/map-viewport.test.ts
+@@ -0,0 +1,39 @@
++import { expect, it, vi } from 'vitest'
++import { syncFootprintLayers } from '../renderer/src/components/footprint-layers'
++import { inProfileView, matchLevel, showRoadMatch } from '../renderer/src/components/map-viewport'
++import type { ProjectStatePayload } from '../shared/types'
++
++it('only rebuilds the chosen draft source when selection changes, and all seven after a style change', () => {
++  const sources = new Map<string, { setData: ReturnType<typeof vi.fn> }>()
++  const getSource = (name: string) => {
++    if (!sources.has(name)) sources.set(name, { setData: vi.fn() })
++    return sources.get(name)
++  }
++  const map = { getSource } as unknown as Parameters<typeof syncFootprintLayers>[0]
++  const state = { project: { segments: [], privacyZones: [] } as unknown as ProjectStatePayload,
++    importedRawTracks: [], roadCandidates: [], selectedSegmentId: 'a', showOfficialFootprints: true,
++    showDraftLayer: true, showPrivacyZones: true, showRawTracks: true }
++  syncFootprintLayers(map, 'WGS84', 0, state)
++  state.selectedSegmentId = 'b'
++  syncFootprintLayers(map, 'WGS84', 0, state)
++  expect(sources.size).toBe(7)
++  for (const [name, src] of sources) expect(src.setData).toHaveBeenCalledTimes(name === 'draft-segments' ? 2 : 1)
++  syncFootprintLayers(map, 'GCJ02', 1, state)
++  for (const [name, src] of sources) expect(src.setData).toHaveBeenCalledTimes(name === 'draft-segments' ? 3 : 2)
++})
++
++it('keeps the camera stationary inside the visible area and frames both road endpoints across the date line', () => {
++  vi.stubGlobal('document', { querySelector: () => null })
++  try {
++    const fitBounds = vi.fn()
++    const map = { fitBounds, project: ([x, y]: number[]) => ({ x, y }),
++      getContainer: () => ({ getBoundingClientRect: () => ({ width: 800, height: 600 }) }) } as unknown as Parameters<typeof showRoadMatch>[0]
++    expect(inProfileView(map, 400, 300)).toBe(true)
++    expect(inProfileView(map, 10, 300)).toBe(false)
++    showRoadMatch(map, 'WGS84', { lon: 179.999, lat: 5 }, { lon: -179.999, lat: 6 })
++    const [a, b] = fitBounds.mock.calls[0][0]
++    expect(b[0] - a[0]).toBeCloseTo(.002)
++    expect([a[1], b[1]]).toEqual([5, 6])
++    expect([51, 250, 3450].map(matchLevel)).toEqual(['near', 'warning', 'far'])
++  } finally { vi.unstubAllGlobals() }
++})
+diff --git a/src/tests/routing-isolation.test.ts b/src/tests/routing-isolation.test.ts
+new file mode 100644
+index 0000000..a3de2e1
+--- /dev/null
++++ b/src/tests/routing-isolation.test.ts
+@@ -0,0 +1,77 @@
++import { afterEach, describe, expect, it, vi } from 'vitest'
++import { CyclingQueryCache } from '../main/routing/amap-cycling-review'
++import { fetchParallelRoadCandidates } from '../main/routing/overpass-service'
++import { projectLine } from '../shared/route-projection'
++import type { Coord, PrivacyZone } from '../shared/types'
++
++const ends: [[number, number], [number, number]] = [[110, 24], [110, 25]]
++const ok = { status: 200, data: { status: '1' }, code: '10000', limited: false }
++
++describe('request ownership and cancellation', () => {
++  it('keeps an active reader and reuses a successful reply', async () => {
++    const cache = new CyclingQueryCache()
++    const first = new AbortController(), second = new AbortController()
++    const load = vi.fn(async (_signal: AbortSignal) => ok)
++    const a = cache.query('a', ends, undefined, first.signal, load)
++    const b = cache.query('a', ends, undefined, second.signal, load)
++    first.abort()
++    await expect(a).rejects.toMatchObject({ name: 'AbortError' })
++    expect(await b).toBe(ok)
++    expect(await cache.query('a', ends, undefined, second.signal, load)).toBe(ok)
++    expect(load).toHaveBeenCalledTimes(1)
++    expect(load.mock.calls[0][0].aborted).toBe(false)
++  })
++  it('drops the last aborted reader synchronously, even before the first reply settles', async () => {
++    const cache = new CyclingQueryCache(), aborted = new AbortController(), next = new AbortController()
++    const load = vi.fn(async (_signal: AbortSignal) => ok)
++    const stale = cache.query('a', ends, undefined, aborted.signal, load)
++    aborted.abort()
++    const fresh = cache.query('a', ends, undefined, next.signal, load)
++    expect(load.mock.calls[0][0].aborted).toBe(true)
++    await expect(stale).rejects.toMatchObject({ name: 'AbortError' })
++    expect(await fresh).toBe(ok)
++    expect(await cache.query('a', ends, undefined, next.signal, load)).toBe(ok)
++    expect(load).toHaveBeenCalledTimes(2)
++  })
++  it('evicts rejections but deduplicates rate limits within one solve, allowing a fresh solve to retry', async () => {
++    const cache = new CyclingQueryCache(), signal = new AbortController().signal
++    const load = vi.fn(async () => ok).mockRejectedValueOnce(new Error('timeout'))
++      .mockResolvedValueOnce({ ...ok, limited: true })
++    const query = () => cache.query('a', ends, undefined, signal, load)
++    await expect(query()).rejects.toThrow('timeout')
++    expect((await query()).limited).toBe(true)
++    expect((await query()).limited).toBe(true)
++    expect(await new CyclingQueryCache().query('a', ends, undefined, signal, load)).toBe(ok)
++    expect(load).toHaveBeenCalledTimes(3)
++  })
++})
++
++describe('nearby road query privacy', () => {
++  afterEach(() => { vi.unstubAllGlobals() })
++  it('never sends the view when a zone intersects it, settings cannot be read or offline mode is active', async () => {
++    const fetch = vi.fn(async () => { throw Error('unexpected request') })
++    vi.stubGlobal('fetch', fetch)
++    const area: [number, number, number, number] = [110, 24, 110.1, 24.1]
++    const zone = { enabled: true, shapeType: 'circle', coordinates: [[110.10001, 24.01]], radiusM: 50 } as PrivacyZone
++    await expect(fetchParallelRoadCandidates(area, [zone])).rejects.toThrow('隐私')
++    await expect(fetchParallelRoadCandidates(area, null)).rejects.toThrow('隐私')
++    process.argv.push('--offline-routing')
++    try {
++      await expect(fetchParallelRoadCandidates(area, [])).rejects.toThrow('离线')
++    } finally {
++      process.argv.pop()
++    }
++    expect(fetch).not.toHaveBeenCalled()
++  })
++})
++
++it('keeps the indexed projection relative to the requested range at block boundaries', () => {
++  const line = Array.from({ length: 660 }, (_, i): Coord => [100 + i / 10000, 30 + Math.sin(i / 7) / 1000])
++  for (const start of [19, 63, 64, 65, 130]) for (const i of [12, 65, 128, 279, 303, 598]) {
++    const [lon, lat] = line[i]
++    const expected = projectLine(line.slice(start, 480), lon + .000021, lat)
++    const actual = projectLine(line, lon + .000021, lat, start, 479)
++    expect(actual.distanceM).toBeCloseTo(expected.distanceM, 6)
++    expect(actual.segmentEndIndex).toBe(expected.segmentEndIndex + start)
++  }
++})

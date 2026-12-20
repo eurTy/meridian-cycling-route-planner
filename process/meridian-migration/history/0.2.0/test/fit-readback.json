@@ -1,0 +1,39 @@
+{
+  "prefix": "deliverables/v0.2.0/test/mobile",
+  "fitHeaderCRC": true,
+  "fileCRC": true,
+  "decodeErrors": 0,
+  "coursePoints": [
+    {
+      "name": "起点",
+      "type": "generic",
+      "distance": 0
+    },
+    {
+      "name": "途经点 1",
+      "type": "generic",
+      "distance": 8255.91
+    },
+    {
+      "name": "途经点 2",
+      "type": "generic",
+      "distance": 9514.46
+    },
+    {
+      "name": "终点",
+      "type": "generic",
+      "distance": 14944.91
+    }
+  ],
+  "sport": "cycling",
+  "records": 237,
+  "gpxPoints": 237,
+  "maxDeltaDeg": 4.1885726886903285e-8,
+  "meters": 14944.91,
+  "ascent": 94,
+  "descent": 85,
+  "events": [
+    "start",
+    "stopAll"
+  ]
+}

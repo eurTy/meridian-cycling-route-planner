@@ -1,0 +1,531 @@
+{
+  "version": 8,
+  "name": "Meridian Nanchang",
+  "sources": {
+    "offline": {
+      "type": "geojson",
+      "data": "asset://nanchang.geojson",
+      "maxzoom": 14,
+      "tolerance": 0.5,
+      "buffer": 64
+    },
+    "alternative": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      },
+      "maxzoom": 18,
+      "tolerance": 0
+    },
+    "route": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      },
+      "maxzoom": 18,
+      "tolerance": 0
+    },
+    "preview": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      },
+      "maxzoom": 18,
+      "tolerance": 0
+    },
+    "dash": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      },
+      "maxzoom": 18,
+      "tolerance": 0
+    }
+  },
+  "layers": [
+    {
+      "id": "paper",
+      "type": "background",
+      "paint": {
+        "background-color": "#fcf9ef"
+      }
+    },
+    {
+      "id": "park",
+      "source": "offline",
+      "type": "fill",
+      "filter": [
+        "==",
+        "kind",
+        "park"
+      ],
+      "paint": {
+        "fill-color": "#e1f0d4",
+        "fill-antialias": false
+      }
+    },
+    {
+      "id": "shops",
+      "source": "offline",
+      "type": "fill",
+      "filter": [
+        "==",
+        "kind",
+        "shops"
+      ],
+      "paint": {
+        "fill-color": "#f6eddf",
+        "fill-antialias": false
+      }
+    },
+    {
+      "id": "campus",
+      "source": "offline",
+      "type": "fill",
+      "filter": [
+        "==",
+        "kind",
+        "campus"
+      ],
+      "paint": {
+        "fill-color": "#f8e6e2",
+        "fill-antialias": false
+      }
+    },
+    {
+      "id": "water",
+      "source": "offline",
+      "type": "fill",
+      "filter": [
+        "==",
+        "kind",
+        "water"
+      ],
+      "paint": {
+        "fill-color": "#96d6ec",
+        "fill-antialias": false
+      }
+    },
+    {
+      "id": "river",
+      "source": "offline",
+      "type": "line",
+      "filter": [
+        "==",
+        "kind",
+        "river"
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#9cd9ee",
+        "line-width": {
+          "stops": [
+            [
+              10,
+              0.7020000000000001
+            ],
+            [
+              12,
+              1.8
+            ],
+            [
+              16,
+              6
+            ],
+            [
+              18,
+              13.200000000000001
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "rail",
+      "source": "offline",
+      "type": "line",
+      "filter": [
+        "==",
+        "kind",
+        "rail"
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#c0bcb4",
+        "line-width": {
+          "stops": [
+            [
+              10,
+              0.35100000000000003
+            ],
+            [
+              12,
+              0.9
+            ],
+            [
+              16,
+              2
+            ],
+            [
+              18,
+              4.4
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "road-case",
+      "source": "offline",
+      "type": "line",
+      "filter": [
+        "==",
+        "kind",
+        "road"
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#dfded8",
+        "line-width": {
+          "stops": [
+            [
+              10,
+              1.146
+            ],
+            [
+              12,
+              2.5999999999999996
+            ],
+            [
+              16,
+              7.2
+            ],
+            [
+              18,
+              14.4
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "road",
+      "source": "offline",
+      "type": "line",
+      "filter": [
+        "==",
+        "kind",
+        "road"
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#fffeff",
+        "line-width": {
+          "stops": [
+            [
+              10,
+              0.5459999999999999
+            ],
+            [
+              12,
+              1.4
+            ],
+            [
+              16,
+              6
+            ],
+            [
+              18,
+              13.200000000000001
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "under",
+      "source": "offline",
+      "type": "line",
+      "filter": [
+        "==",
+        "kind",
+        "under"
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#f1dac0",
+        "line-width": {
+          "stops": [
+            [
+              10,
+              0.663
+            ],
+            [
+              12,
+              1.7
+            ],
+            [
+              16,
+              7
+            ],
+            [
+              18,
+              15.400000000000002
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "secondary-case",
+      "source": "offline",
+      "type": "line",
+      "filter": [
+        "==",
+        "kind",
+        "secondary"
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#e0c795",
+        "line-width": {
+          "stops": [
+            [
+              10,
+              1.536
+            ],
+            [
+              12,
+              3.5999999999999996
+            ],
+            [
+              16,
+              12.2
+            ],
+            [
+              18,
+              25.400000000000002
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "secondary",
+      "source": "offline",
+      "type": "line",
+      "filter": [
+        "==",
+        "kind",
+        "secondary"
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#fff6cf",
+        "line-width": {
+          "stops": [
+            [
+              10,
+              0.9359999999999999
+            ],
+            [
+              12,
+              2.4
+            ],
+            [
+              16,
+              11
+            ],
+            [
+              18,
+              24.200000000000003
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "primary-case",
+      "source": "offline",
+      "type": "line",
+      "filter": [
+        "==",
+        "kind",
+        "primary"
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#cfaa6c",
+        "line-width": {
+          "stops": [
+            [
+              10,
+              1.887
+            ],
+            [
+              12,
+              4.5
+            ],
+            [
+              16,
+              14.2
+            ],
+            [
+              18,
+              29.8
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "primary",
+      "source": "offline",
+      "type": "line",
+      "filter": [
+        "==",
+        "kind",
+        "primary"
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#ffe18d",
+        "line-width": {
+          "stops": [
+            [
+              10,
+              1.287
+            ],
+            [
+              12,
+              3.3
+            ],
+            [
+              16,
+              13
+            ],
+            [
+              18,
+              28.6
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "alternative-halo",
+      "source": "alternative",
+      "type": "line",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#ffffff",
+        "line-width": 6,
+        "line-opacity": 0.86
+      }
+    },
+    {
+      "id": "alternative-line",
+      "source": "dash",
+      "type": "line",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#445f74",
+        "line-width": 3.8,
+        "line-opacity": 1
+      }
+    },
+    {
+      "id": "route-halo",
+      "source": "route",
+      "type": "line",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#ffffff",
+        "line-width": 8,
+        "line-opacity": 1
+      }
+    },
+    {
+      "id": "route-line",
+      "source": "route",
+      "type": "line",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#f45d22",
+        "line-width": 4.9,
+        "line-opacity": 1
+      }
+    },
+    {
+      "id": "preview-halo",
+      "source": "preview",
+      "type": "line",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#ffffff",
+        "line-width": 8,
+        "line-opacity": 1
+      }
+    },
+    {
+      "id": "preview-line",
+      "source": "preview",
+      "type": "line",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#007963",
+        "line-width": 4.8,
+        "line-opacity": 1
+      }
+    }
+  ]
+}

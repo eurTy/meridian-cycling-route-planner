@@ -1,0 +1,855 @@
+{
+  "version": 1,
+  "desktop": "8f681a19bcab8a6463f8aefb1e23c0469323e75b",
+  "crs": "WGS84 lon,lat[,heightM]",
+  "source": [
+    "src/tests/brouter-profile.test.ts",
+    "src/tests/cycling-strategy.test.ts",
+    "src/tests/route-bends.test.ts"
+  ],
+  "structures": [
+    {
+      "id": "tunnel-both-portals",
+      "points": [
+        [
+          20,
+          40,
+          10
+        ],
+        [
+          20.001,
+          40,
+          10
+        ],
+        [
+          20.002,
+          40,
+          -30
+        ],
+        [
+          20.003,
+          40.0005,
+          220
+        ],
+        [
+          20.004,
+          40,
+          -30
+        ],
+        [
+          20.005,
+          40,
+          220
+        ],
+        [
+          20.006,
+          40,
+          -30
+        ],
+        [
+          20.007,
+          40,
+          220
+        ],
+        [
+          20.008,
+          40,
+          -30
+        ],
+        [
+          20.009,
+          40,
+          220
+        ],
+        [
+          20.01,
+          40,
+          -30
+        ],
+        [
+          20.011,
+          40,
+          15
+        ],
+        [
+          20.012,
+          40,
+          15
+        ]
+      ],
+      "edgeTags": [
+        "highway=cycleway",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway"
+      ],
+      "expected": {
+        "z": [
+          10,
+          10,
+          10.481309909827944,
+          11.05607027051275,
+          11.630830631197556,
+          12.1121405410255,
+          12.593450450855153,
+          13.074760360684806,
+          13.55607027051275,
+          14.037380180342403,
+          14.518690090172058,
+          15,
+          15
+        ],
+        "ascentM": 5,
+        "descentM": 0
+      }
+    },
+    {
+      "id": "tunnel-reverse",
+      "points": [
+        [
+          20.012,
+          40,
+          15
+        ],
+        [
+          20.011,
+          40,
+          15
+        ],
+        [
+          20.01,
+          40,
+          -30
+        ],
+        [
+          20.009,
+          40,
+          220
+        ],
+        [
+          20.008,
+          40,
+          -30
+        ],
+        [
+          20.007,
+          40,
+          220
+        ],
+        [
+          20.006,
+          40,
+          -30
+        ],
+        [
+          20.005,
+          40,
+          220
+        ],
+        [
+          20.004,
+          40,
+          -30
+        ],
+        [
+          20.003,
+          40.0005,
+          220
+        ],
+        [
+          20.002,
+          40,
+          -30
+        ],
+        [
+          20.001,
+          40,
+          10
+        ],
+        [
+          20,
+          40,
+          10
+        ]
+      ],
+      "edgeTags": [
+        "highway=cycleway",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway"
+      ],
+      "expected": {
+        "z": [
+          15,
+          15,
+          14.518690090172056,
+          14.037380180342403,
+          13.55607027051275,
+          13.074760360684806,
+          12.593450450855151,
+          12.112140541025498,
+          11.630830631197556,
+          11.056070270512748,
+          10.481309909827942,
+          10,
+          10
+        ],
+        "ascentM": 0,
+        "descentM": 5
+      }
+    },
+    {
+      "id": "tunnel-clipped",
+      "points": [
+        [
+          20.004,
+          40,
+          -30
+        ],
+        [
+          20.005,
+          40,
+          220
+        ],
+        [
+          20.006,
+          40,
+          -30
+        ],
+        [
+          20.007,
+          40,
+          220
+        ],
+        [
+          20.008,
+          40,
+          -30
+        ],
+        [
+          20.009,
+          40,
+          220
+        ],
+        [
+          20.01,
+          40,
+          -30
+        ],
+        [
+          20.011,
+          40,
+          15
+        ],
+        [
+          20.012,
+          40,
+          15
+        ]
+      ],
+      "edgeTags": [
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway"
+      ],
+      "expected": {
+        "z": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          15,
+          15
+        ],
+        "ascentM": 0,
+        "descentM": 0
+      }
+    },
+    {
+      "id": "canyon-bridge-to-tunnel",
+      "points": [
+        [
+          20,
+          45,
+          120
+        ],
+        [
+          20.001,
+          45,
+          120
+        ],
+        [
+          20.006,
+          45,
+          20
+        ],
+        [
+          20.011,
+          45,
+          132
+        ],
+        [
+          20.013,
+          45,
+          200
+        ],
+        [
+          20.021,
+          45,
+          108
+        ],
+        [
+          20.022,
+          45,
+          108
+        ]
+      ],
+      "edgeTags": [
+        "highway=cycleway",
+        "highway=cycleway bridge=yes",
+        "highway=cycleway bridge=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway tunnel=yes",
+        "highway=cycleway"
+      ],
+      "expected": {
+        "z": [
+          120,
+          120,
+          126,
+          132,
+          127.19999999853272,
+          108,
+          108
+        ],
+        "ascentM": 12,
+        "descentM": 24
+      }
+    }
+  ],
+  "strategies": [
+    {
+      "id": "long-cycle-main",
+      "mode": "cycle-main",
+      "base": {
+        "distanceM": 240000,
+        "ascentM": 2450,
+        "mainRoadM": 145000,
+        "elevationSource": "local-brouter",
+        "secondaryRoadM": 0,
+        "classifiedM": 240000,
+        "continuityM": 0
+      },
+      "candidates": [
+        {
+          "distanceM": 246500,
+          "ascentM": 1870,
+          "mainRoadM": 188000,
+          "elevationSource": "local-brouter",
+          "secondaryRoadM": 0,
+          "classifiedM": 246500,
+          "continuityM": 0
+        },
+        {
+          "distanceM": 250001,
+          "ascentM": 1200,
+          "mainRoadM": 220000,
+          "elevationSource": "local-brouter",
+          "secondaryRoadM": 0,
+          "classifiedM": 250001,
+          "continuityM": 0
+        }
+      ],
+      "expectedIndex": 1
+    },
+    {
+      "id": "long-cycle-low-climb",
+      "mode": "cycle-low-climb",
+      "base": {
+        "distanceM": 240000,
+        "ascentM": 2450,
+        "mainRoadM": 145000,
+        "elevationSource": "local-brouter",
+        "secondaryRoadM": 0,
+        "classifiedM": 240000,
+        "continuityM": 0
+      },
+      "candidates": [
+        {
+          "distanceM": 246500,
+          "ascentM": 1870,
+          "mainRoadM": 188000,
+          "elevationSource": "local-brouter",
+          "secondaryRoadM": 0,
+          "classifiedM": 246500,
+          "continuityM": 0
+        },
+        {
+          "distanceM": 250001,
+          "ascentM": 1200,
+          "mainRoadM": 220000,
+          "elevationSource": "local-brouter",
+          "secondaryRoadM": 0,
+          "classifiedM": 250001,
+          "continuityM": 0
+        }
+      ],
+      "expectedIndex": 1
+    },
+    {
+      "id": "long-cycle-shortest",
+      "mode": "cycle-shortest",
+      "base": {
+        "distanceM": 240000,
+        "ascentM": 2450,
+        "mainRoadM": 145000,
+        "elevationSource": "local-brouter",
+        "secondaryRoadM": 0,
+        "classifiedM": 240000,
+        "continuityM": 0
+      },
+      "candidates": [
+        {
+          "distanceM": 246500,
+          "ascentM": 1870,
+          "mainRoadM": 188000,
+          "elevationSource": "local-brouter",
+          "secondaryRoadM": 0,
+          "classifiedM": 246500,
+          "continuityM": 0
+        },
+        {
+          "distanceM": 250001,
+          "ascentM": 1200,
+          "mainRoadM": 220000,
+          "elevationSource": "local-brouter",
+          "secondaryRoadM": 0,
+          "classifiedM": 250001,
+          "continuityM": 0
+        }
+      ],
+      "expectedIndex": 0
+    },
+    {
+      "id": "short-cycle-main",
+      "mode": "cycle-main",
+      "base": {
+        "distanceM": 18000,
+        "ascentM": 700,
+        "mainRoadM": 5000,
+        "elevationSource": "local-brouter",
+        "secondaryRoadM": 0,
+        "classifiedM": 18000,
+        "continuityM": 0
+      },
+      "candidates": [
+        {
+          "distanceM": 18800,
+          "ascentM": 390,
+          "mainRoadM": 5100,
+          "elevationSource": "local-brouter",
+          "secondaryRoadM": 0,
+          "classifiedM": 18800,
+          "continuityM": 0
+        },
+        {
+          "distanceM": 19000,
+          "ascentM": 200,
+          "mainRoadM": 5400,
+          "elevationSource": "local-brouter",
+          "secondaryRoadM": 0,
+          "classifiedM": 19000,
+          "continuityM": 0
+        }
+      ],
+      "expectedIndex": 2
+    },
+    {
+      "id": "short-cycle-low-climb",
+      "mode": "cycle-low-climb",
+      "base": {
+        "distanceM": 18000,
+        "ascentM": 700,
+        "mainRoadM": 5000,
+        "elevationSource": "local-brouter",
+        "secondaryRoadM": 0,
+        "classifiedM": 18000,
+        "continuityM": 0
+      },
+      "candidates": [
+        {
+          "distanceM": 18800,
+          "ascentM": 390,
+          "mainRoadM": 5100,
+          "elevationSource": "local-brouter",
+          "secondaryRoadM": 0,
+          "classifiedM": 18800,
+          "continuityM": 0
+        },
+        {
+          "distanceM": 19000,
+          "ascentM": 200,
+          "mainRoadM": 5400,
+          "elevationSource": "local-brouter",
+          "secondaryRoadM": 0,
+          "classifiedM": 19000,
+          "continuityM": 0
+        }
+      ],
+      "expectedIndex": 1
+    },
+    {
+      "id": "short-cycle-shortest",
+      "mode": "cycle-shortest",
+      "base": {
+        "distanceM": 18000,
+        "ascentM": 700,
+        "mainRoadM": 5000,
+        "elevationSource": "local-brouter",
+        "secondaryRoadM": 0,
+        "classifiedM": 18000,
+        "continuityM": 0
+      },
+      "candidates": [
+        {
+          "distanceM": 18800,
+          "ascentM": 390,
+          "mainRoadM": 5100,
+          "elevationSource": "local-brouter",
+          "secondaryRoadM": 0,
+          "classifiedM": 18800,
+          "continuityM": 0
+        },
+        {
+          "distanceM": 19000,
+          "ascentM": 200,
+          "mainRoadM": 5400,
+          "elevationSource": "local-brouter",
+          "secondaryRoadM": 0,
+          "classifiedM": 19000,
+          "continuityM": 0
+        }
+      ],
+      "expectedIndex": 0
+    },
+    {
+      "id": "long-climb-cycle-main",
+      "mode": "cycle-main",
+      "base": {
+        "distanceM": 131849.732,
+        "ascentM": 1183,
+        "mainRoadM": 91000,
+        "elevationSource": "local-brouter",
+        "secondaryRoadM": 0,
+        "classifiedM": 131849.732,
+        "continuityM": 0
+      },
+      "candidates": [
+        {
+          "distanceM": 132526.28,
+          "ascentM": 950,
+          "mainRoadM": 87000,
+          "elevationSource": "local-brouter",
+          "secondaryRoadM": 0,
+          "classifiedM": 132526.28,
+          "continuityM": 0
+        }
+      ],
+      "expectedIndex": 1
+    },
+    {
+      "id": "long-climb-cycle-low-climb",
+      "mode": "cycle-low-climb",
+      "base": {
+        "distanceM": 131849.732,
+        "ascentM": 1183,
+        "mainRoadM": 91000,
+        "elevationSource": "local-brouter",
+        "secondaryRoadM": 0,
+        "classifiedM": 131849.732,
+        "continuityM": 0
+      },
+      "candidates": [
+        {
+          "distanceM": 132526.28,
+          "ascentM": 950,
+          "mainRoadM": 87000,
+          "elevationSource": "local-brouter",
+          "secondaryRoadM": 0,
+          "classifiedM": 132526.28,
+          "continuityM": 0
+        }
+      ],
+      "expectedIndex": 1
+    },
+    {
+      "id": "long-climb-cycle-shortest",
+      "mode": "cycle-shortest",
+      "base": {
+        "distanceM": 131849.732,
+        "ascentM": 1183,
+        "mainRoadM": 91000,
+        "elevationSource": "local-brouter",
+        "secondaryRoadM": 0,
+        "classifiedM": 131849.732,
+        "continuityM": 0
+      },
+      "candidates": [
+        {
+          "distanceM": 132526.28,
+          "ascentM": 950,
+          "mainRoadM": 87000,
+          "elevationSource": "local-brouter",
+          "secondaryRoadM": 0,
+          "classifiedM": 132526.28,
+          "continuityM": 0
+        }
+      ],
+      "expectedIndex": 0
+    },
+    {
+      "id": "missing-grade-cycle-main",
+      "mode": "cycle-main",
+      "base": {
+        "distanceM": 32000,
+        "ascentM": 140,
+        "mainRoadM": 23000,
+        "elevationSource": "local-brouter",
+        "secondaryRoadM": 0,
+        "classifiedM": 32000,
+        "continuityM": 0
+      },
+      "candidates": [
+        {
+          "distanceM": 32700,
+          "mainRoadM": 15000,
+          "elevationSource": "local-brouter",
+          "secondaryRoadM": 0,
+          "classifiedM": 32700,
+          "continuityM": 0
+        }
+      ],
+      "expectedIndex": 0
+    },
+    {
+      "id": "missing-grade-cycle-low-climb",
+      "mode": "cycle-low-climb",
+      "base": {
+        "distanceM": 32000,
+        "ascentM": 140,
+        "mainRoadM": 23000,
+        "elevationSource": "local-brouter",
+        "secondaryRoadM": 0,
+        "classifiedM": 32000,
+        "continuityM": 0
+      },
+      "candidates": [
+        {
+          "distanceM": 32700,
+          "mainRoadM": 15000,
+          "elevationSource": "local-brouter",
+          "secondaryRoadM": 0,
+          "classifiedM": 32700,
+          "continuityM": 0
+        }
+      ],
+      "expectedIndex": 0
+    },
+    {
+      "id": "missing-grade-cycle-shortest",
+      "mode": "cycle-shortest",
+      "base": {
+        "distanceM": 32000,
+        "ascentM": 140,
+        "mainRoadM": 23000,
+        "elevationSource": "local-brouter",
+        "secondaryRoadM": 0,
+        "classifiedM": 32000,
+        "continuityM": 0
+      },
+      "candidates": [
+        {
+          "distanceM": 32700,
+          "mainRoadM": 15000,
+          "elevationSource": "local-brouter",
+          "secondaryRoadM": 0,
+          "classifiedM": 32700,
+          "continuityM": 0
+        }
+      ],
+      "expectedIndex": 0
+    }
+  ],
+  "bends": [
+    {
+      "id": "spur",
+      "line": [
+        [
+          0,
+          0
+        ],
+        [
+          0.0008983111749910168,
+          0
+        ],
+        [
+          0.0008983111749910168,
+          0.00026949335249730504
+        ],
+        [
+          0.0008983111749910168,
+          0.0006288178224937119
+        ],
+        [
+          0.0009001077973409989,
+          0.0004581386992454186
+        ],
+        [
+          0.0008983111749910168,
+          0
+        ],
+        [
+          0.0016169601149838304,
+          0
+        ]
+      ],
+      "via": [
+        [
+          0.0004491555874955084,
+          0
+        ],
+        [
+          0.0008983111749910168,
+          0.00026949335249730504
+        ],
+        [
+          0.0008983111749910168,
+          0.0006288178224937119
+        ],
+        [
+          0.0012576356449874237,
+          0
+        ]
+      ],
+      "expectedRemoved": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "hairpin",
+      "line": [
+        [
+          0,
+          0
+        ],
+        [
+          0.0008084800574919152,
+          0
+        ],
+        [
+          0.0008174631692418254,
+          0.00001796622349982034
+        ],
+        [
+          0.0008084800574919152,
+          0.00003593244699964068
+        ],
+        [
+          0,
+          0.00003593244699964068
+        ]
+      ],
+      "via": [
+        [
+          0.0008174631692418254,
+          0.00001796622349982034
+        ]
+      ],
+      "expectedRemoved": []
+    },
+    {
+      "id": "climbing",
+      "line": [
+        [
+          0,
+          0,
+          5
+        ],
+        [
+          0.0008084800574919152,
+          0,
+          11
+        ],
+        [
+          0,
+          0,
+          17
+        ]
+      ],
+      "via": [
+        [
+          0.0008084800574919152,
+          0
+        ]
+      ],
+      "expectedRemoved": []
+    },
+    {
+      "id": "short-snap",
+      "line": [
+        [
+          0,
+          0
+        ],
+        [
+          0.0008983111749910168,
+          0
+        ],
+        [
+          0.0008983111749910168,
+          0.00008983111749910169
+        ],
+        [
+          0.0008983111749910168,
+          0
+        ],
+        [
+          0.0013474667624865254,
+          0
+        ]
+      ],
+      "via": [
+        [
+          0.0008983111749910168,
+          0.00008983111749910169
+        ]
+      ],
+      "expectedRemoved": []
+    }
+  ]
+}

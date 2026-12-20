@@ -1,0 +1,96 @@
+{
+  "crc": true,
+  "entryHashes": true,
+  "verifiedParent": true,
+  "books": [
+    {
+      "name": "xiamen.meridian",
+      "id": "e01c431a-0c85-41d0-98ed-c074a6eb346d",
+      "hash": "d1bd3dc28559b40d46e6fb5235559d0d57f6265612b02e395eaaca3b6146cfbc",
+      "parent": null,
+      "version": 1,
+      "verifiedMembers": 2,
+      "segments": [
+        {
+          "mode": "cycle-main",
+          "hidden": 0,
+          "lines": [
+            {
+              "points": 124,
+              "missingHeight": 0,
+              "source": "local-brouter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "edited.meridian",
+      "id": "e01c431a-0c85-41d0-98ed-c074a6eb346d",
+      "hash": "903eacbe08e90cf6502cd6547feb69f3d7eca38070d19769f0539bf7063fe062",
+      "parent": "d1bd3dc28559b40d46e6fb5235559d0d57f6265612b02e395eaaca3b6146cfbc",
+      "version": 2,
+      "verifiedMembers": 3,
+      "segments": [
+        {
+          "mode": "cycle-main",
+          "hidden": 1,
+          "lines": [
+            {
+              "points": 133,
+              "missingHeight": 0,
+              "source": "local-brouter"
+            },
+            {
+              "points": 124,
+              "missingHeight": 0,
+              "source": "local-brouter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "river.meridian",
+      "id": "3134b60b-0c1e-4fd7-a1f2-42f21522f771",
+      "hash": "b49e717ff449848b9ef79411e833af9d8322a48080e42a782210292365d3a471",
+      "parent": null,
+      "version": 1,
+      "verifiedMembers": 5,
+      "segments": [
+        {
+          "mode": "cycle-main",
+          "hidden": 1,
+          "lines": [
+            {
+              "points": 218,
+              "missingHeight": 0,
+              "source": "local-brouter"
+            },
+            {
+              "points": 138,
+              "missingHeight": 0,
+              "source": "local-brouter"
+            }
+          ]
+        },
+        {
+          "mode": "cycle-main",
+          "hidden": 0,
+          "lines": [
+            {
+              "points": 96,
+              "missingHeight": 0,
+              "source": "local-brouter"
+            },
+            {
+              "points": 96,
+              "missingHeight": 0,
+              "source": "local-brouter"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

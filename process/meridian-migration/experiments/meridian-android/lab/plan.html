@@ -1,0 +1,162 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian 子午线｜Android 架构与交互提案</title>
+<style>
+:root{--ink:#142e2a;--sub:#516660;--m:#007757;--bg:#f6f8f4;--bd:#dbe5df;--pale:#e4f1e9;--grid:rgba(28,84,67,.045)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}body{font:16px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei UI","Noto Sans CJK SC",sans-serif;color:var(--ink);background:var(--bg);margin:0;font-variant-numeric:tabular-nums}
+a{color:var(--m);text-decoration-line:underline;text-decoration-color:#96bdad;text-underline-offset:4px}a:hover{text-decoration-color:currentColor}a:focus-visible,summary:focus-visible{outline:3px solid #ed9d53;outline-offset:4px}
+.inside,main{width:min(1110px,92%);margin:auto}header{position:sticky;top:0;z-index:10;border-bottom:1px solid var(--bd);background:rgba(246,248,244,.96);backdrop-filter:blur(12px)}
+.inside,.brand,nav,.actions{display:flex;align-items:center;gap:16px}.inside{justify-content:space-between;height:66px}nav{gap:22px}nav a,.brand{font-size:14px;white-space:nowrap;text-decoration:none;font-weight:550;color:var(--sub)}nav a:hover{color:#007754}.brand{gap:10px;color:var(--ink)}.brand svg{width:31px;height:31px}.brand strong{font-size:20px;letter-spacing:-.7px}.brand small{letter-spacing:2px;font-size:12px}
+.hero{display:grid;grid-template-columns:1.13fr .92fr;gap:28px;align-items:center;padding:56px 0 70px;position:relative}.hero p{font-size:17px;line-height:1.85;color:var(--sub);max-width:30em}
+.eyebrow,.num{font-size:12px;letter-spacing:2.3px;font-weight:700;color:var(--m)}.eyebrow span{margin:0 8px;opacity:.45}
+h1{font-size:clamp(40px,4.2vw,60px);line-height:1.23;letter-spacing:-1px;margin:18px 0 16px}h2{text-wrap:balance;font-size:clamp(25px,3vw,34px);line-height:1.36;letter-spacing:-.5px;margin:8px 0 24px}h3{font-size:19px;margin:24px 0 6px;line-height:1.5}p{margin:8px 0 16px;color:var(--sub)}b,strong{font-weight:650;color:var(--ink)}.hero .note,.note,figcaption{font-size:13px;color:#576f68;line-height:1.7}.actions{margin:26px 0 16px;gap:13px;flex-wrap:wrap}.button{background:#006e50;color:white;text-decoration:none;border-radius:13px;padding:12px 22px;font-weight:600;display:inline-block;box-shadow:0 6px 14px #00573817}.button:hover{background:#004e3c}
+.duo{display:flex;position:relative;gap:3.3%;align-items:center;padding:8px 0;isolation:isolate}.duo:before{position:absolute;content:"";inset:-4% -2%;z-index:-1;background:repeating-radial-gradient(ellipse 130px 110px at 59% 44%,transparent 0 17px,#609a8226 17px 18px),radial-gradient(ellipse,#98d4c962,transparent 71%);mask-image:radial-gradient(ellipse closest-side,#000 64%,transparent 100%)}
+.duo img,figure img{display:block;border:5px solid #203632;border-radius:26px;box-shadow:0 20px 30px #09261e29;width:47%;height:auto;aspect-ratio:390/844}.duo img:first-child{transform:translateY(-16px)}.duo img:last-child{transform:translateY(20px)}
+section{padding:48px 0;border-top:1px solid var(--bd)}section>p{max-width:940px}.blocks,.duplex,.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0}.duplex{grid-template-columns:1fr 1fr}.block,details{padding:20px 22px;background:#fffffff0;border:1px solid var(--bd);border-radius:16px}.block h3{margin:0 0 5px}.block p{font-size:15px;margin:4px 0 0}.block small{font-weight:600;color:var(--m);display:block;letter-spacing:1px}.block strong.metric{font-size:29px;letter-spacing:-.6px;display:block;line-height:1.5}
+em{color:var(--m);font-style:normal;font-weight:600}aside{border-radius:0 12px 12px 0;background:var(--pale);padding:15px 22px;margin:20px 0;border-left:3px solid #098362}aside p{margin:2px 0}.table{overflow:auto;border:1px solid var(--bd);background:#fff;margin:18px 0;border-radius:14px}table{width:100%;font-size:15px;text-align:left;border-collapse:collapse;line-height:1.64}td,th{border-bottom:1px solid #e3eae5;padding:13px 17px;vertical-align:top}th{color:#31544a;background:#e9f0eb;font-size:14px}td{color:#435e57}tr:last-child td{border-bottom:0}td:first-child{width:18%;font-weight:600;color:var(--ink)}.wide td:nth-child(2){width:35%}figure{padding:18px 12px 6px;margin:0}figure img{width:min(100%,235px);margin:auto;border-radius:24px;box-shadow:0 9px 22px #102f211c}figcaption{margin:18px auto 0;max-width:235px;font-size:14px}figcaption b{display:block;font-size:16px;margin-bottom:3px}
+.flow{background:#123d33;color:#e8f4ef;padding:12px 26px;border-radius:18px;margin:24px 0}.flow div{display:grid;grid-template-columns:26px 178px 1fr;gap:12px;padding:16px 0;border-bottom:1px solid #ffffff25;align-items:baseline}.flow div:last-child{border:none}.flow b{color:white}.flow i{font-style:normal;color:#92d7b8;font-size:12px}.flow span{font-size:15px;color:#d3e9df}.flow a{color:white}
+code{font:90% ui-monospace,"Cascadia Code",monospace;background:#e8efe9;padding:.14em .35em;border-radius:5px;overflow-wrap:anywhere;color:#224b40}ol,ul{color:var(--sub);padding-left:1.5em}li{margin:.42em 0}li::marker{color:#007757}details{margin:13px 0;padding:14px 19px}details summary{color:var(--ink);font-weight:650;cursor:pointer}details[open] summary{margin-bottom:14px}details>:last-child{margin-bottom:0}footer{padding:25px 0 48px;border-top:1px solid var(--bd);display:flex;gap:16px;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--sub)}
+@media (max-width:925px){.brand small{display:none}nav{gap:13px}.hero{grid-template-columns:1fr .87fr;gap:16px}h1{font-size:36px}.hero p{font-size:15px}.block{padding:16px}.duo img{border-width:4px;border-radius:20px}}
+@media(max-width:760px){.inside,main{width:91%}.inside{display:block;height:auto;padding:10px 0 6px}.brand small{display:inline}nav{overflow:auto;gap:17px;padding:5px 0 0;scrollbar-width:none}nav a{font-size:13px}html{scroll-padding-top:96px}.hero{display:flex;flex-direction:column;gap:25px;padding:32px 0 55px;align-items:stretch}.hero p{margin-bottom:10px}.duo{max-width:490px;margin:auto}.duo img{width:48%}section{padding:32px 0}.blocks,.duplex{grid-template-columns:1fr;gap:10px}.block strong.metric{font-size:24px}.strip{display:flex;overflow:auto;scroll-snap-type:x mandatory;padding-bottom:10px}.strip figure{flex:none;width:min(77vw,275px);scroll-snap-align:start;padding:10px 4px}.flow{padding:6px 15px}.flow div{grid-template-columns:20px 1fr;gap:6px}.flow span{grid-column:2}.table table,.table tbody,.table tr,.table td{display:block;width:auto}.table thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}.table tr{padding:14px 16px;border-bottom:1px solid var(--bd)}.table tr:last-child{border:0}.table td{border:0;padding:3px 0;font-size:14px}.table td:first-child{font-size:16px}.table td:not(:first-child)::before{content:attr(data-title);display:block;color:var(--m);font-size:12px;font-weight:600;margin:4px 0}.table .bench td:not(:first-child){display:flex;justify-content:space-between;align-items:center}h2{font-size:23px}.table .bench td::before{margin:0}.button{font-size:14px;padding:12px 16px}body{font-size:15px}aside{padding:13px 15px}footer{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{@page{margin:16mm}body{font-size:10pt;background:white}.inside,main{width:100%}header{position:static}nav,.actions,footer a{display:none}h1{font-size:28pt}.hero{padding:25px 0;grid-template-columns:1.18fr 1fr}.hero p,.flow span,.block p,td,th{font-size:10pt}.flow,.flow b,.flow span,.flow a{color:var(--ink)}.flow{border:1px solid var(--bd)}section{padding:20px 0}.table{overflow:visible}h2,h3{break-after:avoid}tr,figure,aside,.block,.flow{break-inside:avoid}details>*{display:block!important}details>summary{list-style:none}figure img{max-width:160px}img{box-shadow:none!important}}
+</style></head><body>
+<header><div class="inside"><a class="brand" href="#home"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="12" fill="#00825F"/><circle cx="18" cy="18" r="11.5" stroke="white" stroke-width="1.6" fill="none"/><path d="M24 12L20 20 12 24 16 16Z" stroke="white" stroke-linejoin="round" stroke-width="1.65" fill="none"/><circle cx="18" cy="18" r="1.5" fill="white"/></svg><strong>Meridian</strong><small>子午线</small></a>
+<nav aria-label="方案章节"><a href="#use">单手规划</a><a href="#engine">技术架构</a><a href="#route">算路</a><a href="#offline">离线</a><a href="#desk">跨端</a><a href="#proof">实测</a><a href="#release">验收</a></nav></div></header><main id="home">
+<div class="hero"><div>
+<div class="eyebrow">ANDROID <span>/</span> 产品与技术提案　01</div>
+<h1>出发前规划，<br>途中也能改路。</h1>
+<p>把 Meridian 做成能随身编辑的骑行路书。电脑上规划的长线，手机打开就能看。遇到封桥，停下来换一座桥，比较多骑多少、再爬多少，确认后把新路线发给码表。</p>
+<p><b>首版先打通三件事</b>　单手选路、离线改道、把选中的路线带走。规划不要求登录或定位。持续导航、后台录轨和云同步单独评估。</p>
+<div class="actions"><a class="button" href="./Meridian-Android.html">体验跨江改道　↗</a><a href="#proof">看本轮可行性实测</a></div>
+<p class="note">设计基线为 Windows v1.1.0 · 8f681a1。配图取自可交互网页样机。文中其余功能为 Android 设计建议，尚未制成 APK。</p></div>
+<div class="duo"><img src="@@phone@@" alt="白天，经过南昌大桥的路线约14.68公里，爬升89米"><img src="@@bayi@@" alt="夜间，换八一大桥后约16.82公里，爬升118米"></div></div>
+<section id="use"><div class="num">01　使用方式</div><h2>拇指负责选择，地图留给判断</h2>
+<p>首页直接回到上次路书和视野。没有路书时，底部只给「设起点」和「打开路书」。点品牌进入我的路书、最近打开和历史足迹。网络图标打开离线检查，详细诊断、Key 与缓存留在设置内。沿用绿指南针、橙色主线和日夜主题，阳光下允许增强面板底色。</p>
+<div class="blocks">
+<div class="block"><small>底部面板 · 收起</small><h3>看全线</h3><p>约 88–104 dp，保留公里、爬升、展开入口。平移时不自动弹回，不抢占手势。点击看全程按未被遮挡的地图范围定位。</p></div>
+<div class="block"><small>底部面板 · 默认</small><h3>选走向</h3><p>约占可用高度 35–42%，显示三项指标、海拔和途经点、改道、撤销、导出四个操作。点策略切全程，点某段仅改该段。</p></div>
+<div class="block"><small>底部面板 · 展开</small><h3>改细节</h3><p>展开为途经点与分段时间轴。点一行让该段进入可视区，查看备选、坡段、改道点与路点提示。导出和删除整线不放在一起。</p></div></div>
+<h3>第一次使用，从加点到带走路线</h3>
+<ol><li><b>设起终点。</b>搜索结果、地图长按或「我的位置」都先预选，再按「设为起点」「设为终点」。已有线路时默认插到选中段，未选中时显示「插在 A 与 B 之间」并可改成追加。点空白只关面板。另设可退出的连续加点模式，适合一次规划多站。</li>
+<li><b>点线就切换。</b>主线用实线，备选用描边虚线和里程差。单一命中直接切换，保留撤销。多线重叠才弹出短列表。候选显示「多 2.14 km · 多爬 29 m」一类结果，爬升不可比时省略差值。贴近路线的海拔图支持横向滑动联动地图，松手后回到总览。</li>
+<li><b>想经过这里。</b>点「改道」选择一段，底部显示「取消 / 采用改道」。可直接点目标位置、拖选中线，或在固定准星下平移地图。拖动时准星抬到指尖上方，原线淡化、两侧独立预览。手松开只定位置，点采用才落一次编辑记录。</li>
+<li><b>想在这里停。</b>途经点代表必须到达，改道点只约束路线走向。想去支路尽头补水，可将改道点转为途经点。点改道小圆点可拖、删或清空本段。重算保留原约束，清除改道另有入口。仅作为码表提示的路点不改变线路。</li>
+<li><b>看结果再出发。</b>分享前展示所选路线、总里程和文件用途。安卓系统返回键依次关闭最上层选择、取消未采用的改道、折叠面板、离开工作台。最后一次已确认编辑自动保存。</li></ol>
+<div class="strip">
+<figure><img src="@@stops@@" alt="加入胜利路后四个途经点的时间轴"><figcaption><b>01　插入胜利路</b>先看到插入次序与累计里程。正式版另提供无需拖动的上移、下移操作。</figcaption></figure>
+<figure><img src="@@lost@@" alt="断网时没有沿途底图，仍显示原线"><figcaption><b>02　突然没信号</b>保留原线、方向、海拔和可用操作。底图未准备好时明确说明可用范围。</figcaption></figure>
+<figure><img src="@@send@@" alt="导出按码表、轨迹和继续编辑分流"><figcaption><b>03　带走选定路线</b>给码表、给朋友、回电脑接着改，分别说明会保留的内容。</figcaption></figure></div>
+<aside><b>建议的 60 秒试用</b><p>打开样机，点「八一大桥」再撤销。进入「改道」，切换桥梁，先取消再采用。点击搜索，插入胜利路。最后点顶部网络图标，模拟断网并尝试改道。网页的改道演示限定为两条跨江走向。</p></aside>
+<h3>手势冲突与小屏适配</h3>
+<div class="table"><table class="wide"><thead><tr><th>情形</th><th>手机的默认反应</th><th>边界行为</th></tr></thead><tbody>
+<tr><td data-title="情形">平移与缩放</td><td data-title="手机的默认反应">单指平移，双指缩放。普通浏览不改变路线。</td><td data-title="边界行为">拖动超过系统触摸阈值就不再算点击。双指接管时撤销当前预览。侧滑返回区不放拖点把手。</td></tr>
+<tr><td data-title="情形">改道与看坡</td><td data-title="手机的默认反应">仅改道模式接受塑形。海拔图内横向移动读剖面，竖向由面板接管。</td><td data-title="边界行为">手势开始后锁定主体，避免视图同时晃动。没有拖动能力的用户可用点选、列表和显式按钮。</td></tr>
+<tr><td data-title="情形">横屏、折叠屏</td><td data-title="手机的默认反应">按可用窗口宽高选底抽屉或左侧窄栏。大屏左列表、右地图。</td><td data-title="边界行为">旋转后保留选择、路线及视野。键盘升起时只移动输入面板。避开挖孔、折痕、手势条。<a href="https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes">Android 窗口分级</a></td></tr>
+<tr><td data-title="情形">户外及无障碍</td><td data-title="手机的默认反应">关键目标至少 48 dp，单手常用按钮建议 52–56 dp。用线型与文字一起表达状态。</td><td data-title="边界行为">支持大字重排、TalkBack 朗读选中项和增减量、减少动画。深色模式验夜骑眩光。<a href="https://developer.android.com/develop/ui/compose/accessibility/api-defaults">Compose 触控规范</a></td></tr></tbody></table></div>
+</section>
+<section id="engine"><div class="num">02　工程决策</div><h2>保留算路能力，分离桌面依赖</h2>
+<p>推荐以 <b>Kotlin + Jetpack Compose + MapLibre Native + 进程内 Java BRouter</b> 为主线。把手机的后台切换、低内存、文件授权和地图手势交给 Android。策略评估、审计与导出用桌面同一批输入输出样本来验收。</p>
+<div class="flow" aria-label="推荐的软件分层">
+<div><i>01</i><b>手机界面</b><span>Compose 覆盖在常驻 <a href="https://maplibre.org/maplibre-native/android/api/">MapLibre Native</a> 地图上。主线、备选、临时预览、点与坡度光标分层更新，点位不逐个创建 Android 视图。</span></div>
+<div><i>02</i><b>编辑与会话</b><span>ViewModel 接收操作，单向输出 StateFlow。选中的路段、草稿版本、可撤销命令由同一编辑器管理。地图只产生点击位置和视野事件。<a href="https://developer.android.com/topic/architecture/recommendations">Android 架构建议</a></span></div>
+<div><i>03</i><b>纯 Kotlin 领域层</b><span>路点顺序、分段合并、折返清理、选线、坡度、导出检查。输入相同即可离线重放，禁止依赖 Activity、地图控件或在线接口。</span></div>
+<div><i>04</i><b>算路协调器</b><span>统一决定能否外发、选择本地或在线引擎、分配并发、取消旧任务。所有来源返回同一套轨迹、海拔、通行信息和分段边界。</span></div>
+<div><i>05</i><b>引擎与存储适配</b><span>打过补丁的 BRouter Java 核心直接读路网。远端 BRouter、高德、地名服务由独立客户端调用。Room 管项目索引和编辑记录，文件保存轨迹与下载资源。</span></div>
+</div>
+<h3>哪些可以原样带走，哪些需要移植</h3>
+<div class="table"><table class="wide"><thead><tr><th>范围</th><th>Windows v1.1.0 依据</th><th>Android 做法</th></tr></thead><tbody>
+<tr><td data-title="范围">本地搜索</td><td data-title="Windows v1.1.0 依据"><code>scripts/build-brouter-core.mjs</code>、结构高程补丁、三份 BRF 和 lookups</td><td data-title="Android 做法">固定 <a href="https://github.com/abrensch/brouter/tree/v1.7.10">BRouter 1.7.10</a> 及补丁校验值。正式构建从相同源码产出 Java 库，去掉桌面启动器、JRE 子进程和 HTTP 端口。复用兼容的 .rd5，不改权重。</td></tr>
+<tr><td data-title="范围">选线与审计</td><td data-title="Windows v1.1.0 依据"><code>brouter-service.ts</code>、<code>route-phases.ts</code>、<code>cycling-strategy.ts</code>、<code>geo.ts</code></td><td data-title="Android 做法">先从桌面导出脱敏测试样本，再逐个移植。比较关键道路、候选排序、禁止通行结果、坡度有效性和导出判定。单个 Java 候选尚未经过完整选线。</td></tr>
+<tr><td data-title="范围">交互与历史</td><td data-title="Windows v1.1.0 依据"><code>useAppStore.ts</code>、<code>route-bends.ts</code>、<code>planner-draft.ts</code></td><td data-title="Android 做法">保留编辑命令的意义和顺序。UI 按触屏重新设计。持久化合并边界，清理尖刺只处理可删的改道点。历史足迹先只读浏览。</td></tr>
+<tr><td data-title="范围">地图与 IO</td><td data-title="Windows v1.1.0 依据">MapLibre GL、Electron IPC、Node 文件接口、IndexedDB</td><td data-title="Android 做法">复用可兼容的图层规则和数据格式。MapView 由 AndroidView 持有，跟随生命周期。只对变化的数据源更新，背景切换后恢复选线，不因面板展开重建地图。</td></tr></tbody></table></div>
+<details><summary>技术取舍与建议的工程拆分</summary>
+<p>WebView 能较快复用现有 React 页面，仍要补 Java 算路桥接、文件授权和进程恢复。可用于快速验证编辑命令。Flutter 或 React Native 适合已经确定双平台同时交付的团队，仍需维护地图与 Java 引擎桥接。当前优先安卓，建议先减少跨运行时传递大轨迹的次数。</p>
+<p>前期只设 <code>:app</code>、<code>:domain</code>、<code>:routing</code>、<code>:brouter-core</code>、<code>:data</code> 五个模块。领域层定义接口，适配器实现，界面不直接调用 HTTP。将来有 iOS 计划时再评估将纯规则改为 Kotlin Multiplatform。Java 引擎需要另行解决跨平台运行问题。</p>
+<p>先用一个受限线程承载本地搜索，控制堆内存。若长距离测试出现不可取消或内存隔离问题，再评估独立进程。此时只传请求 ID 和文件句柄，避免通过 <a href="https://developer.android.com/guide/components/activities/parcelables-and-bundles">Bundle / Binder</a> 携带整条轨迹。</p></details></section>
+<section id="route"><div class="num">03　算路与编辑</div><h2>移动一处，只让相关分段失效</h2>
+<p>把用户的编辑意图、屏幕上的预览、已确认的几何和后台建议分开保存。一次改道只有在用户采用后才改变正式路书。手机从后台恢复时可以立即画出上次选线，不依赖网络或后台服务。</p>
+<div class="table"><table class="wide"><thead><tr><th>时机</th><th>马上显示</th><th>引擎与持久化</th></tr></thead><tbody>
+<tr><td data-title="时机">刚打开</td><td data-title="马上显示">本地路书、视野、当前文件可用性。未允许位置访问也能规划。</td><td data-title="引擎与持久化">等隐私配置确定后，在允许联网的前提下，每个进程只用固定短线探测一次并预热距离和大路脚本。先公网，失败才试备用。工作台不等探测。</td></tr>
+<tr><td data-title="时机">拖动中</td><td data-title="马上显示">原线保留。左、右预览分别更新。未解一侧可画指引线，明确禁止的段不能显示成可骑。</td><td data-title="引擎与持久化">只读本地路网。最多一组在途，约 170 ms 节流并合并到最新位置，停下约 80 ms 补一次。单侧超过 60 km 时沿原线取约 12 km 处的实际顶点。预览不写最终缓存。</td></tr>
+<tr><td data-title="时机">采用改道</td><td data-title="马上显示">显示正在更新的范围。新线完成前保留旧线供撤销，失败保留原方案并明确缺哪一侧。</td><td data-title="引擎与持久化">默认在线优先。以桌面 7 秒单次、8 秒在线阶段、每段最多 6 次 GET 为起点。命中冷却、超时或必需额度不足，转本地再按需补图。若全失败且允许使用高德兜底，在此阶段完成。</td></tr>
+<tr><td data-title="时机">首条主线</td><td data-title="马上显示">展示 3D 轨迹、里程、爬升。高德二维线的未知高程留空。允许继续编辑。</td><td data-title="引擎与持久化">求解距离基准和必要策略，运行通行审计、桥隧高程修正与高暴露避让。没有补充任务就直接完成。仅更新受影响的分段。</td></tr>
+<tr><td data-title="时机">后台回包</td><td data-title="马上显示">普通高德或国道方案只加入备选。明确禁行或有证据支持的更安全绕行才可更新未被手选锁定的主线。</td><td data-title="引擎与持久化">独立任务与瓦片租约，19 秒封顶。高德队列沿用 1,050 ms 间隔及同向同结构去重。网络中断也结束任务。不让过期结果改动新的项目。</td></tr></tbody></table></div>
+<h3>用具体的长途场景约束设计</h3>
+<p>例如 A 到 B 为 180 km，B 到 C 为 103 km，两段已接通且策略相同。用户合并后可只看一条 <b>283 km</b> 的线。内部保留 B 的稳定标识、改道点顺序及几何切点。修改 B 前的一座桥只重算受影响区间，重建切点索引后验证每段长度、总长和接续。若移动 B，左右两段都需更新。</p>
+<aside><b>一次骑行求解仍限 250 km。</b><p>不把合法合并的 283 km 整段提交给引擎，也不按等距离自动切几刀来绕过限制。全程换策略按保留的边界分别求解，再原子替换。任何一段失败都保留上一个可用版本。首次规划超限时建议实际落脚点，用户确认后分段。</p></aside>
+<details open><summary>桌面同源规则与旧回包隔离</summary>
+<ul><li>大路优先沿用普通干道与高暴露干道分级。以原合法基准距离 d 计，最小爬坡与大路的额外预算分别取 5% / 8%、5 km / 8 km 加上超 100 km 部分的 3% / 4%、距 250 km 余量中的最小值。特殊安全绕行按桌面独立规则。</li>
+<li>爬升收益沿用 <code>20 × max(可比节省爬升 − 20, 0) − 额外距离</code>，单位为米。桥隧用入口与出口落差，未知值不填 0。禁止把 2D 高德轨迹当成爬升更低的候选。</li>
+<li>同一分段用 <code>requestKey / projectRevision / legId / legRevision / inputHash</code> 和当前选线版本校验回包。输入覆盖有序路点、避让、策略、合并边界与隐私版本。换项目使全部失效。移动途经点只取消相邻任务，撤销后用新版本号防旧响应重现。</li>
+<li>正式算路高于预览，高于后台可选复核。首轮建议总并发 2，本地搜索先串行。协程取消必须通知引擎真正停止，等线程退出再释放对应路网。撤回时先作废结果，任务未结束也不能占用下一段的选线状态。</li>
+<li>改道点按沿线里程排序。屏幕近邻还要核对路线先后、进出方向与高度，仅清除确因隐藏点造成的同路折返。盘山发卡弯、显式目的地与合并保留点不自动删除。试算 3D 直接挂为新备选，失败不改当前选择。</li></ul></details>
+</section>
+<section id="offline"><div class="num">04　离线与隐私</div><h2>出发前只问三个问题</h2>
+<p>在手机上，「离线可用」容易掩盖三种不同能力。按实际覆盖情况逐项显示，并优先提示用户下一步可以做什么。</p>
+<div class="blocks"><div class="block"><small>01 / 已保存的轨迹</small><h3>能看原路线吗？</h3><p>本地存选线、海拔、路点和已解析地名。即使底图没下载，也能在空白网格上辨认线路和剩余分段。</p></div>
+<div class="block"><small>02 / 沿途底图</small><h3>放大能看到路吗？</h3><p>按线路和可选缓冲范围准备显示资源，包含样式、字体及图标，明示缩放级别和缺口。断网时不显示无限加载。</p></div>
+<div class="block"><small>03 / BRouter 路网</small><h3>走错了能改吗？</h3><p>按沿线和计划绕行范围检查 .rd5 与匹配的脚本和字典。缺一块就高亮受影响区域。完整覆盖不保证一定存在合法通路。</p></div></div>
+<h3>下载与存储</h3>
+<ul><li>沿实际路线计算走廊，不把整条长线的外接矩形全下完。底图可分缩放级别，路网按覆盖的完整 .rd5 瓦片计算。预估新增空间时扣除已下载、已共享的数据。用户主动保存的行程锁定所需文件，取消保存只解除引用。</li>
+<li>应用私有持久目录保存离线包，避免放入系统可清除的临时缓存。下载写临时文件，校验版本、长度及发布方可用的校验信息后原子替换。沿用 1 GiB 普通路网缓存上限与 85% 清理水位，保护内置、主动保存和仍在使用的文件。网络受限时由用户决定是否用流量。<a href="https://developer.android.com/training/data-storage/app-specific">Android 应用专属存储</a></li>
+<li>短时算路用前台会话内协程。可延期的校验、恢复下载和清理由 <a href="https://developer.android.com/develop/background-work/background-tasks/persistent">WorkManager</a> 持久调度。切到后台优先落盘当前选线，停止预览。回到前台仅续做仍有必要的任务。</li>
+<li><a href="https://maplibre.org/maplibre-native/android/api/-map-libre%20-native%20-android/org.maplibre.android.offline/-offline-manager/create-offline-region.html">MapLibre 的离线区域能力</a> 与图源使用条款分别核对。若沿用 <a href="https://openfreemap.org/quick_start/">OpenFreeMap 公共服务</a>，每次离线下载最多 3,000 瓦片且不超过 50 MB，最多 4 并发，使用应用专属 User-Agent。长线超限提示缩窄范围、降低层级或由用户分次选择。无法执行限制时应接入已授权的离线包服务。<a href="https://operations.osmfoundation.org/policies/tiles/">OSM 标准公共瓦片</a>不用于离线预取。</li></ul>
+<h3>隐私在请求发送前处理</h3>
+<div class="table"><table class="wide"><thead><tr><th>状态</th><th>允许的行为</th><th>保证方式</th></tr></thead><tbody>
+<tr><td data-title="状态">正常联网</td><td data-title="允许的行为">明确告知在线规划需要发送算路点。按区域、用户配置和可用服务决定请求。</td><td data-title="保证方式">读入 WGS-84，国内高德适配层才做 GCJ-02 转换。逆地理异步回填，不重复转换。不把用户自己的 Web 服务 Key 打进 APK。</td></tr>
+<tr><td data-title="状态">严格离线或隐私配置异常</td><td data-title="允许的行为">只读已保存线路、底图、本机路网和本机地名。缺图提示从本机导入。</td><td data-title="保证方式">隐私配置默认未知即关闭网络。探测、备用地址、下载、复核、搜索、逆地理和地图 SDK 的远程资源均需经过检查。无法拦截的地图样式改用纯本地资源。</td></tr>
+<tr><td data-title="状态">命中隐私区</td><td data-title="允许的行为">按受影响路段本地求解，地名回退为坐标。已缓存位置不授权发送。</td><td data-title="保证方式">建议覆盖起终点、隐藏点、避让点、服务查询走廊与预取范围。变更隐私区先取消旧请求、清理待发送队列，再切换策略。网络录制验收须包括地图与第三方客户端。</td></tr>
+<tr><td data-title="状态">密钥与日志</td><td data-title="允许的行为">按需配置个人 Key。最近 30 条算路日志只保留来源、类别、耗时和次数。</td><td data-title="保证方式">用 <a href="https://developer.android.com/privacy-and-security/keystore">Android Keystore</a> 管理加密密钥，密文与私有项目排除云备份。日志无 URL 参数、精确点、地名与 Key。公开发行前核对移动分发授权和服务配额。</td></tr></tbody></table></div>
+<p class="note">地名优先使用已有路书字段，再查约 50–100 m 空间缓存。国内接入<a href="https://lbs.amap.com/api/webservice/guide/api/georegeo">高德逆地理</a>，海外用已获许可的在线服务。生产环境不把<a href="https://operations.osmfoundation.org/policies/nominatim/">公共 Nominatim</a> 当作全量自动批处理后端。没有解析结果仍可编辑与复制坐标。</p>
+</section>
+<section id="desk"><div class="num">05　桌面与手机</div><h2>把一条轨迹发出去，和把路书接着改</h2>
+<p>Windows v1.1.0 的 <code>.gpkg</code> 管理历史足迹等项目数据。正在规划的路线另存在该电脑的 IndexedDB，按项目路径恢复。仅将 .gpkg 拷到手机，近期拖线、候选选择与合并边界不会随之迁移。首版要把这一差异说清楚。</p>
+<div class="duplex">
+<div class="block"><small>已有格式 / 第一阶段</small><h3>给码表或朋友</h3><p>电脑导出 GPX，手机先按原轨迹只读打开，断网也不重算。点「建立可编辑副本」再明确选择起终点与约束，保留原轨迹作为参照。FIT 用于课程与路点传递，GeoJSON 留给几何交换和草稿。</p></div>
+<div class="block"><small>新格式提案 / 需两端共同实现</small><h3>在另一台设备继续编辑</h3><p>定义带版本的 <code>.meridian</code> 路书包。Windows 导出一份便携副本，手机可先完整显示原线，离线只修改有路网覆盖的分段，带回电脑后仍能撤销此次导入。</p></div></div>
+<h3>建议最早冻结的文件契约</h3>
+<div class="table"><table><thead><tr><th>内容</th><th>必须保留的含义</th></tr></thead><tbody>
+<tr><td data-title="内容">清单</td><td data-title="必须保留的含义">文档 UUID、结构版本、父版本摘要、当前修订号、坐标系、每个文件校验值、引擎与策略版本。不能依赖 Windows 路径。手机保存为新修订，发现两端都改过时并列保留。</td></tr>
+<tr><td data-title="内容">编辑意图</td><td data-title="必须保留的含义">稳定的路点 ID、顺序、名称与坐标，分段策略、用户避让、显式停靠点、可删改道点、合并保留点及其顺序、路点提示。禁止把所有中间点展平为普通途经点。</td></tr>
+<tr><td data-title="内容">所选几何</td><td data-title="必须保留的含义">WGS-84 经纬度与可空海拔、点序列、合并切点、来源和通行状态、已选方案与可恢复原线、连接段及其质量。校验切点必须基于完整几何，显示简化线不可用作导出。</td></tr>
+<tr><td data-title="内容">排除项</td><td data-title="必须保留的含义">不含 Web 服务 Key、隐私区定义、个人缓存、桌面绝对路径、请求日志或离线地图。轨迹与路点本身仍含位置，分享页应说明范围，必要时允许另存裁剪副本。需先核准各提供方几何的再分发条件。</td></tr>
+</tbody></table></div>
+<p>手机用 <a href="https://developer.android.com/training/data-storage/shared/documents-files">Android 系统文件选择器</a> 取得读取权限。限制导入大小和解压范围，校验后在应用内部创建副本。工作版本按「临时轨迹文件 → 校验 → 更新数据库版本指针」提交。失败回滚到上一版。SQLite 中的项目和选线索引与可重建缓存分开。首次打开外部 .gpkg 建议只读，避免双端同时改同一文件。</p>
+<aside><b>按下导出时固定本次选线版本。</b><p>沿用桌面 <code>navigationExportIssue</code> 的规则。缺标签、后台补查中、二维线缺高程本身不锁死导出。空线、初算未完成、实际断路、禁骑、禁携车轮渡、不合法直连或超限仍需处理。若写出前本版新确认了明确禁行，停止并指向具体段。正在拖动的预览绝不混入文件。</p></aside>
+<details><summary>高德二维路线在手机上怎么用</summary><p>用户直接点选高德备选，点恢复可回原线。只有用户按下「按此走向试算 3D 路网」才重建，保留起终点、改道意图及避让。二维段以断开的海拔曲线表达缺测，不能把缺测变成零爬升。沿用现有高德端点接续边界，手选后发生的短接线要单独保存为二维接续，并能查看其长度。不能把它标成通过路网校验的道路。过大间断需实地调整或重新求解。</p></details>
+</section>
+<section id="proof"><div class="num">06　本次工程实测</div><h2>核心已能独立算路，手机性能待测</h2>
+<p>基于 Windows v1.1.0 的构建产物，仅提取 <code>btools</code> 下 router、codec、expressions、mapaccess、util 五组 Java 类，覆盖项目的桥隧补丁。用这份不含桌面服务器的核心做了两个彼此独立的实验。</p>
+<div class="blocks">
+<div class="block"><small>WINDOWS JVM · 17</small><strong class="metric">12 / 12</strong><p>3 组起终点 × 4 组脚本参数，直接读 .rd5，均返回轨迹。单候选 90–395 ms。仅测一次，不代表稳定分位数。</p></div>
+<div class="block"><small>ANDROID D8 · MIN API 26</small><strong class="metric">270,284 B</strong><p>119 个类通过 D8 转换，产出一个 classes.dex。仅为本地搜索核心的字节码，不含界面、地图、脚本或路网。</p></div>
+<div class="block"><small>桌面两块路网 · 磁盘</small><strong class="metric">34.79 MiB</strong><p>E115_N20 与 E115_N25 合计 36,479,845 字节。首版建议按行程准备路网，是否内置示范区再按首发人群决定。</p></div></div>
+<h3>把引擎输出和界面里程分开看</h3>
+<p>下表由本轮原始轨迹重新统计。Java 内部距离与桌面逐点测地线累加口径略有差异。样机采用桌面距离与爬升统计。第二组额外加入引导点让走向分开，便于比较手势效果。</p>
+<div class="table"><table class="bench"><thead><tr><th>样本</th><th>脚本候选</th><th>Java 距离</th><th>界面距离</th><th>累计爬升</th><th>单次 JVM</th></tr></thead><tbody>
+<tr><td data-title="样本">南昌大桥</td><td data-title="脚本候选">大路</td><td data-title="Java 距离">14,682 m</td><td data-title="界面距离">14.68 km</td><td data-title="累计爬升">89 m</td><td data-title="单次 JVM">395 ms</td></tr>
+<tr><td data-title="样本">八一大桥</td><td data-title="脚本候选">大路，加引导点</td><td data-title="Java 距离">16,816 m</td><td data-title="界面距离">16.82 km</td><td data-title="累计爬升">118 m</td><td data-title="单次 JVM">153 ms</td></tr>
+<tr><td data-title="样本">九江 → 南昌</td><td data-title="脚本候选">距离基准</td><td data-title="Java 距离">131,568 m</td><td data-title="界面距离">131.85 km</td><td data-title="累计爬升">1,183 m</td><td data-title="单次 JVM">172 ms</td></tr>
+<tr><td data-title="样本">九江 → 南昌</td><td data-title="脚本候选">最小爬坡候选</td><td data-title="Java 距离">132,244 m</td><td data-title="界面距离">132.53 km</td><td data-title="累计爬升">950 m</td><td data-title="单次 JVM">183 ms</td></tr>
+<tr><td data-title="样本">九江 → 南昌</td><td data-title="脚本候选">大路</td><td data-title="Java 距离">132,431 m</td><td data-title="界面距离">132.72 km</td><td data-title="累计爬升">965 m</td><td data-title="单次 JVM">378 ms</td></tr></tbody></table></div>
+<aside><b>有用的手机提示可以短到「多骑 0.68 km，少爬 233 m」。</b><p>这是九江样本两份候选的统计差。正式显示节省爬升前，必须先验证高程可比、通行完整和起终点一致。不能据此推断实际通行许可。</p></aside>
+<details open><summary>实验边界和可复查材料</summary>
+<p>同一 Windows JVM 使用 <code>-Xmx256m</code>，用 <code>RoutingEngine.doRun</code> 直接求解。耗时从实例化到单次求解结束，未计 UI、完整 TypeScript 选线、后台高德、下载和项目 IO。堆上限不能代表实际占用。12 条返回的顶点未发现缺失高程标记，仍需做坡度可靠性判断。压缩包附输入、原始输出及复现方法。</p>
+<p>Android SDK 使用 android-36 作为类库与 build-tools 36.1.0，D8 以 API 26 为实验下限。该下限尚未定为产品最低支持版本。下一步需验证 <a href="https://developer.android.com/studio/write/java8-support">Java API 兼容与脱糖</a>、R8 发布构建、真机 ART 文件访问、取消响应及 MapLibre 相关原生库的 <a href="https://developer.android.com/guide/practices/page-sizes">16 KB 内存页兼容性</a>。</p>
+<p>网页样机使用预计算候选、固定演示地名及本地化简的 <a href="https://openfreemap.org/quick_start/">OpenFreeMap</a> 矢量底图，地图数据 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>。已在 Edge 测试桌面、390 × 844、320 × 640 和 844 × 390 视口。演示离线切换、搜索、分享预览，无真实高德调用、后台定位、文件发送或任意区域在线计算。</p></details>
+</section>
+<section id="release"><div class="num">07　落地顺序</div><h2>第一版先证明，断网也能换一条路</h2>
+<p>优先攻克引擎运行与选线一致性，再扩大产品范围。每一步有单独的验收条件，避免做完所有页面才发现路书接续丢点或长途重算耗尽内存。</p>
+<div class="table"><table class="wide"><thead><tr><th>阶段</th><th>可交付能力</th><th>通过条件</th></tr></thead><tbody>
+<tr><td data-title="阶段">0　真机验证</td><td data-title="可交付能力">ARM64 调试应用，原生地图、本地库、同源输入和离线测试面板。</td><td data-title="通过条件">三组样本在真机跑通。记录冷热耗时、峰值 PSS、GC、取消完成时间和线程泄漏。测 4 GB 与 8 GB 两档设备。先解决异常再开发全功能界面。</td></tr>
+<tr><td data-title="阶段">1　首个可用版</td><td data-title="可交付能力">打开 GPX、规划三策略、换线和改道、撤销、保存、离线检查、GPX 导出。</td><td data-title="通过条件">从已有路书出发，飞行模式换桥，杀进程后恢复，导出再读回，几何和累计里程一致。320 dp 小屏、横屏、200% 字号和屏幕阅读器能走完整流程。</td></tr>
+<tr><td data-title="阶段">2　桌面能力对齐</td><td data-title="可交付能力">在线优先与回退、高德双轨、两阶段、FIT、可编辑包、隐私区与长途分段操作。</td><td data-title="通过条件">重放禁止通行、桥隧、发卡、回头路、高德切换、250 km 合并与离线缓存样本。点位修改、策略切换、撤销和切项目后旧回包覆盖为零。两端来回编辑 3 次不丢改道点、合并边界及缺测海拔。</td></tr>
+<tr><td data-title="阶段">3　骑行辅助</td><td data-title="可交付能力">先做只读跟线、大字下一路点、偏离提示、锁定编辑。录轨与持续导航分期评估。</td><td data-title="通过条件">先评估长时间定位、发热和耗电。用户主动开始后才进入骑行辅助。需要持续定位时按 <a href="https://developer.android.com/develop/sensors-and-location/location/permissions">定位权限</a> 与 <a href="https://developer.android.com/develop/background-work/services/fgs/service-types">前台服务</a> 要求单独设计通知、暂停和停止。位置权限被拒仍可手工规划。</td></tr></tbody></table></div>
+<h3>建议真机性能门槛，尚未实测</h3>
+<ul><li>在约定的中端机上，离线 15 km 热启动首线可见 P95 目标 1.5 秒内。约 130 km 控制在 6 秒内。每档至少 30 次，分开报告引擎耗时和用户看到的第一帧。</li>
+<li>手指移动后首先更新准星，预览慢时保留上次有效线。以 60 Hz 为基准测连续拖动的帧时间分布及卡顿。连做 20 次改道后，旧任务、瓦片占用和内存曲线须回落。避免以桌面浏览器动画替代真机测量。</li>
+<li>飞行模式下离线范围内能选线、改道和导出。越界时原线可恢复。严格离线和隐私配置错误场景自动化验证外发为零。限制高德调用、在线重试与后台工作，不在普通规划界面持续定位。</li></ul>
+<aside><b>第一台 Android 样机的验收动作</b><p>打开保存的跨江路书 → 切飞行模式 → 选择另一座桥 → 看懂多骑和多爬多少 → 撤销一次 → 采用新线 → 关闭再打开 → 导出后重新读取。全程没有电脑、账号或网络依赖。</p></aside>
+<div class="actions"><a class="button" href="./Meridian-Android.html">打开可点击样机　↗</a><a href="#home">返回开头 ↑</a></div></section>
+<footer><span>Meridian · 子午线　/　Android 产品与工程提案</span><a href="https://github.com/eurTy/Road_plan/tree/8f681a19bcab8a6463f8aefb1e23c0469323e75b">桌面基线 8f681a1 ↗</a></footer></main></body></html>

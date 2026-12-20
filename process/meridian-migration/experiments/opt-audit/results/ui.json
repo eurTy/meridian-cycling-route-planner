@@ -1,0 +1,2352 @@
+{
+  "layout": {
+    "empty": {
+      "w": 1440,
+      "h": 902,
+      "dpr": 1.25,
+      "theme": "light",
+      "frames": {
+        "sidebar": [
+          12,
+          44,
+          328,
+          846
+        ],
+        "search": [
+          352,
+          44,
+          324,
+          40
+        ],
+        "tools": [
+          915,
+          44,
+          513,
+          40
+        ],
+        "layers": [
+          1388,
+          274,
+          40,
+          40
+        ],
+        "mode": [
+          172,
+          61,
+          152,
+          36
+        ],
+        "title": [
+          67,
+          59,
+          81,
+          41
+        ],
+        "elevation": [
+          560,
+          733,
+          660,
+          153
+        ],
+        "fit": [
+          27,
+          843,
+          97,
+          34
+        ],
+        "route": [
+          1265,
+          44,
+          113,
+          40
+        ],
+        "theme": [
+          1388,
+          44,
+          40,
+          40
+        ],
+        "active": [
+          30,
+          218,
+          96,
+          30
+        ],
+        "inactive": [
+          128,
+          218,
+          96,
+          30
+        ],
+        "legend": [
+          135,
+          144,
+          95,
+          27
+        ],
+        "sub": [
+          67,
+          84,
+          81,
+          16
+        ]
+      },
+      "inactive": [],
+      "occluded": [],
+      "noNames": [],
+      "overflow": [],
+      "tiny": []
+    },
+    "light": {
+      "w": 1440,
+      "h": 902,
+      "dpr": 1.25,
+      "theme": "light",
+      "frames": {
+        "sidebar": [
+          12,
+          44,
+          328,
+          846
+        ],
+        "search": [
+          352,
+          44,
+          324,
+          40
+        ],
+        "tools": [
+          915,
+          44,
+          513,
+          40
+        ],
+        "layers": [
+          1388,
+          274,
+          40,
+          40
+        ],
+        "mode": [
+          172,
+          61,
+          152,
+          36
+        ],
+        "title": [
+          67,
+          59,
+          81,
+          41
+        ],
+        "elevation": [
+          560,
+          733,
+          660,
+          153
+        ],
+        "axis": [
+          573,
+          774,
+          634,
+          104
+        ],
+        "fit": [
+          27,
+          843,
+          97,
+          34
+        ],
+        "route": [
+          1265,
+          44,
+          113,
+          40
+        ],
+        "theme": [
+          1388,
+          44,
+          40,
+          40
+        ],
+        "active": [
+          30,
+          218,
+          96,
+          30
+        ],
+        "inactive": [
+          128,
+          218,
+          96,
+          30
+        ],
+        "legend": [
+          135,
+          144,
+          95,
+          27
+        ],
+        "sub": [
+          67,
+          84,
+          81,
+          16
+        ]
+      },
+      "inactive": [],
+      "occluded": [],
+      "noNames": [],
+      "overflow": [],
+      "tiny": [
+        [
+          "28.67703, 115.84900",
+          271,
+          16
+        ],
+        [
+          "28.67903, 115.93000",
+          212,
+          16
+        ]
+      ]
+    },
+    "dark": {
+      "w": 1440,
+      "h": 902,
+      "dpr": 1.25,
+      "theme": "dark",
+      "frames": {
+        "sidebar": [
+          12,
+          44,
+          328,
+          846
+        ],
+        "search": [
+          352,
+          44,
+          324,
+          40
+        ],
+        "tools": [
+          915,
+          44,
+          513,
+          40
+        ],
+        "layers": [
+          1388,
+          274,
+          40,
+          40
+        ],
+        "mode": [
+          172,
+          61,
+          152,
+          36
+        ],
+        "title": [
+          67,
+          59,
+          81,
+          41
+        ],
+        "elevation": [
+          560,
+          733,
+          660,
+          153
+        ],
+        "axis": [
+          573,
+          774,
+          634,
+          104
+        ],
+        "fit": [
+          27,
+          843,
+          97,
+          34
+        ],
+        "route": [
+          1265,
+          44,
+          113,
+          40
+        ],
+        "theme": [
+          1388,
+          44,
+          40,
+          40
+        ],
+        "active": [
+          30,
+          218,
+          96,
+          30
+        ],
+        "inactive": [
+          128,
+          218,
+          96,
+          30
+        ],
+        "legend": [
+          135,
+          144,
+          95,
+          27
+        ],
+        "sub": [
+          67,
+          84,
+          81,
+          16
+        ]
+      },
+      "inactive": [],
+      "occluded": [],
+      "noNames": [],
+      "overflow": [],
+      "tiny": [
+        [
+          "28.67703, 115.84900",
+          271,
+          16
+        ],
+        [
+          "28.67903, 115.93000",
+          212,
+          16
+        ]
+      ]
+    },
+    "forced": {
+      "w": 1440,
+      "h": 902,
+      "dpr": 1.25,
+      "theme": "dark",
+      "frames": {
+        "sidebar": [
+          12,
+          44,
+          328,
+          846
+        ],
+        "search": [
+          352,
+          44,
+          324,
+          40
+        ],
+        "tools": [
+          915,
+          44,
+          513,
+          40
+        ],
+        "layers": [
+          1388,
+          274,
+          40,
+          40
+        ],
+        "mode": [
+          172,
+          61,
+          152,
+          36
+        ],
+        "title": [
+          67,
+          59,
+          81,
+          41
+        ],
+        "elevation": [
+          560,
+          733,
+          660,
+          153
+        ],
+        "axis": [
+          573,
+          774,
+          634,
+          104
+        ],
+        "fit": [
+          27,
+          843,
+          97,
+          34
+        ],
+        "route": [
+          1265,
+          44,
+          113,
+          40
+        ],
+        "theme": [
+          1388,
+          44,
+          40,
+          40
+        ],
+        "active": [
+          30,
+          218,
+          96,
+          30
+        ],
+        "inactive": [
+          128,
+          218,
+          96,
+          30
+        ],
+        "legend": [
+          135,
+          144,
+          95,
+          27
+        ],
+        "sub": [
+          67,
+          84,
+          81,
+          16
+        ]
+      },
+      "inactive": [],
+      "occluded": [],
+      "noNames": [],
+      "overflow": [],
+      "tiny": [
+        [
+          "28.67703, 115.84900",
+          271,
+          16
+        ],
+        [
+          "28.67903, 115.93000",
+          212,
+          16
+        ]
+      ]
+    },
+    "min": {
+      "w": 1024,
+      "h": 700,
+      "dpr": 1.25,
+      "theme": "dark",
+      "frames": {
+        "sidebar": [
+          12,
+          44,
+          328,
+          644
+        ],
+        "search": [
+          352,
+          44,
+          324,
+          40
+        ],
+        "tools": [
+          788,
+          44,
+          224,
+          40
+        ],
+        "layers": [
+          972,
+          274,
+          40,
+          40
+        ],
+        "mode": [
+          172,
+          61,
+          152,
+          36
+        ],
+        "title": [
+          67,
+          59,
+          81,
+          41
+        ],
+        "elevation": [
+          404,
+          531,
+          556,
+          153
+        ],
+        "axis": [
+          417,
+          572,
+          530,
+          104
+        ],
+        "fit": [
+          27,
+          641,
+          97,
+          34
+        ],
+        "route": [
+          926,
+          44,
+          40,
+          40
+        ],
+        "theme": [
+          972,
+          44,
+          40,
+          40
+        ],
+        "active": [
+          30,
+          218,
+          96,
+          30
+        ],
+        "inactive": [
+          128,
+          218,
+          96,
+          30
+        ],
+        "legend": [
+          135,
+          144,
+          95,
+          27
+        ],
+        "sub": [
+          67,
+          84,
+          81,
+          16
+        ]
+      },
+      "inactive": [],
+      "occluded": [],
+      "noNames": [],
+      "overflow": [],
+      "tiny": [
+        [
+          "28.67703, 115.84900",
+          271,
+          16
+        ],
+        [
+          "28.67903, 115.93000",
+          212,
+          16
+        ]
+      ]
+    },
+    "zoom125": {
+      "w": 1152,
+      "h": 720,
+      "dpr": 1.5625,
+      "theme": "dark",
+      "frames": {
+        "sidebar": [
+          12,
+          44,
+          328,
+          664
+        ],
+        "search": [
+          352,
+          44,
+          311,
+          40
+        ],
+        "tools": [
+          675,
+          44,
+          465,
+          40
+        ],
+        "layers": [
+          1100,
+          274,
+          40,
+          40
+        ],
+        "mode": [
+          172,
+          61,
+          152,
+          36
+        ],
+        "title": [
+          67,
+          59,
+          81,
+          41
+        ],
+        "elevation": [
+          416,
+          552,
+          660,
+          152
+        ],
+        "axis": [
+          429,
+          592,
+          635,
+          104
+        ],
+        "fit": [
+          27,
+          661,
+          97,
+          34
+        ],
+        "route": [
+          988,
+          44,
+          106,
+          40
+        ],
+        "theme": [
+          1100,
+          44,
+          40,
+          40
+        ],
+        "active": [
+          30,
+          218,
+          96,
+          30
+        ],
+        "inactive": [
+          128,
+          218,
+          96,
+          30
+        ],
+        "legend": [
+          134,
+          143,
+          95,
+          27
+        ],
+        "sub": [
+          67,
+          84,
+          81,
+          16
+        ]
+      },
+      "inactive": [],
+      "occluded": [],
+      "noNames": [],
+      "overflow": [],
+      "tiny": [
+        [
+          "28.67703, 115.84900",
+          272,
+          16
+        ],
+        [
+          "28.67903, 115.93000",
+          212,
+          16
+        ]
+      ]
+    },
+    "zoom150": {
+      "w": 960,
+      "h": 600,
+      "dpr": 1.875,
+      "theme": "dark",
+      "frames": {
+        "sidebar": [
+          12,
+          44,
+          328,
+          544
+        ],
+        "search": [
+          352,
+          44,
+          324,
+          40
+        ],
+        "tools": [
+          724,
+          44,
+          224,
+          40
+        ],
+        "layers": [
+          908,
+          274,
+          40,
+          40
+        ],
+        "mode": [
+          172,
+          61,
+          152,
+          36
+        ],
+        "title": [
+          67,
+          59,
+          81,
+          41
+        ],
+        "elevation": [
+          404,
+          432,
+          492,
+          152
+        ],
+        "axis": [
+          417,
+          472,
+          467,
+          104
+        ],
+        "fit": [
+          27,
+          541,
+          98,
+          34
+        ],
+        "route": [
+          862,
+          44,
+          40,
+          40
+        ],
+        "theme": [
+          908,
+          44,
+          40,
+          40
+        ],
+        "active": [
+          30,
+          218,
+          94,
+          30
+        ],
+        "inactive": [
+          126,
+          218,
+          94,
+          30
+        ],
+        "legend": [
+          132,
+          143,
+          93,
+          27
+        ],
+        "sub": [
+          67,
+          84,
+          81,
+          16
+        ]
+      },
+      "inactive": [],
+      "occluded": [],
+      "noNames": [],
+      "overflow": [],
+      "tiny": [
+        [
+          "28.67703, 115.84900",
+          266,
+          16
+        ],
+        [
+          "28.67903, 115.93000",
+          207,
+          16
+        ]
+      ]
+    },
+    "zoom200": {
+      "w": 720,
+      "h": 450,
+      "dpr": 2.5,
+      "theme": "dark",
+      "frames": {
+        "search": [
+          64,
+          38,
+          324,
+          34
+        ],
+        "tools": [
+          514,
+          38,
+          194,
+          34
+        ],
+        "layers": [
+          674,
+          226,
+          34,
+          34
+        ],
+        "elevation": [
+          225,
+          390,
+          222,
+          38
+        ],
+        "route": [
+          634,
+          38,
+          34,
+          34
+        ],
+        "theme": [
+          674,
+          38,
+          34,
+          34
+        ]
+      },
+      "inactive": [],
+      "occluded": [],
+      "noNames": [],
+      "overflow": [],
+      "tiny": []
+    },
+    "min200": {
+      "w": 512,
+      "h": 350,
+      "dpr": 2.5,
+      "theme": "dark",
+      "frames": {
+        "search": [
+          64,
+          38,
+          236,
+          34
+        ],
+        "tools": [
+          306,
+          38,
+          194,
+          34
+        ],
+        "layers": [
+          466,
+          226,
+          34,
+          34
+        ],
+        "elevation": [
+          121,
+          290,
+          222,
+          38
+        ],
+        "route": [
+          426,
+          38,
+          34,
+          34
+        ],
+        "theme": [
+          466,
+          38,
+          34,
+          34
+        ]
+      },
+      "inactive": [],
+      "occluded": [],
+      "noNames": [],
+      "overflow": [],
+      "tiny": []
+    },
+    "extreme": {
+      "w": 320,
+      "h": 700,
+      "dpr": 1.0000000149011612,
+      "theme": "dark",
+      "frames": {
+        "search": [
+          64,
+          38,
+          44,
+          34
+        ],
+        "tools": [
+          114,
+          38,
+          194,
+          34
+        ],
+        "layers": [
+          274,
+          226,
+          34,
+          34
+        ],
+        "elevation": [
+          20,
+          540,
+          232,
+          138
+        ],
+        "axis": [
+          33,
+          581,
+          206,
+          89
+        ],
+        "route": [
+          234,
+          38,
+          34,
+          34
+        ],
+        "theme": [
+          274,
+          38,
+          34,
+          34
+        ]
+      },
+      "inactive": [],
+      "occluded": [
+        [
+          "打开 .gpkg",
+          "高德 Web 服务设置（地点搜索和骑行复核）"
+        ],
+        [
+          "新建",
+          "搜索"
+        ]
+      ],
+      "noNames": [],
+      "overflow": [],
+      "tiny": [
+        [
+          "搜索地址、地标或经纬度",
+          8,
+          32
+        ]
+      ]
+    }
+  },
+  "colors": {
+    "light-paper": {
+      "active": {
+        "bg": [
+          7,
+          131,
+          94
+        ],
+        "front": [
+          255,
+          255,
+          255
+        ],
+        "ratio": 4.75,
+        "size": "13px",
+        "weight": "600",
+        "shadow": true
+      },
+      "inactive": {
+        "bg": [
+          232,
+          233,
+          235
+        ],
+        "front": [
+          15,
+          23,
+          42
+        ],
+        "ratio": 14.7,
+        "size": "13px",
+        "weight": "550",
+        "shadow": false
+      },
+      "fit": {
+        "bg": [
+          7,
+          131,
+          94
+        ],
+        "front": [
+          255,
+          255,
+          255
+        ],
+        "ratio": 4.75,
+        "size": "12px",
+        "weight": "500",
+        "shadow": true
+      },
+      "sub": {
+        "bg": [
+          254,
+          253,
+          250
+        ],
+        "front": [
+          71,
+          85,
+          105
+        ],
+        "ratio": 7.45,
+        "size": "12px",
+        "weight": "400",
+        "shadow": false
+      },
+      "route": {
+        "bg": [
+          253,
+          251,
+          249
+        ],
+        "front": [
+          15,
+          23,
+          42
+        ],
+        "ratio": 17.29,
+        "size": "13px",
+        "weight": "500",
+        "shadow": false
+      },
+      "legend": {
+        "bg": [
+          245,
+          247,
+          250
+        ],
+        "front": [
+          15,
+          23,
+          42
+        ],
+        "ratio": 16.63,
+        "size": "20px",
+        "weight": "680",
+        "shadow": false
+      },
+      "mode": {
+        "bg": [
+          240,
+          239,
+          239
+        ],
+        "front": [
+          65,
+          78,
+          98
+        ],
+        "ratio": 7.35,
+        "size": "13px",
+        "weight": "400",
+        "shadow": false
+      }
+    },
+    "light-forest": {
+      "active": {
+        "bg": [
+          7,
+          131,
+          94
+        ],
+        "front": [
+          255,
+          255,
+          255
+        ],
+        "ratio": 4.75,
+        "size": "13px",
+        "weight": "600",
+        "shadow": true
+      },
+      "inactive": {
+        "bg": [
+          186,
+          199,
+          198
+        ],
+        "front": [
+          15,
+          23,
+          42
+        ],
+        "ratio": 10.26,
+        "size": "13px",
+        "weight": "550",
+        "shadow": false
+      },
+      "fit": {
+        "bg": [
+          7,
+          131,
+          94
+        ],
+        "front": [
+          255,
+          255,
+          255
+        ],
+        "ratio": 4.75,
+        "size": "12px",
+        "weight": "500",
+        "shadow": true
+      },
+      "sub": {
+        "bg": [
+          200,
+          213,
+          207
+        ],
+        "front": [
+          71,
+          85,
+          105
+        ],
+        "ratio": 5.01,
+        "size": "12px",
+        "weight": "400",
+        "shadow": false
+      },
+      "route": {
+        "bg": [
+          171,
+          185,
+          179
+        ],
+        "front": [
+          15,
+          23,
+          42
+        ],
+        "ratio": 8.78,
+        "size": "13px",
+        "weight": "500",
+        "shadow": false
+      },
+      "legend": {
+        "bg": [
+          229,
+          236,
+          237
+        ],
+        "front": [
+          15,
+          23,
+          42
+        ],
+        "ratio": 14.92,
+        "size": "20px",
+        "weight": "680",
+        "shadow": false
+      },
+      "mode": {
+        "bg": [
+          189,
+          201,
+          198
+        ],
+        "front": [
+          65,
+          78,
+          98
+        ],
+        "ratio": 4.95,
+        "size": "13px",
+        "weight": "400",
+        "shadow": false
+      }
+    },
+    "light-water": {
+      "active": {
+        "bg": [
+          7,
+          131,
+          94
+        ],
+        "front": [
+          255,
+          255,
+          255
+        ],
+        "ratio": 4.75,
+        "size": "13px",
+        "weight": "600",
+        "shadow": true
+      },
+      "inactive": {
+        "bg": [
+          206,
+          230,
+          239
+        ],
+        "front": [
+          15,
+          23,
+          42
+        ],
+        "ratio": 13.76,
+        "size": "13px",
+        "weight": "550",
+        "shadow": false
+      },
+      "fit": {
+        "bg": [
+          7,
+          131,
+          94
+        ],
+        "front": [
+          255,
+          255,
+          255
+        ],
+        "ratio": 4.75,
+        "size": "12px",
+        "weight": "500",
+        "shadow": true
+      },
+      "sub": {
+        "bg": [
+          223,
+          249,
+          255
+        ],
+        "front": [
+          71,
+          85,
+          105
+        ],
+        "ratio": 6.9,
+        "size": "12px",
+        "weight": "400",
+        "shadow": false
+      },
+      "route": {
+        "bg": [
+          213,
+          243,
+          252
+        ],
+        "front": [
+          15,
+          23,
+          42
+        ],
+        "ratio": 15.35,
+        "size": "13px",
+        "weight": "500",
+        "shadow": false
+      },
+      "legend": {
+        "bg": [
+          236,
+          246,
+          251
+        ],
+        "front": [
+          15,
+          23,
+          42
+        ],
+        "ratio": 16.27,
+        "size": "20px",
+        "weight": "680",
+        "shadow": false
+      },
+      "mode": {
+        "bg": [
+          211,
+          235,
+          243
+        ],
+        "front": [
+          65,
+          78,
+          98
+        ],
+        "ratio": 6.8,
+        "size": "13px",
+        "weight": "400",
+        "shadow": false
+      }
+    },
+    "dark-paper": {
+      "active": {
+        "bg": [
+          7,
+          131,
+          94
+        ],
+        "front": [
+          255,
+          255,
+          255
+        ],
+        "ratio": 4.75,
+        "size": "13px",
+        "weight": "600",
+        "shadow": true
+      },
+      "inactive": {
+        "bg": [
+          87,
+          87,
+          88
+        ],
+        "front": [
+          243,
+          244,
+          246
+        ],
+        "ratio": 6.56,
+        "size": "13px",
+        "weight": "550",
+        "shadow": false
+      },
+      "fit": {
+        "bg": [
+          7,
+          131,
+          94
+        ],
+        "front": [
+          255,
+          255,
+          255
+        ],
+        "ratio": 4.75,
+        "size": "12px",
+        "weight": "500",
+        "shadow": true
+      },
+      "sub": {
+        "bg": [
+          68,
+          68,
+          69
+        ],
+        "front": [
+          177,
+          178,
+          185
+        ],
+        "ratio": 4.6,
+        "size": "12px",
+        "weight": "400",
+        "shadow": false
+      },
+      "route": {
+        "bg": [
+          87,
+          90,
+          92
+        ],
+        "front": [
+          243,
+          244,
+          246
+        ],
+        "ratio": 6.31,
+        "size": "13px",
+        "weight": "500",
+        "shadow": true
+      },
+      "legend": {
+        "bg": [
+          79,
+          79,
+          80
+        ],
+        "front": [
+          243,
+          244,
+          246
+        ],
+        "ratio": 7.43,
+        "size": "20px",
+        "weight": "680",
+        "shadow": false
+      },
+      "mode": {
+        "bg": [
+          79,
+          79,
+          80
+        ],
+        "front": [
+          201,
+          209,
+          220
+        ],
+        "ratio": 5.31,
+        "size": "13px",
+        "weight": "400",
+        "shadow": false
+      }
+    },
+    "dark-forest": {
+      "active": {
+        "bg": [
+          7,
+          131,
+          94
+        ],
+        "front": [
+          255,
+          255,
+          255
+        ],
+        "ratio": 4.75,
+        "size": "13px",
+        "weight": "600",
+        "shadow": true
+      },
+      "inactive": {
+        "bg": [
+          43,
+          54,
+          53
+        ],
+        "front": [
+          243,
+          244,
+          246
+        ],
+        "ratio": 11.35,
+        "size": "13px",
+        "weight": "550",
+        "shadow": false
+      },
+      "fit": {
+        "bg": [
+          7,
+          131,
+          94
+        ],
+        "front": [
+          255,
+          255,
+          255
+        ],
+        "ratio": 4.75,
+        "size": "12px",
+        "weight": "500",
+        "shadow": true
+      },
+      "sub": {
+        "bg": [
+          20,
+          31,
+          30
+        ],
+        "front": [
+          177,
+          178,
+          185
+        ],
+        "ratio": 7.99,
+        "size": "12px",
+        "weight": "400",
+        "shadow": false
+      },
+      "route": {
+        "bg": [
+          11,
+          29,
+          28
+        ],
+        "front": [
+          243,
+          244,
+          246
+        ],
+        "ratio": 15.81,
+        "size": "13px",
+        "weight": "500",
+        "shadow": true
+      },
+      "legend": {
+        "bg": [
+          34,
+          44,
+          43
+        ],
+        "front": [
+          243,
+          244,
+          246
+        ],
+        "ratio": 13.04,
+        "size": "20px",
+        "weight": "680",
+        "shadow": false
+      },
+      "mode": {
+        "bg": [
+          34,
+          44,
+          43
+        ],
+        "front": [
+          201,
+          209,
+          220
+        ],
+        "ratio": 9.32,
+        "size": "13px",
+        "weight": "400",
+        "shadow": false
+      }
+    },
+    "dark-water": {
+      "active": {
+        "bg": [
+          7,
+          131,
+          94
+        ],
+        "front": [
+          255,
+          255,
+          255
+        ],
+        "ratio": 4.75,
+        "size": "13px",
+        "weight": "600",
+        "shadow": true
+      },
+      "inactive": {
+        "bg": [
+          64,
+          83,
+          92
+        ],
+        "front": [
+          243,
+          244,
+          246
+        ],
+        "ratio": 7.31,
+        "size": "13px",
+        "weight": "550",
+        "shadow": false
+      },
+      "fit": {
+        "bg": [
+          7,
+          131,
+          94
+        ],
+        "front": [
+          255,
+          255,
+          255
+        ],
+        "ratio": 4.75,
+        "size": "12px",
+        "weight": "500",
+        "shadow": true
+      },
+      "sub": {
+        "bg": [
+          42,
+          64,
+          73
+        ],
+        "front": [
+          177,
+          178,
+          185
+        ],
+        "ratio": 5.15,
+        "size": "12px",
+        "weight": "400",
+        "shadow": false
+      },
+      "route": {
+        "bg": [
+          50,
+          82,
+          95
+        ],
+        "front": [
+          243,
+          244,
+          246
+        ],
+        "ratio": 7.61,
+        "size": "13px",
+        "weight": "500",
+        "shadow": true
+      },
+      "legend": {
+        "bg": [
+          55,
+          75,
+          84
+        ],
+        "front": [
+          243,
+          244,
+          246
+        ],
+        "ratio": 8.31,
+        "size": "20px",
+        "weight": "680",
+        "shadow": false
+      },
+      "mode": {
+        "bg": [
+          55,
+          75,
+          84
+        ],
+        "front": [
+          201,
+          209,
+          220
+        ],
+        "ratio": 5.94,
+        "size": "13px",
+        "weight": "400",
+        "shadow": false
+      }
+    }
+  },
+  "motion": {
+    "reduce": true,
+    "animation": "1e-05s",
+    "transition": "1e-05s",
+    "activeAnimations": 0
+  },
+  "focus": {
+    "planner": [
+      {
+        "target": "路书规划",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "rgba(15, 23, 42, 0.08) 0px 1px 2px 0px, rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset"
+      },
+      {
+        "target": "历史足迹台账",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "大路优先",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "rgba(255, 255, 255, 0.12) 0px 1px 0px 0px inset, rgba(6, 95, 70, 0.14) 0px 2px 4px 0px"
+      },
+      {
+        "target": "最小爬坡",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "最近距离",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "全程",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "下一段",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "撤销",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "返程",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "清空路线",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "地图手绘无路网折线 (Survey)",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "28.67703, 115.84",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "BUTTON",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "BUTTON",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "接道偏移 90 m",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "28.67903, 115.93",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "插入",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "BUTTON",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "BUTTON",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "本次算路详情",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "添加路点提示",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "管理路书与分段",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "FIT 路书",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "rgba(255, 255, 255, 0.12) 0px 1px 0px 0px inset, rgba(6, 95, 70, 0.14) 0px 2px 4px 0px"
+      },
+      {
+        "target": "GPX",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset, rgba(15, 23, 42, 0.05) 0px 1px 2px 0px"
+      },
+      {
+        "target": "GeoJSON",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset, rgba(15, 23, 42, 0.05) 0px 1px 2px 0px"
+      },
+      {
+        "target": "搜索地址、地标或经纬度",
+        "inside": false,
+        "outline": [
+          "none",
+          "0px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "BUTTON",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "打开 .gpkg",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "rgba(15, 23, 42, 0.61) 0px 3px 12px 0px"
+      },
+      {
+        "target": "新建",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "rgba(15, 23, 42, 0.61) 0px 3px 12px 0px"
+      },
+      {
+        "target": "底图",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "算路与缓存",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "rgba(15, 23, 42, 0.61) 0px 3px 12px 0px"
+      },
+      {
+        "target": "切换深色模式",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "rgba(15, 23, 42, 0.61) 0px 3px 12px 0px"
+      },
+      {
+        "target": "图层叠加控制",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "rgba(15, 23, 42, 0.61) 0px 3px 12px 0px"
+      },
+      {
+        "target": "地图全屏",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "rgba(15, 23, 42, 0.61) 0px 3px 12px 0px"
+      },
+      {
+        "target": "收起",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "海拔与坡度，方向键定位，回车查看陡坡",
+        "inside": false,
+        "outline": [
+          "auto",
+          "0.8px",
+          "rgb(229, 151, 0)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "Map",
+        "inside": false,
+        "outline": [
+          "auto",
+          "0.8px",
+          "rgb(229, 151, 0)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "放大",
+        "inside": false,
+        "outline": [
+          "none",
+          "0px",
+          "rgb(24, 36, 55)"
+        ],
+        "shadow": "rgb(0, 150, 255) 0px 0px 2px 2px"
+      },
+      {
+        "target": "缩小",
+        "inside": false,
+        "outline": [
+          "none",
+          "0px",
+          "rgb(24, 36, 55)"
+        ],
+        "shadow": "rgb(0, 150, 255) 0px 0px 2px 2px"
+      },
+      {
+        "target": "北向上（N）",
+        "inside": false,
+        "outline": [
+          "none",
+          "0px",
+          "rgb(24, 36, 55)"
+        ],
+        "shadow": "rgb(0, 150, 255) 0px 0px 2px 2px"
+      },
+      {
+        "target": "开启 3D 地形",
+        "inside": false,
+        "outline": [
+          "none",
+          "0px",
+          "rgb(24, 36, 55)"
+        ],
+        "shadow": "rgb(0, 150, 255) 0px 0px 2px 2px"
+      },
+      {
+        "target": "收起侧栏",
+        "inside": false,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      }
+    ],
+    "dialogInitial": {
+      "target": "关闭弹窗",
+      "inside": true,
+      "outline": [
+        "none",
+        "0px",
+        "rgb(24, 36, 55)"
+      ],
+      "shadow": "none"
+    },
+    "tabs": [
+      {
+        "target": "算路优先级",
+        "inside": true,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "桥梁优先",
+        "inside": true,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "rgba(15, 23, 42, 0.1) 0px 2px 4px 0px, rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset"
+      },
+      {
+        "target": "均衡",
+        "inside": true,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "轮渡优先",
+        "inside": true,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "走隧道优先",
+        "inside": true,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "均衡",
+        "inside": true,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "rgba(15, 23, 42, 0.1) 0px 2px 4px 0px, rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset"
+      },
+      {
+        "target": "翻垭口优先",
+        "inside": true,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "© OpenStreetMap ",
+        "inside": true,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "INPUT",
+        "inside": true,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "测试服务",
+        "inside": true,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "测试在线 BRouter",
+        "inside": true,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset, rgba(15, 23, 42, 0.05) 0px 1px 2px 0px"
+      },
+      {
+        "target": "清空日志",
+        "inside": true,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset, rgba(15, 23, 42, 0.05) 0px 1px 2px 0px"
+      },
+      {
+        "target": "15:42:29\n第 1 段 ·",
+        "inside": true,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "15:42:23\n启动检测 · ",
+        "inside": true,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "512 MiB\n1 GiB\n2 ",
+        "inside": true,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "关闭弹窗",
+        "inside": true,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "算路优先级",
+        "inside": true,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "none"
+      },
+      {
+        "target": "桥梁优先",
+        "inside": true,
+        "outline": [
+          "solid",
+          "1.6px",
+          "rgb(5, 150, 105)"
+        ],
+        "shadow": "rgba(15, 23, 42, 0.1) 0px 2px 4px 0px, rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset"
+      }
+    ],
+    "escape": {
+      "target": "算路与缓存",
+      "inside": false,
+      "outline": [
+        "solid",
+        "1.6px",
+        "rgb(5, 150, 105)"
+      ],
+      "shadow": "rgba(15, 23, 42, 0.61) 0px 3px 12px 0px"
+    }
+  },
+  "ax": {
+    "planner": {
+      "count": 36,
+      "noName": [],
+      "names": [
+        "地图全屏",
+        "添加路点提示",
+        "管理路书与分段",
+        "FIT 路书",
+        "GPX",
+        "GeoJSON",
+        "图层叠加控制",
+        "收起",
+        "海拔与坡度，方向键定位，回车查看陡坡",
+        "收起侧栏",
+        "大路优先",
+        "最小爬坡",
+        "最近距离",
+        "全程",
+        "下一段",
+        "撤销",
+        "重做",
+        "返程",
+        "清空路线",
+        "地图手绘无路网折线 (Survey)",
+        "打开 .gpkg",
+        "新建",
+        "算路与缓存",
+        "切换深色模式",
+        "路书规划",
+        "历史足迹台账",
+        "28.67703, 115.84900",
+        "28.67903, 115.93000",
+        "搜索地址、地标或经纬度",
+        "高德 Web 服务设置（地点搜索和骑行复核）",
+        "搜索",
+        "底图",
+        "放大",
+        "缩小",
+        "北向上（N）",
+        "开启 3D 地形"
+      ]
+    },
+    "settings": {
+      "count": 17,
+      "noName": [],
+      "names": [
+        "关闭弹窗",
+        "© OpenStreetMap contributors",
+        "测试服务",
+        "测试在线 BRouter",
+        "一键清理非内置缓存",
+        "算路优先级",
+        "保存并重算",
+        "备用 BRouter 地址",
+        "保存地址",
+        "清空日志",
+        "容量上限",
+        "桥梁优先",
+        "均衡",
+        "轮渡优先",
+        "走隧道优先",
+        "均衡",
+        "翻垭口优先"
+      ]
+    }
+  },
+  "cams": {},
+  "version": [
+    "1.1.5",
+    "35.7.5"
+  ],
+  "chart": {
+    "tag": "CANVAS",
+    "tabIndex": 0,
+    "ariaLabel": "海拔与坡度，方向键定位，回车查看陡坡",
+    "role": "slider",
+    "name": null,
+    "slider": 1,
+    "tabbables": 1
+  }
+}

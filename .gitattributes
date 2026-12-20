@@ -1,0 +1,15 @@
+# The runtime and the Android parity tests compare these files byte for byte.
+android/gradlew text eol=lf
+android/gradlew.bat text eol=crlf
+android/app/src/main/assets/** -text
+android/golden/** -text
+# Shared by the historical source snapshots, which had mixed line endings.
+android/tools/check-apks.cjs -text
+android/tools/check-fit.mjs -text
+*.jar binary
+*.rd5 binary
+*.meridian binary
+*.fit binary
+*.zip binary
+process/meridian-migration/history/** -text
+process/meridian-migration/experiments/** -text

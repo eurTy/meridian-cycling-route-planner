@@ -1,0 +1,25 @@
+{
+  "checks": [
+    {
+      "name": "normal-exit",
+      "parentPid": 21412,
+      "javaPid": 45580,
+      "releasedPort": 63320,
+      "releaseMs": 262
+    },
+    {
+      "name": "restart-and-forced-main-process-exit",
+      "parentPid": 18068,
+      "javaPid": 47196,
+      "releasedPort": 63340,
+      "releaseMs": 27
+    },
+    {
+      "name": "restart-after-forced-exit",
+      "parentPid": 16092,
+      "javaPid": 19844,
+      "releasedPort": 63360,
+      "releaseMs": 244
+    }
+  ]
+}

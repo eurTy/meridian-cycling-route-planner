@@ -1,0 +1,12 @@
+.gradle/
+.kotlin/
+build/
+app/build/
+brouter-core/build/
+local.properties
+*.log
+*.jks
+*.keystore
+deliverables/
+.DS_Store
+Thumbs.db

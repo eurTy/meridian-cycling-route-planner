@@ -1,0 +1,46 @@
+{
+  "original": {
+    "stops": 2,
+    "progress": 0,
+    "saved": [
+      {
+        "legs": 1,
+        "stops": 2,
+        "cues": 0
+      }
+    ]
+  },
+  "pending": {
+    "stops": 3,
+    "progress": 1,
+    "saved": [
+      {
+        "legs": 2,
+        "stops": 3,
+        "cues": 0
+      }
+    ]
+  },
+  "afterReload": {
+    "stops": 3,
+    "progress": 0,
+    "saved": [
+      {
+        "legs": 2,
+        "stops": 3,
+        "cues": 0
+      }
+    ]
+  },
+  "late": {
+    "stops": 3,
+    "progress": 0,
+    "saved": [
+      {
+        "legs": 2,
+        "stops": 3,
+        "cues": 0
+      }
+    ]
+  }
+}

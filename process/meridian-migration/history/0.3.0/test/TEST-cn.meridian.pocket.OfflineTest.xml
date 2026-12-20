@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="cn.meridian.pocket.OfflineTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-13T07:59:13.801Z" time="3.136">
+  <testcase name="staleQueueCannotDeliver" classname="cn.meridian.pocket.OfflineTest" time="0.025" />
+  <testcase name="nativeProfilesAndBridgePair" classname="cn.meridian.pocket.OfflineTest" time="2.772" />
+  <testcase name="unknownEdgeIsNotClimb" classname="cn.meridian.pocket.OfflineTest" time="0.001" />
+  <testcase name="terminateAndRecover" classname="cn.meridian.pocket.OfflineTest" time="0.262" />
+  <testcase name="exportedGeometryAndCrc" classname="cn.meridian.pocket.OfflineTest" time="0.067" />
+  <testcase name="missingElevationStaysMissing" classname="cn.meridian.pocket.OfflineTest" time="0.0" />
+  <testcase name="desktopPortalFixtures" classname="cn.meridian.pocket.OfflineTest" time="0.009" />
+</testsuite>

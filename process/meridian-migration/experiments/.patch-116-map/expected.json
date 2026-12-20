@@ -1,0 +1,52 @@
+[
+  {
+    "name": "RoadPlan-Studio-Setup-1.1.6.exe",
+    "digest": "sha256:1ae89deec24dbaad8c595266c88259d19fcd25e04e73f0daef8b2a897ca75165",
+    "size": 155111624
+  },
+  {
+    "name": "RoadPlan-Studio-1.1.6-Portable.exe",
+    "digest": "sha256:939d9ebf5e3f0ed693cd2370bc931d47c3baea404274bf917d8eb94c21721522",
+    "size": 141892343
+  },
+  {
+    "name": "RoadPlan-Studio-1.1.6-Source.zip",
+    "digest": "sha256:6bd2eea0703857e19d0fb42df420b5cba8db9126bbced5d3f8f5541cb182ef53",
+    "size": 1475116
+  },
+  {
+    "name": "RoadPlan-Studio-Setup-1.1.6.exe.blockmap",
+    "digest": "sha256:9920739959958a4d972f9ef17bcfb64b7b266bf057d66269c2dab792a03efe1c",
+    "size": 162891
+  },
+  {
+    "name": "latest.yml",
+    "digest": "sha256:5c21cda89a7c88c2ba9d2cf7c60df3a7e1315c4285bbba3050ee330f8538818e",
+    "size": 359
+  },
+  {
+    "name": "RoadPlan-Studio-1.1.6-verification.json",
+    "digest": "sha256:8368115a92956ec463fc3d60fd88f7150d0d73ae0bcb27a451d59fe64c00eb8d",
+    "size": 3770
+  },
+  {
+    "name": "SHA256SUMS.txt",
+    "digest": "sha256:68138c92e6b578e6412f7b6b385107f705c6c0f8c0e0096cc713f628fbac5b98",
+    "size": 588
+  },
+  {
+    "name": "RoadPlan-Studio-Setup-1.1.6.exe.sha256",
+    "digest": "sha256:8c910882311c0b24f08dea4cef88d3290e6a1908eca08496917729fa9dd3ba56",
+    "size": 98
+  },
+  {
+    "name": "RoadPlan-Studio-1.1.6-Portable.exe.sha256",
+    "digest": "sha256:311595e8d1203c3d638226684577cd1afc02c01dfa99fc62df8d68acfcb8e7c4",
+    "size": 101
+  },
+  {
+    "name": "RoadPlan-Studio-1.1.6-Source.zip.sha256",
+    "digest": "sha256:d52af925989070a114e66d75951f439ec89bc5c685ed99118f99e0add8d7c3ba",
+    "size": 99
+  }
+]

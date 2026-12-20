@@ -1,0 +1,65 @@
+{
+  "0.1.0": [
+    {
+      "file": "Meridian-Android-0.1.0-arm64-debug.apk",
+      "bytes": 48408305,
+      "sha256": "ba82258604c5459e0e8b7778d8040a8e8bee88b8b020b99e78de86086fffc3c9"
+    },
+    {
+      "file": "Meridian-Android-0.1.0-arm64-release.apk",
+      "bytes": 45472671,
+      "sha256": "35d31caaeb13fc64e8d5c764c3ec8d9457bad71ae5c6c25352405e89172eab5f"
+    },
+    {
+      "file": "Meridian-Android-0.1.0-evidence.zip",
+      "bytes": 35656619,
+      "sha256": "71b83e38c75232150a3990c1caff71f66dc180977948fe07f76185a90afc40cf"
+    },
+    {
+      "file": "Meridian-Android-0.1.0-source.zip",
+      "bytes": 26537703,
+      "sha256": "5b59001e82ae09172e64b851e5b19d6917e94af74fcefaf09074071d5b82eda7"
+    }
+  ],
+  "0.2.0": [
+    {
+      "file": "Meridian-Android-0.2.0-arm64-release.apk",
+      "bytes": 45916811,
+      "sha256": "b97a10d5b8c41f94ac633acf24a001c128fb1194783902c118f0395d89b78c98"
+    },
+    {
+      "file": "Meridian-Android-0.2.0-evidence.zip",
+      "bytes": 42653398,
+      "sha256": "b55afc591628ce169f63ba09e1de9e3c3f3e0af15b4b7335409c33f4505d1097"
+    },
+    {
+      "file": "Meridian-Android-0.2.0-source.zip",
+      "bytes": 26711582,
+      "sha256": "657105ec938804ebf63fc54cce15353a804a9ec85316e65ce88753087026791b"
+    }
+  ],
+  "0.3.0": [
+    {
+      "file": "Meridian-Android-0.3.0-arm64-release.apk",
+      "bytes": 20528492,
+      "sha256": "b3aa8006073a76c2cfd45dbfce507063733b6b0b20a48a7df98f18a9b9451c25"
+    },
+    {
+      "file": "Meridian-Android-0.3.0-evidence.zip",
+      "bytes": 19362683,
+      "sha256": "96fb6755ea5dc5926923c9a79d725ddd21b47cffd5b3d66307cc3f29ed5df302"
+    },
+    {
+      "file": "Meridian-Android-0.3.0-source.zip",
+      "bytes": 26759614,
+      "sha256": "058b6e80931929d237e9f48833f4cc3718e96e94d7a45938a862c66a57c461b2"
+    }
+  ],
+  "0.4.0": [
+    {
+      "file": "Meridian-Android-0.4.0-arm64-release.apk",
+      "bytes": 20594028,
+      "sha256": "5ec53c51b944a563c9b5d3fdc5d368611625242cc09e92d1567af151dcfa503b"
+    }
+  ]
+}

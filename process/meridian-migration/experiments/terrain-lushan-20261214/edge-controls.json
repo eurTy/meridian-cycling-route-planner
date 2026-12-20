@@ -1,0 +1,92 @@
+{
+  "browser": "159.0.4402.55",
+  "viewport": [
+    695,
+    952
+  ],
+  "offline": true,
+  "workerFailureRetry": true,
+  "stat": [
+    {
+      "name": "看全线",
+      "terrain": true,
+      "pitch": 33,
+      "step": 200,
+      "route": 4,
+      "visible": "live",
+      "issues": 0
+    },
+    {
+      "name": "2D",
+      "terrain": false,
+      "pitch": 0,
+      "step": 200,
+      "route": 4,
+      "visible": "live",
+      "issues": 0
+    },
+    {
+      "name": "看弯道",
+      "terrain": false,
+      "pitch": 0,
+      "step": 100,
+      "route": 4,
+      "visible": "live",
+      "issues": 0
+    },
+    {
+      "name": "关",
+      "terrain": false,
+      "pitch": 0,
+      "step": 0,
+      "route": 4,
+      "visible": "live",
+      "issues": 0
+    },
+    {
+      "name": "3D",
+      "terrain": true,
+      "pitch": 41,
+      "step": 0,
+      "route": 4,
+      "visible": "live",
+      "issues": 0
+    },
+    {
+      "name": "200 m",
+      "terrain": true,
+      "pitch": 41,
+      "step": 200,
+      "route": 4,
+      "visible": "live",
+      "issues": 0
+    },
+    {
+      "name": "50 m",
+      "terrain": true,
+      "pitch": 41,
+      "step": 50,
+      "route": 4,
+      "visible": "live",
+      "issues": 0
+    },
+    {
+      "name": "100 m",
+      "terrain": true,
+      "pitch": 41,
+      "step": 100,
+      "route": 4,
+      "visible": "live",
+      "issues": 0
+    },
+    {
+      "name": "复位视角",
+      "terrain": true,
+      "pitch": 41,
+      "step": 100,
+      "route": 4,
+      "visible": "live",
+      "issues": 0
+    }
+  ]
+}

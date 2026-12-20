@@ -1,0 +1,1385 @@
+diff --git a/README.md b/README.md
+index 23fab20..832a6b3 100644
+--- a/README.md
++++ b/README.md
+@@ -52,7 +52,7 @@ Windows x64 提供便携版和安装版。[已发布版本](https://github.com/e
+   - **高德复核**。配置高德 Web 服务 Key 后，可核对中国大陆通行存疑的桥隧。隐私区内的复核点会跳过查询。 [高德普通自行车接口](https://lbs.amap.com/api/webservice/guide/api/newroute)
+ - **码表路点提示 & 海拔坡度剖面图**
+   - 支持 `住宿`、`补水`、`补给`、`垭口`、`提示` 5 类路点。右键点位或路线即可添加或编辑，留空备注时仅显示分类，点击列表项可定位。
+-  - **高程与爬升**　过滤无效高程，两侧高程可信时按沿线距离修正单点毛刺。异常凸峰、深坑等无法确认的区间按未知处理，坡度和爬升不跨越缺口计算。真实负海拔与海平面高程保留。
++  - **高程与爬升**　过滤无效高程，两侧高程可信时按沿线距离修正单点毛刺。稀疏采样长边若缺少相邻观测支持，保留端点高差，暂停显示可疑的极端坡度。异常凸峰、深坑等无法确认的区间按高程未知处理，坡度和爬升不跨越缺口计算。真实负海拔与海平面高程保留。
+   - **坡度提示**　沿道路按固定距离滑动计算。悬停坡度使用约 50 米窗口，陡坡检测使用 100 米窗口。持续约 200 米及以上、平均坡度达到 8% 的陡坡会标出平均坡度与长度，详情可查看最大窗口坡度和高差。
+   - **海拔图**　纵轴按完整可信高程范围设置刻度。长途路线沿里程分组绘制，保留局部最高点、最低点及高程断点。悬停时只显示读数，单击曲线定位地图，按住拖动可连续定位，松手即停。
+ - **标准文件导出**：一键导出 `.fit`、`*.gpx`、`*.geojson` 路书文件至码表或导航设备。
+@@ -61,7 +61,7 @@ Windows x64 提供便携版和安装版。[已发布版本](https://github.com/e
+ 
+ - **全屏与半全屏**　单击右侧全屏图标，在当前窗口内隐藏工作台。鼠标留在原位再点一次进入全屏。快捷键 `Shift+F` 进入半全屏，`F` 直接全屏。两种模式都能标点、拖线改道和切换备选，触顶即可搜索、手绘或退出。`Esc` 优先取消当前操作，再按一次恢复工作台。
+ - **贴边唤醒**　半全屏下，鼠标靠到右边缘可临时调出顶部和右侧工具，移回地图后自动收起。Windows 窗口右上角的三个按钮移入即显，单击才执行。顶边其他位置仍可停留唤醒。
+-- **进度提示**　地图加载时顶部显示细线。算路时在侧栏分段策略旁查看细进度条和百分比，悬停可看已完成的步骤数。各步骤耗时不同，百分比不能用于推算剩余时间。下载瓦片时，若服务器提供总大小，进度按已接收的字节数计算。
++- **进度提示**　算路时在侧栏分段策略旁查看细进度条和百分比，悬停可看已完成的步骤数。各步骤耗时不同，百分比不能用于推算剩余时间。下载瓦片时，若服务器提供总大小，进度按已接收的字节数计算。
+ - **开屏动画**　山谷与道路随深浅主题切换。地图首帧和本机草稿就绪时自动收尾，收尾期间已可操作地图。单击或按 `Esc` 可跳过，系统开启「减少动态效果」时直接进入工作台。
+ - 侧栏的快捷操作依次为撤销、重做、返程、清空路线和手绘。分隔线区分各途经点，点位右侧显示到达该点的分段里程。展开下方摘要可切换备选、查看陡坡等风险。
+ - 在右侧图层菜单中显示或隐藏备选路线。可拖动图层按钮、搜索栏和备选编号。已有搜索文字时拖左侧放大镜。拖加减号可移动视角工具组，指南针仍可旋转地图。`2D` 按钮可独立移动。
+@@ -76,7 +76,7 @@ Windows x64 提供便携版和安装版。[已发布版本](https://github.com/e
+ ### 3. 多底图切换、内置等高线与中英名称规则
+ - **6 种底图模式**：
+   - **OSM 矢量详图 (WGS-84)**：OpenFreeMap Liberty 全量矢量图。
+-  - **CyclOSM 骑行中英专图 (WGS-84)** 使用 OpenFreeMap Bright 矢量底图、骑行道高亮和 `maplibre-contour` 地形等高线。等高线及标注置于水体图层下方，减少海面浮字，保留陆地零米线和负海拔。
++  - **CyclOSM 骑行中英专图 (WGS-84)** 使用 OpenFreeMap Bright 矢量底图、骑行道高亮和山体阴影。可在右侧图层菜单勾选「精简等高线」，开关默认关闭并记住选择。开启后会按缩放级别调整等高距，过滤小圈和碎线，保留陆地零米线与负海拔，水体遮住线条和标注。
+   - **骑行路线热力图 · Strava 风格 (WGS-84)**：Positron 浅色底图 + 个人骑行热力叠加（支持自定义热力瓦片 URL）。
+   - **卫星混合图 (WGS-84)**：Esri World Imagery 高清影像 + 省界/国界与路网中文标注叠加。
+   - **高德路网底图 (GCJ-02)**：渲染层动态坐标系纠偏对齐。
+@@ -98,6 +98,8 @@ Windows x64 提供便携版和安装版。[已发布版本](https://github.com/e
+ 
+ 配置高德 Web 服务 Key 后，中国大陆非隐私路段可使用高德普通自行车服务。如果在线 BRouter 不可用且本地补图失败，整段高德兜底会在出线前完成。
+ 
++个人 Key 优先。若搜索设置显示「已内置」，留空即可使用默认 Key。构建者可在本机已被 Git 忽略的 `.env.meridian.local` 中设置 `MERIDIAN_DEFAULT_AMAP_KEY`。内置 Key 可从安装包提取，所有使用者共享配额，公开分发前请移除该配置并重新构建。
++
+ 启动后自动用固定短线检测公网 BRouter 并预热距离和大路策略。公网不可用时检测已配置的备用地址。断网、严格离线或隐私配置无法读取时跳过。可在「算路与缓存」中手动重新检测。检测不使用路书坐标或高德 Key。
+ 
+ 「算路明细日志」按时间倒序显示本次会话最近 30 条记录，包括启动检测、分段算路和 3D 试算。展开可查实际引擎、回退原因、耗时、策略脚本和高德匹配摘要。日志仅在内存中保存，可随时清空。
+diff --git a/e2e/app.e2e.mjs b/e2e/app.e2e.mjs
+index dc5b0d0..f8323c9 100644
+--- a/e2e/app.e2e.mjs
++++ b/e2e/app.e2e.mjs
+@@ -688,6 +688,7 @@ async function main() {
+         await clickReviewStops([[9, 49.6], [9.16, 49.6]])
+         const bar = win.getByTestId('leg-progress-0')
+         await bar.waitFor()
++        assert.equal(await win.getByTestId('map-activity').count(), 0)
+         assert.equal(await bar.getAttribute('role'), 'progressbar')
+         assert.match(await bar.innerText(), /^\d+%$/)
+         assert.equal(parseInt(await bar.innerText()), Number(await bar.getAttribute('aria-valuenow')))
+@@ -735,7 +736,7 @@ async function main() {
+       await stationary(held)
+       await assertIsolated()
+       assert.deepEqual(runtimeErrors, [])
+-      console.log('E2E PASS: activity bar, hover stationary, press and drag linked to map, release and blur stop tracking', first, hit, dragged)
++      console.log('E2E PASS: per-leg progress, hover stationary, press and drag linked to map, release and blur stop tracking', first, hit, dragged)
+       return
+     }
+     if (process.argv.includes('--long-drag')) {
+@@ -2017,6 +2018,21 @@ async function main() {
+     for (const id of ['cyclosm', 'strava-heatmap', 'esri-sat', 'amap-road', 'custom', 'osm']) {
+       await basemapSelect.selectOption(id)
+       await win.waitForTimeout(250)
++      if (id === 'cyclosm') {
++        await layerTool.click()
++        const contours = win.getByRole('checkbox', { name: '精简等高线' })
++        assert.equal(await contours.isChecked(), false)
++        for (const visible of [false, true, false]) {
++          await contours.setChecked(visible)
++          await win.waitForFunction(on => {
++            const map = window.__roadplanMap
++            return map.getLayer('terrain-hillshade') &&
++              ['contour-lines', 'contour-labels'].every(key => map.getLayoutProperty(key, 'visibility') === (on ? 'visible' : 'none'))
++          }, visible)
++        }
++        assert.equal(await win.evaluate(() => localStorage.getItem('meridian_contours')), '0')
++        await layerTool.click()
++      }
+       if (id === 'strava-heatmap') {
+         const layers = win.getByRole('button', { name: '图层叠加控制' })
+         await layers.click()
+diff --git a/electron.vite.config.ts b/electron.vite.config.ts
+index 0d794e4..a879329 100644
+--- a/electron.vite.config.ts
++++ b/electron.vite.config.ts
+@@ -1,10 +1,18 @@
+ import { resolve } from 'path'
++import { existsSync, readFileSync } from 'node:fs'
+ import { defineConfig, externalizeDepsPlugin } from 'electron-vite'
+ import react from '@vitejs/plugin-react'
+ import tailwindcss from '@tailwindcss/vite'
+ 
++// Local opt-in. Never expose the credential via VITE_*, preload or renderer globals.
++const localConfig = resolve('.env.meridian.local')
++const defaultAmapKey = existsSync(localConfig)
++  ? readFileSync(localConfig, 'utf8').match(/^MERIDIAN_DEFAULT_AMAP_KEY=([a-f0-9]{32})$/im)?.[1]
++  : undefined
++
+ export default defineConfig({
+   main: {
++    define: { __MERIDIAN_DEFAULT_AMAP_KEY__: JSON.stringify(defaultAmapKey ?? '') },
+     plugins: [externalizeDepsPlugin()],
+     resolve: {
+       alias: {
+diff --git a/package-lock.json b/package-lock.json
+index 8dc9649..21fb0cc 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -11,6 +11,7 @@
+       "dependencies": {
+         "@garmin/fitsdk": "^21.223.0",
+         "@mapbox/vector-tile": "^3.0.0",
++        "@maplibre/vt-pbf": "^4.3.3",
+         "@tmcw/togeojson": "^7.1.4",
+         "@turf/turf": "^7.5.1",
+         "@xmldom/xmldom": "^0.9.8",
+diff --git a/package.json b/package.json
+index 4fc8df0..1ae66ce 100644
+--- a/package.json
++++ b/package.json
+@@ -21,6 +21,7 @@
+   "dependencies": {
+     "@garmin/fitsdk": "^21.223.0",
+     "@mapbox/vector-tile": "^3.0.0",
++    "@maplibre/vt-pbf": "^4.3.3",
+     "@tmcw/togeojson": "^7.1.4",
+     "@turf/turf": "^7.5.1",
+     "@xmldom/xmldom": "^0.9.8",
+diff --git a/src/main/io/route-exporter.ts b/src/main/io/route-exporter.ts
+index d069a68..0ed724c 100644
+--- a/src/main/io/route-exporter.ts
++++ b/src/main/io/route-exporter.ts
+@@ -356,7 +356,7 @@ export function buildRouteFitBytes(input: RoutePlan, startTime = new Date()): Ui
+     totalElapsedTime: Math.max(1, Math.round(cumDistM / assumedSpeedMps)),
+     totalTimerTime: Math.max(1, Math.round(cumDistM / assumedSpeedMps)),
+     totalDistance: cumDistM,
+-    ...(profiles.some(profile => profile.length > 1) ? { totalAscent: ascentM, totalDescent: descentM } : {})
++    ...(ascentM || descentM || profiles.some(profile => profile.length > 1) ? { totalAscent: ascentM, totalDescent: descentM } : {})
+   } as Parameters<Encoder['writeMesg']>[0])
+ 
+   return encoder.close()
+diff --git a/src/main/ipc-handlers.ts b/src/main/ipc-handlers.ts
+index 1209259..a6fe2e6 100644
+--- a/src/main/ipc-handlers.ts
++++ b/src/main/ipc-handlers.ts
+@@ -12,6 +12,7 @@ import path from 'path'
+ import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
+ import { computeGeodesicLengthMeters, navigationExportIssue } from '../shared/geo'
+ import { IPC } from '../shared/ipc'
++import { resolveAmapKey } from './routing/amap-key'
+ import type {
+   BRouterStatus,
+   Coord,
+@@ -362,12 +363,13 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
+     return fetchParallelRoadCandidates(bbox)
+   })
+ 
++  ipcMain.handle(IPC.AMAP_DEFAULT_AVAILABLE, () => !!resolveAmapKey())
+   ipcMain.handle(IPC.PLACE_REVERSE, async (_ev, point: [number, number], projectPath: string, amapKey?: string) => {
+     if (!projectPath || projectPath !== store.getFilePath()) return null
+-    return geocoder.resolve(point, amapKey || process.env.AMAP_WEB_SERVICE_KEY)
++    return geocoder.resolve(point, resolveAmapKey(amapKey))
+   })
+   ipcMain.handle(IPC.PLACE_SEARCH, async (_ev, query: string, options) => {
+-    return searchPlaces(query, options)
++    return searchPlaces(query, { ...options, amapKey: resolveAmapKey(options?.amapKey) })
+   })
+ 
+   ipcMain.handle(
+diff --git a/src/main/routing/brouter-service.ts b/src/main/routing/brouter-service.ts
+index 0cb58cc..7d52eb7 100644
+--- a/src/main/routing/brouter-service.ts
++++ b/src/main/routing/brouter-service.ts
+@@ -12,6 +12,7 @@ import crypto from 'crypto'
+ import fs from 'fs'
+ import path from 'path'
+ import { promisify } from 'util'
++import { resolveAmapKey } from './amap-key'
+ import JSZip from 'jszip'
+ import { booleanIntersects, lineString, polygon } from '@turf/turf'
+ import {
+@@ -1783,7 +1784,7 @@ export class BRouterService {
+       attempts: []
+     }
+     opts.onlineAllowed = onlineAllowed
+-    const amapKey = (opts.amapReviewKey || process.env.AMAP_WEB_SERVICE_KEY)?.trim()
++    const amapKey = resolveAmapKey(opts.amapReviewKey)
+     const amapAvailable = Boolean(onlineAllowed && amapKey && waypoints.every(isMainlandPoint))
+     const requestKey = opts.requestKey ?? Symbol()
+     this.cancelPreview()
+@@ -2176,10 +2177,10 @@ export class BRouterService {
+     const nationalCandidate = opts.phase !== 'first' && mayCompare && mode === 'cycle-main' && this.nationalRoads && !this.offlineOnly &&
+       opts.onlineAllowed !== false && waypoints.every(isMainlandPoint) && !zones?.some((zone) => zone.enabled)
+       ? this.preferNationalRoad(frozen, base, { ...opts, reserveEndpoints: !!opts.onlineBase &&
+-          !!(opts.amapReviewKey || process.env.AMAP_WEB_SERVICE_KEY)?.trim() && unmarkedCrossings(base).length > 0 }, zones, signal) : undefined
++          !!resolveAmapKey(opts.amapReviewKey) && unmarkedCrossings(base).length > 0 }, zones, signal) : undefined
+     const compareMain = () => {
+       if (mode === 'cycle-main' || !mayCompare || signal.aborted) return
+-      const reserve = opts.onlineBase && (tunnels.length || (opts.amapReviewKey || process.env.AMAP_WEB_SERVICE_KEY)?.trim()) ? 2 : 0
++      const reserve = opts.onlineBase && (tunnels.length || resolveAmapKey(opts.amapReviewKey)) ? 2 : 0
+       if (opts.onlineBase && (opts.publicGraphs?.remaining ?? 0) <= reserve) return
+       return timed(opts.timings, 'strategySolveMs', () => this.routeWithChunking(frozen, 'cycle-main', signal, false,
+         { ...opts, background: true, reserveEndpoints: !!reserve }, zones))
+@@ -2325,7 +2326,7 @@ export class BRouterService {
+     const prohibitedRoads = new Set<Coord[]>()
+     const conditionalRoads = new Set<Coord[]>()
+     const providersAllowed = options.phase !== 'first' && !this.offlineOnly && options.onlineAllowed !== false
+-    const canReviewUnmarked = providersAllowed && Boolean((options.amapReviewKey || process.env.AMAP_WEB_SERVICE_KEY)?.trim())
++    const canReviewUnmarked = providersAllowed && Boolean(resolveAmapKey(options.amapReviewKey))
+     let advisoryReviews = 0
+     const retainProhibitions = (route: RouteSpanResult) => {
+       for (const risk of route.risks ?? []) if (risk.access === 'prohibited') prohibitedRoads.add(risk.coordinates)
+@@ -2525,7 +2526,7 @@ export class BRouterService {
+     let recommendations = 0
+     let processed = 0, reviewIndex = 0, triedNogos = -1, triedMatchedProfile = false
+     if (stops && anchors && (this.isResolvedRoute(base) || this.isResolvedRoute(original))) {
+-      const amapKey = options.amapReviewKey || process.env.AMAP_WEB_SERVICE_KEY
++      const amapKey = resolveAmapKey(options.amapReviewKey)
+       const endpointChecks = new Map<string, Promise<{ provider: RouteReviewOption[]; choices: RouteReviewOption[]; amapCheck: RouteReview['amapCheck'] }>>()
+       // One unambiguous dispute spanning both pins has the same lookup intent
+       // even when the graph snapped the pins a few metres along the approaches.
+@@ -3080,7 +3081,7 @@ export class BRouterService {
+       add(makeOption('current', mode, window.coordinates))
+     }
+ 
+-    const key = options.amapReviewKey || process.env.AMAP_WEB_SERVICE_KEY
++    const key = resolveAmapKey(options.amapReviewKey)
+     const verify = () => verifyAmapCycling(window, mode, choices, key, signal, providerPaths, bypassedPortions,
+       undefined, this.native, options.providerQueryCache, !localChoices)
+     const amapCheck: RouteReview['amapCheck'] = options.phase === 'first' || this.offlineOnly || options.onlineAllowed === false
+diff --git a/src/preload/index.ts b/src/preload/index.ts
+index 7076e41..a97e5cb 100644
+--- a/src/preload/index.ts
++++ b/src/preload/index.ts
+@@ -75,6 +75,7 @@ const api: RoadPlanAPI = {
+   fetchRoadCandidates: (bbox) => ipcRenderer.invoke(IPC.ROUTE_ROAD_CANDIDATES, bbox),
+   reversePlace: (point, projectPath, amapKey) => ipcRenderer.invoke(IPC.PLACE_REVERSE, point, projectPath, amapKey),
+   searchPlace: (query, options) => ipcRenderer.invoke(IPC.PLACE_SEARCH, query, options),
++  hasDefaultAmapKey: () => ipcRenderer.invoke(IPC.AMAP_DEFAULT_AVAILABLE),
+   openStravaHeatmapWindow: (view) => ipcRenderer.invoke(IPC.STRAVA_OPEN_HEATMAP, view),
+ 
+   getLocalRoutingStatus: () => ipcRenderer.invoke(IPC.LOCAL_ROUTING_STATUS),
+diff --git a/src/renderer/src/App.tsx b/src/renderer/src/App.tsx
+index c7ba65f..2424ca3 100644
+--- a/src/renderer/src/App.tsx
++++ b/src/renderer/src/App.tsx
+@@ -40,6 +40,7 @@ export const App: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
+   const showLegend = useAppStore((s) => s.showLegend)
+   const showElevationDrawer = useAppStore((s) => s.showElevationDrawer)
+   const showHeatmapOverlay = useAppStore((s) => s.showHeatmapOverlay)
++  const showContours = useAppStore((s) => s.showContours)
+   const showAlternatives = useAppStore((s) => s.showRouteAlternatives)
+   const alternativesAction = showAlternatives ? '隐藏备选' : '显示备选'
+   const hasAlternatives = useAppStore((s) => s.legs.some((leg) =>
+@@ -273,6 +274,12 @@ export const App: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
+                 onChange={() => toggleLayer('showRawTracks')}
+               />
+             </label>
++            {basemapId === 'cyclosm' && (
++              <label className="flex items-center justify-between cursor-pointer">
++                <span>精简等高线</span>
++                <input type="checkbox" checked={showContours} onChange={() => toggleLayer('showContours')} />
++              </label>
++            )}
+             <label className="flex items-center justify-between cursor-pointer">
+               <span>叠加骑行历史热图 (Strava 蓝)</span>
+               <input
+diff --git a/src/renderer/src/components/MapCanvas.tsx b/src/renderer/src/components/MapCanvas.tsx
+index 5c9e0be..a6b5c09 100644
+--- a/src/renderer/src/components/MapCanvas.tsx
++++ b/src/renderer/src/components/MapCanvas.tsx
+@@ -12,6 +12,7 @@ import { X } from 'lucide-react'
+ import * as maplibregl from 'maplibre-gl'
+ import maplibreWorkerCode from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw'
+ import mlcontour from 'maplibre-contour'
++import { contourIntervals, filterContourTile } from '@shared/contour-quality'
+ import { TerraDraw, TerraDrawLineStringMode, TerraDrawPolygonMode } from 'terra-draw'
+ import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter'
+ import { gcj02ToWgs84Coord, transformGeoJSONForDisplay, transformLineCoordsForDisplay, wgs84ToGcj02Coord } from '@shared/coords'
+@@ -46,7 +47,6 @@ import { routeChoiceAt, draggedPastThreshold, DRAG_THRESHOLD_PX } from './route-
+ import { RouteChoicePrompt } from './RouteChoicePrompt'
+ import { movablePanel } from './movable-panel'
+ import { steepRiskDetails } from './elevation-profile'
+-import { watchMapActivity } from './map-activity'
+ 
+ interface CueEditorState {
+   x: number
+@@ -113,17 +113,16 @@ function ensureMapLibreWorker(): void {
+     cacheSize: 100,
+     timeoutMs: 12000
+   })
+-  demSource.setupMaplibre(maplibregl as unknown as Parameters<typeof demSource.setupMaplibre>[0])
++  maplibregl.addProtocol(demSource.sharedDemProtocolId, (req, controller) =>
++    demSource.sharedDemProtocolV4({ url: req.url }, controller))
++  maplibregl.addProtocol(demSource.contourProtocolId, async (req, controller) => {
++    const tile = await demSource.contourProtocolV4({ url: req.url }, controller)
++    controller.signal.throwIfAborted()
++    return { ...tile, data: filterContourTile(tile.data) }
++  })
+   contourTilesUrl = demSource.contourProtocolUrl({
+     multiplier: 1,
+-    thresholds: {
+-      10: [100, 500],
+-      11: [50, 200],
+-      12: [20, 100],
+-      13: [10, 50],
+-      14: [10, 50],
+-      15: [10, 50]
+-    },
++    thresholds: contourIntervals,
+     elevationKey: 'ele',
+     levelKey: 'level',
+     contourLayer: 'contours'
+@@ -134,7 +133,6 @@ function ensureMapLibreWorker(): void {
+ 
+ export const MapCanvas: React.FC<{ onInitialFrame?: () => void }> = ({ onInitialFrame }) => {
+   const containerRef = useRef<HTMLDivElement | null>(null)
+-  const progressRef = useRef<HTMLDivElement | null>(null)
+   const mapRef = useRef<maplibregl.Map | null>(null)
+   const waypointMarkersRef = useRef<Map<string, WaypointMarkerEntry>>(new Map())
+   const cueMarkersRef = useRef<maplibregl.Marker[]>([])
+@@ -246,6 +244,7 @@ export const MapCanvas: React.FC<{ onInitialFrame?: () => void }> = ({ onInitial
+   const showRawTracks = useAppStore((s) => s.showRawTracks)
+   const showPrivacyZones = useAppStore((s) => s.showPrivacyZones)
+   const showHeatmapOverlay = useAppStore((s) => s.showHeatmapOverlay)
++  const showContours = useAppStore((s) => s.showContours)
+   const isDrawingFreehand = useAppStore((s) => s.isDrawingFreehand)
+   const isDrawingPrivacyPolygon = useAppStore((s) => s.isDrawingPrivacyPolygon)
+   const pendingInsertLegIndex = useAppStore((s) => s.pendingInsertLegIndex)
+@@ -261,6 +260,7 @@ export const MapCanvas: React.FC<{ onInitialFrame?: () => void }> = ({ onInitial
+       customTileUrl: initState.customTileUrl,
+       heatmapTileUrl: initState.heatmapTileUrl,
+       showHeatmapOverlay: initState.showHeatmapOverlay,
++      showContours: initState.showContours,
+       contourTilesUrl,
+       demTilesUrl
+     })
+@@ -279,7 +279,6 @@ export const MapCanvas: React.FC<{ onInitialFrame?: () => void }> = ({ onInitial
+       attributionControl: { compact: true }
+     })
+ 
+-    const stopActivity = watchMapActivity(map, progressRef.current!)
+     map.getCanvas().addEventListener('webglcontextlost', (e) => {
+       e.preventDefault()
+       useAppStore.getState().pushToast('地图 WebGL 上下文短暂中断，正在尝试恢复...', 'warning')
+@@ -630,7 +629,6 @@ export const MapCanvas: React.FC<{ onInitialFrame?: () => void }> = ({ onInitial
+ 
+     mapRef.current = map
+     return () => {
+-      stopActivity()
+       styleLoadedRef.current = false
+       appliedBasemapRef.current = null
+       removeDragWatcher()
+@@ -672,6 +670,7 @@ export const MapCanvas: React.FC<{ onInitialFrame?: () => void }> = ({ onInitial
+           customTileUrl: st.customTileUrl,
+           heatmapTileUrl: st.heatmapTileUrl,
+           showHeatmapOverlay: st.showHeatmapOverlay,
++          showContours: st.showContours,
+           contourTilesUrl,
+           demTilesUrl
+         })
+@@ -688,6 +687,17 @@ export const MapCanvas: React.FC<{ onInitialFrame?: () => void }> = ({ onInitial
+     }
+   }, [basemapId, activeCrs])
+ 
++  useEffect(() => {
++    const map = mapRef.current
++    if (!map || !styleLoadedRef.current || basemapId !== 'cyclosm') return
++    const visibility = showContours ? 'visible' : 'none'
++    for (const id of ['contour-lines', 'contour-labels']) {
++      if (map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== visibility) {
++        map.setLayoutProperty(id, 'visibility', visibility)
++      }
++    }
++  }, [showContours, basemapId, styleEpoch])
++
+   // Toggle heatmap overlay layers immediately without resetting style
+   useEffect(() => {
+     const map = mapRef.current
+@@ -1581,7 +1591,6 @@ export const MapCanvas: React.FC<{ onInitialFrame?: () => void }> = ({ onInitial
+ 
+   return (
+     <div ref={containerRef} className="w-full h-full relative" data-testid="route-map" data-bending={isBending || undefined}>
+-      <div ref={progressRef} className="map-activity" data-testid="map-activity" role="progressbar" hidden />
+       <MapRouteChoices map={mapRef.current} legs={legs} crs={activeCrs} styleEpoch={styleEpoch}
+         enabled={mode === 'planner' && showRouteAlternatives} interactive={!isDrawingFreehand && !isDrawingPrivacyPolygon && !isBending && pendingInsertLegIndex === null} />
+ 
+diff --git a/src/renderer/src/components/SearchBox.tsx b/src/renderer/src/components/SearchBox.tsx
+index 244d759..2471c6a 100644
+--- a/src/renderer/src/components/SearchBox.tsx
++++ b/src/renderer/src/components/SearchBox.tsx
+@@ -3,7 +3,7 @@
+  * @description 顶部多功能地名与坐标检索框。
+  * 支持输入地名/经纬度坐标、检索历史记录管理、高德 Key 配置，以及一键设为起点、途经点或插入指定分段。
+  */
+-import React, { useLayoutEffect, useRef, useState } from 'react'
++import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+ import { Clock, Loader2, MapPin, Navigation, Plus, Search, SlidersHorizontal, Trash2, X } from 'lucide-react'
+ import { gcj02ToWgs84Coord, wgs84ToGcj02Coord } from '@shared/coords'
+ import type { SearchPlaceResult } from '@shared/types'
+@@ -45,6 +45,10 @@ export const SearchBox: React.FC<SearchBoxProps> = ({ suspended = false, onDismi
+   const [query, setQuery] = useState('')
+   const [searching, setSearching] = useState(false)
+   const [showSettings, setShowSettings] = useState(false)
++  const [hasDefaultKey, setHasDefaultKey] = useState(false)
++  useEffect(() => {
++    void window.roadplan.hasDefaultAmapKey().then(setHasDefaultKey).catch(() => setHasDefaultKey(false))
++  }, [])
+   const [showDropdown, setShowDropdown] = useState(false)
+   const containerRef = useRef<HTMLDivElement | null>(null)
+   const request = useRef(0)
+@@ -234,7 +238,7 @@ export const SearchBox: React.FC<SearchBoxProps> = ({ suspended = false, onDismi
+           aria-expanded={showSettings}
+           className={`ui-icon-btn ${showSettings ? 'bg-hover text-ink' : ''}`}
+         >
+-          <SlidersHorizontal className={`size-4 ${amapKey ? 'text-ink' : ''}`} />
++          <SlidersHorizontal className={`size-4 ${amapKey || hasDefaultKey ? 'text-ink' : ''}`} />
+         </button>
+         <button
+           type="submit"
+@@ -257,7 +261,7 @@ export const SearchBox: React.FC<SearchBoxProps> = ({ suspended = false, onDismi
+             aria-label="高德 Web 服务 Key"
+             value={amapKey}
+             onChange={(e) => setAmapKey(e.target.value)}
+-            placeholder="输入 Key，重算后自动核对存疑路段"
++            placeholder={hasDefaultKey ? '••••••••  已内置，可输入个人 Key' : '输入 Key，重算后自动核对存疑路段'}
+             className="h-8 w-full rounded-md border border-line bg-panel px-2 text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+           />
+         </div>
+diff --git a/src/renderer/src/components/map-activity.ts b/src/renderer/src/components/map-activity.ts
+deleted file mode 100644
+index 772fddf..0000000
+--- a/src/renderer/src/components/map-activity.ts
++++ /dev/null
+@@ -1,84 +0,0 @@
+-import type { Map as MapLibreMap, MapSourceDataEvent } from 'maplibre-gl'
+-import { useAppStore } from '../store/useAppStore'
+-
+-export function watchMapActivity(map: MapLibreMap, bar: HTMLDivElement) {
+-  const loading = new Set<string>()
+-  let styleLoading = !map.isStyleLoaded()
+-  const routing = (s: ReturnType<typeof useAppStore.getState>) => Object.keys(s.corridorJobs).length > 0
+-  let solving = routing(useAppStore.getState())
+-  let delay: ReturnType<typeof setTimeout> | undefined
+-  let expiry: ReturnType<typeof setTimeout> | undefined
+-  let label = ''
+-
+-  function update() {
+-    const mapping = styleLoading || loading.size > 0
+-    const next = mapping && solving ? '加载地图与算路' : solving ? '算路' : mapping ? '加载地图' : ''
+-    if (label === next) return
+-    label = next
+-    if (label) bar.setAttribute('aria-label', label)
+-    const show = mapping || solving
+-    if (show === !bar.hidden) {
+-      clearTimeout(delay)
+-      delay = undefined
+-    } else if (!delay) {
+-      delay = setTimeout(() => {
+-        bar.hidden = !show
+-        delay = undefined
+-      }, show ? 150 : 200)
+-    }
+-  }
+-
+-  const idle = () => {
+-    clearTimeout(expiry)
+-    loading.clear()
+-    styleLoading = false
+-    update()
+-  }
+-  const loadingMap = () => {
+-    clearTimeout(expiry)
+-    expiry = setTimeout(idle, 12000)
+-    update()
+-  }
+-  const settled = (e: MapSourceDataEvent) => {
+-    if (loading.has(e.sourceId) && (e.isSourceLoaded || !map.getSource(e.sourceId))) {
+-      loading.delete(e.sourceId)
+-      update()
+-    }
+-  }
+-  const subscriptions = [
+-    map.on('styledataloading', () => {
+-      loading.clear()
+-      styleLoading = true
+-      loadingMap()
+-    }),
+-    map.on('style.load', () => { styleLoading = false; update() }),
+-    map.on('sourcedataloading', (e) => {
+-      if (!e.sourceId || e.source?.type === 'geojson') return
+-      loading.add(e.sourceId)
+-      loadingMap()
+-    }),
+-    map.on('sourcedata', settled),
+-    map.on('sourcedataabort', settled),
+-    map.on('error', (e) => {
+-      if ('sourceId' in e && typeof e.sourceId === 'string') loading.delete(e.sourceId)
+-      else styleLoading = false
+-      update()
+-    }),
+-    map.on('idle', idle)
+-  ]
+-  const unsubscribe = useAppStore.subscribe((state, last) => {
+-    if (state.corridorJobs === last.corridorJobs) return
+-    solving = routing(state)
+-    update()
+-  })
+-  if (styleLoading) loadingMap()
+-  else update()
+-
+-  return () => {
+-    subscriptions.forEach(s => s.unsubscribe())
+-    unsubscribe()
+-    clearTimeout(expiry)
+-    clearTimeout(delay)
+-    bar.hidden = true
+-  }
+-}
+diff --git a/src/renderer/src/components/route-hit.ts b/src/renderer/src/components/route-hit.ts
+index c01c033..fb4a598 100644
+--- a/src/renderer/src/components/route-hit.ts
++++ b/src/renderer/src/components/route-hit.ts
+@@ -40,5 +40,8 @@ export function routeChoiceAt(map: RoadMap, point: Point): RouteHit[] | undefine
+   }
+   const sorted = [...hits.values()].sort((a, b) => a.distance - b.distance)
+   const near = sorted.filter((item) => item.distance <= sorted[0].distance + 1.5).map(({ hit }) => hit)
+-  if (near.some((hit) => !hit.active || hit.choiceId)) return near
++  if (!near.some((hit) => !hit.active || hit.choiceId)) return
++  // Clicking the selected alternative and clicking the original both restore the same leg.
++  const restoring = new Set(near.filter(hit => hit.active && hit.choiceId).map(hit => hit.legId))
++  return near.filter(hit => hit.choiceId || !restoring.has(hit.legId))
+ }
+diff --git a/src/renderer/src/index.css b/src/renderer/src/index.css
+index dbea313..cf18c56 100644
+--- a/src/renderer/src/index.css
++++ b/src/renderer/src/index.css
+@@ -570,36 +570,3 @@ html[data-theme="dark"] .routing-dialog input::placeholder { color: rgb(245 251
+     scroll-behavior: auto !important;
+   }
+ }
+-
+-.map-activity {
+-  position: absolute;
+-  top: 4px;
+-  left: var(--map-left);
+-  right: 12px;
+-  margin-inline: auto;
+-  width: min(168px, 22vw);
+-  height: 2px;
+-  z-index: 5;
+-  pointer-events: none;
+-  border-radius: 99px;
+-  overflow: hidden;
+-  background: var(--slot);
+-  box-shadow: 0 0 0 1px var(--map-rim);
+-}
+-.map-activity::before {
+-  content: '';
+-  display: block;
+-  width: 44%;
+-  height: 100%;
+-  border-radius: inherit;
+-  background: var(--color-accent);
+-  opacity: .85;
+-  transform: translateX(64%);
+-}
+-@media (prefers-reduced-motion: no-preference) {
+-  .map-activity::before { animation: map-sweep 1s ease-in-out alternate infinite; }
+-}
+-@keyframes map-sweep {
+-  from { transform: translateX(0); }
+-  to { transform: translateX(127%); }
+-}
+diff --git a/src/renderer/src/store/useAppStore.ts b/src/renderer/src/store/useAppStore.ts
+index 47e6564..6daa914 100644
+--- a/src/renderer/src/store/useAppStore.ts
++++ b/src/renderer/src/store/useAppStore.ts
+@@ -222,6 +222,7 @@ interface AppState {
+   showLegend: boolean
+   showElevationDrawer: boolean
+   showHeatmapOverlay: boolean
++  showContours: boolean
+   showRouteAlternatives: boolean
+ 
+   // Project GeoPackage state
+@@ -274,7 +275,7 @@ interface AppState {
+   setBasemapId: (id: BasemapId) => void
+   setCustomTileUrl: (url: string) => void
+   setHeatmapTileUrl: (url: string) => void
+-  toggleLayer: (key: 'showOfficialFootprints' | 'showDraftLayer' | 'showRawTracks' | 'showPrivacyZones' | 'showLegend' | 'showElevationDrawer' | 'showHeatmapOverlay' | 'showRouteAlternatives') => void
++  toggleLayer: (key: 'showOfficialFootprints' | 'showDraftLayer' | 'showRawTracks' | 'showPrivacyZones' | 'showLegend' | 'showElevationDrawer' | 'showHeatmapOverlay' | 'showContours' | 'showRouteAlternatives') => void
+   setActiveModal: (modal: AppState['activeModal'], coverageLegId?: string) => void
+   setProject: (project: ProjectStatePayload) => void
+   addImportedTracks: (tracks: ParsedTrack[]) => void
+@@ -1581,6 +1582,7 @@ export const useAppStore = create<AppState>((set, get) => ({
+   showLegend: true,
+   showElevationDrawer: true,
+   showHeatmapOverlay: false,
++  showContours: getStorage()?.getItem('meridian_contours') === '1',
+   showRouteAlternatives: true,
+   choicePrompt: null,
+   corridorJobs: {},
+@@ -1645,7 +1647,13 @@ export const useAppStore = create<AppState>((set, get) => ({
+     }
+     set({ heatmapTileUrl })
+   },
+-  toggleLayer: (key) => set((s) => ({ [key]: !s[key] })),
++  toggleLayer: (key) => set((s) => {
++    const visible = !s[key]
++    if (key === 'showContours') {
++      try { getStorage()?.setItem('meridian_contours', visible ? '1' : '0') } catch {}
++    }
++    return { [key]: visible }
++  }),
+   setActiveModal: (activeModal, coverageLegId) => set({ activeModal, coverageLegId }),
+   setProject: (project) => {
+     const previous = get().project
+@@ -2341,7 +2349,7 @@ export const useAppStore = create<AppState>((set, get) => ({
+       return null
+     }
+     const snap = createSnapshot(s)
+-    const existingLeg = s.legs[legIndex]
++    const existingLeg = normalizeRouteElevations(s.legs)[legIndex]
+     const mode = existingLeg.requestedMode ?? existingLeg.mode
+     cancelLegJob(existingLeg.id)
+ 
+@@ -2376,7 +2384,7 @@ export const useAppStore = create<AppState>((set, get) => ({
+       const { segmentEndIndex, fraction } = projection
+       const splitIdx = fraction === 0 ? segmentEndIndex - 1 : segmentEndIndex
+       const splitPt = fraction === 0 || fraction === 1 ? coords[splitIdx]
+-        : unknownGradeEdges(existingLeg.parts)?.has(splitIdx) ? [projection.snappedLon, projection.snappedLat] as Coord
++        : measureCompletedRoutes(s.legs).legs[legIndex].gradeGaps?.has(splitIdx) ? [projection.snappedLon, projection.snappedLat] as Coord
+         : interpolateRouteCoordinate(coords[splitIdx - 1], coords[splitIdx], fraction)
+       const sampledLeg = fraction > 0 && fraction < 1 ? {
+         ...existingLeg,
+diff --git a/src/shared/elevation-quality.ts b/src/shared/elevation-quality.ts
+index 0ccc6d2..bf30909 100644
+--- a/src/shared/elevation-quality.ts
++++ b/src/shared/elevation-quality.ts
+@@ -59,9 +59,56 @@ function extremeSlope(line: readonly Coord[], d: Float64Array, a: number, b: num
+   return false
+ }
+ 
+-export function cleanElevations(coords: readonly Coord[], unknown?: GradeEdges,
+-  protectedEdges = unknown?.protectedEdges, d = alongTrack(coords)): Coord[] {
++// Several windows inside a long edge still represent only two observations.
++// Look for independent support on either side before trusting an extreme grade.
++function unsupportedGrade(line: readonly Coord[], d: Float64Array, i: number, start: number, end: number) {
++  const length = d[i] - d[i - 1]
++  if (Math.round(length) < 200) return false
++  const slope = (line[i][2]! - line[i - 1][2]!) / length
++  if (Math.abs(slope) <= .20) return false
++  for (const step of [-1, 1]) {
++    const anchor = step < 0 ? i - 1 : i
++    for (let j = anchor + step; j >= start && j <= end; j += step) {
++      const span = d[j] - d[anchor]
++      const change = line[j][2]! - line[anchor][2]!
++      if (Math.abs(span) < 20 || (Math.abs(span) < 50 && Math.abs(change) < 5)) continue
++      const ratio = change / span / slope
++      if (ratio >= .75 && ratio <= 1 / .75) return false
++      break
++    }
++  }
++  return true
++}
++
++function sparseExcursion(line: readonly Coord[], d: Float64Array, a: number, peak: number, b: number,
++  unsupported: ReadonlySet<number>) {
++  const [x, y] = line[a], [u, v] = line[b]
++  if (fastHaversineMeters(x, y, u, v) < .9 * (d[b] - d[a])) return false
++  let sparseLeft = 0, sparseRight = 0, dominant = false
++  let leftError = 0, rightError = 0
++  for (let j = a + 1; j <= b; j++) {
++    const anchor = j <= peak ? a : b
++    const relief = line[peak][2]! - line[anchor][2]!
++    const expected = line[anchor][2]! + relief * (d[j] - d[anchor]) / (d[peak] - d[anchor])
++    const error = Math.abs((line[j][2]! - expected) / relief)
++    if (j <= peak) leftError = Math.max(leftError, error)
++    else rightError = Math.max(rightError, error)
++    const span = d[j] - d[j - 1]
++    if (span < 100) continue
++    if (j <= peak) sparseLeft += span
++    else sparseRight += span
++    if (unsupported.has(j) && Math.abs(line[j][2]! - line[j - 1][2]!) >= .6 * Math.abs(relief)) dominant = true
++  }
++  // Never erase a regular ramp on either side just because the opposite
++  // side has poor coverage. Require inconsistent observations on both sides.
++  return dominant && Math.min(leftError, rightError) > .1 &&
++    sparseLeft >= .5 * (d[peak] - d[a]) && sparseRight >= .5 * (d[b] - d[peak])
++}
++
++export function assessElevations(coords: readonly Coord[], unknown?: GradeEdges,
++  protectedEdges = unknown?.protectedEdges, d = alongTrack(coords)) {
+   let line = coords as Coord[]
++  let unsupported: Set<number> | undefined
+   function replace(i: number, z?: number) {
+     if (line === coords) line = coords.slice()
+     const [lon, lat] = coords[i]
+@@ -84,15 +131,21 @@ export function cleanElevations(coords: readonly Coord[], unknown?: GradeEdges,
+         replace(i, left + right > 0 ? a + (b - a) * left / (left + right) : a)
+       }
+     }
+-    // Search both shoulders of a short excursion. A steep edge alone is never grounds for removal.
++    for (let i = start + 1; i <= end; i++) {
++      if (!unsupportedGrade(line, d, i, start, end)) continue
++      unsupported ??= new Set<number>()
++      unsupported.add(i)
++    }
++    // An uncorroborated edge by itself only breaks grade windows. Discard heights
++    // only for a return to the same baseline with independent evidence of a spike.
+     for (let i = start + 1; i < end; i++) {
+       const z = line[i][2]!
+       if (z === undefined || line[i - 1][2] === undefined) continue
+       const sign = Math.sign(z - line[i - 1][2]!)
+       if (!sign || sign * (line[i + 1][2]! - z) > 0) continue
+-      const shoulder = (step: number) => {
++      const shoulder = (step: number, span: number) => {
+         let best = i
+-        for (let j = i + step; j >= start && j <= end && Math.abs(d[j] - d[i]) <= 400; j += step) {
++        for (let j = i + step; j >= start && j <= end && Math.abs(d[j] - d[i]) <= span; j += step) {
+           const h = line[j][2]
+           if (h === undefined) break
+           const change = sign * (line[best][2]! - h)
+@@ -102,15 +155,30 @@ export function cleanElevations(coords: readonly Coord[], unknown?: GradeEdges,
+         }
+         return best
+       }
+-      const a = shoulder(-1), b = shoulder(1)
+-      if (b - a < 3 || a === i || b === i) continue
+-      const left = line[a][2]!, right = line[b][2]!
+-      const prominence = Math.min(sign * (z - left), sign * (z - right))
+-      if (prominence < 18 || Math.abs(left - right) > Math.max(6, .35 * prominence) ||
+-          !extremeSlope(line, d, a, b)) continue
++      const excursion = (a: number, b: number, wide: boolean) => {
++        if (b - a < 3 || a === i || b === i) return false
++        const left = line[a][2]!, right = line[b][2]!
++        const prominence = Math.min(sign * (z - left), sign * (z - right))
++        if (prominence < (wide ? 40 : 18) || Math.abs(left - right) > Math.max(6, .35 * prominence)) return false
++        return wide ? sparseExcursion(line, d, a, i, b, unsupported!) : extremeSlope(line, d, a, b)
++      }
++      let a = shoulder(-1, 400), b = shoulder(1, 400)
++      if (!excursion(a, b, false)) {
++        // Pay for the wider shoulder search only at an unsupported edge.
++        if (!unsupported?.has(i) && !unsupported?.has(i + 1)) continue
++        a = shoulder(-1, 1500)
++        b = shoulder(1, 1500)
++        if (!excursion(a, b, true)) continue
++      }
+       for (let j = a + 1; j < b; j++) replace(j)
+       i = b
+     }
+   }
+-  return line
++  if (unsupported && unknown) for (const edge of unknown) unsupported.add(edge)
++  return { line, d, unknown, gradeGaps: unsupported ?? unknown }
++}
++
++export function cleanElevations(coords: readonly Coord[], unknown?: GradeEdges,
++  protectedEdges = unknown?.protectedEdges, d = alongTrack(coords)): Coord[] {
++  return assessElevations(coords, unknown, protectedEdges, d).line
+ }
+diff --git a/src/shared/geo.ts b/src/shared/geo.ts
+index 0fbfe22..d590824 100644
+--- a/src/shared/geo.ts
++++ b/src/shared/geo.ts
+@@ -18,7 +18,7 @@ import type {
+   TrackAnomaly,
+   TrackPoint
+ } from './types'
+-import { alongTrack, cleanElevations, elevationRuns, isValidElevation, pointAtDistance, type GradeEdges } from './elevation-quality'
++import { assessElevations as prepareTrack, elevationRuns, isValidElevation, pointAtDistance, type GradeEdges } from './elevation-quality'
+ import { ferryStatus } from './route-ferry'
+ import { isCyclingMode, lacksRoutingCoverage, ROUTE_LEG_LIMIT_M } from './route-choices'
+ 
+@@ -128,10 +128,6 @@ export function unknownGradeEdges(parts?: readonly RoutePart[]): GradeEdges | un
+   return gaps.size ? gaps : undefined
+ }
+ 
+-function prepareTrack(coords: readonly Coord[], unknown?: GradeEdges) {
+-  const d = alongTrack(coords)
+-  return { line: cleanElevations(coords, unknown, unknown?.protectedEdges, d), d, unknown }
+-}
+ type Track = ReturnType<typeof prepareTrack>
+ 
+ export function computeElevationGain(coords: readonly Coord[], start = 0, end = coords.length - 1, unknown?: GradeEdges) {
+@@ -170,10 +166,10 @@ export function sampleElevationProfile(coords: readonly Coord[], unknown?: Grade
+   return sampleTrack(prepareTrack(coords, unknown))
+ }
+ 
+-function sampleTrack({ line, d, unknown }: Track): ElevationSample[] {
++function sampleTrack({ line, d, gradeGaps }: Track): ElevationSample[] {
+   const samples: ElevationSample[] = line.map(([lon, lat, ele], i) =>
+     ({ distanceM: d[i], lon, lat, ele: ele ?? NaN, gradePct: null }))
+-  for (const { start, end } of elevationRuns(line, unknown)) {
++  for (const { start, end } of elevationRuns(line, gradeGaps)) {
+     for (let i = start + 1; i <= end; i++) {
+       const width = Math.min(50, d[end] - d[start])
+       if (width < 3) continue
+@@ -196,7 +192,7 @@ export function analyzeElevations(coords: Coord[], unknown?: GradeEdges) {
+   const track = prepareTrack(coords, unknown)
+   const gains = new Float64Array(coords.length)
+   const totals = sumGain(track, 0, coords.length - 1, gains)
+-  return { line: track.line, gains, ...totals, samples: sampleTrack(track), risks: steepIntervals(track) }
++  return { line: track.line, gradeGaps: track.gradeGaps, gains, ...totals, samples: sampleTrack(track), risks: steepIntervals(track) }
+ }
+ 
+ /**
+@@ -511,10 +507,10 @@ export function detectSteepGradeRisks(coords: Coord[], unknown?: GradeEdges): Ro
+   return steepIntervals(prepareTrack(coords, unknown))
+ }
+ 
+-function steepIntervals({ line, d, unknown }: Track): RouteRiskSegment[] {
++function steepIntervals({ line, d, gradeGaps }: Track): RouteRiskSegment[] {
+   const risks: RouteRiskSegment[] = []
+   const width = 100, threshold = 8
+-  for (const { start, end } of elevationRuns(line, unknown)) {
++  for (const { start, end } of elevationRuns(line, gradeGaps)) {
+     if (d[end] - d[start] < 199.5) continue
+     const point = (x: number) => pointAtDistance(line, d, start, end, x)
+     let first = 0, last = 0, peak = 0, sign = 0, cursor = start
+diff --git a/src/shared/ipc.ts b/src/shared/ipc.ts
+index e20f57e..2acc1ce 100644
+--- a/src/shared/ipc.ts
++++ b/src/shared/ipc.ts
+@@ -74,6 +74,7 @@ export const IPC = {
+   ROUTE_CANCEL_PREVIEW: 'route:cancel-preview',
+   ROUTE_ROAD_CANDIDATES: 'route:road-candidates',
+   PLACE_SEARCH: 'place:search',
++  AMAP_DEFAULT_AVAILABLE: 'amap:default-available',
+   PLACE_REVERSE: 'place:reverse',
+   STRAVA_OPEN_HEATMAP: 'strava:open-heatmap',
+ 
+@@ -142,6 +143,7 @@ export interface RoadPlanAPI {
+   fetchRoadCandidates: (bbox: [number, number, number, number]) => Promise<RoadCandidate[]>
+   reversePlace: (point: [number, number], projectPath: string, amapKey?: string) => Promise<WaypointPlace | null>
+   searchPlace: (query: string, options?: SearchPlaceOptions) => Promise<SearchPlaceResult[]>
++  hasDefaultAmapKey: () => Promise<boolean>
+   openStravaHeatmapWindow: (view: { lon: number; lat: number; zoom: number }) => Promise<void>
+ 
+   getLocalRoutingStatus: () => Promise<LocalRoutingStatus>
+diff --git a/src/shared/map-style.ts b/src/shared/map-style.ts
+index 95b0da0..37b39fc 100644
+--- a/src/shared/map-style.ts
++++ b/src/shared/map-style.ts
+@@ -158,6 +158,7 @@ export interface UnifiedStyleOptions {
+   customTileUrl: string
+   heatmapTileUrl: string
+   showHeatmapOverlay: boolean
++  showContours?: boolean
+   contourTilesUrl?: string
+   demTilesUrl?: string
+ }
+@@ -222,13 +223,14 @@ function buildTerrainSources(
+     sources['contour-source'] = {
+       type: 'vector',
+       tiles: [contourTilesUrl],
++      minzoom: 10,
+       maxzoom: 15
+     }
+   }
+   return sources
+ }
+ 
+-function buildTerrainGroundLayers(hasDem: boolean, hasContours: boolean): maplibregl.LayerSpecification[] {
++function buildTerrainGroundLayers(hasDem: boolean, hasContours: boolean, showContours = false): maplibregl.LayerSpecification[] {
+   const layers: maplibregl.LayerSpecification[] = []
+ 
+   if (hasDem) {
+@@ -247,6 +249,7 @@ function buildTerrainGroundLayers(hasDem: boolean, hasContours: boolean): maplib
+   }
+ 
+   if (hasContours) {
++    const visibility = showContours ? 'visible' : 'none'
+     const weight = (major: number, minor: number): maplibregl.ExpressionSpecification =>
+       ['case', ['>', ['get', 'level'], 0], major, minor]
+     layers.push({
+@@ -255,13 +258,13 @@ function buildTerrainGroundLayers(hasDem: boolean, hasContours: boolean): maplib
+       source: 'contour-source',
+       'source-layer': 'contours',
+       minzoom: 10,
+-      layout: { 'line-join': 'round' },
++      layout: { visibility, 'line-join': 'round' },
+       paint: {
+         'line-color': ['case', ['>', ['get', 'level'], 0], '#78552b', '#9a7b56'],
+         'line-width': ['interpolate', ['linear'], ['zoom'],
+           10, weight(0.85, 0.48), 14, weight(1, 0.6), 16, weight(1.3, 0.8)],
+         'line-opacity': ['interpolate', ['linear'], ['zoom'],
+-          10, weight(0.42, 0.18), 14, weight(0.52, 0.26), 16, weight(0.68, 0.42)]
++          10, weight(0.30, 0.13), 14, weight(0.43, 0.20), 16, weight(0.55, 0.30)]
+       }
+     })
+     // Mask labels and lines together under water, preserving real zero and negative contours on land.
+@@ -273,6 +276,7 @@ function buildTerrainGroundLayers(hasDem: boolean, hasContours: boolean): maplib
+       minzoom: 11,
+       filter: ['>', ['get', 'level'], 0],
+       layout: {
++        visibility,
+         'symbol-placement': 'line',
+         'symbol-spacing': 420,
+         'text-size': 10,
+@@ -841,7 +845,7 @@ export function buildStyleForBasemap(opts: UnifiedStyleOptions): maplibregl.Styl
+       ...heatmapLayers
+     ]
+     const withCycleways = insertLayersBeforeFirstSymbol(localizedBright, cyclosmLayers)
+-    const withTerrain = insertLayersBeforeWater(withCycleways, buildTerrainGroundLayers(hasDem, hasContours))
++    const withTerrain = insertLayersBeforeWater(withCycleways, buildTerrainGroundLayers(hasDem, hasContours, opts.showContours))
+     return {
+       version: 8,
+       sprite: bright.sprite,
+diff --git a/src/shared/route-measurements.ts b/src/shared/route-measurements.ts
+index b02fae4..4e6c20f 100644
+--- a/src/shared/route-measurements.ts
++++ b/src/shared/route-measurements.ts
+@@ -16,6 +16,7 @@ interface MeasuredRange {
+ }
+ 
+ interface LegMeasurement {
++  gradeGaps?: Set<number>
+   distanceM: number
+   ascentM: number
+   descentM: number
+@@ -78,10 +79,10 @@ function analyzeRoute(legs: RouteLeg[]) {
+   const finish = () => {
+     if (!chain.length) return
+     const edges = Object.assign(gaps, { protectedEdges })
+-    const { line, samples, gains, risks } = analyzeElevations(chain, edges)
++    const { line, samples, gains, risks, gradeGaps } = analyzeElevations(chain, edges)
+     const origin = sections[0].range.startM
+     for (const sample of samples) sample.distanceM += origin
+-    for (const { start, end } of elevationRuns(line, edges)) {
++    for (const { start, end } of elevationRuns(line, gradeGaps)) {
+       result.profiles.push(samples.slice(start, end + 1))
+     }
+ 
+@@ -92,6 +93,7 @@ function analyzeRoute(legs: RouteLeg[]) {
+         const j = offset + i - range.startIndex
+         normalized[range.legIndex].coordinates[i] = line[j]
+         if (i === range.startIndex) continue
++        if (gradeGaps?.has(j)) (metrics.gradeGaps ??= new Set()).add(i)
+         if (gaps.has(j) || line[j - 1][2] === undefined || line[j][2] === undefined) {
+           result.partialElevation ||= samples[j].distanceM > samples[j - 1].distanceM
+         }
+diff --git a/src/tests/brouter-profile.test.ts b/src/tests/brouter-profile.test.ts
+index 05b4847..3daca66 100644
+--- a/src/tests/brouter-profile.test.ts
++++ b/src/tests/brouter-profile.test.ts
+@@ -500,7 +500,8 @@ describe('BRouter China Cycling Profiles, Risk Auditor, Profile Migration & Nogo
+     const service = new BRouterService(os.tmpdir(), profilesDir)
+     const result = await service.route([[20.000, 45], [20.022, 45]], 'cycle-frontage')
+ 
+-    expect(computeElevationStats(coords).samples[2].gradePct).toBeLessThan(-25)
++    // Raw terrain across the canyon has no independent support for a road grade.
++    expect(computeElevationStats(coords).samples[2]).toMatchObject({ ele: 20, gradePct: null })
+     expect(result).toMatchObject({ ascentM: 12, descentM: 24 })
+     expect(result.coordinates[2][2]).toBeCloseTo(126, 8)
+     expect(result.coordinates[3]).toEqual([20.011, 45, 132])
+diff --git a/src/tests/elevation-quality.test.ts b/src/tests/elevation-quality.test.ts
+index 5efb3a2..6e83f82 100644
+--- a/src/tests/elevation-quality.test.ts
++++ b/src/tests/elevation-quality.test.ts
+@@ -65,6 +65,60 @@ describe('elevation observations and quality boundaries', () => {
+     expect(cleanElevations(noReturn)).toEqual(noReturn)
+   })
+ 
++  // Only distances and heights from the regression, translated to a synthetic line.
++  const ridge = [at(0, 511.5), at(83.8, 526), at(605.2, 598.5), at(882, 611.75),
++    at(1223.9, 513.25), at(1260.5, 506), at(1450.2, 488.75)]
++
++  it.each([1, -1])('rejects the unsupported 568 m anomaly in both travel directions, sign %i', sign => {
++    const line = ridge.map(([x, y, z]) => [x, y, 500 + (z! - 500) * sign] as Coord)
++    for (const input of [line, line.slice().reverse()]) {
++      const cleaned = cleanElevations(input)
++      expect(cleaned.map(p => p.slice(0, 2))).toEqual(input.map(p => p.slice(0, 2)))
++      expect(cleaned.slice(1, -1).every(p => p.length === 2)).toBe(true)
++      expect(cleanElevations(cleaned)).toEqual(cleaned)
++      expect(detectSteepGradeRisks(input)).toEqual([])
++      expect(measureCompletedRoutes([leg(input.slice(0, 4)), leg(input.slice(3), 1)]))
++        .toMatchObject({ partialElevation: true, ascentM: 0, descentM: 0 })
++    }
++  })
++
++  it('keeps elevation endpoints but does not multiply a single edge into independent steep windows', () => {
++    const line = ridge.slice(3)
++    const stats = computeElevationStats(line)
++    expect(stats.descentM).toBe(123)
++    expect(stats.samples[1]).toMatchObject({ gradePct: null, ele: 513.25 })
++    expect(detectSteepGradeRisks(line)).toMatchObject([{ averageGradePct: 10.8, distanceM: 226 }])
++    expect(measureCompletedRoutes([leg(line)]).profiles.map(part => part.length)).toEqual([1, 3])
++    expect(cleanElevations(line)).toEqual(line)
++    const corrected = unknownGradeEdges([{ startIndex: 3, endIndex: 4, gradeCorrected: true, source: 'local-brouter' }])
++    expect(cleanElevations(ridge, corrected)).toEqual(ridge)
++    expect(sampleElevationProfile(ridge, corrected)[4].gradePct).toBeCloseTo(-28.81, 1)
++    expect(cleanElevations(ridge, new Set([4]))).toEqual(ridge)
++  })
++
++  it('preserves an independently supported ramp when the other side is sparse', () => {
++    for (const span of [199.9, 200.1]) {
++      const lone = [at(0, 0), at(span, span * .216)]
++      expect(detectSteepGradeRisks(lone)).toEqual([])
++      expect(detectSteepGradeRisks([...lone, at(span + 40, (span + 40) * .216)]))
++        .toMatchObject([{ averageGradePct: 21.6, distanceM: 240 }])
++    }
++    const hill = [at(0, 0), at(150, 32.4), at(300, 64.8), at(600, 0)]
++    expect(cleanElevations(hill)).toEqual(hill)
++    expect(detectSteepGradeRisks(hill)).toMatchObject([{ averageGradePct: 21.6, distanceM: 300 }])
++  })
++
++  it('retains switchbacks, dense 21.6% ramps, and sparse steep ramps with supporting observations', () => {
++    const bend = ridge.map(([x, y, z], i) => i <= 3 ? ridge[i] : [2 * ridge[3][0] - x, y + .00015, z] as Coord)
++    expect(cleanElevations(bend)).toEqual(bend)
++    const dense = series(Array.from({ length: 13 }, (_, i) => i * 10.8))
++    const corroborated = [at(0, 0), at(300, 64.8), at(400, 86.4), at(600, 129.6)]
++    for (const line of [dense, corroborated]) {
++      expect(detectSteepGradeRisks(line)[0]).toMatchObject({ averageGradePct: 21.6, distanceM: 600 })
++      expect(detectSteepGradeRisks(line.slice().reverse())[0].label).toBe('陡下坡 21.6% · 600 m')
++    }
++  })
++
+   it('removes the short urban DEM crest in the 15-point Beichen Road regression without flattening the road', () => {
+     const line: Coord[] = [
+       [113.575523,22.567438,8.25],[113.576005,22.567995,9.75],[113.576503,22.568019,18.25],
+diff --git a/src/tests/map-activity.test.ts b/src/tests/map-activity.test.ts
+deleted file mode 100644
+index 42036d4..0000000
+--- a/src/tests/map-activity.test.ts
++++ /dev/null
+@@ -1,73 +0,0 @@
+-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+-import { watchMapActivity } from '../renderer/src/components/map-activity'
+-import { useAppStore } from '../renderer/src/store/useAppStore'
+-
+-function setup(styleLoaded = true) {
+-  const events = new Map<string, (e: unknown) => void>()
+-  const map = {
+-    on(name: string, run: (event: unknown) => void) {
+-      events.set(name, run)
+-      return { unsubscribe: () => events.delete(name) }
+-    },
+-    isStyleLoaded: () => styleLoaded, getSource: () => ({}), isSourceLoaded: () => false
+-  }
+-  const bar = { hidden: true, setAttribute: vi.fn() }
+-  const dispose = watchMapActivity(map as unknown as Parameters<typeof watchMapActivity>[0],
+-    bar as unknown as HTMLDivElement)
+-  const emit = (name: string, event: object = {}) => events.get(name)?.(event)
+-  return { emit, bar, dispose }
+-}
+-
+-beforeEach(() => vi.useFakeTimers())
+-afterEach(() => {
+-  useAppStore.setState({ isRouting: false })
+-  vi.useRealTimers()
+-})
+-
+-it('ignores preview GeoJSON and leaves ordinary routing progress to the individual sidebar legs', () => {
+-  const { emit, bar, dispose } = setup()
+-  emit('sourcedataloading', { sourceId: 'planner-preview', source: { type: 'geojson' } })
+-  vi.advanceTimersByTime(250)
+-  expect(bar.hidden).toBe(true)
+-  useAppStore.setState({ isRouting: true })
+-  vi.advanceTimersByTime(250)
+-  expect(bar.hidden).toBe(true)
+-  useAppStore.setState({ isRouting: false })
+-  vi.advanceTimersByTime(120)
+-  expect(bar.hidden).toBe(true)
+-  emit('sourcedataloading', { sourceId: 'terrain', source: { type: 'raster-dem' } })
+-  vi.advanceTimersByTime(100)
+-  useAppStore.setState({ isRouting: true })
+-  vi.advanceTimersByTime(60)
+-  expect(bar.hidden).toBe(false)
+-  expect(bar.setAttribute).toHaveBeenLastCalledWith('aria-label', '加载地图')
+-  emit('idle')
+-  vi.advanceTimersByTime(300)
+-  expect(bar.hidden).toBe(true)
+-  useAppStore.setState({ isRouting: false })
+-  vi.advanceTimersByTime(210)
+-  expect(bar.hidden).toBe(true)
+-  dispose()
+-})
+-
+-it('handles style changes, source errors and aborts without hiding the other pending sources', () => {
+-  const { emit, bar, dispose } = setup(false)
+-  vi.advanceTimersByTime(160)
+-  expect(bar.hidden).toBe(false)
+-  emit('style.load')
+-  emit('sourcedataloading', { sourceId: 'osm' })
+-  emit('sourcedataloading', { sourceId: 'dem' })
+-  emit('error', { sourceId: 'osm' })
+-  vi.advanceTimersByTime(230)
+-  expect(bar.hidden).toBe(false)
+-  emit('sourcedataabort', { sourceId: 'dem', isSourceLoaded: true })
+-  vi.advanceTimersByTime(230)
+-  expect(bar.hidden).toBe(true)
+-  emit('styledataloading')
+-  vi.advanceTimersByTime(13000)
+-  expect(bar.hidden).toBe(true)
+-  dispose()
+-  emit('styledataloading')
+-  useAppStore.setState({ isRouting: true })
+-  expect(vi.getTimerCount()).toBe(0)
+-})
+diff --git a/src/tests/planner-stress.test.ts b/src/tests/planner-stress.test.ts
+index 3f5b835..d7c004c 100644
+--- a/src/tests/planner-stress.test.ts
++++ b/src/tests/planner-stress.test.ts
+@@ -905,6 +905,34 @@ describe('High-Intensity Planner Stress Tests & BRouter Preview Cancellation', (
+     expect(useAppStore.getState().waypoints[3].nextMode).toBe('cycle-main')
+   })
+ 
++  it('does not turn an inserted waypoint into another height observation on a sparse DEM spike', async () => {
++    const store = useAppStore.getState()
++    const at = (m: number) => 10 + m * 180 / (6371008.8 * Math.PI)
++    const coordinates: Coord[] = [[0, 511.5], [83.8, 526], [605.2, 598.5], [882, 611.75],
++      [1223.9, 513.25], [1260.5, 506], [1450.2, 488.75]].map(([m, z]) => [at(m), 0, z])
++    await store.addWaypoint(at(0), 0)
++    await store.addWaypoint(at(1450.2), 0)
++    const [leg] = useAppStore.getState().legs
++    useAppStore.setState({ legs: [{ ...leg, coordinates, parts: [
++      { source: 'local-brouter', startIndex: 0, endIndex: coordinates.length - 1 }
++    ] }] })
++    const verify = () => {
++      const plan = store.getRoutePlan()
++      expect(plan.totalAscentM).toBe(0)
++      expect(plan.legs.flatMap(l => l.risks?.filter(r => r.kind === 'steep'))).toEqual([])
++    }
++    verify()
++    await store.insertWaypointAtLeg(0, at(1052.95), 0)
++    expect(useAppStore.getState().legs).toHaveLength(2)
++    expect(store.getRoutePlan().legs[0].coordinates.at(-1)).toHaveLength(2)
++    verify()
++    expect(store.mergeLegs(0, 1)).toBe(true)
++    verify()
++    store.undoPlanner()
++    verify()
++    expect(computeRouteCalls).toBe(1)
++  })
++
+   it('preserves unknown approach grades through on-route insertion, merge and undo', async () => {
+     const store = useAppStore.getState()
+     await store.addWaypoint(10, 0)
+diff --git a/src/tests/route-hit.test.ts b/src/tests/route-hit.test.ts
+index 6b26be1..5e9b1f0 100644
+--- a/src/tests/route-hit.test.ts
++++ b/src/tests/route-hit.test.ts
+@@ -1,12 +1,12 @@
+ import { expect, it } from 'vitest'
+ import { draggedPastThreshold, routeChoiceAt } from '../renderer/src/components/route-hit'
+ 
+-function pick(lines: [string, number, boolean?][]) {
++function pick(lines: [string, number, boolean?, string?][]) {
+   const map = {
+     getLayer: () => true,
+     project: ([x, y]: number[]) => ({ x, y }),
+-    queryRenderedFeatures: () => lines.map(([choiceId, y, active]) => ({
+-      properties: { legId: 'leg', choiceId },
++    queryRenderedFeatures: () => lines.map(([choiceId, y, active, legId = 'leg']) => ({
++      properties: { legId, choiceId },
+       layer: { id: active ? 'planner-route-line' : 'planner-route-review-line' },
+       geometry: { type: 'LineString', coordinates: [[0, y], [100, y]] }
+     }))
+@@ -26,3 +26,12 @@ it('deduplicates clipped features, offers tied alternatives and honors an unambi
+   expect(pick([['a', 0, true]])).toMatchObject([{ active: true, choiceId: 'a' }])
+   expect(pick([['a', 8]])).toBeUndefined()
+ })
++it('offers restore only once per leg, keeping other alternatives and independent legs', () => {
++  expect(pick([['a', 0, true], ['', 1]])).toEqual([{ legId: 'leg', choiceId: 'a', active: true }])
++  expect(pick([['', 0], ['a', 1, true], ['b', 1], ['', 1, false, 'other']]))
++    .toEqual([
++      { legId: 'leg', choiceId: 'a', active: true },
++      { legId: 'leg', choiceId: 'b', active: false },
++      { legId: 'other', choiceId: undefined, active: false }
++    ])
++})
+diff --git a/tsconfig.node.json b/tsconfig.node.json
+index 5077810..27da114 100644
+--- a/tsconfig.node.json
++++ b/tsconfig.node.json
+@@ -26,7 +26,6 @@
+     "src/renderer/src/store/planner-draft.ts",
+     "src/renderer/src/store/routing-log.ts",
+     "src/renderer/src/components/route-hit.ts",
+-    "src/renderer/src/components/map-activity.ts",
+     "src/renderer/src/components/preview-context.ts",
+     "src/renderer/src/components/elevation-profile.ts",
+     "src/tests/**/*"
+diff --git a/src/main/routing/amap-key.ts b/src/main/routing/amap-key.ts
+new file mode 100644
+index 0000000..83e6be1
+--- /dev/null
++++ b/src/main/routing/amap-key.ts
+@@ -0,0 +1,8 @@
++declare const __MERIDIAN_DEFAULT_AMAP_KEY__: string
++
++export function resolveAmapKey(personal?: string): string | undefined {
++  if (process.argv.includes('--offline-routing')) return undefined
++  const bundled = typeof __MERIDIAN_DEFAULT_AMAP_KEY__ === 'string' ? __MERIDIAN_DEFAULT_AMAP_KEY__ : ''
++  // An explicitly empty environment variable disables the bundled fallback for isolated runs.
++  return personal?.trim() || (process.env.AMAP_WEB_SERVICE_KEY ?? bundled).trim() || undefined
++}
+diff --git a/src/shared/contour-quality.ts b/src/shared/contour-quality.ts
+new file mode 100644
+index 0000000..722429c
+--- /dev/null
++++ b/src/shared/contour-quality.ts
+@@ -0,0 +1,71 @@
++import { VectorTile } from '@mapbox/vector-tile'
++import { fromVectorTileJs, type VectorTileFeatureLike } from '@maplibre/vt-pbf'
++import { PbfReader } from 'pbf'
++
++export const contourIntervals = {
++  10: [200, 1000],
++  11: [100, 500],
++  12: [100, 500],
++  13: [50, 200],
++  14: [50, 200],
++  15: [25, 100]
++}
++
++interface Vertex { x: number; y: number }
++
++// Work in 512 px vector tiles. A path crossing two tile edges can be part
++// of a much longer ridge even when very little of it is visible here.
++function usefulPath(path: readonly Vertex[], extent: number) {
++  if (path.length < 2) return false
++  const first = path[0], last = path[path.length - 1]
++  const unit = extent / 512
++  const edge = ({ x, y }: Vertex) =>
++    (x <= 0 ? 1 : x >= extent ? 2 : 0) | (y <= 0 ? 4 : y >= extent ? 8 : 0)
++  const a = edge(first), b = edge(last), sharedEdge = a & b
++  const endpointSpan = Math.max(Math.abs(first.x - last.x), Math.abs(first.y - last.y))
++  const closed = endpointSpan <= unit
++  if (!closed && a && b && !sharedEdge) return true
++  let left = first.x, right = left, top = first.y, bottom = top, area2 = 0
++  for (let i = 1; i < path.length; i++) {
++    const { x, y } = path[i]
++    left = Math.min(left, x)
++    right = Math.max(right, x)
++    top = Math.min(top, y)
++    bottom = Math.max(bottom, y)
++    if (closed) area2 += (path[i - 1].x - first.x) * (y - first.y) - (path[i - 1].y - first.y) * (x - first.x)
++  }
++  const span = Math.max(right - left, bottom - top)
++  if (closed) return span >= 160 * unit && Math.abs(area2) >= 2 * (72 * unit) ** 2
++  if (!sharedEdge) return span >= 48 * unit
++  if (span >= 96 * unit) return true
++  // A winding ridge may repeatedly cross the same seam. Keep shallow arcs
++  // advancing along that edge, while suppressing short stubs and half-rings.
++  const depth = sharedEdge & 3 ? right - left : bottom - top
++  return endpointSpan >= 48 * unit && 2 * depth < endpointSpan
++}
++
++// maplibre-contour packs every line at the same elevation into one feature.
++// Filter its individual paths so labels and strokes share the exact same geometry.
++export function filterContourTile(data: ArrayBuffer): ArrayBuffer {
++  if (!data.byteLength) return data
++  const tile = new VectorTile(new PbfReader(new Uint8Array(data)))
++  const layer = tile.layers.contours
++  if (!layer) return data
++  let changed = false
++  const features: VectorTileFeatureLike[] = []
++  for (let i = 0; i < layer.length; i++) {
++    const f = layer.feature(i)
++    const paths = f.loadGeometry()
++    const kept = paths.filter(path => usefulPath(path, layer.extent))
++    changed ||= kept.length !== paths.length
++    if (kept.length) features.push({
++      id: f.id, type: f.type, extent: f.extent, properties: f.properties, loadGeometry: () => kept
++    })
++  }
++  if (!changed) return data
++  if (!features.length) return new ArrayBuffer(0)
++  return fromVectorTileJs({ layers: { contours: {
++    name: layer.name, version: layer.version, extent: layer.extent,
++    length: features.length, feature: i => features[i]
++  } } }).slice().buffer
++}
+diff --git a/src/tests/amap-key.test.ts b/src/tests/amap-key.test.ts
+new file mode 100644
+index 0000000..c87ed35
+--- /dev/null
++++ b/src/tests/amap-key.test.ts
+@@ -0,0 +1,26 @@
++import { afterEach, expect, it, vi } from 'vitest'
++import { resolveAmapKey } from '../main/routing/amap-key'
++
++afterEach(() => {
++  vi.unstubAllEnvs()
++  vi.unstubAllGlobals()
++  vi.restoreAllMocks()
++})
++
++it('prefers a personal key, then environment, then local build credentials', () => {
++  vi.stubGlobal('__MERIDIAN_DEFAULT_AMAP_KEY__', 'bundled-fixture')
++  vi.stubEnv('AMAP_WEB_SERVICE_KEY', undefined)
++  expect(resolveAmapKey(' ')).toBe('bundled-fixture')
++  vi.stubEnv('AMAP_WEB_SERVICE_KEY', 'from-environment')
++  expect(resolveAmapKey()).toBe('from-environment')
++  expect(resolveAmapKey(' personal ')).toBe('personal')
++  vi.stubEnv('AMAP_WEB_SERVICE_KEY', '')
++  expect(resolveAmapKey()).toBeUndefined()
++})
++
++it('does not enable provider queries in strict offline mode', () => {
++  vi.stubGlobal('__MERIDIAN_DEFAULT_AMAP_KEY__', 'bundled-fixture')
++  vi.stubGlobal('process', { ...process, argv: [...process.argv, '--offline-routing'] })
++  expect(resolveAmapKey('personal')).toBeUndefined()
++  expect(resolveAmapKey()).toBeUndefined()
++})
+diff --git a/src/tests/contour-quality.test.ts b/src/tests/contour-quality.test.ts
+new file mode 100644
+index 0000000..4a6291a
+--- /dev/null
++++ b/src/tests/contour-quality.test.ts
+@@ -0,0 +1,69 @@
++import { PbfReader } from 'pbf'
++import { VectorTile } from '@mapbox/vector-tile'
++import { fromVectorTileJs } from '@maplibre/vt-pbf'
++import Point from '@mapbox/point-geometry'
++import mlcontour from 'maplibre-contour'
++import { expect, it } from 'vitest'
++import { contourIntervals, filterContourTile } from '../shared/contour-quality'
++
++const ring = (width: number, height: number) => [[20, 20], [20 + width, 20], [20 + width, 20 + height],
++  [20, 20 + height], [20, 20]]
++const ridge = [[-1, 300], [256, 220], [513, 260]]
++const seam = [[-1, 20], [20, -1]]
++
++function tile(paths: number[][][], ele = 0, scale = 8) {
++  return fromVectorTileJs({ layers: { contours: {
++    version: 2, name: 'contours', extent: 512 * scale, length: 1,
++    feature: () => ({
++      id: 7, type: 2, properties: { ele, level: 1 }, extent: 512 * scale,
++      loadGeometry: () => paths.map(path => path.map(([x, y]) => new Point(x * scale, y * scale)))
++    })
++  } } }).slice().buffer
++}
++
++it.each([1, 8])('filters individual rings, slender fragments and same-edge stubs at scale %s', scale => {
++  const shallow = [[125, 514], [155, 504], [185, 514]]
++  const halfRing = [[125, 514], [155, 482], [185, 514]]
++  const data = tile([ring(5, 5), ridge, ring(90, 85), ring(200, 6), [[-1, 3], [15, 20], [-1, 40]],
++    [[10, 15], [31, 31]], seam, shallow, halfRing, ring(250, 110)], -100, scale)
++  const result = new VectorTile(new PbfReader(new Uint8Array(filterContourTile(data)))).layers.contours
++  const feature = result.feature(0)
++  expect(feature.properties).toEqual({ ele: -100, level: 1 })
++  expect(feature.loadGeometry().map(path => path.map(p => [p.x / scale, p.y / scale])))
++    .toEqual([ridge, seam, shallow, ring(250, 110)])
++})
++
++it('keeps a winding ridge across adjacent maplibre-contour tiles while removing a ring at the same elevation', async () => {
++  const manager = new mlcontour.LocalDemManager({
++    demUrlPattern: 'synthetic/{z}/{x}/{y}', cacheSize: 2, maxzoom: 15, timeoutMs: 1000, encoding: 'terrarium'
++  })
++  // Supply only the input pixels. Use the real neighbour sampling, clipping and MVT encoder.
++  manager.fetchAndParseTile = async (_z, tx, ty) => {
++    const data = new Float32Array(128 * 128)
++    for (let i = 0; i < data.length; i++) {
++      const x = (tx - 1) * 128 + i % 128 + 0.5, y = (ty - 1) * 128 + Math.floor(i / 128) + 0.5
++      data[i] = Math.max(x - 128 - 4 * Math.cos(y * Math.PI / 16), 10 - Math.hypot(x - 64, y - 64)) / 10
++    }
++    return { width: 128, height: 128, data }
++  }
++  const firstFeature = (data: ArrayBuffer) => new VectorTile(new PbfReader(new Uint8Array(data))).layers.contours.feature(0)
++  for (const x of [1, 2]) {
++    const { arrayBuffer } = await manager.fetchContourTile(13, x, 1, { levels: contourIntervals[13] }, new AbortController())
++    const input = firstFeature(arrayBuffer).loadGeometry()
++    const output = firstFeature(filterContourTile(arrayBuffer))
++    expect(output.properties).toEqual({ ele: 0, level: 1 })
++    expect(input).toHaveLength(5)
++    const open = input.filter(path => !path[0].equals(path[path.length - 1]))
++    expect(open).toHaveLength(x === 1 ? 4 : 5)
++    expect(output.loadGeometry()).toEqual(open)
++  }
++})
++
++it('skips re-encoding empty or clean tiles, including zero-metre ridges, and removes isolated labels', () => {
++  for (const data of [tile([ridge]), new ArrayBuffer(0)]) expect(filterContourTile(data)).toBe(data)
++  expect(filterContourTile(tile([ring(100, 100)])).byteLength).toBe(0)
++  for (const [minor, major] of Object.values(contourIntervals)) {
++    expect(major % minor).toBe(0)
++    expect(minor).toBeGreaterThanOrEqual(25)
++  }
++})

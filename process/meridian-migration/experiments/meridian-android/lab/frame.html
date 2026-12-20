@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eff2ef"><title>Meridian · 子午线 | Android 交互原型</title>
+<style>__CSS__</style></head>
+<body>
+__ICONS__
+<div class="desk">
+<div class="topo" aria-hidden="true">__TOPO__</div>
+<section class="intro">
+<div class="brand"><i class="logo"><svg><use href="#i-Compass"/></svg></i> Meridian <span>子午线</span></div>
+<div class="over"><span>ANDROID</span> 交互原型</div>
+<h1>跨过赣江，<br>走哪座桥？</h1>
+<p class="lead">在右侧手机里直接操作，或选择一个场景。<br>试试单手改道，再把路书带走。</p>
+<nav aria-label="体验场景" id="guided"></nav>
+<p class="note">真实路网样例 · 预先算好的路线<br>仅演示交互，不提供导航或真实文件传输。</p>
+</section>
+<div class="devicewrap">
+<main id="device" aria-label="子午线 Android 样机">
+<div class="screen">
+<div id="map" role="region" aria-label="南昌赣江两岸地图，可移动、缩放和点选路线">
+<canvas id="basemap" aria-hidden="true"></canvas>
+<div id="markers"></div>
+</div>
+<div class="status"><b>9:41</b><i></i><span><svg><use href="#i-Signal"/></svg><svg><use href="#i-Wifi"/></svg><svg><use href="#i-BatteryFull"/></svg></span></div>
+<div class="top">
+<div class="search glass"><button aria-label="路书与设置" data-do="library"><i class="logo"><svg><use href="#i-Compass"/></svg></i></button>
+<button class="query" data-do="search"><svg><use href="#i-Search"/></svg>搜索地点或加点</button>
+<button aria-label="出发前离线检查" data-do="ready" id="net"></button></div>
+<button class="utility glass" aria-label="地图与主题" data-do="layers"><svg><use href="#i-Layers3"/></svg></button>
+</div>
+<div class="tools"><button class="glass utility" aria-label="显示全线" data-do="fit"><svg><use href="#i-Scan"/></svg></button>
+<button class="glass utility" aria-label="切换深浅主题" id="theme" data-do="theme"></button></div>
+<div id="credit" class="glass"><button data-do="about" aria-label="地图来源与原型说明">演示 · OpenFreeMap © OpenMapTiles © OSM</button></div>
+<div id="hint" role="status"></div>
+<div id="veil" hidden></div>
+<section id="sheet" aria-label="路线操作" class="glass">
+<div class="grip" id="grip" aria-hidden="true"><i></i></div>
+<div id="panel"></div>
+</section>
+<div class="bar"></div>
+<div id="snack" class="snack" role="status" hidden></div>
+</div>
+</main>
+</div>
+<div class="opts"><button data-do="theme" id="deskTheme" title="切换主题"></button><button data-do="reset" aria-label="重置演示" title="重置演示"><svg><use href="#i-RotateCcw"/></svg></button></div>
+</div>
+<script>const data=__DATA__;</script>
+<script>__JS__</script>
+</body></html>

@@ -1,0 +1,3102 @@
+{
+  "overall": {
+    "files": 84,
+    "loc": 26672,
+    "directories": {
+      "main": 11197,
+      "renderer": 11174,
+      "shared": 4206,
+      "preload": 95
+    }
+  },
+  "modules": [
+    {
+      "src": "src/main/routing/brouter-service.ts",
+      "loc": 3845,
+      "bytes": 214525,
+      "imports": 31,
+      "methods": 527,
+      "branches": 817,
+      "calls": {
+        "computeElevationGain": 1,
+        "unknownGradeEdges": 2,
+        "chooseCyclingStrategy": 2
+      }
+    },
+    {
+      "src": "src/renderer/src/store/useAppStore.ts",
+      "loc": 3357,
+      "bytes": 142304,
+      "imports": 12,
+      "methods": 375,
+      "branches": 500,
+      "calls": {
+        "measureCompletedRoutes": 2,
+        "unknownGradeEdges": 4,
+        "createSnapshot": 21,
+        "cloneCoords": 3
+      }
+    },
+    {
+      "src": "src/renderer/src/components/MapCanvas.tsx",
+      "loc": 1952,
+      "bytes": 79049,
+      "imports": 29,
+      "methods": 208,
+      "branches": 244,
+      "calls": {
+        "selectMeasuredLegs": 1,
+        "useAppStore": 29,
+        "useEffect": 23,
+        "setData": 8
+      }
+    },
+    {
+      "src": "src/renderer/src/components/PlannerSidebar.tsx",
+      "loc": 1028,
+      "bytes": 55788,
+      "imports": 15,
+      "methods": 172,
+      "branches": 126,
+      "calls": {
+        "useAppStore": 52,
+        "useEffect": 1,
+        "useMemo": 2,
+        "measureCompletedRoutes": 3
+      }
+    },
+    {
+      "src": "src/shared/map-style.ts",
+      "loc": 888,
+      "bytes": 30098,
+      "imports": 6,
+      "methods": 23,
+      "branches": 41,
+      "calls": {}
+    },
+    {
+      "src": "src/main/routing/brouter-tiles.ts",
+      "loc": 812,
+      "bytes": 31254,
+      "imports": 8,
+      "methods": 99,
+      "branches": 120,
+      "calls": {}
+    },
+    {
+      "src": "src/main/db/geopackage.ts",
+      "loc": 753,
+      "bytes": 27576,
+      "imports": 9,
+      "methods": 68,
+      "branches": 70,
+      "calls": {
+        "createSnapshot": 1
+      }
+    },
+    {
+      "src": "src/shared/types.ts",
+      "loc": 692,
+      "bytes": 18380,
+      "imports": 0,
+      "methods": 2,
+      "branches": 3,
+      "calls": {}
+    },
+    {
+      "src": "src/shared/geo.ts",
+      "loc": 682,
+      "bytes": 26930,
+      "imports": 5,
+      "methods": 47,
+      "branches": 89,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/components/ElevationChart.tsx",
+      "loc": 645,
+      "bytes": 25783,
+      "imports": 10,
+      "methods": 68,
+      "branches": 59,
+      "calls": {
+        "useAppStore": 12,
+        "useEffect": 3,
+        "useMemo": 7,
+        "measureCompletedRoutes": 4,
+        "unknownGradeEdges": 1
+      }
+    },
+    {
+      "src": "src/main/io/route-exporter.ts",
+      "loc": 474,
+      "bytes": 17660,
+      "imports": 9,
+      "methods": 39,
+      "branches": 57,
+      "calls": {
+        "measureCompletedRoutes": 2
+      }
+    },
+    {
+      "src": "src/main/routing/structure-access.ts",
+      "loc": 447,
+      "bytes": 22567,
+      "imports": 5,
+      "methods": 43,
+      "branches": 97,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/components/SearchBox.tsx",
+      "loc": 443,
+      "bytes": 18153,
+      "imports": 6,
+      "methods": 48,
+      "branches": 40,
+      "calls": {
+        "useAppStore": 18,
+        "useEffect": 1
+      }
+    },
+    {
+      "src": "src/main/ipc-handlers.ts",
+      "loc": 434,
+      "bytes": 16545,
+      "imports": 16,
+      "methods": 54,
+      "branches": 42,
+      "calls": {
+        "createSnapshot": 1
+      }
+    },
+    {
+      "src": "src/renderer/src/App.tsx",
+      "loc": 413,
+      "bytes": 19769,
+      "imports": 14,
+      "methods": 83,
+      "branches": 35,
+      "calls": {
+        "useAppStore": 29,
+        "useEffect": 6
+      }
+    },
+    {
+      "src": "src/main/routing/structure-restrictions.ts",
+      "loc": 408,
+      "bytes": 17528,
+      "imports": 1,
+      "methods": 0,
+      "branches": 0,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/components/Modals.tsx",
+      "loc": 397,
+      "bytes": 20001,
+      "imports": 7,
+      "methods": 51,
+      "branches": 22,
+      "calls": {
+        "useAppStore": 13,
+        "useEffect": 2,
+        "createSnapshot": 1
+      }
+    },
+    {
+      "src": "src/main/routing/national-roads.ts",
+      "loc": 378,
+      "bytes": 16347,
+      "imports": 5,
+      "methods": 27,
+      "branches": 57,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/components/FootprintSidebar.tsx",
+      "loc": 370,
+      "bytes": 16021,
+      "imports": 4,
+      "methods": 41,
+      "branches": 15,
+      "calls": {
+        "useAppStore": 11
+      }
+    },
+    {
+      "src": "src/main/routing/provider-road-route.ts",
+      "loc": 345,
+      "bytes": 20167,
+      "imports": 6,
+      "methods": 40,
+      "branches": 81,
+      "calls": {
+        "unknownGradeEdges": 1
+      }
+    },
+    {
+      "src": "src/main/io/track-importer.ts",
+      "loc": 343,
+      "bytes": 11876,
+      "imports": 10,
+      "methods": 10,
+      "branches": 48,
+      "calls": {}
+    },
+    {
+      "src": "src/main/routing/amap-cycling-review.ts",
+      "loc": 323,
+      "bytes": 19674,
+      "imports": 8,
+      "methods": 44,
+      "branches": 79,
+      "calls": {}
+    },
+    {
+      "src": "src/shared/route-measurements.ts",
+      "loc": 313,
+      "bytes": 14664,
+      "imports": 6,
+      "methods": 25,
+      "branches": 49,
+      "calls": {
+        "measureCompletedRoutes": 1
+      }
+    },
+    {
+      "src": "src/main/routing/geocoder-service.ts",
+      "loc": 307,
+      "bytes": 10038,
+      "imports": 4,
+      "methods": 12,
+      "branches": 31,
+      "calls": {}
+    },
+    {
+      "src": "src/main/routing/cycling-strategy.ts",
+      "loc": 284,
+      "bytes": 15698,
+      "imports": 4,
+      "methods": 31,
+      "branches": 58,
+      "calls": {
+        "computeElevationGain": 4,
+        "unknownGradeEdges": 1,
+        "chooseCyclingStrategy": 1
+      }
+    },
+    {
+      "src": "src/shared/route-preview.ts",
+      "loc": 272,
+      "bytes": 12214,
+      "imports": 5,
+      "methods": 32,
+      "branches": 53,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/components/MeridianIntro.tsx",
+      "loc": 263,
+      "bytes": 11526,
+      "imports": 2,
+      "methods": 28,
+      "branches": 15,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/components/MapFullscreen.tsx",
+      "loc": 201,
+      "bytes": 9391,
+      "imports": 6,
+      "methods": 38,
+      "branches": 43,
+      "calls": {
+        "useAppStore": 3,
+        "useEffect": 1
+      }
+    },
+    {
+      "src": "src/renderer/src/components/MapRouteChoices.tsx",
+      "loc": 201,
+      "bytes": 11572,
+      "imports": 11,
+      "methods": 47,
+      "branches": 31,
+      "calls": {
+        "useEffect": 7,
+        "useMemo": 1,
+        "setData": 1
+      }
+    },
+    {
+      "src": "src/shared/terrain-quality.ts",
+      "loc": 199,
+      "bytes": 8504,
+      "imports": 1,
+      "methods": 12,
+      "branches": 30,
+      "calls": {}
+    },
+    {
+      "src": "src/shared/contour-quality.ts",
+      "loc": 198,
+      "bytes": 9287,
+      "imports": 4,
+      "methods": 17,
+      "branches": 45,
+      "calls": {}
+    },
+    {
+      "src": "src/main/io/footprint-exporter.ts",
+      "loc": 197,
+      "bytes": 7868,
+      "imports": 7,
+      "methods": 6,
+      "branches": 7,
+      "calls": {}
+    },
+    {
+      "src": "src/main/routing/route-alternatives.ts",
+      "loc": 190,
+      "bytes": 10669,
+      "imports": 7,
+      "methods": 27,
+      "branches": 37,
+      "calls": {}
+    },
+    {
+      "src": "src/main/routing/ferry-routing.ts",
+      "loc": 189,
+      "bytes": 11214,
+      "imports": 3,
+      "methods": 20,
+      "branches": 52,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/components/terrain-view.ts",
+      "loc": 184,
+      "bytes": 8409,
+      "imports": 3,
+      "methods": 19,
+      "branches": 30,
+      "calls": {}
+    },
+    {
+      "src": "src/shared/elevation-quality.ts",
+      "loc": 184,
+      "bytes": 8118,
+      "imports": 2,
+      "methods": 12,
+      "branches": 44,
+      "calls": {}
+    },
+    {
+      "src": "src/main/routing/route-equivalence.ts",
+      "loc": 182,
+      "bytes": 8830,
+      "imports": 3,
+      "methods": 12,
+      "branches": 33,
+      "calls": {}
+    },
+    {
+      "src": "src/main/index.ts",
+      "loc": 178,
+      "bytes": 6965,
+      "imports": 8,
+      "methods": 22,
+      "branches": 37,
+      "calls": {}
+    },
+    {
+      "src": "src/shared/route-bends.ts",
+      "loc": 164,
+      "bytes": 7481,
+      "imports": 2,
+      "methods": 14,
+      "branches": 39,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/components/RoutingDetails.tsx",
+      "loc": 160,
+      "bytes": 9397,
+      "imports": 8,
+      "methods": 34,
+      "branches": 20,
+      "calls": {
+        "useAppStore": 6,
+        "useEffect": 3
+      }
+    },
+    {
+      "src": "src/renderer/src/components/elevation-profile.ts",
+      "loc": 157,
+      "bytes": 7460,
+      "imports": 3,
+      "methods": 12,
+      "branches": 29,
+      "calls": {
+        "measureCompletedRoutes": 1
+      }
+    },
+    {
+      "src": "src/shared/ipc.ts",
+      "loc": 157,
+      "bytes": 6334,
+      "imports": 1,
+      "methods": 0,
+      "branches": 0,
+      "calls": {}
+    },
+    {
+      "src": "src/main/db/migrations.ts",
+      "loc": 150,
+      "bytes": 5365,
+      "imports": 0,
+      "methods": 0,
+      "branches": 0,
+      "calls": {}
+    },
+    {
+      "src": "src/main/routing/local-route-review.ts",
+      "loc": 147,
+      "bytes": 7367,
+      "imports": 7,
+      "methods": 12,
+      "branches": 19,
+      "calls": {}
+    },
+    {
+      "src": "src/shared/opacity.ts",
+      "loc": 132,
+      "bytes": 4833,
+      "imports": 1,
+      "methods": 3,
+      "branches": 8,
+      "calls": {}
+    },
+    {
+      "src": "src/main/routing/reverse-geocoder.ts",
+      "loc": 125,
+      "bytes": 5596,
+      "imports": 9,
+      "methods": 17,
+      "branches": 23,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/store/planner-draft.ts",
+      "loc": 114,
+      "bytes": 4491,
+      "imports": 3,
+      "methods": 26,
+      "branches": 13,
+      "calls": {
+        "selectMeasuredLegs": 1
+      }
+    },
+    {
+      "src": "src/main/routing/draft-generator.ts",
+      "loc": 113,
+      "bytes": 4143,
+      "imports": 5,
+      "methods": 5,
+      "branches": 7,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/components/map-tile-progress.ts",
+      "loc": 112,
+      "bytes": 3994,
+      "imports": 1,
+      "methods": 18,
+      "branches": 16,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/components/RouteChoicePrompt.tsx",
+      "loc": 111,
+      "bytes": 5935,
+      "imports": 7,
+      "methods": 27,
+      "branches": 21,
+      "calls": {
+        "useAppStore": 4,
+        "useEffect": 3
+      }
+    },
+    {
+      "src": "src/renderer/src/components/movable-panel.ts",
+      "loc": 110,
+      "bytes": 4546,
+      "imports": 1,
+      "methods": 14,
+      "branches": 22,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/components/terrain.worker.ts",
+      "loc": 107,
+      "bytes": 5086,
+      "imports": 4,
+      "methods": 9,
+      "branches": 15,
+      "calls": {}
+    },
+    {
+      "src": "src/shared/coords.ts",
+      "loc": 106,
+      "bytes": 3759,
+      "imports": 2,
+      "methods": 11,
+      "branches": 15,
+      "calls": {}
+    },
+    {
+      "src": "src/main/routing/corridor-reconstruction.ts",
+      "loc": 101,
+      "bytes": 5441,
+      "imports": 5,
+      "methods": 12,
+      "branches": 11,
+      "calls": {}
+    },
+    {
+      "src": "src/preload/index.ts",
+      "loc": 95,
+      "bytes": 5531,
+      "imports": 3,
+      "methods": 52,
+      "branches": 2,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/components/terrain-cache.ts",
+      "loc": 95,
+      "bytes": 4026,
+      "imports": 0,
+      "methods": 19,
+      "branches": 12,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/store/routing-log.ts",
+      "loc": 88,
+      "bytes": 5931,
+      "imports": 1,
+      "methods": 16,
+      "branches": 30,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/components/BasemapPicker.tsx",
+      "loc": 86,
+      "bytes": 3667,
+      "imports": 4,
+      "methods": 17,
+      "branches": 16,
+      "calls": {
+        "useEffect": 1
+      }
+    },
+    {
+      "src": "src/renderer/src/components/route-badge-layout.ts",
+      "loc": 86,
+      "bytes": 4339,
+      "imports": 1,
+      "methods": 8,
+      "branches": 11,
+      "calls": {}
+    },
+    {
+      "src": "src/main/routing/route-phases.ts",
+      "loc": 85,
+      "bytes": 5337,
+      "imports": 7,
+      "methods": 29,
+      "branches": 13,
+      "calls": {}
+    },
+    {
+      "src": "src/main/routing/overpass-service.ts",
+      "loc": 83,
+      "bytes": 2668,
+      "imports": 2,
+      "methods": 1,
+      "branches": 9,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/components/route-terrain.ts",
+      "loc": 77,
+      "bytes": 3698,
+      "imports": 5,
+      "methods": 9,
+      "branches": 17,
+      "calls": {}
+    },
+    {
+      "src": "src/main/io/privacy-clip.ts",
+      "loc": 76,
+      "bytes": 2838,
+      "imports": 2,
+      "methods": 6,
+      "branches": 10,
+      "calls": {}
+    },
+    {
+      "src": "src/main/routing/brouter-local-runtime.ts",
+      "loc": 75,
+      "bytes": 2966,
+      "imports": 7,
+      "methods": 14,
+      "branches": 5,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/components/RouteReviewCard.tsx",
+      "loc": 68,
+      "bytes": 4463,
+      "imports": 6,
+      "methods": 18,
+      "branches": 13,
+      "calls": {
+        "useAppStore": 3
+      }
+    },
+    {
+      "src": "src/renderer/src/components/preview-context.ts",
+      "loc": 68,
+      "bytes": 3574,
+      "imports": 5,
+      "methods": 7,
+      "branches": 12,
+      "calls": {
+        "setData": 1
+      }
+    },
+    {
+      "src": "src/renderer/src/components/WindowControls.tsx",
+      "loc": 66,
+      "bytes": 2793,
+      "imports": 2,
+      "methods": 12,
+      "branches": 8,
+      "calls": {
+        "useEffect": 2
+      }
+    },
+    {
+      "src": "src/shared/route-alignment.ts",
+      "loc": 61,
+      "bytes": 3111,
+      "imports": 2,
+      "methods": 6,
+      "branches": 11,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/components/LegFerry.tsx",
+      "loc": 56,
+      "bytes": 3720,
+      "imports": 7,
+      "methods": 12,
+      "branches": 10,
+      "calls": {
+        "useAppStore": 1
+      }
+    },
+    {
+      "src": "src/main/routing/route-risk-audit.ts",
+      "loc": 52,
+      "bytes": 2354,
+      "imports": 3,
+      "methods": 6,
+      "branches": 9,
+      "calls": {}
+    },
+    {
+      "src": "src/shared/transfer-sections.ts",
+      "loc": 52,
+      "bytes": 2252,
+      "imports": 3,
+      "methods": 4,
+      "branches": 6,
+      "calls": {
+        "measureCompletedRoutes": 1
+      }
+    },
+    {
+      "src": "src/renderer/src/components/route-hit.ts",
+      "loc": 47,
+      "bytes": 2582,
+      "imports": 2,
+      "methods": 10,
+      "branches": 6,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/components/terrain-channel.ts",
+      "loc": 47,
+      "bytes": 1655,
+      "imports": 0,
+      "methods": 7,
+      "branches": 6,
+      "calls": {}
+    },
+    {
+      "src": "src/main/routing/net-fetch.ts",
+      "loc": 39,
+      "bytes": 1298,
+      "imports": 1,
+      "methods": 6,
+      "branches": 5,
+      "calls": {}
+    },
+    {
+      "src": "src/shared/route-choices.ts",
+      "loc": 35,
+      "bytes": 1751,
+      "imports": 1,
+      "methods": 6,
+      "branches": 0,
+      "calls": {}
+    },
+    {
+      "src": "src/renderer/src/components/CorridorChoice.tsx",
+      "loc": 34,
+      "bytes": 2289,
+      "imports": 4,
+      "methods": 11,
+      "branches": 9,
+      "calls": {
+        "useAppStore": 5
+      }
+    },
+    {
+      "src": "src/renderer/src/main.tsx",
+      "loc": 31,
+      "bytes": 1094,
+      "imports": 5,
+      "methods": 6,
+      "branches": 2,
+      "calls": {}
+    },
+    {
+      "src": "src/main/routing/port-access.ts",
+      "loc": 29,
+      "bytes": 1234,
+      "imports": 4,
+      "methods": 1,
+      "branches": 4,
+      "calls": {}
+    },
+    {
+      "src": "src/shared/waypoint-place.ts",
+      "loc": 29,
+      "bytes": 1463,
+      "imports": 1,
+      "methods": 3,
+      "branches": 4,
+      "calls": {}
+    },
+    {
+      "src": "src/shared/route-ferry.ts",
+      "loc": 24,
+      "bytes": 1359,
+      "imports": 1,
+      "methods": 1,
+      "branches": 6,
+      "calls": {}
+    },
+    {
+      "src": "src/shared/geodesic.ts",
+      "loc": 18,
+      "bytes": 734,
+      "imports": 0,
+      "methods": 1,
+      "branches": 1,
+      "calls": {}
+    },
+    {
+      "src": "src/main/routing/data/passenger-access.ts",
+      "loc": 14,
+      "bytes": 945,
+      "imports": 1,
+      "methods": 0,
+      "branches": 0,
+      "calls": {}
+    },
+    {
+      "src": "src/main/db/sqlite.ts",
+      "loc": 11,
+      "bytes": 434,
+      "imports": 2,
+      "methods": 1,
+      "branches": 0,
+      "calls": {}
+    },
+    {
+      "src": "src/main/routing/amap-key.ts",
+      "loc": 8,
+      "bytes": 489,
+      "imports": 0,
+      "methods": 1,
+      "branches": 2,
+      "calls": {}
+    }
+  ],
+  "functions": [
+    {
+      "src": "src/renderer/src/components/MapCanvas.tsx",
+      "id": "MapCanvas",
+      "start": 162,
+      "end": 1952,
+      "loc": 1791
+    },
+    {
+      "src": "src/renderer/src/store/useAppStore.ts",
+      "id": "create",
+      "start": 1577,
+      "end": 3274,
+      "loc": 1698
+    },
+    {
+      "src": "src/renderer/src/components/PlannerSidebar.tsx",
+      "id": "PlannerSidebar",
+      "start": 269,
+      "end": 1028,
+      "loc": 760
+    },
+    {
+      "src": "src/main/routing/brouter-service.ts",
+      "id": "applyLocalReviews",
+      "start": 2312,
+      "end": 2998,
+      "loc": 687
+    },
+    {
+      "src": "src/renderer/src/components/MapCanvas.tsx",
+      "id": "useEffect",
+      "start": 311,
+      "end": 814,
+      "loc": 504
+    },
+    {
+      "src": "src/renderer/src/components/SearchBox.tsx",
+      "id": "SearchBox",
+      "start": 24,
+      "end": 443,
+      "loc": 420
+    },
+    {
+      "src": "src/renderer/src/App.tsx",
+      "id": "App",
+      "start": 24,
+      "end": 411,
+      "loc": 388
+    },
+    {
+      "src": "src/renderer/src/components/Modals.tsx",
+      "id": "Modals",
+      "start": 14,
+      "end": 392,
+      "loc": 379
+    },
+    {
+      "src": "src/main/ipc-handlers.ts",
+      "id": "registerIpcHandlers",
+      "start": 68,
+      "end": 434,
+      "loc": 367
+    },
+    {
+      "src": "src/main/routing/brouter-service.ts",
+      "id": "solveLeg",
+      "start": 1743,
+      "end": 2099,
+      "loc": 357
+    },
+    {
+      "src": "src/renderer/src/components/FootprintSidebar.tsx",
+      "id": "FootprintSidebar",
+      "start": 24,
+      "end": 370,
+      "loc": 347
+    },
+    {
+      "src": "src/renderer/src/components/ElevationChart.tsx",
+      "id": "ElevationChart",
+      "start": 308,
+      "end": 645,
+      "loc": 338
+    },
+    {
+      "src": "src/main/routing/brouter-service.ts",
+      "id": "solveSpan",
+      "start": 3550,
+      "end": 3823,
+      "loc": 274
+    },
+    {
+      "src": "src/shared/map-style.ts",
+      "id": "buildStyleForBasemap",
+      "start": 637,
+      "end": 875,
+      "loc": 239
+    },
+    {
+      "src": "src/shared/map-style.ts",
+      "id": "buildWorkbenchOverlayLayers",
+      "start": 362,
+      "end": 580,
+      "loc": 219
+    },
+    {
+      "src": "src/renderer/src/store/useAppStore.ts",
+      "id": "computeLeg",
+      "start": 1018,
+      "end": 1217,
+      "loc": 200
+    },
+    {
+      "src": "src/main/io/footprint-exporter.ts",
+      "id": "exportSanitizedFootprints",
+      "start": 23,
+      "end": 197,
+      "loc": 175
+    },
+    {
+      "src": "src/renderer/src/components/MapCanvas.tsx",
+      "id": "useEffect",
+      "start": 1354,
+      "end": 1523,
+      "loc": 170
+    },
+    {
+      "src": "src/main/routing/brouter-service.ts",
+      "id": "preferNationalRoad",
+      "start": 3246,
+      "end": 3403,
+      "loc": 158
+    },
+    {
+      "src": "src/renderer/src/store/useAppStore.ts",
+      "id": "recomputeLegsBatch",
+      "start": 1406,
+      "end": 1563,
+      "loc": 158
+    },
+    {
+      "src": "src/renderer/src/components/MapCanvas.tsx",
+      "id": "useEffect",
+      "start": 1008,
+      "end": 1160,
+      "loc": 153
+    },
+    {
+      "src": "src/renderer/src/components/MapCanvas.tsx",
+      "id": "<callback>",
+      "start": 1374,
+      "end": 1522,
+      "loc": 149
+    },
+    {
+      "src": "src/renderer/src/components/ElevationChart.tsx",
+      "id": "ElevationHeaderBadges",
+      "start": 112,
+      "end": 256,
+      "loc": 145
+    },
+    {
+      "src": "src/main/routing/brouter-service.ts",
+      "id": "reconstructCorridor",
+      "start": 1561,
+      "end": 1701,
+      "loc": 141
+    },
+    {
+      "src": "src/renderer/src/components/ElevationChart.tsx",
+      "id": "useMemo",
+      "start": 360,
+      "end": 500,
+      "loc": 141
+    },
+    {
+      "src": "src/renderer/src/store/useAppStore.ts",
+      "id": "insertWaypointAtLeg",
+      "start": 2350,
+      "end": 2487,
+      "loc": 138
+    },
+    {
+      "src": "src/main/routing/brouter-service.ts",
+      "id": "selectCyclingRoute",
+      "start": 2131,
+      "end": 2266,
+      "loc": 136
+    },
+    {
+      "src": "src/renderer/src/store/useAppStore.ts",
+      "id": "removeWaypoint",
+      "start": 2561,
+      "end": 2686,
+      "loc": 126
+    },
+    {
+      "src": "src/renderer/src/components/PlannerSidebar.tsx",
+      "id": "<callback>",
+      "start": 641,
+      "end": 764,
+      "loc": 124
+    },
+    {
+      "src": "src/renderer/src/store/useAppStore.ts",
+      "id": "reorderWaypoints",
+      "start": 2230,
+      "end": 2348,
+      "loc": 119
+    },
+    {
+      "src": "src/renderer/src/components/MapFullscreen.tsx",
+      "id": "FullscreenActions",
+      "start": 86,
+      "end": 201,
+      "loc": 116
+    },
+    {
+      "src": "src/main/routing/brouter-service.ts",
+      "id": "routeWithChunking",
+      "start": 3405,
+      "end": 3516,
+      "loc": 112
+    },
+    {
+      "src": "src/renderer/src/components/MeridianIntro.tsx",
+      "id": "MeridianIntro",
+      "start": 153,
+      "end": 263,
+      "loc": 111
+    },
+    {
+      "src": "src/shared/route-measurements.ts",
+      "id": "analyzeRoute",
+      "start": 67,
+      "end": 175,
+      "loc": 109
+    },
+    {
+      "src": "src/renderer/src/store/useAppStore.ts",
+      "id": "addFreehandLeg",
+      "start": 3098,
+      "end": 3202,
+      "loc": 105
+    },
+    {
+      "src": "src/renderer/src/components/ElevationChart.tsx",
+      "id": "afterDatasetsDraw",
+      "start": 398,
+      "end": 499,
+      "loc": 102
+    },
+    {
+      "src": "src/main/routing/brouter-service.ts",
+      "id": "previewLegs",
+      "start": 1449,
+      "end": 1547,
+      "loc": 99
+    },
+    {
+      "src": "src/shared/geo.ts",
+      "id": "analyzeTrackAnomalies",
+      "start": 230,
+      "end": 324,
+      "loc": 95
+    },
+    {
+      "src": "src/renderer/src/components/map-tile-progress.ts",
+      "id": "attachMapProgress",
+      "start": 20,
+      "end": 112,
+      "loc": 93
+    },
+    {
+      "src": "src/renderer/src/components/terrain-view.ts",
+      "id": "mountTerrain",
+      "start": 92,
+      "end": 184,
+      "loc": 93
+    },
+    {
+      "src": "src/renderer/src/components/movable-panel.ts",
+      "id": "movablePanel",
+      "start": 19,
+      "end": 110,
+      "loc": 92
+    },
+    {
+      "src": "src/main/routing/brouter-service.ts",
+      "id": "connectRoad",
+      "start": 2560,
+      "end": 2650,
+      "loc": 91
+    },
+    {
+      "src": "src/renderer/src/store/useAppStore.ts",
+      "id": "<callback>",
+      "start": 1464,
+      "end": 1553,
+      "loc": 90
+    },
+    {
+      "src": "src/renderer/src/components/MapCanvas.tsx",
+      "id": "useEffect",
+      "start": 1216,
+      "end": 1303,
+      "loc": 88
+    },
+    {
+      "src": "src/main/io/route-exporter.ts",
+      "id": "autoNavigationCues",
+      "start": 128,
+      "end": 214,
+      "loc": 87
+    },
+    {
+      "src": "src/renderer/src/store/useAppStore.ts",
+      "id": "addWaypoint",
+      "start": 2059,
+      "end": 2144,
+      "loc": 86
+    },
+    {
+      "src": "src/main/io/track-importer.ts",
+      "id": "parseFitBuffer",
+      "start": 24,
+      "end": 108,
+      "loc": 85
+    },
+    {
+      "src": "src/renderer/src/components/MapRouteChoices.tsx",
+      "id": "MapRouteChoices",
+      "start": 117,
+      "end": 201,
+      "loc": 85
+    },
+    {
+      "src": "src/main/io/route-exporter.ts",
+      "id": "buildRouteFitBytes",
+      "start": 280,
+      "end": 363,
+      "loc": 84
+    },
+    {
+      "src": "src/main/routing/brouter-service.ts",
+      "id": "prepareRouteElevations",
+      "start": 396,
+      "end": 479,
+      "loc": 84
+    },
+    {
+      "src": "src/renderer/src/components/MapRouteChoices.tsx",
+      "id": "ChoiceBadge",
+      "start": 32,
+      "end": 115,
+      "loc": 84
+    },
+    {
+      "src": "src/main/io/track-importer.ts",
+      "id": "ingestTracksIntoStore",
+      "start": 261,
+      "end": 343,
+      "loc": 83
+    },
+    {
+      "src": "src/renderer/src/store/useAppStore.ts",
+      "id": "moveWaypoint",
+      "start": 2146,
+      "end": 2228,
+      "loc": 83
+    }
+  ],
+  "appSummary": {
+    "version": "1.1.5",
+    "bytes": 145870158,
+    "all_bytes": 143566054,
+    "all_maps": 56259409,
+    "all_tests": 40480,
+    "all_typed": 0,
+    "all_files": 8769
+  },
+  "totals": [
+    {
+      "group": "sql.js",
+      "bytes": 31652146,
+      "files": 33,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "maplibre-gl",
+      "bytes": 29673704,
+      "files": 802,
+      "maps": 17588533,
+      "tests": 40480,
+      "typed": 0
+    },
+    {
+      "group": "lucide-react",
+      "bytes": 23354099,
+      "files": 5045,
+      "maps": 13967270,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "jsts",
+      "bytes": 11771578,
+      "files": 497,
+      "maps": 7740797,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "react-dom",
+      "bytes": 8066435,
+      "files": 42,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@maplibre/maplibre-gl-style-spec",
+      "bytes": 6832236,
+      "files": 419,
+      "maps": 3309508,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "chart.js",
+      "bytes": 5945204,
+      "files": 24,
+      "maps": 4470921,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "terra-draw",
+      "bytes": 5317042,
+      "files": 12,
+      "maps": 4208416,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "out/renderer",
+      "bytes": 4209393,
+      "files": 11,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@maplibre/mlt",
+      "bytes": 1180752,
+      "files": 172,
+      "maps": 793074,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@garmin/fitsdk",
+      "bytes": 1158641,
+      "files": 17,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/jsts",
+      "bytes": 1128626,
+      "files": 3,
+      "maps": 857531,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "out/main",
+      "bytes": 893908,
+      "files": 1,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "pako",
+      "bytes": 777680,
+      "files": 25,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "jszip",
+      "bytes": 677964,
+      "files": 48,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "gl-matrix",
+      "bytes": 654204,
+      "files": 35,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/turf",
+      "bytes": 602915,
+      "files": 8,
+      "maps": 17290,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@maplibre/geojson-vt",
+      "bytes": 583165,
+      "files": 31,
+      "maps": 177238,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "maplibre-contour",
+      "bytes": 563694,
+      "files": 37,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "polyclip-ts",
+      "bytes": 457582,
+      "files": 9,
+      "maps": 174265,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@tmcw/togeojson",
+      "bytes": 356059,
+      "files": 8,
+      "maps": 251901,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "point-in-polygon-hao",
+      "bytes": 313118,
+      "files": 25,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "robust-predicates",
+      "bytes": 289577,
+      "files": 18,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@xmldom/xmldom",
+      "bytes": 282812,
+      "files": 12,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "wkx",
+      "bytes": 275206,
+      "files": 18,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "bignumber.js",
+      "bytes": 264011,
+      "files": 6,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "d3-voronoi",
+      "bytes": 231009,
+      "files": 15,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/meta",
+      "bytes": 230180,
+      "files": 7,
+      "maps": 151180,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "d3-geo",
+      "bytes": 223373,
+      "files": 62,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@kurkle/color",
+      "bytes": 190927,
+      "files": 19,
+      "maps": 131276,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "react",
+      "bytes": 177421,
+      "files": 26,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "terra-draw-maplibre-gl-adapter",
+      "bytes": 167709,
+      "files": 12,
+      "maps": 131529,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "bidi-js",
+      "bytes": 160100,
+      "files": 16,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/unkink-polygon",
+      "bytes": 152782,
+      "files": 7,
+      "maps": 110250,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "splaytree-ts",
+      "bytes": 152580,
+      "files": 9,
+      "maps": 77321,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/boolean-touches",
+      "bytes": 150141,
+      "files": 7,
+      "maps": 96413,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/polygonize",
+      "bytes": 135596,
+      "files": 7,
+      "maps": 90648,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/isobands",
+      "bytes": 126983,
+      "files": 7,
+      "maps": 91202,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/helpers",
+      "bytes": 117483,
+      "files": 7,
+      "maps": 75777,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/orthogonalize",
+      "bytes": 97408,
+      "files": 7,
+      "maps": 63918,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/shortest-path",
+      "bytes": 92078,
+      "files": 7,
+      "maps": 63904,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/boolean-contains",
+      "bytes": 91057,
+      "files": 7,
+      "maps": 61121,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "earcut",
+      "bytes": 85276,
+      "files": 5,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "arc",
+      "bytes": 83963,
+      "files": 39,
+      "maps": 31216,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "readable-stream",
+      "bytes": 83716,
+      "files": 22,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "scheduler",
+      "bytes": 82212,
+      "files": 14,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/isolines",
+      "bytes": 78624,
+      "files": 7,
+      "maps": 54353,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "zustand",
+      "bytes": 77791,
+      "files": 35,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "d3-array",
+      "bytes": 76755,
+      "files": 63,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "gcoord",
+      "bytes": 76581,
+      "files": 8,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "tslib",
+      "bytes": 68307,
+      "files": 11,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "topojson-server",
+      "bytes": 65612,
+      "files": 20,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "skmeans",
+      "bytes": 63635,
+      "files": 20,
+      "maps": 36070,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "pbf",
+      "bytes": 59119,
+      "files": 7,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/line-intersect",
+      "bytes": 58783,
+      "files": 7,
+      "maps": 39757,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@mapbox/jsonlint-lines-primitives",
+      "bytes": 57652,
+      "files": 9,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/nearest-point-on-line",
+      "bytes": 57337,
+      "files": 7,
+      "maps": 38525,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "geojson-polygon-self-intersections",
+      "bytes": 56804,
+      "files": 12,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "topojson-client",
+      "bytes": 50623,
+      "files": 20,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/concave",
+      "bytes": 50375,
+      "files": 7,
+      "maps": 34615,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "react-chartjs-2",
+      "bytes": 47088,
+      "files": 12,
+      "maps": 32174,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/clusters",
+      "bytes": 46841,
+      "files": 7,
+      "maps": 29561,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "rbush",
+      "bytes": 44694,
+      "files": 9,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/directional-mean",
+      "bytes": 44465,
+      "files": 7,
+      "maps": 28531,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/bezier-spline",
+      "bytes": 44117,
+      "files": 7,
+      "maps": 30293,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "lie",
+      "bytes": 43643,
+      "files": 9,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/random",
+      "bytes": 43218,
+      "files": 7,
+      "maps": 27905,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/simplify",
+      "bytes": 42334,
+      "files": 7,
+      "maps": 28258,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/geojson-rbush",
+      "bytes": 41143,
+      "files": 7,
+      "maps": 22043,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/tin",
+      "bytes": 40634,
+      "files": 7,
+      "maps": 28116,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/line-split",
+      "bytes": 39121,
+      "files": 7,
+      "maps": 25507,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/boolean-crosses",
+      "bytes": 38306,
+      "files": 7,
+      "maps": 24096,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/invariant",
+      "bytes": 36088,
+      "files": 7,
+      "maps": 22324,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/line-offset",
+      "bytes": 35988,
+      "files": 7,
+      "maps": 24724,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "geojson-equality-ts",
+      "bytes": 35828,
+      "files": 7,
+      "maps": 21697,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/boolean-disjoint",
+      "bytes": 35725,
+      "files": 7,
+      "maps": 22739,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/quadrat-analysis",
+      "bytes": 34582,
+      "files": 7,
+      "maps": 22239,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/hex-grid",
+      "bytes": 34367,
+      "files": 7,
+      "maps": 22187,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/clusters-dbscan",
+      "bytes": 34343,
+      "files": 7,
+      "maps": 22046,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/transform-scale",
+      "bytes": 33243,
+      "files": 7,
+      "maps": 20520,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/bbox-clip",
+      "bytes": 33090,
+      "files": 7,
+      "maps": 21891,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/line-overlap",
+      "bytes": 32674,
+      "files": 7,
+      "maps": 20155,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/standard-deviational-ellipse",
+      "bytes": 32497,
+      "files": 7,
+      "maps": 20147,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/buffer",
+      "bytes": 32327,
+      "files": 7,
+      "maps": 20776,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/triangle-grid",
+      "bytes": 31516,
+      "files": 7,
+      "maps": 19255,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "kdbush",
+      "bytes": 31469,
+      "files": 5,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/center-median",
+      "bytes": 29695,
+      "files": 7,
+      "maps": 18238,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "commander",
+      "bytes": 29580,
+      "files": 3,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/polygon-smooth",
+      "bytes": 28296,
+      "files": 7,
+      "maps": 17358,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/boolean-valid",
+      "bytes": 27971,
+      "files": 7,
+      "maps": 17030,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "protocol-buffers-schema",
+      "bytes": 27838,
+      "files": 8,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/point-on-feature",
+      "bytes": 27765,
+      "files": 7,
+      "maps": 17147,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/clean-coords",
+      "bytes": 27678,
+      "files": 7,
+      "maps": 18047,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/polygon-tangents",
+      "bytes": 27070,
+      "files": 7,
+      "maps": 16540,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/ellipse",
+      "bytes": 26594,
+      "files": 7,
+      "maps": 16392,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/nearest-neighbor-analysis",
+      "bytes": 26566,
+      "files": 7,
+      "maps": 15683,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/kinks",
+      "bytes": 26556,
+      "files": 7,
+      "maps": 16814,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/interpolate",
+      "bytes": 26425,
+      "files": 7,
+      "maps": 15569,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/rewind",
+      "bytes": 24757,
+      "files": 7,
+      "maps": 15331,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/line-to-polygon",
+      "bytes": 24754,
+      "files": 7,
+      "maps": 15370,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/boolean-point-on-line",
+      "bytes": 24565,
+      "files": 7,
+      "maps": 15769,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/moran-index",
+      "bytes": 23708,
+      "files": 7,
+      "maps": 14495,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@maplibre/vt-pbf",
+      "bytes": 22998,
+      "files": 4,
+      "maps": 13394,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/clone",
+      "bytes": 22854,
+      "files": 7,
+      "maps": 14285,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/point-to-line-distance",
+      "bytes": 22308,
+      "files": 7,
+      "maps": 13637,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/distance-weight",
+      "bytes": 22056,
+      "files": 7,
+      "maps": 13231,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/projection",
+      "bytes": 20929,
+      "files": 7,
+      "maps": 13446,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/nearest-point-to-line",
+      "bytes": 20599,
+      "files": 7,
+      "maps": 11500,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/mask",
+      "bytes": 20381,
+      "files": 7,
+      "maps": 12360,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/line-slice-along",
+      "bytes": 19697,
+      "files": 7,
+      "maps": 11237,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/rhumb-destination",
+      "bytes": 19629,
+      "files": 7,
+      "maps": 12199,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/combine",
+      "bytes": 18925,
+      "files": 7,
+      "maps": 10906,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/rectangle-grid",
+      "bytes": 18893,
+      "files": 7,
+      "maps": 10754,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/point-to-polygon-distance",
+      "bytes": 18715,
+      "files": 7,
+      "maps": 10622,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/tesselate",
+      "bytes": 18573,
+      "files": 7,
+      "maps": 11279,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/dissolve",
+      "bytes": 18267,
+      "files": 7,
+      "maps": 10242,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/center-of-mass",
+      "bytes": 18136,
+      "files": 7,
+      "maps": 10806,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/boolean-overlap",
+      "bytes": 18129,
+      "files": 7,
+      "maps": 10077,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/transform-translate",
+      "bytes": 17905,
+      "files": 7,
+      "maps": 10028,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/line-chunk",
+      "bytes": 17455,
+      "files": 7,
+      "maps": 10353,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/polygon-to-line",
+      "bytes": 17123,
+      "files": 7,
+      "maps": 9516,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/line-segment",
+      "bytes": 17104,
+      "files": 7,
+      "maps": 10266,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/area",
+      "bytes": 16980,
+      "files": 7,
+      "maps": 10484,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/point-grid",
+      "bytes": 16902,
+      "files": 7,
+      "maps": 9855,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/rhumb-distance",
+      "bytes": 16699,
+      "files": 7,
+      "maps": 10414,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/nearest-point",
+      "bytes": 16049,
+      "files": 7,
+      "maps": 8022,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/sector",
+      "bytes": 15987,
+      "files": 7,
+      "maps": 8973,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/collect",
+      "bytes": 15710,
+      "files": 7,
+      "maps": 8739,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/line-arc",
+      "bytes": 15636,
+      "files": 7,
+      "maps": 9147,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/points-within-polygon",
+      "bytes": 15592,
+      "files": 7,
+      "maps": 8585,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/line-slice",
+      "bytes": 15565,
+      "files": 7,
+      "maps": 8879,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/truncate",
+      "bytes": 15533,
+      "files": 7,
+      "maps": 9037,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/boolean-parallel",
+      "bytes": 15300,
+      "files": 7,
+      "maps": 8624,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/planepoint",
+      "bytes": 15172,
+      "files": 7,
+      "maps": 8822,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/transform-rotate",
+      "bytes": 15060,
+      "files": 7,
+      "maps": 7968,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/clusters-kmeans",
+      "bytes": 14670,
+      "files": 7,
+      "maps": 8039,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/boolean-point-in-polygon",
+      "bytes": 14644,
+      "files": 7,
+      "maps": 8541,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/destination",
+      "bytes": 14267,
+      "files": 7,
+      "maps": 7813,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/voronoi",
+      "bytes": 14164,
+      "files": 7,
+      "maps": 7728,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/rhumb-bearing",
+      "bytes": 13792,
+      "files": 7,
+      "maps": 7905,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/great-circle",
+      "bytes": 13238,
+      "files": 7,
+      "maps": 7202,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/angle",
+      "bytes": 12614,
+      "files": 7,
+      "maps": 6614,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/bearing",
+      "bytes": 12560,
+      "files": 7,
+      "maps": 6962,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/union",
+      "bytes": 12538,
+      "files": 7,
+      "maps": 6480,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/center-mean",
+      "bytes": 12488,
+      "files": 7,
+      "maps": 6452,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@mapbox/vector-tile",
+      "bytes": 12433,
+      "files": 3,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "string_decoder",
+      "bytes": 12317,
+      "files": 3,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/intersect",
+      "bytes": 12157,
+      "files": 7,
+      "maps": 6188,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/along",
+      "bytes": 12018,
+      "files": 7,
+      "maps": 6147,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "concaveman",
+      "bytes": 11994,
+      "files": 3,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/tag",
+      "bytes": 11446,
+      "files": 7,
+      "maps": 5829,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/difference",
+      "bytes": 11146,
+      "files": 7,
+      "maps": 5477,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/convex",
+      "bytes": 11145,
+      "files": 7,
+      "maps": 5725,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/distance",
+      "bytes": 10835,
+      "files": 7,
+      "maps": 5542,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/circle",
+      "bytes": 10667,
+      "files": 7,
+      "maps": 5368,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/sample",
+      "bytes": 10357,
+      "files": 7,
+      "maps": 5442,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "immediate",
+      "bytes": 10210,
+      "files": 6,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/boolean-equal",
+      "bytes": 10154,
+      "files": 7,
+      "maps": 4846,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@mapbox/point-geometry",
+      "bytes": 9875,
+      "files": 3,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/boolean-concave",
+      "bytes": 9862,
+      "files": 7,
+      "maps": 5138,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/bbox-polygon",
+      "bytes": 9732,
+      "files": 7,
+      "maps": 4985,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/square-grid",
+      "bytes": 9626,
+      "files": 7,
+      "maps": 4683,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/explode",
+      "bytes": 9447,
+      "files": 7,
+      "maps": 4567,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@mapbox/tiny-sdf",
+      "bytes": 9382,
+      "files": 3,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/flip",
+      "bytes": 9336,
+      "files": 7,
+      "maps": 4606,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/flatten",
+      "bytes": 9323,
+      "files": 7,
+      "maps": 4583,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/bbox",
+      "bytes": 9309,
+      "files": 7,
+      "maps": 4717,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/square",
+      "bytes": 9274,
+      "files": 7,
+      "maps": 4551,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "minimist",
+      "bytes": 8745,
+      "files": 4,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "fast-deep-equal",
+      "bytes": 8600,
+      "files": 6,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/center",
+      "bytes": 8553,
+      "files": 7,
+      "maps": 3939,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/boolean-intersects",
+      "bytes": 8172,
+      "files": 7,
+      "maps": 3749,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/length",
+      "bytes": 8119,
+      "files": 7,
+      "maps": 3708,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "setimmediate",
+      "bytes": 8004,
+      "files": 3,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/centroid",
+      "bytes": 7973,
+      "files": 7,
+      "maps": 3612,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/midpoint",
+      "bytes": 7544,
+      "files": 7,
+      "maps": 3238,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/boolean-clockwise",
+      "bytes": 7523,
+      "files": 7,
+      "maps": 3351,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "out/preload",
+      "bytes": 7220,
+      "files": 1,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/boolean-within",
+      "bytes": 6652,
+      "files": 7,
+      "maps": 2628,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "tinyqueue",
+      "bytes": 6547,
+      "files": 5,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@turf/envelope",
+      "bytes": 6501,
+      "files": 7,
+      "maps": 2581,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "internmap",
+      "bytes": 6422,
+      "files": 5,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "potpack",
+      "bytes": 5276,
+      "files": 3,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "core-util-is",
+      "bytes": 4518,
+      "files": 3,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "json-stringify-pretty-compact",
+      "bytes": 4180,
+      "files": 3,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "murmurhash-js",
+      "bytes": 4081,
+      "files": 4,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "util-deprecate",
+      "bytes": 3559,
+      "files": 5,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "quickselect",
+      "bytes": 3414,
+      "files": 3,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "point-in-polygon",
+      "bytes": 3335,
+      "files": 5,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@mapbox/unitbezier",
+      "bytes": 3267,
+      "files": 3,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "safe-buffer",
+      "bytes": 3110,
+      "files": 3,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "process-nextick-args",
+      "bytes": 2586,
+      "files": 3,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "require-from-string",
+      "bytes": 2436,
+      "files": 3,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "inherits",
+      "bytes": 2146,
+      "files": 4,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@types/node",
+      "bytes": 1831,
+      "files": 2,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "isarray",
+      "bytes": 1824,
+      "files": 5,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@types/geojson",
+      "bytes": 1726,
+      "files": 2,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@types/d3-voronoi",
+      "bytes": 1709,
+      "files": 2,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@types/earcut",
+      "bytes": 1692,
+      "files": 2,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "@types/kdbush",
+      "bytes": 1692,
+      "files": 2,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "undici-types",
+      "bytes": 1415,
+      "files": 2,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    },
+    {
+      "group": "package.json",
+      "bytes": 899,
+      "files": 1,
+      "maps": 0,
+      "tests": 0,
+      "typed": 0
+    }
+  ],
+  "top": [
+    {
+      "name": "node_modules/lucide-react/dist/cjs/lucide-react.js.map",
+      "n": 8517951
+    },
+    {
+      "name": "node_modules/sql.js/dist/sqljs-all.zip",
+      "n": 6643248
+    },
+    {
+      "name": "node_modules/maplibre-gl/dist/maplibre-gl.mjs.map",
+      "n": 5841575
+    },
+    {
+      "name": "node_modules/maplibre-gl/dist/maplibre-gl-dev.mjs.map",
+      "n": 5771717
+    },
+    {
+      "name": "node_modules/sql.js/dist/worker.sql-asm-debug.js",
+      "n": 5671704
+    },
+    {
+      "name": "node_modules/sql.js/dist/sql-asm-debug.js",
+      "n": 5668047
+    },
+    {
+      "name": "node_modules/maplibre-gl/dist/maplibre-gl-worker-dev.mjs.map",
+      "n": 3092697
+    },
+    {
+      "name": "node_modules/lucide-react/dynamic.d.mts",
+      "n": 3019885
+    },
+    {
+      "name": "node_modules/lucide-react/dynamicIconImports.d.mts",
+      "n": 3018662
+    },
+    {
+      "name": "node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs.map",
+      "n": 2882544
+    },
+    {
+      "name": "node_modules/maplibre-gl/dist/maplibre-gl-dev.mjs",
+      "n": 2586668
+    },
+    {
+      "name": "node_modules/jsts/dist/jsts.js.map",
+      "n": 2204463
+    },
+    {
+      "name": "node_modules/jsts/dist/jsts.es6.js.map",
+      "n": 2191821
+    },
+    {
+      "name": "node_modules/jsts/dist/jsts.min.js.map",
+      "n": 1677046
+    },
+    {
+      "name": "node_modules/jsts/dist/jsts.es6.min.js.map",
+      "n": 1667467
+    },
+    {
+      "name": "out/renderer/assets/vendor-maplibre-vAYHyQ25.js",
+      "n": 1500749
+    },
+    {
+      "name": "node_modules/sql.js/dist/sql-asm-memory-growth.js",
+      "n": 1444845
+    },
+    {
+      "name": "node_modules/sql.js/dist/worker.sql-asm.js",
+      "n": 1442746
+    },
+    {
+      "name": "node_modules/sql.js/dist/sql-asm.js",
+      "n": 1439089
+    },
+    {
+      "name": "node_modules/lucide-react/dist/cjs/lucide-react.js",
+      "n": 1388051
+    },
+    {
+      "name": "node_modules/sql.js/dist/worker.sql-wasm-inline-debug.js",
+      "n": 1324924
+    },
+    {
+      "name": "node_modules/sql.js/dist/sql-wasm-inline-debug.js",
+      "n": 1321267
+    },
+    {
+      "name": "node_modules/maplibre-gl/dist/maplibre-gl-worker-dev.mjs",
+      "n": 1302285
+    },
+    {
+      "name": "node_modules/react-dom/cjs/react-dom-profiling.development.js",
+      "n": 1199917
+    },
+    {
+      "name": "node_modules/react-dom/cjs/react-dom-client.development.js",
+      "n": 1182785
+    },
+    {
+      "name": "out/renderer/assets/App-BWoDDHAC.js",
+      "n": 1162769
+    },
+    {
+      "name": "node_modules/maplibre-gl/dist/maplibre-gl.mjs",
+      "n": 1124871
+    },
+    {
+      "name": "node_modules/terra-draw/dist/terra-draw.module.js.map",
+      "n": 1057626
+    },
+    {
+      "name": "node_modules/terra-draw/dist/terra-draw.umd.js.map",
+      "n": 1057504
+    },
+    {
+      "name": "node_modules/terra-draw/dist/terra-draw.cjs.map",
+      "n": 1057501
+    },
+    {
+      "name": "node_modules/@garmin/fitsdk/src/profile.js",
+      "n": 1042755
+    },
+    {
+      "name": "node_modules/terra-draw/dist/terra-draw.modern.js.map",
+      "n": 1035785
+    },
+    {
+      "name": "node_modules/chart.js/dist/chart.cjs.map",
+      "n": 1013199
+    },
+    {
+      "name": "node_modules/chart.js/dist/chart.js.map",
+      "n": 1012616
+    },
+    {
+      "name": "node_modules/chart.js/dist/chart.umd.min.js.map",
+      "n": 987563
+    },
+    {
+      "name": "node_modules/chart.js/dist/chart.umd.js.map",
+      "n": 987559
+    },
+    {
+      "name": "node_modules/sql.js/dist/worker.sql-wasm-inline.js",
+      "n": 984762
+    },
+    {
+      "name": "node_modules/sql.js/dist/sql-wasm-inline.js",
+      "n": 981105
+    },
+    {
+      "name": "node_modules/jsts/dist/jsts.js",
+      "n": 956100
+    },
+    {
+      "name": "node_modules/jsts/dist/jsts.es6.js",
+      "n": 896958
+    },
+    {
+      "name": "out/main/index.js",
+      "n": 893908
+    },
+    {
+      "name": "node_modules/@turf/jsts/dist/jsts.min.js.map",
+      "n": 857531
+    },
+    {
+      "name": "node_modules/sql.js/dist/sql-wasm-browser-debug.wasm",
+      "n": 770636
+    },
+    {
+      "name": "node_modules/sql.js/dist/sql-wasm-debug.wasm",
+      "n": 770636
+    },
+    {
+      "name": "node_modules/react-dom/cjs/react-dom-profiling.profiling.js",
+      "n": 699916
+    },
+    {
+      "name": "node_modules/sql.js/dist/sql-wasm-browser.wasm",
+      "n": 688280
+    },
+    {
+      "name": "node_modules/sql.js/dist/sql-wasm.wasm",
+      "n": 688280
+    },
+    {
+      "name": "out/renderer/assets/vendor-react-DkC5Xqwv.js",
+      "n": 672009
+    },
+    {
+      "name": "node_modules/@maplibre/maplibre-gl-style-spec/dist/index.cjs.map",
+      "n": 639467
+    },
+    {
+      "name": "node_modules/react-dom/cjs/react-dom-client.production.js",
+      "n": 625168
+    },
+    {
+      "name": "node_modules/@maplibre/maplibre-gl-style-spec/dist/gl-style-validate.cjs.map",
+      "n": 588145
+    },
+    {
+      "name": "node_modules/@maplibre/maplibre-gl-style-spec/dist/gl-style-validate.mjs.map",
+      "n": 588118
+    },
+    {
+      "name": "node_modules/@turf/turf/turf.min.js",
+      "n": 553413
+    },
+    {
+      "name": "node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs",
+      "n": 524310
+    },
+    {
+      "name": "node_modules/jsts/dist/jsts.min.js",
+      "n": 497576
+    },
+    {
+      "name": "node_modules/jsts/dist/jsts.es6.min.js",
+      "n": 494219
+    },
+    {
+      "name": "node_modules/react-dom/cjs/react-dom-server.node.development.js",
+      "n": 459055
+    },
+    {
+      "name": "node_modules/react-dom/cjs/react-dom-server.edge.development.js",
+      "n": 453165
+    },
+    {
+      "name": "node_modules/react-dom/cjs/react-dom-server.browser.development.js",
+      "n": 452378
+    },
+    {
+      "name": "node_modules/react-dom/cjs/react-dom-server-legacy.browser.development.js",
+      "n": 421786
+    },
+    {
+      "name": "node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js",
+      "n": 421783
+    },
+    {
+      "name": "node_modules/chart.js/dist/chart.cjs",
+      "n": 421332
+    }
+  ]
+}

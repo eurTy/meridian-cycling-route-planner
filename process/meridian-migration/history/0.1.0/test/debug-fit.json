@@ -1,0 +1,17 @@
+{
+  "prefix": "deliverables/test/debug-20",
+  "fitHeaderCRC": true,
+  "fileCRC": true,
+  "decodeErrors": 0,
+  "sport": "cycling",
+  "records": 237,
+  "gpxPoints": 237,
+  "maxDeltaDeg": 4.1885726886903285e-8,
+  "meters": 14944.91,
+  "ascent": 94,
+  "descent": 85,
+  "events": [
+    "start",
+    "stopAll"
+  ]
+}

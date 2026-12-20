@@ -173,6 +173,19 @@ export const App: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
     return stop
   }, [setLocalRoutingStatus])
 
+  useEffect(() => {
+    const stopFile = window.roadplan.onMeridianBookIncoming((event) => {
+      useAppStore.getState().setIncomingBook(event)
+    })
+    const stopLan = window.roadplan.onLanTransferReceived((event) => {
+      useAppStore.getState().setIncomingBook(event)
+    })
+    return () => {
+      stopFile()
+      stopLan()
+    }
+  }, [])
+
   // Keyboard shortcuts Ctrl+Z / Ctrl+Y
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

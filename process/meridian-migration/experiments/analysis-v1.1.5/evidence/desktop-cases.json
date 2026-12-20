@@ -1,0 +1,3373 @@
+{
+  "local18": [
+    {
+      "place": "珠海—开平",
+      "points": [
+        [
+          113.56592059125286,
+          22.25484865546366
+        ],
+        [
+          112.68242914739065,
+          22.372753914967646
+        ]
+      ],
+      "index": 1,
+      "order": [
+        "cycle-main",
+        "cycle-low-climb",
+        "cycle-shortest"
+      ],
+      "readings": {
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main"
+          ],
+          "km": 130.53,
+          "ascent": 694,
+          "partial": false,
+          "ready": 4405,
+          "requests": 1
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb"
+          ],
+          "km": 130.53,
+          "ascent": 694,
+          "partial": false,
+          "ready": 923,
+          "requests": 1
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest"
+          ],
+          "km": 130.53,
+          "ascent": 694,
+          "partial": false,
+          "ready": 195,
+          "requests": 1
+        }
+      },
+      "second": {
+        "cycle-main": {
+          "km": 130.53,
+          "ascent": 694,
+          "ready": 75,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 130.53,
+          "ascent": 694,
+          "ready": 62,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 130.53,
+          "ascent": 694,
+          "ready": 65,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "福州—闽清",
+      "points": [
+        [
+          119.3005050146291,
+          26.074669003478714
+        ],
+        [
+          118.85920890691504,
+          26.226976250401233
+        ]
+      ],
+      "index": 2,
+      "order": [
+        "cycle-low-climb",
+        "cycle-shortest",
+        "cycle-main"
+      ],
+      "readings": {
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb"
+          ],
+          "km": 60.9,
+          "ascent": 686,
+          "partial": false,
+          "ready": 860,
+          "requests": 1
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest"
+          ],
+          "km": 57.93,
+          "ascent": 718,
+          "partial": false,
+          "ready": 120,
+          "requests": 1
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main"
+          ],
+          "km": 57.93,
+          "ascent": 718,
+          "partial": false,
+          "ready": 101,
+          "requests": 1
+        }
+      },
+      "second": {
+        "cycle-low-climb": {
+          "km": 60.9,
+          "ascent": 686,
+          "ready": 74,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 57.93,
+          "ascent": 718,
+          "ready": 60,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 57.93,
+          "ascent": 718,
+          "ready": 48,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "庐山—九江",
+      "points": [
+        [
+          115.98039260674919,
+          29.55794270641869
+        ],
+        [
+          115.99459506427682,
+          29.706558884796223
+        ]
+      ],
+      "index": 3,
+      "order": [
+        "cycle-shortest",
+        "cycle-main",
+        "cycle-low-climb"
+      ],
+      "readings": {
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest"
+          ],
+          "km": 20.09,
+          "ascent": 311,
+          "partial": true,
+          "ready": 85,
+          "requests": 1
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main"
+          ],
+          "km": 20.09,
+          "ascent": 311,
+          "partial": true,
+          "ready": 60,
+          "requests": 1
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb"
+          ],
+          "km": 20.09,
+          "ascent": 311,
+          "partial": true,
+          "ready": 55,
+          "requests": 1
+        }
+      },
+      "second": {
+        "cycle-shortest": {
+          "km": 20.09,
+          "ascent": 311,
+          "ready": 42,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 20.09,
+          "ascent": 311,
+          "ready": 41,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 20.09,
+          "ascent": 311,
+          "ready": 39,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "阳江—开平",
+      "points": [
+        [
+          111.95790892484506,
+          21.847321197751445
+        ],
+        [
+          112.6958807174489,
+          22.369405109378047
+        ]
+      ],
+      "index": 4,
+      "order": [
+        "cycle-main",
+        "cycle-shortest",
+        "cycle-low-climb"
+      ],
+      "readings": {
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main"
+          ],
+          "km": 116.32,
+          "ascent": 673,
+          "partial": false,
+          "ready": 363,
+          "requests": 1
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest"
+          ],
+          "km": 112.15,
+          "ascent": 700,
+          "partial": false,
+          "ready": 192,
+          "requests": 1
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb"
+          ],
+          "km": 112.47,
+          "ascent": 569,
+          "partial": false,
+          "ready": 82,
+          "requests": 1
+        }
+      },
+      "second": {
+        "cycle-main": {
+          "km": 116.32,
+          "ascent": 673,
+          "ready": 49,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 112.15,
+          "ascent": 700,
+          "ready": 52,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 112.47,
+          "ascent": 569,
+          "ready": 56,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "厦门岛",
+      "points": [
+        [
+          118.08788098336291,
+          24.461025635981464
+        ],
+        [
+          118.16692554613017,
+          24.5028658090611
+        ]
+      ],
+      "index": 5,
+      "order": [
+        "cycle-shortest",
+        "cycle-low-climb",
+        "cycle-main"
+      ],
+      "readings": {
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest"
+          ],
+          "km": 11.21,
+          "ascent": 104,
+          "partial": false,
+          "ready": 319,
+          "requests": 1
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb"
+          ],
+          "km": 11.33,
+          "ascent": 91,
+          "partial": false,
+          "ready": 52,
+          "requests": 1
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main"
+          ],
+          "km": 11.21,
+          "ascent": 104,
+          "partial": false,
+          "ready": 41,
+          "requests": 1
+        }
+      },
+      "second": {
+        "cycle-shortest": {
+          "km": 11.21,
+          "ascent": 104,
+          "ready": 31,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 11.33,
+          "ascent": 91,
+          "ready": 36,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 11.21,
+          "ascent": 104,
+          "ready": 37,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "广州—佛山",
+      "points": [
+        [
+          113.27202092095558,
+          23.122647075548304
+        ],
+        [
+          113.11062053342536,
+          23.018593344284685
+        ]
+      ],
+      "index": 6,
+      "order": [
+        "cycle-low-climb",
+        "cycle-main",
+        "cycle-shortest"
+      ],
+      "readings": {
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb"
+          ],
+          "km": 28.16,
+          "ascent": 233,
+          "partial": false,
+          "ready": 671,
+          "requests": 1
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main"
+          ],
+          "km": 27.91,
+          "ascent": 260,
+          "partial": false,
+          "ready": 58,
+          "requests": 1
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest"
+          ],
+          "km": 27.91,
+          "ascent": 260,
+          "partial": false,
+          "ready": 67,
+          "requests": 1
+        }
+      },
+      "second": {
+        "cycle-low-climb": {
+          "km": 28.16,
+          "ascent": 233,
+          "ready": 32,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 27.91,
+          "ascent": 260,
+          "ready": 42,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 27.91,
+          "ascent": 260,
+          "ready": 40,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "景德镇—婺源",
+      "points": [
+        [
+          117.21258896434958,
+          29.298077497099992
+        ],
+        [
+          117.85205385939963,
+          29.25451066722395
+        ]
+      ],
+      "index": 7,
+      "order": [
+        "cycle-main",
+        "cycle-low-climb",
+        "cycle-shortest"
+      ],
+      "readings": {
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main"
+          ],
+          "km": 78.7,
+          "ascent": 1078,
+          "partial": false,
+          "ready": 265,
+          "requests": 1
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb"
+          ],
+          "km": 81.47,
+          "ascent": 791,
+          "partial": false,
+          "ready": 118,
+          "requests": 1
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest"
+          ],
+          "km": 78.7,
+          "ascent": 1078,
+          "partial": false,
+          "ready": 62,
+          "requests": 1
+        }
+      },
+      "second": {
+        "cycle-main": {
+          "km": 78.7,
+          "ascent": 1078,
+          "ready": 57,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 81.47,
+          "ascent": 791,
+          "ready": 42,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 78.7,
+          "ascent": 1078,
+          "ready": 41,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "南昌—九江",
+      "points": [
+        [
+          115.8655544390874,
+          28.67591544714151
+        ],
+        [
+          115.98784671650826,
+          29.715989422375802
+        ]
+      ],
+      "index": 8,
+      "order": [
+        "cycle-low-climb",
+        "cycle-shortest",
+        "cycle-main"
+      ],
+      "readings": {
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb"
+          ],
+          "km": 134.05,
+          "ascent": 961,
+          "partial": true,
+          "ready": 2402,
+          "requests": 1
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest"
+          ],
+          "km": 133.55,
+          "ascent": 1186,
+          "partial": true,
+          "ready": 208,
+          "requests": 1
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main"
+          ],
+          "km": 134.13,
+          "ascent": 979,
+          "partial": true,
+          "ready": 165,
+          "requests": 1
+        }
+      },
+      "second": {
+        "cycle-low-climb": {
+          "km": 134.05,
+          "ascent": 961,
+          "ready": 44,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 133.55,
+          "ascent": 1186,
+          "ready": 54,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 134.13,
+          "ascent": 979,
+          "ready": 48,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "肇庆—德庆",
+      "points": [
+        [
+          112.46447357714455,
+          23.0491900370582
+        ],
+        [
+          111.7886277969014,
+          23.142830781519876
+        ]
+      ],
+      "index": 9,
+      "order": [
+        "cycle-shortest",
+        "cycle-main",
+        "cycle-low-climb"
+      ],
+      "readings": {
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest"
+          ],
+          "km": 94.24,
+          "ascent": 1115,
+          "partial": false,
+          "ready": 461,
+          "requests": 1
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main"
+          ],
+          "km": 94.24,
+          "ascent": 1115,
+          "partial": false,
+          "ready": 78,
+          "requests": 1
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb"
+          ],
+          "km": 94.64,
+          "ascent": 1006,
+          "partial": false,
+          "ready": 90,
+          "requests": 1
+        }
+      },
+      "second": {
+        "cycle-shortest": {
+          "km": 94.24,
+          "ascent": 1115,
+          "ready": 66,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 94.24,
+          "ascent": 1115,
+          "ready": 49,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 94.64,
+          "ascent": 1006,
+          "ready": 57,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "泉州—晋江",
+      "points": [
+        [
+          118.58780287142191,
+          24.90974705151422
+        ],
+        [
+          118.57211520160361,
+          24.80714276305446
+        ]
+      ],
+      "index": 10,
+      "order": [
+        "cycle-main",
+        "cycle-shortest",
+        "cycle-low-climb"
+      ],
+      "readings": {
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main"
+          ],
+          "km": 14.22,
+          "ascent": 81,
+          "partial": false,
+          "ready": 95,
+          "requests": 1
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest"
+          ],
+          "km": 13.65,
+          "ascent": 53,
+          "partial": false,
+          "ready": 70,
+          "requests": 1
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb"
+          ],
+          "km": 13.65,
+          "ascent": 53,
+          "partial": false,
+          "ready": 41,
+          "requests": 1
+        }
+      },
+      "second": {
+        "cycle-main": {
+          "km": 14.22,
+          "ascent": 81,
+          "ready": 33,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 13.65,
+          "ascent": 53,
+          "ready": 37,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 13.65,
+          "ascent": 53,
+          "ready": 33,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "深圳—东莞",
+      "points": [
+        [
+          114.05086672711279,
+          22.545140916225968
+        ],
+        [
+          113.7527745215688,
+          23.040707785707433
+        ]
+      ],
+      "index": 11,
+      "order": [
+        "cycle-shortest",
+        "cycle-low-climb",
+        "cycle-main"
+      ],
+      "readings": {
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest"
+          ],
+          "km": 78.14,
+          "ascent": 952,
+          "partial": false,
+          "ready": 1797,
+          "requests": 1
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb"
+          ],
+          "km": 78.19,
+          "ascent": 699,
+          "partial": false,
+          "ready": 111,
+          "requests": 1
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main"
+          ],
+          "km": 79.91,
+          "ascent": 769,
+          "partial": false,
+          "ready": 82,
+          "requests": 1
+        }
+      },
+      "second": {
+        "cycle-shortest": {
+          "km": 78.14,
+          "ascent": 952,
+          "ready": 57,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 78.19,
+          "ascent": 699,
+          "ready": 57,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 79.91,
+          "ascent": 769,
+          "ready": 46,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "黄山—歙县",
+      "points": [
+        [
+          118.3251981599452,
+          29.703376275110525
+        ],
+        [
+          118.41052184060962,
+          29.86593420662219
+        ]
+      ],
+      "index": 12,
+      "order": [
+        "cycle-low-climb",
+        "cycle-main",
+        "cycle-shortest"
+      ],
+      "readings": {
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb"
+          ],
+          "km": 25.77,
+          "ascent": 193,
+          "partial": false,
+          "ready": 99,
+          "requests": 1
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main"
+          ],
+          "km": 25.86,
+          "ascent": 195,
+          "partial": false,
+          "ready": 47,
+          "requests": 1
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest"
+          ],
+          "km": 25.77,
+          "ascent": 193,
+          "partial": false,
+          "ready": 44,
+          "requests": 1
+        }
+      },
+      "second": {
+        "cycle-low-climb": {
+          "km": 25.77,
+          "ascent": 193,
+          "ready": 33,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 25.86,
+          "ascent": 195,
+          "ready": 39,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 25.77,
+          "ascent": 193,
+          "ready": 31,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "南昌跨江",
+      "points": [
+        [
+          115.84947129129898,
+          28.692342926809097
+        ],
+        [
+          115.92144041020237,
+          28.684985593818592
+        ]
+      ],
+      "index": 13,
+      "order": [
+        "cycle-main",
+        "cycle-low-climb",
+        "cycle-shortest"
+      ],
+      "readings": {
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main"
+          ],
+          "km": 9.97,
+          "ascent": 43,
+          "partial": false,
+          "ready": 186,
+          "requests": 1
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb"
+          ],
+          "km": 9.97,
+          "ascent": 43,
+          "partial": false,
+          "ready": 102,
+          "requests": 1
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest"
+          ],
+          "km": 9.97,
+          "ascent": 43,
+          "partial": false,
+          "ready": 43,
+          "requests": 1
+        }
+      },
+      "second": {
+        "cycle-main": {
+          "km": 9.97,
+          "ascent": 43,
+          "ready": 33,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 9.97,
+          "ascent": 43,
+          "ready": 31,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 9.97,
+          "ascent": 43,
+          "ready": 31,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "江门—中山",
+      "points": [
+        [
+          113.07174439019803,
+          22.582287870585454
+        ],
+        [
+          113.38797974616662,
+          22.51118148302892
+        ]
+      ],
+      "index": 14,
+      "order": [
+        "cycle-low-climb",
+        "cycle-shortest",
+        "cycle-main"
+      ],
+      "readings": {
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb"
+          ],
+          "km": 40.87,
+          "ascent": 217,
+          "partial": false,
+          "ready": 856,
+          "requests": 1
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest"
+          ],
+          "km": 40.85,
+          "ascent": 222,
+          "partial": false,
+          "ready": 180,
+          "requests": 1
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main"
+          ],
+          "km": 42.19,
+          "ascent": 250,
+          "partial": false,
+          "ready": 104,
+          "requests": 1
+        }
+      },
+      "second": {
+        "cycle-low-climb": {
+          "km": 40.87,
+          "ascent": 217,
+          "ready": 41,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 40.85,
+          "ascent": 222,
+          "ready": 57,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 42.19,
+          "ascent": 250,
+          "ready": 42,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "漳州—南靖",
+      "points": [
+        [
+          117.63823221217748,
+          24.523168211599344
+        ],
+        [
+          117.35060589721985,
+          24.517263368908782
+        ]
+      ],
+      "index": 15,
+      "order": [
+        "cycle-shortest",
+        "cycle-main",
+        "cycle-low-climb"
+      ],
+      "readings": {
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest"
+          ],
+          "km": 38.44,
+          "ascent": 224,
+          "partial": false,
+          "ready": 224,
+          "requests": 1
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main"
+          ],
+          "km": 38.44,
+          "ascent": 224,
+          "partial": false,
+          "ready": 49,
+          "requests": 1
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb"
+          ],
+          "km": 38.44,
+          "ascent": 217,
+          "partial": false,
+          "ready": 45,
+          "requests": 1
+        }
+      },
+      "second": {
+        "cycle-shortest": {
+          "km": 38.44,
+          "ascent": 224,
+          "ready": 36,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 38.44,
+          "ascent": 224,
+          "ready": 36,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 38.44,
+          "ascent": 217,
+          "ready": 36,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "龙岩—永定",
+      "points": [
+        [
+          117.01232638502587,
+          25.088228675554973
+        ],
+        [
+          116.7323716354072,
+          24.71761968062306
+        ]
+      ],
+      "index": 16,
+      "order": [
+        "cycle-main",
+        "cycle-shortest",
+        "cycle-low-climb"
+      ],
+      "readings": {
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main"
+          ],
+          "km": 66.54,
+          "ascent": 1098,
+          "partial": false,
+          "ready": 205,
+          "requests": 1
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest"
+          ],
+          "km": 66.54,
+          "ascent": 1098,
+          "partial": false,
+          "ready": 100,
+          "requests": 1
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb"
+          ],
+          "km": 66.54,
+          "ascent": 1098,
+          "partial": false,
+          "ready": 81,
+          "requests": 1
+        }
+      },
+      "second": {
+        "cycle-main": {
+          "km": 66.54,
+          "ascent": 1098,
+          "ready": 56,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 66.54,
+          "ascent": 1098,
+          "ready": 62,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 66.54,
+          "ascent": 1098,
+          "ready": 50,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "武夷山—建阳",
+      "points": [
+        [
+          118.03308259140235,
+          27.745647482724394
+        ],
+        [
+          118.11537531840615,
+          27.32506349180685
+        ]
+      ],
+      "index": 17,
+      "order": [
+        "cycle-shortest",
+        "cycle-low-climb",
+        "cycle-main"
+      ],
+      "readings": {
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest"
+          ],
+          "km": 62.22,
+          "ascent": 506,
+          "partial": false,
+          "ready": 421,
+          "requests": 1
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb"
+          ],
+          "km": 62.27,
+          "ascent": 500,
+          "partial": false,
+          "ready": 147,
+          "requests": 1
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main"
+          ],
+          "km": 62.22,
+          "ascent": 506,
+          "partial": false,
+          "ready": 118,
+          "requests": 1
+        }
+      },
+      "second": {
+        "cycle-shortest": {
+          "km": 62.22,
+          "ascent": 506,
+          "ready": 64,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 62.27,
+          "ascent": 500,
+          "ready": 66,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 62.22,
+          "ascent": 506,
+          "ready": 57,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "新兴—罗定",
+      "points": [
+        [
+          112.22789329832885,
+          22.689594331345987
+        ],
+        [
+          111.56357717370615,
+          22.757256714901423
+        ]
+      ],
+      "index": 18,
+      "order": [
+        "cycle-low-climb",
+        "cycle-main",
+        "cycle-shortest"
+      ],
+      "readings": {
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb"
+          ],
+          "km": 106.45,
+          "ascent": 2125,
+          "partial": false,
+          "ready": 554,
+          "requests": 1
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main"
+          ],
+          "km": 103.83,
+          "ascent": 2692,
+          "partial": true,
+          "ready": 103,
+          "requests": 1
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest"
+          ],
+          "km": 103.83,
+          "ascent": 2692,
+          "partial": true,
+          "ready": 83,
+          "requests": 1
+        }
+      },
+      "second": {
+        "cycle-low-climb": {
+          "km": 106.45,
+          "ascent": 2125,
+          "ready": 85,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 103.83,
+          "ascent": 2692,
+          "ready": 76,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 103.83,
+          "ascent": 2692,
+          "ready": 59,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    }
+  ],
+  "split18": [
+    {
+      "place": "珠海—开平",
+      "points": [
+        [
+          113.56592059125286,
+          22.25484865546366
+        ],
+        [
+          113.28320332921696,
+          22.292578338504935
+        ],
+        [
+          112.99165115274242,
+          22.33148707414125
+        ],
+        [
+          112.68242914739065,
+          22.372753914967646
+        ]
+      ],
+      "index": 1,
+      "order": [
+        "cycle-main",
+        "cycle-low-climb",
+        "cycle-shortest"
+      ],
+      "readings": {
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 181.14,
+          "ascent": 943,
+          "partial": false,
+          "ready": 13,
+          "requests": 3
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 181.24,
+          "ascent": 915,
+          "partial": false,
+          "ready": 1581,
+          "requests": 3
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 181.14,
+          "ascent": 943,
+          "partial": false,
+          "ready": 934,
+          "requests": 3
+        }
+      },
+      "second": {
+        "cycle-main": {
+          "km": 181.14,
+          "ascent": 943,
+          "ready": 85,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 181.24,
+          "ascent": 915,
+          "ready": 71,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 181.14,
+          "ascent": 943,
+          "ready": 70,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "福州—闽清",
+      "points": [
+        [
+          119.3005050146291,
+          26.074669003478714
+        ],
+        [
+          119.1592902601606,
+          26.12340732249392
+        ],
+        [
+          119.01366254461496,
+          26.17366871397835
+        ],
+        [
+          118.85920890691504,
+          26.226976250401233
+        ]
+      ],
+      "index": 2,
+      "order": [
+        "cycle-low-climb",
+        "cycle-shortest",
+        "cycle-main"
+      ],
+      "readings": {
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 58.44,
+          "ascent": 704,
+          "partial": false,
+          "ready": 7,
+          "requests": 3
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 58.22,
+          "ascent": 726,
+          "partial": false,
+          "ready": 121,
+          "requests": 3
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 58.22,
+          "ascent": 726,
+          "partial": false,
+          "ready": 123,
+          "requests": 3
+        }
+      },
+      "second": {
+        "cycle-low-climb": {
+          "km": 58.44,
+          "ascent": 704,
+          "ready": 54,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 58.22,
+          "ascent": 726,
+          "ready": 48,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 58.22,
+          "ascent": 726,
+          "ready": 55,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "庐山—九江",
+      "points": [
+        [
+          115.98039260674919,
+          29.55794270641869
+        ],
+        [
+          115.98493739315803,
+          29.6054998834995
+        ],
+        [
+          115.98962420414215,
+          29.654543222364087
+        ],
+        [
+          115.99459506427682,
+          29.706558884796223
+        ]
+      ],
+      "index": 3,
+      "order": [
+        "cycle-shortest",
+        "cycle-main",
+        "cycle-low-climb"
+      ],
+      "readings": {
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 20.33,
+          "ascent": 329,
+          "partial": true,
+          "ready": 8,
+          "requests": 3
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 20.33,
+          "ascent": 329,
+          "partial": true,
+          "ready": 101,
+          "requests": 3
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 20.33,
+          "ascent": 329,
+          "partial": true,
+          "ready": 95,
+          "requests": 3
+        }
+      },
+      "second": {
+        "cycle-shortest": {
+          "km": 20.33,
+          "ascent": 329,
+          "ready": 41,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 20.33,
+          "ascent": 329,
+          "ready": 44,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 20.33,
+          "ascent": 329,
+          "ready": 42,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "阳江—开平",
+      "points": [
+        [
+          111.95790892484506,
+          21.847321197751445
+        ],
+        [
+          112.19405989847829,
+          22.014388049471957
+        ],
+        [
+          112.43759059003756,
+          22.186675740308736
+        ],
+        [
+          112.6958807174489,
+          22.369405109378047
+        ]
+      ],
+      "index": 4,
+      "order": [
+        "cycle-main",
+        "cycle-shortest",
+        "cycle-low-climb"
+      ],
+      "readings": {
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 125.87,
+          "ascent": 872,
+          "partial": false,
+          "ready": 8,
+          "requests": 3
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 122.24,
+          "ascent": 888,
+          "partial": false,
+          "ready": 280,
+          "requests": 3
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 123.95,
+          "ascent": 871,
+          "partial": false,
+          "ready": 245,
+          "requests": 3
+        }
+      },
+      "second": {
+        "cycle-main": {
+          "km": 125.87,
+          "ascent": 872,
+          "ready": 55,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 122.24,
+          "ascent": 888,
+          "ready": 55,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 123.95,
+          "ascent": 871,
+          "ready": 52,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "厦门岛",
+      "points": [
+        [
+          118.08788098336291,
+          24.461025635981464
+        ],
+        [
+          118.11317524344844,
+          24.474414491366947
+        ],
+        [
+          118.13925994916163,
+          24.488221748483227
+        ],
+        [
+          118.16692554613017,
+          24.5028658090611
+        ]
+      ],
+      "index": 5,
+      "order": [
+        "cycle-shortest",
+        "cycle-low-climb",
+        "cycle-main"
+      ],
+      "readings": {
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 12.48,
+          "ascent": 135,
+          "partial": false,
+          "ready": 5,
+          "requests": 3
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 12.68,
+          "ascent": 106,
+          "partial": false,
+          "ready": 143,
+          "requests": 3
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 12.62,
+          "ascent": 122,
+          "partial": false,
+          "ready": 104,
+          "requests": 3
+        }
+      },
+      "second": {
+        "cycle-shortest": {
+          "km": 12.48,
+          "ascent": 135,
+          "ready": 33,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 12.68,
+          "ascent": 106,
+          "ready": 35,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 12.62,
+          "ascent": 122,
+          "ready": 33,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "广州—佛山",
+      "points": [
+        [
+          113.27202092095558,
+          23.122647075548304
+        ],
+        [
+          113.22037279694591,
+          23.089349881543946
+        ],
+        [
+          113.16711066906095,
+          23.05501215022695
+        ],
+        [
+          113.11062053342536,
+          23.018593344284685
+        ]
+      ],
+      "index": 6,
+      "order": [
+        "cycle-low-climb",
+        "cycle-main",
+        "cycle-shortest"
+      ],
+      "readings": {
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 35.96,
+          "ascent": 314,
+          "partial": false,
+          "ready": 7,
+          "requests": 3
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 35.48,
+          "ascent": 355,
+          "partial": false,
+          "ready": 396,
+          "requests": 3
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 35.48,
+          "ascent": 355,
+          "partial": false,
+          "ready": 411,
+          "requests": 3
+        }
+      },
+      "second": {
+        "cycle-low-climb": {
+          "km": 35.96,
+          "ascent": 314,
+          "ready": 45,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 35.48,
+          "ascent": 355,
+          "ready": 56,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 35.48,
+          "ascent": 355,
+          "ready": 45,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "景德镇—婺源",
+      "points": [
+        [
+          117.21258896434958,
+          29.298077497099992
+        ],
+        [
+          117.4172177307656,
+          29.28413611153966
+        ],
+        [
+          117.62824114613211,
+          29.269759057680567
+        ],
+        [
+          117.85205385939963,
+          29.25451066722395
+        ]
+      ],
+      "index": 7,
+      "order": [
+        "cycle-main",
+        "cycle-low-climb",
+        "cycle-shortest"
+      ],
+      "readings": {
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 88.94,
+          "ascent": 1263,
+          "partial": true,
+          "ready": 8,
+          "requests": 3
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 88.94,
+          "ascent": 1263,
+          "partial": true,
+          "ready": 133,
+          "requests": 3
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 88.8,
+          "ascent": 1265,
+          "partial": true,
+          "ready": 105,
+          "requests": 3
+        }
+      },
+      "second": {
+        "cycle-main": {
+          "km": 88.94,
+          "ascent": 1263,
+          "ready": 50,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 88.94,
+          "ascent": 1263,
+          "ready": 52,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 88.8,
+          "ascent": 1265,
+          "ready": 57,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "南昌—九江",
+      "points": [
+        [
+          115.8655544390874,
+          28.67591544714151
+        ],
+        [
+          115.90468796786207,
+          29.008739119216482
+        ],
+        [
+          115.94504441941096,
+          29.3519635310438
+        ],
+        [
+          115.98784671650826,
+          29.715989422375802
+        ]
+      ],
+      "index": 8,
+      "order": [
+        "cycle-low-climb",
+        "cycle-shortest",
+        "cycle-main"
+      ],
+      "readings": {
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 147.08,
+          "ascent": 1009,
+          "partial": true,
+          "ready": 8,
+          "requests": 3
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 146.53,
+          "ascent": 1235,
+          "partial": true,
+          "ready": 1369,
+          "requests": 3
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 147.13,
+          "ascent": 1011,
+          "partial": true,
+          "ready": 889,
+          "requests": 3
+        }
+      },
+      "second": {
+        "cycle-low-climb": {
+          "km": 147.08,
+          "ascent": 1009,
+          "ready": 55,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 146.53,
+          "ascent": 1235,
+          "ready": 56,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 147.13,
+          "ascent": 1011,
+          "ready": 57,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "肇庆—德庆",
+      "points": [
+        [
+          112.46447357714455,
+          23.0491900370582
+        ],
+        [
+          112.24820292746674,
+          23.079155075285936
+        ],
+        [
+          112.02517381998649,
+          23.110056520958288
+        ],
+        [
+          111.7886277969014,
+          23.142830781519876
+        ]
+      ],
+      "index": 9,
+      "order": [
+        "cycle-shortest",
+        "cycle-main",
+        "cycle-low-climb"
+      ],
+      "readings": {
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 121.36,
+          "ascent": 2435,
+          "partial": true,
+          "ready": 7,
+          "requests": 3
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 121.36,
+          "ascent": 2435,
+          "partial": true,
+          "ready": 434,
+          "requests": 3
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 121.36,
+          "ascent": 2435,
+          "partial": true,
+          "ready": 431,
+          "requests": 3
+        }
+      },
+      "second": {
+        "cycle-shortest": {
+          "km": 121.36,
+          "ascent": 2435,
+          "ready": 72,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 121.36,
+          "ascent": 2435,
+          "ready": 56,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 121.36,
+          "ascent": 2435,
+          "ready": 62,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "泉州—晋江",
+      "points": [
+        [
+          118.58780287142191,
+          24.90974705151422
+        ],
+        [
+          118.58278281708006,
+          24.876913679207096
+        ],
+        [
+          118.57760588604002,
+          24.843054264015375
+        ],
+        [
+          118.57211520160361,
+          24.80714276305446
+        ]
+      ],
+      "index": 10,
+      "order": [
+        "cycle-main",
+        "cycle-shortest",
+        "cycle-low-climb"
+      ],
+      "readings": {
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 18.48,
+          "ascent": 113,
+          "partial": false,
+          "ready": 5,
+          "requests": 3
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 18.3,
+          "ascent": 115,
+          "partial": false,
+          "ready": 126,
+          "requests": 3
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 18.53,
+          "ascent": 112,
+          "partial": false,
+          "ready": 70,
+          "requests": 3
+        }
+      },
+      "second": {
+        "cycle-main": {
+          "km": 18.48,
+          "ascent": 113,
+          "ready": 37,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 18.3,
+          "ascent": 115,
+          "ready": 38,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 18.53,
+          "ascent": 112,
+          "ready": 42,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "深圳—东莞",
+      "points": [
+        [
+          114.05086672711279,
+          22.545140916225968
+        ],
+        [
+          113.95547722133871,
+          22.703722314460038
+        ],
+        [
+          113.85710679350919,
+          22.86725938138892
+        ],
+        [
+          113.7527745215688,
+          23.040707785707433
+        ]
+      ],
+      "index": 11,
+      "order": [
+        "cycle-shortest",
+        "cycle-low-climb",
+        "cycle-main"
+      ],
+      "readings": {
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 84.11,
+          "ascent": 1256,
+          "partial": false,
+          "ready": 8,
+          "requests": 3
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 84.5,
+          "ascent": 1182,
+          "partial": false,
+          "ready": 2506,
+          "requests": 3
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 84.9,
+          "ascent": 1198,
+          "partial": false,
+          "ready": 2154,
+          "requests": 3
+        }
+      },
+      "second": {
+        "cycle-shortest": {
+          "km": 84.11,
+          "ascent": 1256,
+          "ready": 60,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 84.5,
+          "ascent": 1182,
+          "ready": 64,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 84.9,
+          "ascent": 1198,
+          "ready": 61,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "黄山—歙县",
+      "points": [
+        [
+          118.3251981599452,
+          29.703376275110525
+        ],
+        [
+          118.35250173775782,
+          29.755394813194258
+        ],
+        [
+          118.38065855237707,
+          29.809038930593108
+        ],
+        [
+          118.41052184060962,
+          29.86593420662219
+        ]
+      ],
+      "index": 12,
+      "order": [
+        "cycle-low-climb",
+        "cycle-main",
+        "cycle-shortest"
+      ],
+      "readings": {
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 31.74,
+          "ascent": 413,
+          "partial": false,
+          "ready": 6,
+          "requests": 3
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 31.83,
+          "ascent": 415,
+          "partial": false,
+          "ready": 102,
+          "requests": 3
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 31.24,
+          "ascent": 433,
+          "partial": false,
+          "ready": 126,
+          "requests": 3
+        }
+      },
+      "second": {
+        "cycle-low-climb": {
+          "km": 31.74,
+          "ascent": 413,
+          "ready": 42,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 31.83,
+          "ascent": 415,
+          "ready": 49,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 31.24,
+          "ascent": 433,
+          "ready": 43,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "南昌跨江",
+      "points": [
+        [
+          115.84947129129898,
+          28.692342926809097
+        ],
+        [
+          115.87250140934806,
+          28.689988580252134
+        ],
+        [
+          115.89625121858619,
+          28.687560660365268
+        ],
+        [
+          115.92144041020237,
+          28.684985593818592
+        ]
+      ],
+      "index": 13,
+      "order": [
+        "cycle-main",
+        "cycle-low-climb",
+        "cycle-shortest"
+      ],
+      "readings": {
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 26.3,
+          "ascent": 122,
+          "partial": false,
+          "ready": 5,
+          "requests": 3
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 26.3,
+          "ascent": 122,
+          "partial": false,
+          "ready": 298,
+          "requests": 3
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 26.3,
+          "ascent": 122,
+          "partial": false,
+          "ready": 290,
+          "requests": 3
+        }
+      },
+      "second": {
+        "cycle-main": {
+          "km": 26.3,
+          "ascent": 122,
+          "ready": 42,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 26.3,
+          "ascent": 122,
+          "ready": 54,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 26.3,
+          "ascent": 122,
+          "ready": 39,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "江门—中山",
+      "points": [
+        [
+          113.07174439019803,
+          22.582287870585454
+        ],
+        [
+          113.17293970410799,
+          22.559533826567364
+        ],
+        [
+          113.27729737157762,
+          22.536068718673707
+        ],
+        [
+          113.38797974616662,
+          22.51118148302892
+        ]
+      ],
+      "index": 14,
+      "order": [
+        "cycle-low-climb",
+        "cycle-shortest",
+        "cycle-main"
+      ],
+      "reason": "策略未收敛",
+      "readings": {
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 14.38,
+          "ascent": 59,
+          "partial": true,
+          "ready": 7,
+          "requests": 3
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 14.08,
+          "ascent": 82,
+          "partial": true,
+          "ready": 25046,
+          "requests": 3
+        }
+      },
+      "second": {}
+    },
+    {
+      "place": "漳州—南靖",
+      "points": [
+        [
+          117.63823221217748,
+          24.523168211599344
+        ],
+        [
+          117.54619179139104,
+          24.521278661938364
+        ],
+        [
+          117.45127510745502,
+          24.51933006385048
+        ],
+        [
+          117.35060589721985,
+          24.517263368908782
+        ]
+      ],
+      "index": 15,
+      "order": [
+        "cycle-shortest",
+        "cycle-main",
+        "cycle-low-climb"
+      ],
+      "readings": {
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 45.72,
+          "ascent": 378,
+          "partial": false,
+          "ready": 7,
+          "requests": 3
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 45.72,
+          "ascent": 378,
+          "partial": false,
+          "ready": 86,
+          "requests": 3
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 45.9,
+          "ascent": 371,
+          "partial": false,
+          "ready": 94,
+          "requests": 3
+        }
+      },
+      "second": {
+        "cycle-shortest": {
+          "km": 45.72,
+          "ascent": 378,
+          "ready": 50,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 45.72,
+          "ascent": 378,
+          "ready": 49,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 45.9,
+          "ascent": 371,
+          "ready": 46,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "龙岩—永定",
+      "points": [
+        [
+          117.01232638502587,
+          25.088228675554973
+        ],
+        [
+          116.9227408651479,
+          24.969633797176762
+        ],
+        [
+          116.83035579777373,
+          24.84733282884923
+        ],
+        [
+          116.7323716354072,
+          24.71761968062306
+        ]
+      ],
+      "index": 16,
+      "order": [
+        "cycle-main",
+        "cycle-shortest",
+        "cycle-low-climb"
+      ],
+      "readings": {
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 86.21,
+          "ascent": 1431,
+          "partial": false,
+          "ready": 5,
+          "requests": 3
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 86.14,
+          "ascent": 1430,
+          "partial": false,
+          "ready": 138,
+          "requests": 3
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 86.14,
+          "ascent": 1430,
+          "partial": false,
+          "ready": 108,
+          "requests": 3
+        }
+      },
+      "second": {
+        "cycle-main": {
+          "km": 86.21,
+          "ascent": 1431,
+          "ready": 52,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 86.14,
+          "ascent": 1430,
+          "ready": 55,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 86.14,
+          "ascent": 1430,
+          "ready": 52,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "武夷山—建阳",
+      "points": [
+        [
+          118.03308259140235,
+          27.745647482724394
+        ],
+        [
+          118.05941626404356,
+          27.61106060563078
+        ],
+        [
+          118.08657286395481,
+          27.47226788862799
+        ],
+        [
+          118.11537531840615,
+          27.32506349180685
+        ]
+      ],
+      "index": 17,
+      "order": [
+        "cycle-shortest",
+        "cycle-low-climb",
+        "cycle-main"
+      ],
+      "readings": {
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 86.25,
+          "ascent": 1357,
+          "partial": false,
+          "ready": 8,
+          "requests": 3
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 89.56,
+          "ascent": 1299,
+          "partial": false,
+          "ready": 309,
+          "requests": 3
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 88.32,
+          "ascent": 1317,
+          "partial": false,
+          "ready": 196,
+          "requests": 3
+        }
+      },
+      "second": {
+        "cycle-shortest": {
+          "km": 86.25,
+          "ascent": 1357,
+          "ready": 52,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-low-climb": {
+          "km": 89.56,
+          "ascent": 1299,
+          "ready": 57,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 88.32,
+          "ascent": 1317,
+          "ready": 51,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    },
+    {
+      "place": "新兴—罗定",
+      "points": [
+        [
+          112.22789329832885,
+          22.689594331345987
+        ],
+        [
+          112.01531213844959,
+          22.711246294083725
+        ],
+        [
+          111.79608781732409,
+          22.73357488065702
+        ],
+        [
+          111.56357717370615,
+          22.757256714901423
+        ]
+      ],
+      "index": 18,
+      "order": [
+        "cycle-low-climb",
+        "cycle-main",
+        "cycle-shortest"
+      ],
+      "readings": {
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 111.48,
+          "ascent": 2213,
+          "partial": false,
+          "ready": 6,
+          "requests": 3
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 111.48,
+          "ascent": 2213,
+          "partial": false,
+          "ready": 136,
+          "requests": 3
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 111.29,
+          "ascent": 2381,
+          "partial": false,
+          "ready": 145,
+          "requests": 3
+        }
+      },
+      "second": {
+        "cycle-low-climb": {
+          "km": 111.48,
+          "ascent": 2213,
+          "ready": 69,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-main": {
+          "km": 111.48,
+          "ascent": 2213,
+          "ready": 68,
+          "requests": 0,
+          "longTasks": []
+        },
+        "cycle-shortest": {
+          "km": 111.29,
+          "ascent": 2381,
+          "ready": 64,
+          "requests": 0,
+          "longTasks": []
+        }
+      }
+    }
+  ],
+  "toursBase": [
+    {
+      "place": "广东多段长线",
+      "points": [
+        [
+          111.96042059125286,
+          21.855848655463664
+        ],
+        [
+          113.29642914739064,
+          22.593753914967646
+        ],
+        [
+          113.3405050146291,
+          22.734669003478714
+        ],
+        [
+          113.29620890691504,
+          23.08597625040123
+        ],
+        [
+          113.20339260674919,
+          23.39794270641869
+        ],
+        [
+          113.06459506427683,
+          23.69655888479622
+        ],
+        [
+          113.39290892484506,
+          24.177321197751443
+        ],
+        [
+          113.5998807174489,
+          24.800405109378044
+        ]
+      ],
+      "index": 1,
+      "order": [
+        "cycle-main",
+        "cycle-low-climb",
+        "cycle-shortest"
+      ],
+      "readings": {
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main",
+            "cycle-main",
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 537.69,
+          "ascent": 3962,
+          "partial": true,
+          "ready": 78,
+          "requests": 7
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 532.78,
+          "ascent": 3768,
+          "partial": false,
+          "ready": 7623,
+          "requests": 7
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 529.68,
+          "ascent": 3840,
+          "partial": true,
+          "ready": 7549,
+          "requests": 7
+        }
+      },
+      "second": {
+        "cycle-main": {
+          "km": 537.69,
+          "ascent": 3962,
+          "ready": 146,
+          "requests": 0,
+          "longTasks": [
+            107
+          ]
+        },
+        "cycle-low-climb": {
+          "km": 532.78,
+          "ascent": 3768,
+          "ready": 128,
+          "requests": 0,
+          "longTasks": [
+            96
+          ]
+        },
+        "cycle-shortest": {
+          "km": 529.68,
+          "ascent": 3840,
+          "ready": 133,
+          "requests": 0,
+          "longTasks": [
+            105
+          ]
+        }
+      }
+    },
+    {
+      "place": "广东多段长线",
+      "points": [
+        [
+          111.9518809833629,
+          21.841025635981467
+        ],
+        [
+          113.29592554613016,
+          22.6028658090611
+        ],
+        [
+          113.34002092095558,
+          22.7426470755483
+        ],
+        [
+          113.29062053342535,
+          23.072593344284684
+        ],
+        [
+          113.20958896434958,
+          23.394077497099993
+        ],
+        [
+          113.05105385939963,
+          23.70451066722395
+        ],
+        [
+          113.4075544390874,
+          24.17591544714151
+        ],
+        [
+          113.59084671650827,
+          24.8099894223758
+        ]
+      ],
+      "index": 2,
+      "order": [
+        "cycle-low-climb",
+        "cycle-shortest",
+        "cycle-main"
+      ],
+      "readings": {
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 535.91,
+          "ascent": 3820,
+          "partial": false,
+          "ready": 10,
+          "requests": 7
+        },
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 534.4,
+          "ascent": 3843,
+          "partial": false,
+          "ready": 4947,
+          "requests": 7
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main",
+            "cycle-main",
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 543.99,
+          "ascent": 3998,
+          "partial": false,
+          "ready": 3021,
+          "requests": 7
+        }
+      },
+      "second": {
+        "cycle-low-climb": {
+          "km": 535.91,
+          "ascent": 3820,
+          "ready": 118,
+          "requests": 0,
+          "longTasks": [
+            92
+          ]
+        },
+        "cycle-shortest": {
+          "km": 534.4,
+          "ascent": 3843,
+          "ready": 124,
+          "requests": 0,
+          "longTasks": [
+            97
+          ]
+        },
+        "cycle-main": {
+          "km": 543.99,
+          "ascent": 3998,
+          "ready": 117,
+          "requests": 0,
+          "longTasks": [
+            93
+          ]
+        }
+      }
+    },
+    {
+      "place": "广东多段长线",
+      "points": [
+        [
+          111.95847357714455,
+          21.8441900370582
+        ],
+        [
+          113.30262779690139,
+          22.59883078151988
+        ],
+        [
+          113.33780287142191,
+          22.739747051514218
+        ],
+        [
+          113.30211520160361,
+          23.07714276305446
+        ],
+        [
+          113.21086672711279,
+          23.390140916225967
+        ],
+        [
+          113.0597745215688,
+          23.71070778570743
+        ],
+        [
+          113.3941981599452,
+          24.173376275110524
+        ],
+        [
+          113.58352184060962,
+          24.814934206622187
+        ]
+      ],
+      "index": 3,
+      "order": [
+        "cycle-shortest",
+        "cycle-main",
+        "cycle-low-climb"
+      ],
+      "readings": {
+        "cycle-shortest": {
+          "phase": "cycle-shortest",
+          "segments": [
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest",
+            "cycle-shortest"
+          ],
+          "km": 537.77,
+          "ascent": 4353,
+          "partial": true,
+          "ready": 8,
+          "requests": 7
+        },
+        "cycle-main": {
+          "phase": "cycle-main",
+          "segments": [
+            "cycle-main",
+            "cycle-main",
+            "cycle-main",
+            "cycle-main",
+            "cycle-main",
+            "cycle-main",
+            "cycle-main"
+          ],
+          "km": 548.58,
+          "ascent": 4539,
+          "partial": true,
+          "ready": 928,
+          "requests": 7
+        },
+        "cycle-low-climb": {
+          "phase": "cycle-low-climb",
+          "segments": [
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb",
+            "cycle-low-climb"
+          ],
+          "km": 537.85,
+          "ascent": 4347,
+          "partial": true,
+          "ready": 1269,
+          "requests": 7
+        }
+      },
+      "second": {
+        "cycle-shortest": {
+          "km": 537.77,
+          "ascent": 4353,
+          "ready": 133,
+          "requests": 0,
+          "longTasks": [
+            105
+          ]
+        },
+        "cycle-main": {
+          "km": 548.58,
+          "ascent": 4539,
+          "ready": 145,
+          "requests": 0,
+          "longTasks": [
+            106
+          ]
+        },
+        "cycle-low-climb": {
+          "km": 537.85,
+          "ascent": 4347,
+          "ready": 131,
+          "requests": 0,
+          "longTasks": [
+            102
+          ]
+        }
+      }
+    }
+  ]
+}

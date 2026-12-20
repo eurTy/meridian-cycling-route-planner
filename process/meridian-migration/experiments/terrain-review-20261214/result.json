@@ -1,0 +1,86 @@
+{
+  "electron": "35.7.5",
+  "ok": true,
+  "maplibre": "6.21.0",
+  "synthetic": true,
+  "requests": 17,
+  "errors": [],
+  "initial": {
+    "terrain": null,
+    "center": [
+      -0.002,
+      0.005
+    ],
+    "zoom": 14,
+    "pitch": 0,
+    "crestM": null,
+    "footM": null,
+    "crestProjection": [
+      539.81,
+      260
+    ],
+    "crestRenderedY": 260,
+    "footRenderedY": 260,
+    "crestRoundTripM": 0
+  },
+  "tiltedFlat": {
+    "terrain": null,
+    "center": [
+      -0.002,
+      0.005
+    ],
+    "zoom": 14,
+    "pitch": 42,
+    "crestM": null,
+    "footM": null,
+    "crestProjection": [
+      539.81,
+      260
+    ],
+    "crestRenderedY": 260,
+    "footRenderedY": 260,
+    "crestRoundTripM": 0
+  },
+  "terrain": {
+    "terrain": {
+      "source": "terrain-probe-dem",
+      "exaggeration": 1
+    },
+    "center": [
+      -0.002,
+      0.005
+    ],
+    "zoom": 14,
+    "pitch": 42,
+    "crestM": 599.568,
+    "footM": 0,
+    "crestProjection": [
+      558.822,
+      164.495
+    ],
+    "crestRenderedY": 165,
+    "footRenderedY": 260,
+    "crestRoundTripM": 0
+  },
+  "restored": {
+    "terrain": null,
+    "center": [
+      -0.002,
+      0.005
+    ],
+    "zoom": 14,
+    "pitch": 0,
+    "crestM": null,
+    "footM": null,
+    "crestProjection": [
+      539.81,
+      260
+    ],
+    "crestRenderedY": 260,
+    "footRenderedY": 260,
+    "crestRoundTripM": 0
+  },
+  "projectedRisePx": 95.505,
+  "renderedRisePx": 95,
+  "denied": 0
+}

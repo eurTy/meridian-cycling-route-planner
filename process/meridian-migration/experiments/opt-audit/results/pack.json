@@ -1,0 +1,30 @@
+{
+  "previous": {
+    "bytes": 145870158,
+    "sha256": "21a5a5f825d342b404dcba9d64e1d43c7321532bcc1c57143d59fa708891aead",
+    "maps": 3030,
+    "sqlZip": 1,
+    "version": "1.1.5"
+  },
+  "current": {
+    "bytes": 81488645,
+    "sha256": "d9bdc7e188ad72c7789a70acca98172d69d2fe2081124d577bf087c479310093",
+    "maps": 0,
+    "sqlZip": 0,
+    "version": "1.1.5"
+  },
+  "outFiles": 13,
+  "checked": 116,
+  "profileCount": 3,
+  "tiles": 2,
+  "nativeAssets": {
+    "brouter.jar": "598b647f2384a22a43495de7aee44f31e037062ec9c317e3bcc58cf799dbd972",
+    "jre\\bin\\java.exe": "259e6971cbe409fc3fafd3c7b15d59b94bcc143c442ace4c6a0c96e470d44010",
+    "jre\\lib\\jrt-fs.jar": "4e5e73509c0b9053ddf5190d7830cb9aa4a957f523da9fe2f74352e50ac585b1",
+    "profiles2\\cycling-distance.brf": "908d99d559f630c044e00888f501e812f08260696e723aae286f52bebbc75e55",
+    "profiles2\\cycling-frontage-first.brf": "e0e7ec94d4ea0d1fcf16c0aa7dbce9a31295002c31abfd692ece1c8675a65cd9",
+    "profiles2\\cycling-main-road.brf": "747935de878f81320719c91e3498dc264e2972ef83dbf9d34daa0e2bf67f919b",
+    "segments4\\E115_N20.rd5": "104b296813f9fb668aeedc22d5d8b79e8551b4d24aa06b0b0b0d3054267335b7",
+    "segments4\\E115_N25.rd5": "9d3a93d25cd90f0b24ffab24d5159637ac5a54ddf1482dafa1beab2673341929"
+  }
+}

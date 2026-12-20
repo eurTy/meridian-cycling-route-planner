@@ -56,6 +56,24 @@ const api: RoadPlanAPI = {
 
   exportSanitizedFootprints: () => ipcRenderer.invoke(IPC.EXPORT_FOOTPRINTS_SANITIZED),
   exportRoute: (plan, format) => ipcRenderer.invoke(IPC.EXPORT_ROUTE, plan, format),
+  openMeridianBookDialog: () => ipcRenderer.invoke(IPC.BOOK_OPEN_DIALOG),
+  exportMeridianBookDialog: (input, origin) => ipcRenderer.invoke(IPC.BOOK_EXPORT_DIALOG, input, origin),
+  onMeridianBookIncoming: (listener) => {
+    const handler = (_event: Electron.IpcRendererEvent, payload: Parameters<typeof listener>[0]) => listener(payload)
+    ipcRenderer.on(IPC.BOOK_INCOMING, handler)
+    return () => { ipcRenderer.removeListener(IPC.BOOK_INCOMING, handler) }
+  },
+  listBookCopies: () => ipcRenderer.invoke(IPC.BOOK_COPIES_LIST),
+  saveBookCopy: (input, origin) => ipcRenderer.invoke(IPC.BOOK_COPY_SAVE, input, origin),
+  openBookCopy: (id) => ipcRenderer.invoke(IPC.BOOK_COPY_OPEN, id),
+  deleteBookCopy: (id) => ipcRenderer.invoke(IPC.BOOK_COPY_DELETE, id),
+  startLanTransfer: (request) => ipcRenderer.invoke(IPC.LAN_TRANSFER_START, request),
+  stopLanTransfer: () => ipcRenderer.invoke(IPC.LAN_TRANSFER_STOP),
+  onLanTransferReceived: (listener) => {
+    const handler = (_event: Electron.IpcRendererEvent, payload: Parameters<typeof listener>[0]) => listener(payload)
+    ipcRenderer.on(IPC.LAN_TRANSFER_RECEIVED, handler)
+    return () => { ipcRenderer.removeListener(IPC.LAN_TRANSFER_RECEIVED, handler) }
+  },
 
   reconstructCorridor: (request) => ipcRenderer.invoke(IPC.ROUTE_RECONSTRUCT, request),
   computeRoute: (waypoints, mode, requestKeyOrOpts) =>

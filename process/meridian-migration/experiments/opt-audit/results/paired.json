@@ -1,0 +1,126 @@
+{
+  "summary": {
+    "oldct": {
+      "unmatched": 75,
+      "p50": 8.328,
+      "p95": 15.869
+    },
+    "newct": {
+      "unmatched": 23,
+      "p50": 6.888,
+      "p95": 14.863
+    },
+    "oldbe": {
+      "vertices": 100000,
+      "rebuild": 77.624,
+      "analysis": 68.365,
+      "chart": 0.893,
+      "projection": 115.532,
+      "snapshot": 1.308,
+      "heap": 190.906
+    },
+    "bench": {
+      "vertices": 100000,
+      "rebuild": 37.59,
+      "analysis": 29.029,
+      "chart": 0.892,
+      "projection": 1.399,
+      "snapshot": 0.003,
+      "heap": 0.142
+    }
+  },
+  "list": {
+    "oldct": [
+      {
+        "unmatched": 75,
+        "p50": 8.172,
+        "p95": 14.988
+      },
+      {
+        "unmatched": 75,
+        "p50": 8.513,
+        "p95": 16.883
+      },
+      {
+        "unmatched": 75,
+        "p50": 8.328,
+        "p95": 15.869
+      }
+    ],
+    "newct": [
+      {
+        "unmatched": 23,
+        "p50": 6.888,
+        "p95": 13.255
+      },
+      {
+        "unmatched": 23,
+        "p50": 6.882,
+        "p95": 15.559
+      },
+      {
+        "unmatched": 23,
+        "p50": 7.1,
+        "p95": 14.863
+      }
+    ],
+    "oldbe": [
+      {
+        "vertices": 100000,
+        "rebuild": 76.471,
+        "analysis": 64.121,
+        "chart": 0.858,
+        "projection": 115.574,
+        "snapshot": 1.34,
+        "heap": 190.906
+      },
+      {
+        "vertices": 100000,
+        "rebuild": 78.396,
+        "analysis": 69.091,
+        "chart": 0.96,
+        "projection": 114.77,
+        "snapshot": 1.068,
+        "heap": 190.906
+      },
+      {
+        "vertices": 100000,
+        "rebuild": 77.624,
+        "analysis": 68.365,
+        "chart": 0.893,
+        "projection": 115.532,
+        "snapshot": 1.308,
+        "heap": 190.906
+      }
+    ],
+    "bench": [
+      {
+        "vertices": 100000,
+        "rebuild": 39.278,
+        "analysis": 28.788,
+        "chart": 0.85,
+        "projection": 1.399,
+        "snapshot": 0.003,
+        "heap": 0.142
+      },
+      {
+        "vertices": 100000,
+        "rebuild": 37.59,
+        "analysis": 29.029,
+        "chart": 0.892,
+        "projection": 1.438,
+        "snapshot": 0.003,
+        "heap": 0.142
+      },
+      {
+        "vertices": 100000,
+        "rebuild": 37.2,
+        "analysis": 30.13,
+        "chart": 0.97,
+        "projection": 1.377,
+        "snapshot": 0.003,
+        "heap": 0.142
+      }
+    ]
+  }
+}

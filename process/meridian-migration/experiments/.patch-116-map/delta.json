@@ -1,0 +1,135 @@
+{
+  "providersMocked": true,
+  "externalRequests": 0,
+  "nationalRoad": {
+    "tilejsonCalls": 1,
+    "tileCalls": 6,
+    "fixtureLabelTiles": 1,
+    "roadRefsOnSelectedRoute": []
+  },
+  "localRoad": {
+    "source": "local-brouter",
+    "distanceM": 17136,
+    "reviewCalls": 1,
+    "reviewStatuses": [
+      [
+        "carriageway",
+        "corroborated"
+      ]
+    ],
+    "reviewedAlternatives": 0
+  },
+  "onlineRoad": {
+    "source": "online-brouter",
+    "distanceM": 16855,
+    "reviewStatuses": [
+      [
+        "carriageway",
+        "corroborated"
+      ]
+    ],
+    "reviewedAlternatives": 0,
+    "serviceCalls": [
+      {
+        "type": "brf",
+        "digestMatches": true
+      },
+      {
+        "type": "brf",
+        "digestMatches": true
+      },
+      {
+        "type": "online",
+        "usedUploadedProfile": true,
+        "status": 200
+      },
+      {
+        "type": "national-road-tile",
+        "hasLabel": false
+      },
+      {
+        "type": "national-road-tile",
+        "hasLabel": true
+      },
+      {
+        "type": "national-road-tile",
+        "hasLabel": false
+      },
+      {
+        "type": "national-road-tile",
+        "hasLabel": false
+      },
+      {
+        "type": "online",
+        "usedUploadedProfile": true,
+        "status": 200
+      },
+      {
+        "type": "amap",
+        "acceptsConfiguredKey": true,
+        "isMissingRoute": false
+      }
+    ]
+  },
+  "repeatedRoute": {
+    "source": "online-brouter",
+    "serviceCalls": [
+      {
+        "type": "online",
+        "usedUploadedProfile": true,
+        "status": 200
+      },
+      {
+        "type": "online",
+        "usedUploadedProfile": true,
+        "status": 200
+      },
+      {
+        "type": "amap",
+        "acceptsConfiguredKey": true,
+        "isMissingRoute": false
+      }
+    ]
+  },
+  "public403": {
+    "source": "amap-cycling",
+    "serviceCalls": [
+      {
+        "type": "online",
+        "usedUploadedProfile": true,
+        "status": 403
+      },
+      {
+        "type": "rd5"
+      },
+      {
+        "type": "amap",
+        "acceptsConfiguredKey": true,
+        "isMissingRoute": false
+      }
+    ]
+  },
+  "publicCooldown": {
+    "source": "local-brouter",
+    "serviceCalls": [
+      {
+        "type": "amap",
+        "acceptsConfiguredKey": true,
+        "isMissingRoute": false
+      }
+    ]
+  },
+  "mainlandMissingWithKey": {
+    "failedDownloadSource": "amap-cycling",
+    "fallbackCalls": [
+      {
+        "type": "rd5"
+      },
+      {
+        "type": "amap",
+        "acceptsConfiguredKey": true,
+        "isMissingRoute": true
+      }
+    ]
+  }
+}

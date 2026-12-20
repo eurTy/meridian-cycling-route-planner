@@ -1,0 +1,14 @@
+apply plugin: 'java-library'
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+dependencies { api files('libs/brouter-1.7.10-meridian.jar') }
+tasks.register('verifyCore') {
+    inputs.file('libs/brouter-1.7.10-meridian.jar')
+    doLast {
+        def files = zipTree(inputs.files.singleFile).matching { include '**/*.class' }.files
+        assert files.size() == 119
+        assert files.any { it.name == 'BRouterStructureGrades.class' }
+        assert !files.any { it.name.contains('Server') }
+    }
+}
+tasks.named('classes') { dependsOn('verifyCore') }

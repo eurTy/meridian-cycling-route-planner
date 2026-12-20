@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="cn.meridian.pocket.SegmentsTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-13T07:59:17.930Z" time="0.998">
+  <testcase name="checksAllCrcLevelsAndProtectsOldCopy" classname="cn.meridian.pocket.SegmentsTest" time="0.342" />
+  <testcase name="canonicalNamesOnly" classname="cn.meridian.pocket.SegmentsTest" time="0.008" />
+  <testcase name="acceptsSupportedFooterVariants" classname="cn.meridian.pocket.SegmentsTest" time="0.052" />
+  <testcase name="activeSolveProtectsTileFromRemoval" classname="cn.meridian.pocket.SegmentsTest" time="0.024" />
+  <testcase name="validatesAndRetainsRealDesktopTile" classname="cn.meridian.pocket.SegmentsTest" time="0.503" />
+  <testcase name="replacesPartialWhenServerChangedAndRefusesWrongOffsets" classname="cn.meridian.pocket.SegmentsTest" time="0.04" />
+  <testcase name="resumableDownloadUsesRangeAndStrongValidator" classname="cn.meridian.pocket.SegmentsTest" time="0.02" />
+  <testcase name="blockedDownloadDoesNotReachNetworkOrCreatePart" classname="cn.meridian.pocket.SegmentsTest" time="0.003" />
+  <testcase name="coversEntireBoundsInBothHemispheres" classname="cn.meridian.pocket.SegmentsTest" time="0.005" />
+</testsuite>

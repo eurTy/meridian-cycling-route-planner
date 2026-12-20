@@ -1,5 +1,10 @@
 appId: com.roadplan.studio
 productName: Meridian
+fileAssociations:
+  - ext: meridian
+    name: Meridian Route Book
+    mimeType: application/vnd.meridian.route+zip
+    role: Editor
 publish:
   provider: github
   owner: eurTy

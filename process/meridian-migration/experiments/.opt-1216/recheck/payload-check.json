@@ -1,0 +1,27 @@
+{
+  "version": "1.1.6",
+  "core": 116,
+  "compiled": 13,
+  "profiles": {
+    "cycling-distance.brf": "a06efd2d5765ff3391311a3faace0ffb04f5f68f0eace19c3a1034c0171d2925",
+    "cycling-frontage-first.brf": "bfe71603a75645b43f2e0fa59bb949a0170660439d61a9045863de5500dc051b",
+    "cycling-main-road.brf": "747935de878f81320719c91e3498dc264e2972ef83dbf9d34daa0e2bf67f919b"
+  },
+  "tiles": {
+    "E115_N20.rd5": "104b296813f9fb668aeedc22d5d8b79e8551b4d24aa06b0b0b0d3054267335b7",
+    "E115_N25.rd5": "9d3a93d25cd90f0b24ffab24d5159637ac5a54ddf1482dafa1beab2673341929"
+  },
+  "unpacked": 191,
+  "Setup": {
+    "file": "RoadPlan-Studio-Setup-1.1.6.exe",
+    "comparedFiles": 191,
+    "bytes": 155116621,
+    "sha256": "9ac3731e44adc250a47e0e5551ace4ebc63ede8a5685c45d104bde4b1a8defa5"
+  },
+  "Portable": {
+    "file": "RoadPlan-Studio-1.1.6-Portable.exe",
+    "comparedFiles": 191,
+    "bytes": 141915108,
+    "sha256": "99bfb69f621809be520ad34d635d606fa21a43c030c958bb9b30221550f0e9db"
+  }
+}

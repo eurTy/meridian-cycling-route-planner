@@ -1,0 +1,30 @@
+[
+  {
+    "size": 1,
+    "reopened": true,
+    "ms": 6.433,
+    "eventLoop": 2.123,
+    "exportMs": 1.54
+  },
+  {
+    "size": 8,
+    "reopened": true,
+    "ms": 17.413,
+    "eventLoop": 6.493,
+    "exportMs": 5.913
+  },
+  {
+    "size": 32,
+    "reopened": true,
+    "ms": 54.588,
+    "eventLoop": 18.442,
+    "exportMs": 17.944
+  },
+  {
+    "size": 64,
+    "reopened": true,
+    "ms": 96.996,
+    "eventLoop": 32.563,
+    "exportMs": 31.301
+  }
+]

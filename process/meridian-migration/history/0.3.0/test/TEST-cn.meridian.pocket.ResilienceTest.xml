@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="cn.meridian.pocket.ResilienceTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-13T07:59:17.720Z" time="0.181">
+  <testcase name="rateLimitAppliesAlsoAfterCoverageChanges" classname="cn.meridian.pocket.ResilienceTest" time="0.031" />
+  <testcase name="backupReuploadsAtOwnNodeForBothPostAndGetFailures" classname="cn.meridian.pocket.ResilienceTest" time="0.034" />
+  <testcase name="cancelledWarmupDoesNotPoisonNextRoute" classname="cn.meridian.pocket.ResilienceTest" time="0.016" />
+  <testcase name="deadlinesDependOnLocalCoverage" classname="cn.meridian.pocket.ResilienceTest" time="0.011" />
+  <testcase name="rateLimitedWarmupUsesBackupAndReusesItForForeground" classname="cn.meridian.pocket.ResilienceTest" time="0.009" />
+  <testcase name="previewFailsOverAndNeverSendsToBackupAfterPolicyChanges" classname="cn.meridian.pocket.ResilienceTest" time="0.01" />
+  <testcase name="amapHealthHasOnlySanitisedErrorsAndLatestSuccess" classname="cn.meridian.pocket.ResilienceTest" time="0.013" />
+  <testcase name="missingSegmentsIncludeIntermediateTilesButExcludeInstalledOnes" classname="cn.meridian.pocket.ResilienceTest" time="0.011" />
+  <testcase name="coldWarmupSingleFlightAndParallelStrategyRequests" classname="cn.meridian.pocket.ResilienceTest" time="0.019" />
+  <testcase name="warmupDoesNotSendPointsOrRunInPrivateMode" classname="cn.meridian.pocket.ResilienceTest" time="0.003" />
+  <testcase name="timeoutOfQuickAttemptDoesNotBlockAnOnlineOnlyAttempt" classname="cn.meridian.pocket.ResilienceTest" time="0.007" />
+  <testcase name="previewMissingRoadsWhileStrictNeverAttemptsBackup" classname="cn.meridian.pocket.ResilienceTest" time="0.016" />
+</testsuite>
