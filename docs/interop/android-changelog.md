@@ -1,6 +1,6 @@
 # Meridian Android 开发与迭代日志
 
-本文为开发过程记录。原模拟器截图保留文件名供本地定位，未随仓库发布。记录中的构建结果只适用于当次实验。
+本文为开发过程记录。原模拟器截图保留文件名供本地定位，未随仓库发布。记录中的构建结果只适用于当次实验。旧局域网下载服务属于当时的测试环境。现可查阅[最终 APK 交付件摘要](../../process/meridian-migration/history/artifacts.json)、[0.4.0 单测报告](../../process/meridian-migration/history/0.4.0/test/)及[构建说明](../../android/README.md)。
 
 本日志持续记录当前存档下 Android 子项目（`android/`）的每一步改动、构建产物与验证证据。
 
@@ -10,7 +10,7 @@
 
 - 建立独立同级子项目 `android/`（Option A）与 GitHub Actions 工作流 `.github/workflows/android.yml`。
 - 完成与桌面端无服务器 `.meridian` v1 路书互通、局域网扫码互传（`LanTransferManager`）、多策略分段编辑（`Plan.legModes`）、峰谷极值累计爬升对齐（`Route.kt`）、单口径传递性策略选择对齐（`Domain.kt`）、来源设备标识（`createdBy`）、GPX 安全导入（`RouteFiles.parseGpx`）与首次使用引导。
-- 模拟器 `Medium_Phone_API_36.1`（Android 16 / API 36）已验证局域网 Wi-Fi 桥接往返下载/回传及多策略路书 UI。
+- 模拟器（Android 16 / API 36）已验证局域网 Wi-Fi 桥接往返下载/回传及多策略路书 UI。
 
 ---
 
@@ -34,7 +34,7 @@
 
 ### 验证结果
 - Gradle 校验与全量单测：`:brouter-core:verifyCore`、`:app:testDebugUnitTest`（**78 / 78 通过**：Coordinator 15、Offline 7、Portable 15、Resilience 12、Segments 9、WindowsGolden 20）、`:app:assembleRelease` 全部成功。
-- 产物：`android/app/build/outputs/apk/release/Meridian-Android-0.4.0-arm64-release.apk`（`20,577,644` 字节，SHA-256 `1f3e44bf2e5094ba87e69e76c0382b946ebb70c7d392edc6d077ea22064fd9b0`）。
+- 产物：`Meridian-Android-0.4.0-arm64-release.apk`（`20,577,644` 字节，SHA-256 `1f3e44bf2e5094ba87e69e76c0382b946ebb70c7d392edc6d077ea22064fd9b0`）。
 - 模拟器 `Medium_Phone_API_36.1` 实测：
   - `logcat` 实证 IP 定位成功并在 1.44s 内完成：`request=geocode result=ok elapsedMs=1440` → `startup location=ip(位置已省略)` → `offline MapLibre style loaded`，无任何 `AndroidRuntime` 异常。
   - 截图：`emu-v2-intro-exit.png`（开屏动画）、`emu-v2-home.png`（首页浮岛与收起工作台）、`emu-v2-expanded.png`（展开态工作台与定位测试实景矢量图）。
@@ -63,7 +63,7 @@
 
 ### 验证结果
 - Gradle 校验与全量单测：`:brouter-core:verifyCore`、`:app:testDebugUnitTest`（**78 / 78 通过**：Coordinator 15、Offline 7、Portable 15、Resilience 12、Segments 9、WindowsGolden 20）、`:app:assembleRelease` 全部成功（`BUILD SUCCESSFUL in 1m 42s`）。
-- 产物：`android/app/build/outputs/apk/release/Meridian-Android-0.4.0-arm64-release.apk`（`20,594,028` 字节，SHA-256 `a6e7d1f2e3069103491c627cdef002eaa12db08e820edfcd64dfc8fb15d0f097`），已同步更新 `SHA256SUMS.txt` 与 `18080` 局域网下载链接。
+- 产物：`Meridian-Android-0.4.0-arm64-release.apk`（`20,594,028` 字节，SHA-256 `a6e7d1f2e3069103491c627cdef002eaa12db08e820edfcd64dfc8fb15d0f097`），已同步更新 `SHA256SUMS.txt` 及当时的局域网测试副本。
 - 模拟器 `Medium_Phone_API_36.1` 实测（零 `AndroidRuntime` 异常）：
   - `emu-v3-route.png`（收起态路线：单行底栏、无重叠边框、无胶囊堆叠）。
   - `emu-v3-search.png`（内联搜索输入 `115.882,28.686` 下拉结果，无弹窗、无重叠、右侧工具自动隐藏）。
@@ -91,7 +91,7 @@
 
 ### 验证结果
 - Gradle 校验与全量单测：`:brouter-core:verifyCore`、`:app:testDebugUnitTest`（**79 / 79 通过**：Coordinator 16、Offline 7、Portable 15、Resilience 12、Segments 9、WindowsGolden 20）、`:app:assembleRelease` 全部通过（`1m 17s`）。
-- 产物：`android/app/build/outputs/apk/release/Meridian-Android-0.4.0-arm64-release.apk`（`20,594,028` 字节，SHA-256 `5ec53c51b944a563c9b5d3fdc5d368611625242cc09e92d1567af151dcfa503b`），已同步更新 `SHA256SUMS.txt` 与局域网 `18080` 下载服务。
+- 产物：`Meridian-Android-0.4.0-arm64-release.apk`（`20,594,028` 字节，SHA-256 `5ec53c51b944a563c9b5d3fdc5d368611625242cc09e92d1567af151dcfa503b`），已同步更新 `SHA256SUMS.txt` 及当时的局域网测试副本。
 - 模拟器 `Medium_Phone_API_36.1` **保留旧数据库直接覆盖安装**实测（零 `AndroidRuntime` 异常）：
   - `logcat` 确认自动清除旧示例并按 IP 定位：`dropped built-in demo draft on startup` → `draft restored=false pins=0` → `request=geocode result=ok elapsedMs=825` → `startup location=ip(位置已省略)` → `offline MapLibre style loaded`。
   - 截图：`emu-v4-startup.png`（空画布、定位测试 矢量底图、`我的骑行路线`、无南昌“赣江两岸”残留）。

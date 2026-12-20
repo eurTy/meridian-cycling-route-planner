@@ -1,6 +1,10 @@
-# Meridian · 子午线｜项目交接与需求沿革
+# Meridian · 子午线骑行路线规划 · 项目交接
 
-**记录日 2026 年 12 月 20 日**　桌面基线 [v1.2.0](https://github.com/eurTy/Meridian/releases/tag/v1.2.0) · [204fc9b](https://github.com/eurTy/Meridian/commit/204fc9b9a8daebc2d1e1461087dc60f1cdcef49f)　历史名称 RoadPlan Studio / Road_plan
+[项目首页](../README.md) · [换机接续](RESUME.md)
+
+> 2026-12-20 整理。下文按需求发生时的版本记录，保留当时的本机路径和发布状态。当前分支已收录后续工程和实验资料，实际入口见换机接续。
+
+**记录日 2026 年 12 月 20 日**　桌面基线 [v1.2.0](https://github.com/eurTy/meridian-cycling-route-planner/releases/tag/v1.2.0) · [204fc9b](https://github.com/eurTy/meridian-cycling-route-planner/commit/204fc9b9a8daebc2d1e1461087dc60f1cdcef49f)　历史名称 RoadPlan Studio / Road_plan
 
 Meridian 解决骑行前后两件事。出发前在地图上比较不同走法，手动修正个别路段，带着可信的里程、爬升和补给提示去骑行。骑完后按真实轨迹核对走过的路，确认后才计入个人足迹。**建议线路与实际经过的记录必须分开保存。**
 
@@ -12,7 +16,7 @@ Meridian 解决骑行前后两件事。出发前在地图上比较不同走法�
 | 接续手机和电脑互通 | 本文第六节 | 需要原开发机上的未提交源文件。仅下载 v1.2.0 的源码包无法构建 Android 版 |
 | 追溯旧决定、失败案例和发布证据 | 本文第二、五、七节 | 比较提交和产物摘要。同一版号有过多次打包 |
 
-## 一、先辨明版本、资料和数据
+## 1. 先辨明版本、资料和数据
 
 截至记录日，交接前的 `main`、本地 `origin/main` 和 `v1.2.0` 解引用后都是 `204fc9b`。该提交有 40 次可达提交记录，标签从 `v1.0.4` 到 `v1.2.0` 共 10 个。后续文档提交会改变分支头，复现实验请使用固定标签或提交。迁移仓库时，公开名称和程序改用 Meridian，Windows 安装标识仍为 `com.roadplan.studio`。
 
@@ -20,12 +24,12 @@ Meridian 解决骑行前后两件事。出发前在地图上比较不同走法�
 
 ### 必须分开保留的四类内容
 
-1. **Windows 正式源码。** [v1.2.0 源码树](https://github.com/eurTy/Meridian/tree/v1.2.0)含桌面端、构建与测试、三份 BRF 配置和已归档的 Go 研究。版本比较可从 [v1.1.6 到 v1.2.0](https://github.com/eurTy/Meridian/compare/v1.1.6...v1.2.0) 开始。
+1. **Windows 正式源码。** [v1.2.0 源码树](https://github.com/eurTy/meridian-cycling-route-planner/tree/v1.2.0)含桌面端、构建与测试、三份 BRF 配置和已归档的 Go 研究。版本比较可从 [v1.1.6 到 v1.2.0](https://github.com/eurTy/meridian-cycling-route-planner/compare/v1.1.6...v1.2.0) 开始。
 2. **本机未提交开发工作。** 11 个已跟踪文件有改动，另有未跟踪的 Android 工程、桌面路书交换与局域网传输代码、测试、互通规范及工作流。旧独立工程 `MeridianAndroid/` 被根目录 `.gitignore` 忽略。把整棵工作区重置到标签会丢失部分开发成果，单独保存 Git 差异也漏掉未跟踪和忽略的文件。
 3. **个人项目和草稿。** 默认项目为 `%APPDATA%\roadplan-studio\workspace\footprints.gpkg`，也可以手动打开别处的项目。`src/renderer/src/store/planner-draft.ts` 的 `watchPlannerDraft` 与 `openPlannerProject` 以项目文件路径为键，在 IndexedDB 的 `meridian-planner/drafts` 中读写规划副本。清空规划会删除该副本，移动或改名 GeoPackage 后可能找不到对应草稿。退出程序后分别备份用户数据目录和外置项目文件，重要路线另导出。升级测试在隔离配置中打开副本，不要拿日常草稿试验迁移。
 4. **构建缓存与现场证据。** `dist/.brouter-assets` 用于构建，`dist/brouter-core` 是开发环境的算路运行目录，`dist/release-1.2.0` 保存本机正式交付物。运行时另有路网、地图、高程、地名等缓存。历史报告中指向 `dist/` 的日志通常不随 Git 分发，复验时应保留新的日志、版本、路网文件名和摘要。
 
-## 二、从需求到实现的变更记录
+## 2. 从需求到实现的变更记录
 
 下表时间为项目使用的北京时间。对相互冲突的要求，保留变化原因和最后落点。界面验收、源码合入、发布标签和实机验收分别记录。
 
@@ -46,7 +50,7 @@ Meridian 解决骑行前后两件事。出发前在地图上比较不同走法�
 | 12 月 15 日，1.1.6 | 有路网仍频繁上传策略、在线超时。落点远离道路，触屏双点误放大，想独立收起侧栏、恢复上次视野、空白时按城市打开 | `2e1e193` 统一接道、高程和缓存。`eb5e286`、`88d354c` 恢复智能优先并分开冷连接预算。`b6f66fc`、`f78c747` 修正触屏、侧栏、指南针、手动模式、IP 定位和测试隔离。该版有同号补丁，需比对提交和摘要 |
 | 12 月 16 日，1.2.0 | 复审候选评分、高程、隐私、备选接道、长线导出和重复渲染，统一名称、发布入口和桌面程序 | `1642cd5` 修复缺高程候选引起的评分反转、峰谷结算、步行道路准入、足迹拟合、地形刷新与长路线提示。`204fc9b` 发布 Meridian，分开首页、使用与开发手册。安装版和便携版共用旧数据目录 |
 
-## 三、桌面工程与选线路径
+## 3. 桌面工程与选线路径
 
 ### 从点击到可导出的几何
 
@@ -76,7 +80,7 @@ Meridian 解决骑行前后两件事。出发前在地图上比较不同走法�
 
 **旧兼容规则。** `src/shared/types.ts` 的 `plannerMode` 将旧值 `cycle-frontage` 恢复为 `cycle-main`，打开时保留既有几何。内部仍保留 `resources/profiles/cycling-frontage-first.brf` 及部分兼容路径。不能根据文件名恢复第四个骑行选项，也不能在删去旧菜单后直接删掉引擎配置。
 
-## 四、接手后要保持的行为
+## 4. 接手后要保持的行为
 
 ### 地图交互与状态
 
@@ -115,7 +119,7 @@ Meridian 解决骑行前后两件事。出发前在地图上比较不同走法�
 - 普通标签缺失或复核尚未完成可提示后保存。明确禁骑、禁止携车、未完成分段、缺路网、超限、骑行直连、没有实际渡线的手绘水上段、相邻骑行段未接通会阻断导航导出。必要时保留 GeoJSON 草稿。手选高德二维路线的短接线虽可能计入里程，也要单独检查是否实际可通行。
 - 口岸推行和换乘采用 `transfer` 语义，不计骑行里程。GPX 分轨迹段，FIT 分文件。跨境、桥隧或轮渡的现场通行条件仍需出发前核实。模板中的测试路线不构成通行许可。
 
-## 五、最有价值的回归反例
+## 5. 最有价值的回归反例
 
 把旧故障保留成验证条件。历史里程受路网快照、策略文件、引擎和在线服务影响，换数据后先比较通行与几何，再解释数值变化。坐标和测试设置可在相应报告中查到，日常测试使用公共地标。
 
@@ -130,7 +134,7 @@ Meridian 解决骑行前后两件事。出发前在地图上比较不同走法�
 | 长段改道松手回弹、途经点撤销后丢策略 | `src/tests/brouter-drag-preview.test.ts`、`long-merge.test.ts` 和 `e2e/app.e2e.mjs` | 拖动 100 km 以上的段，松手后立即追加下一点。确认只改目标段，折返清理不删除显式停靠点，合并超长线仍能按原切点重算 |
 | 拖线后海拔图只剩很长的灰色直线 | `9de8c99`，历史隔离复测中一段 471 个顶点只有 14 个原始高程，后来地形估算能覆盖全部顶点 | 切换高德二维、恢复草稿、离线缺地形、隐私区各测一次。估算值有明确标识，不能混入正式导出、可信爬升和策略排名 |
 
-## 六、手机工程和桌面互通的实际交接状态
+## 6. 手机工程和桌面互通的实际交接状态
 
 **下列内容在原开发目录中，未包含在桌面 v1.2.0 提交或正式源码包中。** 手机构建、互通方案和工作流要分别审核。未见已发布的 Android 标签。若只有 GitHub 仓库，应先找回原开发目录或独立源码备份，再接续开发。
 
@@ -171,14 +175,14 @@ try {
 2. 桌面已有 `bookReadOnly` 提示，仍须验证拖动、换线、快捷键、重启和另存路径是否都执行限制。当前 `planner-draft.ts` 的草稿字段没有单独保存 `bookOrigin` 与 `bookReadOnly`，尤其要测重启后来源链和只读状态。
 3. 验证打开外来文件不会触发自动重算、寻址、地形补采等外发。另测损坏包、容量边界、旧文件、同文档并行改动、过期链接、非同网段、回传取消和电脑已有未完成路线。真实手机和模拟器的结果分别记录。
 
-## 七、复现正式版、验收和发布
+## 7. 复现正式版、验收和发布
 
 ### 建立独立的 Windows 基线
 
 从空目录运行。环境为 Windows x64、Node.js 20 或更高、Windows x64 JDK 17、Git。验包另需 7-Zip。第一次构建会下载 BRouter、补丁输入和默认路网。不要把开发中的跨端工作区直接当成正式打包目录。
 
 ```powershell
-git clone --branch v1.2.0 https://github.com/eurTy/Meridian.git Meridian-v120
+git clone --branch v1.2.0 https://github.com/eurTy/meridian-cycling-route-planner.git Meridian-v120
 Set-Location Meridian-v120
 git rev-parse HEAD
 git status --short
@@ -230,7 +234,7 @@ node scripts/verify-windows-release.mjs
 | `Meridian-Setup-1.2.0.exe` | 155,116,717 | `3878a59c816fc44989f2b7eb6d5954dc6d9ed0430b359850c53eda0022f61684` |
 | `Meridian-1.2.0-Source.zip` | 1,870,744 | `d4d3db18004768cb755cf63d391ea319e667fcc960b7ced57c1169b397f24573` |
 
-## 八、建议的继续顺序
+## 8. 建议的继续顺序
 
 以下为接手建议，未约定新版本号或发布时间。
 

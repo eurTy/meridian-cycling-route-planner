@@ -65,6 +65,7 @@ node android/tools/check-fit.mjs process/meridian-migration/history/0.3.0/test/e
 
 | 目的 | 入口与边界 |
 | --- | --- |
+| 复核桥隧选线与缓存 | [2026 年 12 月 12 日实测报告](../../docs/test-plan/results/2026-12-12-routing-safety.md)及[两轮计时与文件回收摘要](experiments/routing-safety-20261212/README.md)。原始补丁与完整运行日志已缺失。|
 | 评审移动端原型 | [概念包](experiments/meridian-android/Meridian-Android-Concept.zip) 含可离线打开的设计方案、样机和 JVM 样例。[lab](experiments/meridian-android/lab/) 保留设计、绘制、数据与 20 个 OpenFreeMap 公开样例瓦片。`pack.cjs` 需要先补齐概念包中的说明、实验输出及预览图。|
 | 复查高程、坡度和等高线 | [坡度报告与补丁](experiments/terrain-review-20261214/review.md)、[庐山样区说明](experiments/terrain-lushan-20261214/review.md)及[桌面试用报告](experiments/meridian-trial-20261214/试用与实测.md)。庐山样区需保留同目录所有资源，再在支持 WebGL 2 的浏览器中打开 `index.html`。|
 | 分析桌面 1.1.5 | [用户体验分析](../../docs/analysis/Meridian-v1.1.5-用户体验深度分析.md)、[复核说明](experiments/analysis-v1.1.5/复核说明.md)、[策略对照](experiments/analysis-v1.1.5/strategies.csv)与同目录 `evidence/`、`probes/`。|

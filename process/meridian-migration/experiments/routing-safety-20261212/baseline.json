@@ -1,0 +1,189 @@
+[
+  {
+    "label": "donghai/public-first-with-amap",
+    "elapsedMs": 15959,
+    "source": "online-brouter",
+    "meters": 6445,
+    "geometry": {
+      "vertexCount": 83,
+      "tunnelDistancesM": [
+        554,
+        625,
+        743,
+        868,
+        551
+      ],
+      "samplesWithin25M": 0
+    },
+    "review": {
+      "reason": "structure",
+      "amapCheck": "detour",
+      "alternatives": 2
+    }
+  },
+  {
+    "label": "zhonggushan/public-first-with-amap",
+    "elapsedMs": 1763,
+    "source": "online-brouter",
+    "meters": 2011,
+    "geometry": {
+      "vertexCount": 57,
+      "tunnelDistancesM": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "samplesWithin25M": 5
+    },
+    "review": {
+      "reason": "carriageway",
+      "amapCheck": "detour",
+      "alternatives": 1
+    }
+  },
+  {
+    "label": "donghai/public-blocked-control",
+    "elapsedMs": 4126,
+    "source": "local-brouter",
+    "meters": 6445,
+    "geometry": {
+      "vertexCount": 83,
+      "tunnelDistancesM": [
+        554,
+        625,
+        743,
+        868,
+        551
+      ],
+      "samplesWithin25M": 0
+    },
+    "review": {
+      "reason": "structure",
+      "amapCheck": "detour",
+      "alternatives": 2
+    }
+  },
+  {
+    "label": "donghai/local-no-amap",
+    "elapsedMs": 222,
+    "source": "local-brouter",
+    "meters": 6445,
+    "geometry": {
+      "vertexCount": 83,
+      "tunnelDistancesM": [
+        554,
+        625,
+        743,
+        868,
+        551
+      ],
+      "samplesWithin25M": 0
+    },
+    "review": {
+      "reason": "structure",
+      "amapCheck": "missing-key",
+      "alternatives": 1
+    }
+  },
+  {
+    "label": "donghai/local-with-amap",
+    "elapsedMs": 3982,
+    "source": "local-brouter",
+    "meters": 6445,
+    "geometry": {
+      "vertexCount": 83,
+      "tunnelDistancesM": [
+        554,
+        625,
+        743,
+        868,
+        551
+      ],
+      "samplesWithin25M": 0
+    },
+    "review": {
+      "reason": "structure",
+      "amapCheck": "detour",
+      "alternatives": 2
+    }
+  },
+  {
+    "label": "zhonggushan/local-no-amap",
+    "elapsedMs": 73,
+    "source": "local-brouter",
+    "meters": 2011,
+    "geometry": {
+      "vertexCount": 57,
+      "tunnelDistancesM": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "samplesWithin25M": 5
+    }
+  },
+  {
+    "label": "zhonggushan/local-with-amap",
+    "elapsedMs": 733,
+    "source": "local-brouter",
+    "meters": 2011,
+    "geometry": {
+      "vertexCount": 57,
+      "tunnelDistancesM": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "samplesWithin25M": 5
+    },
+    "review": {
+      "reason": "carriageway",
+      "amapCheck": "detour",
+      "alternatives": 1
+    }
+  },
+  {
+    "label": "donghai/amap-direct",
+    "paths": [
+      {
+        "distanceM": 3856,
+        "geometry": {
+          "vertexCount": 196,
+          "tunnelDistancesM": [
+            453,
+            602,
+            729,
+            855,
+            535
+          ],
+          "samplesWithin25M": 0
+        }
+      }
+    ]
+  },
+  {
+    "label": "zhonggushan/amap-direct",
+    "paths": [
+      {
+        "distanceM": 3440,
+        "geometry": {
+          "vertexCount": 202,
+          "tunnelDistancesM": [
+            350,
+            530,
+            708,
+            538,
+            369
+          ],
+          "samplesWithin25M": 0
+        }
+      }
+    ]
+  }
+]

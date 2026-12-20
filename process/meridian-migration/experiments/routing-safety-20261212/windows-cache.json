@@ -1,0 +1,21 @@
+{
+  "limitAndLru": {
+    "durationMs": 12,
+    "limitMiB": 512,
+    "targetRatio": 0.85,
+    "beforeBytes": 557965512,
+    "afterBytes": 429916160
+  },
+  "holdMs": {
+    "long-lock-next-lru": 11049,
+    "long-lock-restart": 11172
+  },
+  "measuredBytes": {
+    "locked-lru-deferred": 463593672,
+    "locked-lru-completed": 450887680,
+    "clear-and-core-integrity": 0
+  },
+  "lockedLruCleanupByMs": 250,
+  "recoveredTile": "E120_N25.rd5",
+  "tileBytes": 12705992
+}

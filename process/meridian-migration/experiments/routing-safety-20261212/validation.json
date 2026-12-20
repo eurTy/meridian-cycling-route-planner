@@ -1,0 +1,20 @@
+{
+  "tests": {
+    "vitest": {
+      "passed": 291
+    },
+    "route-audit": {
+      "passed": 152
+    }
+  },
+  "patches": {
+    "iteration.patch": {
+      "bytes": 84007,
+      "fileCount": 18
+    },
+    "routing-core.patch": {
+      "bytes": 27318,
+      "fileCount": 6
+    }
+  }
+}

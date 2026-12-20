@@ -1,7 +1,7 @@
 {
   "version": "1.2.0",
   "commit": "204fc9b9a8daebc2d1e1461087dc60f1cdcef49f",
-  "homepage": "https://github.com/eurTy/Meridian",
+  "homepage": "https://github.com/eurTy/meridian-cycling-route-planner",
   "platform": "win32",
   "arch": "x64",
   "executables": {

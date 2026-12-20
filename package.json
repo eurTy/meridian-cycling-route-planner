@@ -5,13 +5,13 @@
   "description": "Meridian · 子午线，Windows 骑行路书规划与个人足迹管理工具",
   "main": "./out/main/index.js",
   "author": "eurTy",
-  "homepage": "https://github.com/eurTy/Meridian",
+  "homepage": "https://github.com/eurTy/meridian-cycling-route-planner",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/eurTy/Meridian.git"
+    "url": "git+https://github.com/eurTy/meridian-cycling-route-planner.git"
   },
   "bugs": {
-    "url": "https://github.com/eurTy/Meridian/issues"
+    "url": "https://github.com/eurTy/meridian-cycling-route-planner/issues"
   },
   "keywords": [
     "cycling",

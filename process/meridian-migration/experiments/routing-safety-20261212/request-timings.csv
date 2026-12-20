@@ -1,0 +1,13 @@
+scenario,sequence,name,http,totalMs,headersMs,simulated,retryAfterSeconds,tile
+donghai/cache-first-with-amap,1,amap-bicycling,200,621,,,,
+donghai/cache-first-with-amap,2,amap-bicycling,200,546,,,,
+donghai/cache-first-with-amap,3,amap-bicycling,200,526,,,,
+zhonggushan/cache-first-with-amap,1,amap-bicycling,200,565,,,,
+fayet/uncached-public,1,brf-post,200,1848,,,,
+fayet/uncached-public,2,brf-post,200,4252,,,,
+fayet/uncached-public,3,brouter-get,200,236,,,,
+fayet/uncached-public,4,brouter-get,200,240,,,,
+donghai/amap-direct,1,amap-bicycling,200,1989,,,,
+zhonggushan/amap-direct,1,amap-bicycling,200,500,,,,
+taizhou/controlled-403-fallback,1,brouter-get,403,1,0,True,75,
+taizhou/controlled-403-fallback,2,rd5,200,,448,,,E120_N25.rd5

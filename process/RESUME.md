@@ -1,6 +1,8 @@
-# Meridian · 子午线 · 换机接续
+# Meridian · 子午线骑行路线规划 · 换机接续
 
-Windows 已发布版为 [v1.2.0](https://github.com/eurTy/Meridian/releases/tag/v1.2.0)。当前 `main` 还包括局域网传输改动与 Android 0.4.0 开发版。它们分别有各自的构建入口。此前的[交接记录](PROJECT_HANDOVER.md)保留了需求演进和取舍，最新工程位置见下表。
+[项目首页](../README.md) · [项目交接](PROJECT_HANDOVER.md) · [加密原件恢复](https://github.com/eurTy/meridian-cycling-route-planner/tree/migration/encrypted-20261220)
+
+Windows 已发布版为 [v1.2.0](https://github.com/eurTy/meridian-cycling-route-planner/releases/tag/v1.2.0)。当前 `main` 还包括局域网传输改动与 Android 0.4.0 开发版。它们分别有各自的构建入口。此前的[交接记录](PROJECT_HANDOVER.md)保留了需求演进和取舍，最新工程位置见下表。
 
 ## 第一次打开
 
@@ -11,14 +13,15 @@ Windows 已发布版为 [v1.2.0](https://github.com/eurTy/Meridian/releases/tag/
 | 互传路书 | [互通规则](../docs/interop/semantics.md)、[测试文件](../docs/interop/fixtures/) | 先在隔离网络中核对路线、途经点、海拔与导出内容 |
 | 追溯旧版本 | [迁移与实验说明](meridian-migration/README.md)、[安卓变更史](../docs/interop/android-changelog.md) | 从独立目录恢复 0.1–0.3，保留 0.4.0 主工作区 |
 
-在 Windows 上按开发说明准备 Node.js、npm 和 JDK 17。首次安装需要访问依赖仓库。下列 PowerShell 命令从新目录开始。
+在 Windows 上按开发说明准备 Node.js 20 或更新版本、npm 和 JDK 17。首次安装需要访问依赖仓库。下列 PowerShell 命令从新目录开始。
 
 ```powershell
-git clone --single-branch --branch main https://github.com/eurTy/Meridian.git
-Set-Location Meridian
+git clone --single-branch --branch main https://github.com/eurTy/meridian-cycling-route-planner.git
+Set-Location meridian-cycling-route-planner
 npm ci
 npm run typecheck
 npm test
+npm run build:brouter
 npm run dev
 ```
 
@@ -36,3 +39,7 @@ Set-Location android
 ## 验证范围
 
 桌面端两个 TypeScript 工程通过类型检查，59 个测试文件的 795 项用例通过。安卓 0.4.0 的 79 项单元测试和路由核心检查通过。旧三版源码逐文件复核。上述结果没有覆盖全新操作系统的依赖安装、真实手机间的传输和长距离户外实测。
+
+## 原件恢复
+
+使用新目录单独克隆加密分支。按该分支的 `README.md` 和线下保存的恢复工具操作。解压目标应在 Git 仓库外，密钥单独保管。日常构建不需要恢复全部原件。

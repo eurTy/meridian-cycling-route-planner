@@ -1,0 +1,38 @@
+{
+  "scenario": "berlin/uncached-public",
+  "routeFound": false,
+  "requests": [
+    {
+      "name": "brf-post",
+      "method": "POST",
+      "http": 200,
+      "headersMs": 2490,
+      "totalMs": 2491,
+      "profileAccepted": true,
+      "bytes": 6159
+    },
+    {
+      "name": "brf-post",
+      "method": "POST",
+      "http": 200,
+      "headersMs": 2395,
+      "totalMs": 2397,
+      "profileAccepted": true,
+      "bytes": 3043
+    },
+    {
+      "name": "brouter-get",
+      "method": "GET",
+      "http": 400,
+      "headersMs": 370,
+      "totalMs": 370
+    },
+    {
+      "name": "rd5",
+      "method": "GET",
+      "http": 200,
+      "headersMs": 384,
+      "tile": "E10_N50.rd5"
+    }
+  ]
+}

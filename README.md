@@ -5,19 +5,30 @@
   </picture>
 </p>
 
-# Meridian · 子午线
+# Meridian · 子午线骑行路线规划
 
-**在 Windows 上规划骑行路书，整理骑过的路。** 比较同一段路的距离和爬升，拖动路线绕开不想走的路，再把路书导出到码表。骑完后，导入历史轨迹，在自己的地图上查看去过哪里、经过多少次。
+在 Windows 规划骑行路线，在 Android 修改和分享路书。
 
-[下载 v1.2.0](https://github.com/eurTy/Meridian/releases/tag/v1.2.0) · [更新说明](release-notes.zh-CN.md) · [使用手册](docs/guide.zh-CN.md) · [开发与测试](docs/development.zh-CN.md)
+[换机接续](process/RESUME.md) · [项目交接](process/PROJECT_HANDOVER.md) · [加密原件](https://github.com/eurTy/meridian-cycling-route-planner/tree/migration/encrypted-20261220)
+
+| 2026-12-20 交接 | 内容 |
+| --- | --- |
+| 当前版本 | 桌面 v1.2.0 已发布。主线另含局域网传输与 Android 0.4.0 开发版。 |
+| 工程入口 | [Windows](docs/development.zh-CN.md) · [Android](android/README.md) · [跨端互通](docs/interop/semantics.md) |
+| 实验与验证 | [路由和轨迹实验](process/meridian-migration/README.md) · [道路回归记录](docs/test-plan/results/2026-12-12-routing-safety.md) |
+| 下一步 | 先跑桌面和安卓测试，再用隔离局域网验证手机与电脑往返传书。 |
+
+比较同一段路的距离和爬升，拖动路线绕开不想走的路，再把路书导出到码表。骑完后，导入历史轨迹，在自己的地图上查看去过哪里、经过多少次。
+
+[下载 v1.2.0](https://github.com/eurTy/meridian-cycling-route-planner/releases/tag/v1.2.0) · [更新说明](release-notes.zh-CN.md) · [使用手册](docs/guide.zh-CN.md) · [开发与测试](docs/development.zh-CN.md)
 
 ## 下载 Windows x64
 
 | 选择 | 适用场景 |
 | --- | --- |
-| [便携版 · Meridian-1.2.0-Portable.exe](https://github.com/eurTy/Meridian/releases/download/v1.2.0/Meridian-1.2.0-Portable.exe) | 下载后双击，无需安装。设置和草稿保存在当前 Windows 账户中。 |
-| [安装版 · Meridian-Setup-1.2.0.exe](https://github.com/eurTy/Meridian/releases/download/v1.2.0/Meridian-Setup-1.2.0.exe) | 选择安装位置，使用桌面或开始菜单快捷方式启动。 |
-| [源码 ZIP](https://github.com/eurTy/Meridian/releases/download/v1.2.0/Meridian-1.2.0-Source.zip) · [SHA-256](https://github.com/eurTy/Meridian/releases/download/v1.2.0/SHA256SUMS.txt) | 查看本版源码，或用 PowerShell 的 `Get-FileHash` 核对下载文件。 |
+| [便携版 · Meridian-1.2.0-Portable.exe](https://github.com/eurTy/meridian-cycling-route-planner/releases/download/v1.2.0/Meridian-1.2.0-Portable.exe) | 下载后双击，无需安装。设置和草稿保存在当前 Windows 账户中。 |
+| [安装版 · Meridian-Setup-1.2.0.exe](https://github.com/eurTy/meridian-cycling-route-planner/releases/download/v1.2.0/Meridian-Setup-1.2.0.exe) | 选择安装位置，使用桌面或开始菜单快捷方式启动。 |
+| [源码 ZIP](https://github.com/eurTy/meridian-cycling-route-planner/releases/download/v1.2.0/Meridian-1.2.0-Source.zip) · [SHA-256](https://github.com/eurTy/meridian-cycling-route-planner/releases/download/v1.2.0/SHA256SUMS.txt) | 查看本版源码，或用 PowerShell 的 `Get-FileHash` 核对下载文件。 |
 
 **从旧版升级**　先退出旧程序，再运行新版。原来的 RoadPlan Studio 已更名为 Meridian · 子午线。继续使用同一 Windows 账户即可沿用路书、规划草稿、高德设置和离线路网，不需要搬动数据目录。
 
@@ -46,7 +57,7 @@
 
 ## 反馈与开发
 
-遇到选线或地图问题，可[提交问题](https://github.com/eurTy/Meridian/issues/new/choose)。请注明版本、策略和复现步骤，用附近的公共地点代替家庭住址。分享前请遮住个人 Key、私有地址和真实行程。
+遇到选线或地图问题，可[提交问题](https://github.com/eurTy/meridian-cycling-route-planner/issues/new/choose)。请注明版本、策略和复现步骤，用附近的公共地点代替家庭住址。分享前请遮住个人 Key、私有地址和真实行程。
 
 本仓库维护 Windows 桌面版，使用 Electron、React、TypeScript、MapLibre GL 和 BRouter。构建需要 Windows x64、Node.js 和 JDK 17。详见[构建与回归步骤](docs/development.zh-CN.md)及[备用算路服务部署](deploy/brouter/README.md)。
 

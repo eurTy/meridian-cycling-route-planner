@@ -2,6 +2,8 @@
 
 2026-12-12，Windows 随包版，Electron 35.7.5，随包 Java BRouter 1.7.10。本轮沿用 1.0.4 版本号，仅生成本地测试目录。两处隧道使用上一轮相同的 WGS-84 起终点、洞内采样点和「大路优先」策略。联网组使用已有的高德 Web 服务 Key。离线组禁用测试进程的外部网络，保留本机 Java 回环连接，并省略 Key。
 
+> [迁移后的复测资料](../../../process/meridian-migration/experiments/routing-safety-20261212/README.md)保留了两轮试验的可核对字段。原开发机上的完整 JSON、标准输出、补丁和集成测试日志已缺失，现有表格及摘要仅覆盖当时留存的部分输出。
+
 ## 原点位复测
 
 | 地点 | 旧主线 | 新主线，纯离线 / 有高德 | 新主线高程 | 纯离线 / 有高德耗时 | 有 Key 时高德复核请求 |
@@ -9,13 +11,13 @@
 | 泉州东海隧道 | 6,445 米 | 5,903 / 5,903 米 | 81/81 点有高程，爬升 75 米 | 258 / 3,356 毫秒 | 3 次，主隧道结果为 `detour` |
 | 厦门钟鼓山隧道 | 2,011 米，穿洞 | 3,447 / 3,447 米 | 86/86 点有高程，爬升 47 米 | 162 / 823 毫秒 | 1 次，结果为 `detour` |
 
-四次主线均来自本地 `cycling-main-road`，公网 BRouter POST、GET 和瓦片下载均为零。每个地点的离线、有 Key 两次二维轨迹哈希也相同。东海的五个洞内采样点距主线分别为 454、614、743、868、551 米，钟鼓山为 345、526、709、547、373 米。上一轮钟鼓山穿洞线在五点的 25 米范围内全部命中。[原始 JSON](../../../dist/routing-safety-cache/tunnel-live-raw.json) · [逐次输出](../../../dist/routing-safety-cache/tunnel-live.stdout.log)
+四次主线均来自本地 `cycling-main-road`，公网 BRouter POST、GET 和瓦片下载均为零。每个地点的离线、有 Key 两次二维轨迹哈希也相同。东海的五个洞内采样点距主线分别为 454、614、743、868、551 米，钟鼓山为 345、526、709、547、373 米。上一轮钟鼓山穿洞线在五点的 25 米范围内全部命中。[本轮九组结果摘要](../../../process/meridian-migration/experiments/routing-safety-20261212/cache-first.json) · [本轮请求计时表](../../../process/meridian-migration/experiments/routing-safety-20261212/request-timings.csv)
 
 **钟鼓山。** 原先 2,011 米的 `cycling-distance` 路线只给地面方案留下约 161 米的常规绕行余量。现在先比较同一组吸附点上通过道路通行审计的候选。无明确骑行许可的高暴露公路隧道触发单独的绕行比较，候选须完整避开涉事通道，同时满足多出最多 5 公里和总长最多为基准 2.5 倍。3,447 米地面线多出 1,436 米。已接道的高德备选 `provider-road-0` 为 3,469 米，高程审计不完整，保留在审查卡。高德从原点直接查询返回 3,440 米，接道后的备选和高德原始输出分别记录。
 
 两份 BRF 原有的 `is_motor_tunnel` 已覆盖无骑行许可的单向双车道公路隧道，软罚项从 4.0 调为 5.5。首次策略选线优先采用具备完整高程与道路审计的绕行候选。高德判定绕行、原生绕行存在而仅高程缺失时，保留原生路线及其缺测标记。路网确实找不到合格绕行时才提升经核实接道的高德备选。没有替代道路、也没有禁行证据的山区单通道仍保留可行驶几何和导出前核验提示。
 
-**东海。** 原始日志中的 5,889 米备选已经避开禁骑主隧道。绕行途中的另一座多车道桥仍待核实，旧逻辑把原路线的禁行记录带入该桥的主线替换判断，再次选了 6,445 米。现在分别按每处通道的证据核对。合法的距离基准为 5,889 米，大路优先最终选择 5,903 米，只多 14 米。高德 3,856 米轨迹仍标作仅供复核，路网未核实其全程连接。[上一轮原始 JSON](../../../dist/brouter-live-retest/tunnel-live-raw.json) · [上一轮逐次输出](../../../dist/brouter-live-retest/tunnel-live.stdout.log)
+**东海。** 原始日志中的 5,889 米备选已经避开禁骑主隧道。绕行途中的另一座多车道桥仍待核实，旧逻辑把原路线的禁行记录带入该桥的主线替换判断，再次选了 6,445 米。现在分别按每处通道的证据核对。合法的距离基准为 5,889 米，大路优先最终选择 5,903 米，只多 14 米。高德 3,856 米轨迹仍标作仅供复核，路网未核实其全程连接。[上一轮九组结果摘要](../../../process/meridian-migration/experiments/routing-safety-20261212/baseline.json) · [上一轮请求计时表](../../../process/meridian-migration/experiments/routing-safety-20261212/baseline-requests.csv)
 
 ## 未缓存地区和公网预算
 
@@ -28,9 +30,9 @@
 | 台州，测试注入 HTTP 403 | 0 / 1，含 `Retry-After: 75` | 官方 `E120_N25.rd5` 实际返回 HTTP 200 | 同一次请求切到本地，73,577 米，19,323 毫秒 |
 | 台州，随即按原点重算 | 0 / 0 | 命中缓存 | 1,631 毫秒，694 个顶点，轨迹哈希与前次相同 |
 
-Fayet 两笔 BRF 上传分别用时 1,848、4,252 毫秒，两笔 GET 分别用时 236、240 毫秒。上传并行进行。公网返回爬升 26 米，此点位的历史随包洞口补丁基准为 8 米，在线与本地高程仍取自各自引擎。[逐请求实测](../../../dist/routing-safety-cache/tunnel-live.stdout.log) · [Fayet 历史高程基准](v1.0.4-portal-grade.md)
+Fayet 两笔 BRF 上传分别用时 1,848、4,252 毫秒，两笔 GET 分别用时 236、240 毫秒。上传并行进行。公网返回爬升 26 米，此点位的历史随包洞口补丁基准为 8 米，在线与本地高程仍取自各自引擎。[本轮请求计时表](../../../process/meridian-migration/experiments/routing-safety-20261212/request-timings.csv) · [Fayet 历史高程基准](v1.0.4-portal-grade.md)
 
-首次增加的柏林探测点收到公网 HTTP 400，实际补图后本地也未找到连通路线。保留了该次失败记录，并用已有连通基准的 Fayet 验证在线成功分支。耗时均为单次墙钟时间，包含当次网络和进程状态。[柏林探测原始记录](../../../dist/routing-safety-cache/first-run-with-berlin.json)
+首次增加的柏林探测点收到公网 HTTP 400，实际补图后本地也未找到连通路线。本轮另用已有连通基准的 Fayet 验证在线成功分支。耗时均为单次墙钟时间，包含当次网络和进程状态。[柏林失败请求摘要](../../../process/meridian-migration/experiments/routing-safety-20261212/berlin-probe.json)
 
 ## Windows 文件占用
 
@@ -42,7 +44,7 @@ Fayet 两笔 BRF 上传分别用时 1,848、4,252 毫秒，两笔 GET 分别用�
 | 单块删除后持锁 11,049 毫秒 | 解锁后触发下一次 LRU，磁盘文件与索引项均移除，原 Java PID 保持运行 |
 | 单块删除后持锁 11,172 毫秒，关闭软件再解锁 | 同一配置重新启动后，缓存占用为 0，磁盘文件已移除 |
 
-延迟删除意图持久化时绑定文件身份，超过 10 秒停止轮询，后续启动或缓存维护继续处理。同名替换文件有独立回归测试。单块删除及淘汰后均实际补图并重算。两块内置文件 `E115_N20.rd5`、`E115_N25.rd5` 在 LRU、清空及重启后与随包原件的 SHA-256 均一致。IPC 未向调用者抛出共享冲突异常。[Windows 原始输出和完整哈希](../../../dist/routing-safety-cache/windows-cache.jsonl)
+延迟删除意图持久化时绑定文件身份，超过 10 秒停止轮询，后续启动或缓存维护继续处理。同名替换文件有独立回归测试。单块删除及淘汰后均实际补图并重算。两块内置文件 `E115_N20.rd5`、`E115_N25.rd5` 在 LRU、清空及重启后与随包原件的 SHA-256 均一致。IPC 未向调用者抛出共享冲突异常。[Windows 文件占用与回收摘要](../../../process/meridian-migration/experiments/routing-safety-20261212/windows-cache.json)
 
 ## 验收和审查
 
@@ -54,4 +56,4 @@ Fayet 两笔 BRF 上传分别用时 1,848、4,252 毫秒，两笔 GET 分别用�
 | 真实 Java BRF 权重探针 | 两份 BRF 各通过 41 组用例 |
 | 随包版高德双模式集成 | 本地和公网模拟均触发高德复核，公网和瓦片同时失败后，高德整段兜底通过 |
 
-审查补丁以本轮开工时的工作树为基线，均已通过反向应用检查。[核心增量，6 个文件](../../../dist/routing-safety-cache/routing-core.patch) · [完整增量，含测试](../../../dist/routing-safety-cache/iteration.patch) · [Vitest 输出](../../../dist/routing-safety-cache/vitest.json) · [路线审计输出](../../../dist/routing-safety-cache/route-audit.json) · [高德集成输出](../../../dist/routing-safety-cache/provider-integration.json)
+审查补丁以本轮开工时的工作树为基线，当时已通过反向应用检查。[补丁规模与测试通过数](../../../process/meridian-migration/experiments/routing-safety-20261212/validation.json)来自收尾核对记录。核心增量涉及 6 个文件，完整增量涉及 18 个文件。两份补丁、Vitest 和路线审计的原始报告均未保留。高德双模式集成只保留了上表的验收结论。原件名见[历史文件对照表](../../../process/meridian-migration/experiments/routing-safety-20261212/README.md)。

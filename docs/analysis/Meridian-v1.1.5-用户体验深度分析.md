@@ -1,6 +1,8 @@
 # Meridian v1.1.5 优化轮 · 用户体验深度分析
 
-2026-12-15 · 基于工作树 49 个未提交改动 + `dist/opt-audit/` 交付物 · 独立核验
+2026-12-15 · 根据当时工作树的 49 个未提交改动与[桌面优化实验记录](../../process/meridian-migration/experiments/opt-audit/meridian-optimizations.md)核验。
+
+> 旧实验目录 `dist/opt-audit/` 的数据已归入[实验资料](../../process/meridian-migration/experiments/opt-audit/)。测试窗口的 `snap-actions.png` 只保留历史文件名。文中的工作树状态和测量结果均指当次实验。
 
 ---
 
@@ -19,7 +21,7 @@
 | 补丁 SHA-256 | `547adf1c…92563`，**与声明逐字节一致** |
 | 补丁大小 | 201,560 字节，一致 |
 | `git apply --check --reverse` | 退出码 0，**可干净回滚** |
-| `app.asar` 实际体积 | 81,488,645 字节，与 `pack.json` 一致 |
+| `app.asar` 实际体积 | 81,488,645 字节，与 [pack.json](../../process/meridian-migration/experiments/opt-audit/results/pack.json) 一致 |
 | 包内三份 BRF / 两块 RD5 哈希 | **与源码逐个匹配** |
 | BRF 是否被本轮改动 | 未改动（`git status` 干净，最后修改在 v1.1.0） |
 
@@ -247,7 +249,7 @@ P50 从 131 ms 降到 48 ms、投影从 115 ms 降到 1.4 ms——这些数字�
 
 ## 附录 A · 核验方法与未覆盖范围
 
-**已实际执行**：`typecheck`、`vitest run`、补丁 SHA-256、`git apply --check --reverse`、`app.asar` 体积、包内 BRF/RD5 哈希比对、`routes.csv` 全量重新统计、`paired.json` 三轮原始数据核对、`elevation-gain.ts` 独立重写复现、Web Mercator 屏幕距离计算、实拍截图 `snap-actions.png` 目视检查、CSS 优先级分析。
+**已实际执行**：`typecheck`、`vitest run`、补丁 SHA-256、`git apply --check --reverse`、`app.asar` 体积、包内 BRF/RD5 哈希比对、[routes.csv](../../process/meridian-migration/experiments/opt-audit/results/routes.csv) 全量重新统计、[paired.json](../../process/meridian-migration/experiments/opt-audit/results/paired.json) 三轮原始数据核对、`elevation-gain.ts` 独立重写复现、Web Mercator 屏幕距离计算、实拍截图 `snap-actions.png` 目视检查、CSS 优先级分析。
 
 **未覆盖**：
 - 未启动 `Meridian-local.cmd` 实际交互（分析基于源码 + 截图 + 数据）

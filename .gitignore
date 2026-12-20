@@ -1,5 +1,5 @@
 node_modules/
-# Android is developed separately from the Windows project.
+# Historical Android bundle. The active source lives under /android/.
 /MeridianAndroid/
 dist/
 out/
@@ -13,3 +13,14 @@ out/
 .env.*
 .DS_Store
 Thumbs.db
+
+# Local recovery, signing material and generated files
+RECOVERY-KEYS.txt
+*-private.zip
+*.keystore
+*.jks
+local.properties
+*.pyc
+__pycache__/
+*.tmp
+*.swp

@@ -1,0 +1,64 @@
+[
+  {
+    "label": "donghai/local-no-amap",
+    "source": "local-brouter",
+    "elapsedMs": 258,
+    "meters": 5903,
+    "ascentM": 75,
+    "vertexCount": 81
+  },
+  {
+    "label": "donghai/cache-first-with-amap",
+    "source": "local-brouter",
+    "elapsedMs": 3356,
+    "meters": 5903,
+    "ascentM": 75,
+    "vertexCount": 81
+  },
+  {
+    "label": "zhonggushan/local-no-amap",
+    "source": "local-brouter",
+    "elapsedMs": 162,
+    "meters": 3447,
+    "ascentM": 47,
+    "vertexCount": 86
+  },
+  {
+    "label": "zhonggushan/cache-first-with-amap",
+    "source": "local-brouter",
+    "elapsedMs": 823,
+    "meters": 3447,
+    "ascentM": 47,
+    "vertexCount": 86
+  },
+  {
+    "label": "fayet/uncached-public",
+    "source": "online-brouter",
+    "elapsedMs": 4736,
+    "meters": 316,
+    "ascentM": 26,
+    "vertexCount": 21
+  },
+  {
+    "label": "donghai/amap-direct",
+    "directMeters": 3856
+  },
+  {
+    "label": "zhonggushan/amap-direct",
+    "directMeters": 3440
+  },
+  {
+    "label": "taizhou/controlled-403-fallback",
+    "elapsedMs": 19323,
+    "meters": 73577,
+    "ascentM": 724,
+    "vertexCount": 694
+  },
+  {
+    "label": "taizhou/replan-from-cache",
+    "elapsedMs": 1631,
+    "meters": 73577,
+    "ascentM": 724,
+    "vertexCount": 694
+  }
+]
