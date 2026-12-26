@@ -50,3 +50,4 @@ nsis:
   allowToChangeInstallationDirectory: true
   shortcutName: "Meridian · 子午线"
   artifactName: "Meridian-Setup-${version}.${ext}"
+  include: build/installer.nsh

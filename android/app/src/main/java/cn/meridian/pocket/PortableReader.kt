@@ -43,13 +43,15 @@ internal class PortableReader(private val file:PortableArchive.Loaded) {
         }
         val ids=keys.toList()
         require(wp.size in 2..4096)
-        val avoids=mutableSetOf<String>()
+        val avoidIds=mutableSetOf<String>()
+        val avoidPoints=mutableListOf<AvoidPoint>()
         for(item in r.list("avoid")){
             val a=item.asJsonObject
-            id(a,avoids)
-            point(a["ll"])
-            require(a["radiusM"].number()>0)
-            protect("路书包含避让区，当前版本仅支持查看")
+            val aid=id(a,avoidIds)
+            val pt=point(a["ll"])
+            val rad=a["radiusM"].number()
+            require(rad>0)
+            avoidPoints.add(AvoidPoint(id=aid, point=pt, radiusM=rad))
         }
         val legs=r.list("legs")
         require(legs.size()==wp.lastIndex)
@@ -97,8 +99,27 @@ internal class PortableReader(private val file:PortableArchive.Loaded) {
         val groups=(0 until minOf(3,parsed.maxOf{it.size})).map {slot->
             combine(parsed.map {choices->choices.getOrElse(slot){choices.first()}},title)
         }
+        val cuePoints=cues.map { CuePoint(id=it.id, kind=CueKind.fromWireId(it.kind), text=it.text, point=it.point, slot=it.slot) }
         val meta=PortableMeta(file.documentId,file.revision,file.hash,file.parent,reason,merged.toList(),regions,cues,file.createdBy.ifBlank { null })
-        val ready=groups.map {it.copy(plan=it.plan.copy(portable=meta))}
+        val ready=groups.map {
+            val directLegs=it.line.spans.filter { sp->sp.kind=="direct" }.mapNotNull { sp->
+                val stops=it.plan.visible.map { pin->pin.point }
+                if(stops.size<2) null else {
+                    val hits=match(it.line.nodes, stops)
+                    val cuts=hits.mapIndexed { idx, h ->
+                        when(idx){
+                            0 -> 0
+                            hits.lastIndex -> it.line.nodes.lastIndex
+                            else -> if(h.fraction > 0.5) h.end else h.end - 1
+                        }
+                    }
+                    (0 until stops.lastIndex).firstOrNull { leg->
+                        sp.start <= cuts[leg] && sp.end >= cuts[leg+1]
+                    }
+                }
+            }.toSet()
+            it.copy(plan=it.plan.copy(portable=meta, avoid=avoidPoints, cues=cuePoints, directLegs=directLegs))
+        }
         val main=ready.first()
         val other=ready.drop(1)
         val amap=other.lastOrNull{it.line.source==Provider.AMAP}
@@ -159,8 +180,7 @@ internal class PortableReader(private val file:PortableArchive.Loaded) {
                 "local-brouter"->providers.add(Provider.LOCAL)
                 "online-brouter"->providers.add(Provider.ONLINE)
                 "amap","amap-bike"->providers.add(Provider.AMAP)
-                "ferry"->Unit
-                "direct"->protect("路书含手绘连接，请先核实接续")
+                "ferry","direct"->Unit
                 else->protect("路书含未知路网来源")
             }
             if(kind.isNotEmpty()){
@@ -174,17 +194,39 @@ internal class PortableReader(private val file:PortableArchive.Loaded) {
         require(cursor==nodes.lastIndex){"轨迹来源未覆盖所有道路"}
         if(t.str("audit") !in listOf("unknown","partial","complete"))
             protect("路书包含未知审核信息，请在原端核实")
+        val parsedRisks=mutableListOf<RouteRisk>()
         for(riskItem in t.list("risks")){
             val risk=riskItem.asJsonObject
             val access=risk.opt("access")
             val kind=risk.opt("kind")
-            if(access=="prohibited" || access=="unverified" || kind !in setOf("contraflow","tunnel","bridge","steep","road-access"))
+            if(access=="prohibited" || access=="unverified" || kind !in setOf("contraflow","tunnel","bridge","steep","road-access","direct"))
                 protect("路书包含禁行或待核实通行风险，请在原端核实")
+            val distM=runCatching { risk["distanceM"].number() }.getOrDefault(0.0)
+            val label=risk.opt("label").ifBlank { kind }
+            parsedRisks.add(
+                RouteRisk(
+                    id="imp_${parsedRisks.size}",
+                    kind=kind.ifBlank { "road-access" },
+                    label=label,
+                    startIdx=0,
+                    endIdx=nodes.lastIndex,
+                    startDistM=0.0,
+                    endDistM=distM,
+                    midPoint=nodes[nodes.size/2],
+                    distanceM=distM,
+                    access=access
+                )
+            )
         }
         if(providers.contains(Provider.AMAP) && (Provider.LOCAL in providers || Provider.ONLINE in providers))
             protect("路书混合了高德与 BRouter 引擎")
-        return Choice(Plan(pins,mode=mode),Track(nodes,unknownEdges=unknown,source=providers.firstOrNull()?:Provider.LOCAL,
-            spans=spans,verifiedBreaks=cuts))
+        val tmpTrack=Track(nodes,unknownEdges=unknown,source=providers.firstOrNull()?:Provider.LOCAL,
+            spans=spans,verifiedBreaks=cuts)
+        val analyzed=RiskAudit.analyze(tmpTrack.nodes,tmpTrack.along,tmpTrack.spans,tmpTrack.unknownEdges,extra=parsedRisks.filter { r->
+            r.kind=="contraflow" || r.kind=="road-access" || r.access=="prohibited" || r.access=="unverified"
+        })
+        return Choice(Plan(pins,mode=mode),Track(nodes,unknownEdges=unknown,source=tmpTrack.source,
+            spans=spans,verifiedBreaks=cuts,risks=analyzed))
     }
 
     private fun combine(legs:List<Choice>,title:String):Choice {
@@ -200,9 +242,11 @@ internal class PortableReader(private val file:PortableArchive.Loaded) {
         val unknown=mutableSetOf<Int>()
         val spans=mutableListOf<Span>()
         val cuts=mutableListOf<Int>()
+        val risks=mutableListOf<RouteRisk>()
         for(leg in legs){
             val t=leg.line
             val shift=nodes.lastIndex.coerceAtLeast(0)
+            val distOffset=if(nodes.isEmpty()) 0.0 else nodes.zipWithNext().sumOf { (a,b) -> a.distance(b) }
             if(nodes.isNotEmpty()){
                 val prev=nodes.last()
                 val start=t.nodes.first()
@@ -216,9 +260,18 @@ internal class PortableReader(private val file:PortableArchive.Loaded) {
             t.verifiedBreaks.orEmpty().mapTo(cuts){it+shift}
             t.unknownEdges.mapTo(unknown){it+shift}
             t.spans.mapTo(spans){it.copy(start=it.start+shift,end=it.end+shift)}
+            t.risks.mapTo(risks){r->
+                r.copy(
+                    id="${r.kind}_${risks.size}",
+                    startIdx=r.startIdx+shift,
+                    endIdx=r.endIdx+shift,
+                    startDistM=r.startDistM+distOffset,
+                    endDistM=r.endDistM+distOffset
+                )
+            }
         }
         require(pins.size<=4096)
         return Choice(Plan(pins,title,mode,legModes=if(mixedModes) legModes else null),
-            Track(nodes,unknownEdges=unknown,source=provider,spans=spans,verifiedBreaks=cuts))
+            Track(nodes,unknownEdges=unknown,source=provider,spans=spans,verifiedBreaks=cuts,risks=risks))
     }
 }

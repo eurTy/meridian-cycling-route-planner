@@ -204,11 +204,36 @@ describe('.meridian v1 book exchange', () => {
     await expect(readMeridianBook(traversalBytes)).rejects.toThrow()
   })
 
-  it('rejects pending, direct fallback, transfer and freehand legs on export', async () => {
+  it('rejects pending legs and roundtrips freehand, transfer, ferry and direct fallback legs editably', async () => {
     const base = makeSampleInput()
     await expect(writeMeridianBook({ ...base, legs: [{ leg: { ...base.legs[0].leg, isPending: true } }, base.legs[1]] })).rejects.toThrow(/计算中/)
-    await expect(writeMeridianBook({ ...base, legs: [{ leg: { ...base.legs[0].leg, isDirectFallback: true } }, base.legs[1]] })).rejects.toThrow(/未接通/)
-    await expect(writeMeridianBook({ ...base, legs: [{ leg: { ...base.legs[0].leg, mode: 'transfer' } }, base.legs[1]] })).rejects.toThrow(/不支持/)
-    await expect(writeMeridianBook({ ...base, legs: [{ leg: { ...base.legs[0].leg, mode: 'freehand' } }, base.legs[1]] })).rejects.toThrow(/不支持/)
+
+    // Freehand leg -> direct part, re-imports as mode='freehand' and editable
+    const freehandOut = await writeMeridianBook({ ...base, legs: [{ leg: { ...base.legs[0].leg, mode: 'freehand' } }, base.legs[1]] })
+    const freehandIn = await readMeridianBook(freehandOut.bytes)
+    expect(freehandIn.readOnly).toBeNull()
+    expect(freehandIn.legs[0].mode).toBe('freehand')
+    expect(freehandIn.legs[0].parts?.every((p) => p.source === 'direct' && p.gradeUnknown === true)).toBe(true)
+
+    // Transfer leg with empty coordinates -> synthesizes [fromWp, toWp] direct segment
+    const transferOut = await writeMeridianBook({ ...base, legs: [{ leg: { ...base.legs[0].leg, mode: 'transfer', coordinates: [] } }, base.legs[1]] })
+    const transferIn = await readMeridianBook(transferOut.bytes)
+    expect(transferIn.readOnly).toBeNull()
+    expect(transferIn.legs[0].mode).toBe('freehand')
+    expect(transferIn.legs[0].coordinates).toHaveLength(2)
+    expect(transferIn.legs[0].parts?.[0].source).toBe('direct')
+
+    // Ferry-only leg -> exports as ferry part and stays editable
+    const ferryOut = await writeMeridianBook({ ...base, legs: [{ leg: { ...base.legs[0].leg, mode: 'ferry' } }, base.legs[1]] })
+    const ferryIn = await readMeridianBook(ferryOut.bytes)
+    expect(ferryIn.readOnly).toBeNull()
+    expect(ferryIn.legs[0].parts?.every((p) => p.ferry !== undefined && p.gradeUnknown === true)).toBe(true)
+
+    // Direct fallback leg -> exports as direct part and stays editable
+    const fallbackOut = await writeMeridianBook({ ...base, legs: [{ leg: { ...base.legs[0].leg, isDirectFallback: true } }, base.legs[1]] })
+    const fallbackIn = await readMeridianBook(fallbackOut.bytes)
+    expect(fallbackIn.readOnly).toBeNull()
+    expect(fallbackIn.legs[0].mode).toBe('freehand')
+    expect(fallbackIn.legs[0].parts?.[0].source).toBe('direct')
   })
 })

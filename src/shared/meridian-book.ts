@@ -47,6 +47,8 @@ export interface MeridianBookCopyMeta {
   name: string
   documentId: string
   revision: number
+  manifestHash?: string
+  parentManifestSha256?: string | null
   sourceDevice: MeridianSourceDevice
   distanceM: number
   waypointCount: number

@@ -4,7 +4,7 @@
  * 通过 `contextBridge.exposeInMainWorld('roadplan', api)` 向渲染进程暴露类型安全的
  * IPC 调用方法集，严禁直接暴露 Node.js 或底层 ipcRenderer 对象。
  */
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { IPC, type RoadPlanAPI } from '../shared/ipc'
 import type { RouteReviewUpdate, RouteProgressStage, RoutingTileProgress, RouteWorkProgress } from '../shared/types'
 
@@ -38,6 +38,8 @@ const api: RoadPlanAPI = {
   saveProject: () => ipcRenderer.invoke(IPC.PROJECT_SAVE),
 
   importTracksDialog: () => ipcRenderer.invoke(IPC.TRACK_IMPORT_DIALOG),
+  importTrackFiles: (filePaths) => ipcRenderer.invoke(IPC.TRACK_IMPORT_FILES, filePaths),
+  getPathsForFiles: (files) => files.map((f) => webUtils.getPathForFile(f)).filter(Boolean),
   generateDraftsFromTrack: (track) => ipcRenderer.invoke(IPC.TRACK_GENERATE_DRAFTS, track),
 
   acceptSegments: (segmentIds) => ipcRenderer.invoke(IPC.SEGMENT_ACCEPT, segmentIds),
@@ -73,6 +75,17 @@ const api: RoadPlanAPI = {
     const handler = (_event: Electron.IpcRendererEvent, payload: Parameters<typeof listener>[0]) => listener(payload)
     ipcRenderer.on(IPC.LAN_TRANSFER_RECEIVED, handler)
     return () => { ipcRenderer.removeListener(IPC.LAN_TRANSFER_RECEIVED, handler) }
+  },
+  getSyncStatus: () => ipcRenderer.invoke(IPC.SYNC_GET_STATUS),
+  startSyncPairing: () => ipcRenderer.invoke(IPC.SYNC_START_PAIRING),
+  unpairSyncDevice: (deviceId) => ipcRenderer.invoke(IPC.SYNC_UNPAIR_DEVICE, deviceId),
+  pushSyncHandoff: (input, origin, view) => ipcRenderer.invoke(IPC.SYNC_PUSH_HANDOFF, input, origin, view),
+  getSyncFirewallStatus: () => ipcRenderer.invoke(IPC.SYNC_FIREWALL_STATUS),
+  fixSyncFirewall: () => ipcRenderer.invoke(IPC.SYNC_FIX_FIREWALL),
+  onSyncEvent: (listener) => {
+    const handler = (_event: Electron.IpcRendererEvent, payload: Parameters<typeof listener>[0]) => listener(payload)
+    ipcRenderer.on(IPC.SYNC_EVENT, handler)
+    return () => { ipcRenderer.removeListener(IPC.SYNC_EVENT, handler) }
   },
 
   reconstructCorridor: (request) => ipcRenderer.invoke(IPC.ROUTE_RECONSTRUCT, request),

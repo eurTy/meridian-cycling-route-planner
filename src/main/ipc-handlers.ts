@@ -37,6 +37,7 @@ import { exportMeridianBookDialog, openMeridianBookDialog } from './io/meridian-
 import { readMeridianBook, writeMeridianBook } from './io/meridian-book'
 import { BookCopiesStore } from './io/book-copies'
 import { getLanTransferManager } from './io/lan-transfer'
+import { checkSyncFirewallStatus, createGeoPackageRideSyncProvider, fixSyncFirewall, getDeviceSyncManager } from './io/device-sync'
 import type { LanTransferStartRequest, MeridianBookInput, MeridianProvenance } from '../shared/meridian-book'
 import { ingestTracksIntoStore, parseTrackFileEntries } from './io/track-importer'
 import type { BRouterService } from './routing/brouter-service'
@@ -153,6 +154,19 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
 
     const { parsedTracks, errors } = await parseTrackFileEntries(res.filePaths)
     const report = ingestTracksIntoStore(store, parsedTracks, res.filePaths, errors)
+    await store.save()
+    return report
+  })
+
+  ipcMain.handle(IPC.TRACK_IMPORT_FILES, async (_ev, filePaths: string[]) => {
+    const allowedExt = new Set(['.fit', '.gpx', '.tcx', '.zip'])
+    const validPaths = (Array.isArray(filePaths) ? filePaths : [])
+      .filter((p): p is string => typeof p === 'string' && p.length > 0 && allowedExt.has(path.extname(p).toLowerCase()))
+    if (validPaths.length === 0) {
+      return { importedRecords: [], duplicateFiles: [], parsedTracks: [], errors: ['未检测到有效的 FIT / GPX / TCX / ZIP 文件'] }
+    }
+    const { parsedTracks, errors } = await parseTrackFileEntries(validPaths)
+    const report = ingestTracksIntoStore(store, parsedTracks, validPaths, errors)
     await store.save()
     return report
   })
@@ -340,6 +354,71 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
 
   ipcMain.handle(IPC.LAN_TRANSFER_STOP, async () => {
     await getLanTransferManager().stop()
+  })
+
+  const deviceSync = getDeviceSyncManager({
+    dataDir: path.join(app.getPath('userData'), 'meridian-sync'),
+    bookCopies,
+    tileRelay: {
+      resolveTile: (name, signal) => routing.resolveTileForRelay(name, signal)
+    },
+    rideSync: createGeoPackageRideSyncProvider(store, path.join(app.getPath('userData'), 'meridian-sync', 'rides')),
+    onEvent: (payload) => {
+      for (const win of BrowserWindow.getAllWindows()) {
+        if (!win.isDestroyed()) win.webContents.send(IPC.SYNC_EVENT, payload)
+      }
+    }
+  })
+
+  // Silently start HTTPS/WSS + mDNS on app launch whenever paired devices already exist.
+  if (deviceSync.getStatus().devices.length > 0) {
+    void deviceSync.start().catch(() => undefined)
+  }
+
+  ipcMain.handle(IPC.SYNC_GET_STATUS, async () => {
+    if (!deviceSync.isRunning) {
+      await deviceSync.start().catch(() => undefined)
+    }
+    return deviceSync.getStatus()
+  })
+
+  ipcMain.handle(IPC.SYNC_START_PAIRING, async () => deviceSync.startPairingSession())
+
+  ipcMain.handle(IPC.SYNC_UNPAIR_DEVICE, async (_event, deviceId: string) => deviceSync.unpairDevice(deviceId))
+
+  ipcMain.handle(IPC.SYNC_FIREWALL_STATUS, async () => checkSyncFirewallStatus())
+
+  ipcMain.handle(IPC.SYNC_FIX_FIREWALL, async () => fixSyncFirewall())
+
+  ipcMain.handle(
+    IPC.SYNC_PUSH_HANDOFF,
+    async (
+      _event,
+      input: MeridianBookInput,
+      origin?: MeridianProvenance | null,
+      view?: { centerLon?: number; centerLat?: number; zoom?: number }
+    ) => {
+      const built = await writeMeridianBook(input, origin)
+      const parsed = await readMeridianBook(built.bytes)
+      const saved = bookCopies.save(built.bytes, parsed)
+      if (!deviceSync.isRunning) await deviceSync.start()
+      const delivered = deviceSync.pushHandoff({
+        documentId: saved.documentId,
+        title: saved.name,
+        revision: saved.revision,
+        manifestSha256: saved.manifestHash ?? saved.id,
+        updatedAtMs: Date.parse(saved.savedAt) || Date.now(),
+        centerLon: view?.centerLon,
+        centerLat: view?.centerLat,
+        zoom: view?.zoom,
+        sourceDeviceName: deviceSync.getStatus().deviceName
+      })
+      return { delivered, documentId: saved.documentId, revision: saved.revision }
+    }
+  )
+
+  app.once('before-quit', () => {
+    void deviceSync.stop().catch(() => undefined)
   })
 
   ipcMain.handle(

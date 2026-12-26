@@ -4,7 +4,7 @@
  * 本地 BRouter 瓦片状态，以及脱敏审计交付报告弹窗。
  */
 import React, { useEffect, useState } from 'react'
-import { CheckCircle2, Cpu, Download, History, Shield, Trash2, X } from 'lucide-react'
+import { CheckCircle2, Cpu, Download, History, Shield, Smartphone, Trash2, X } from 'lucide-react'
 import { canPrepareRoutingCoverage } from '@shared/route-choices'
 import type { LocalRoutingStatus, PrivacyZone, RoutingCacheLimitMiB } from '@shared/types'
 import { OnlineProbe, PassageSettings, RoutingLogs, RoutingPreference } from './RoutingDetails'
@@ -79,6 +79,99 @@ export const Modals: React.FC = () => {
   const [lanError, setLanError] = useState<string | null>(null)
   const [lanAddr, setLanAddr] = useState<string | undefined>(undefined)
   const [lanRemainSec, setLanRemainSec] = useState(0)
+  const [transferMode, setTransferMode] = useState<'connect' | 'share'>('connect')
+  const [showAddDeviceQr, setShowAddDeviceQr] = useState(false)
+  const [showManualLink, setShowManualLink] = useState(false)
+  const [syncStatus, setSyncStatus] = useState<import('@shared/sync-protocol').SyncStatusSnapshot | null>(null)
+  const [pairSession, setPairSession] = useState<import('@shared/sync-protocol').SyncPairingSession | null>(null)
+  const [syncError, setSyncError] = useState<string | null>(null)
+  const [syncBusy, setSyncBusy] = useState(false)
+  const [firewallAllowed, setFirewallAllowed] = useState<boolean>(true)
+  const [firewallBusy, setFirewallBusy] = useState(false)
+
+  const formatSyncError = (err: unknown): string => {
+    const msg = (err as Error)?.message ?? ''
+    if (msg.includes('重启电脑端') || msg.includes('冲突软件')) return '同步服务启动失败，请重启电脑端或关闭冲突软件'
+    return '暂时无法完成操作，请检查同一无线网络后重试'
+  }
+
+  const refreshSyncStatus = async (autoPairIfEmpty = false) => {
+    try {
+      const status = await window.roadplan.getSyncStatus()
+      setSyncStatus(status)
+      if (autoPairIfEmpty && status.devices.length === 0) {
+        const session = await window.roadplan.startSyncPairing()
+        setPairSession(session)
+      }
+      return status
+    } catch (err) {
+      setSyncError(formatSyncError(err))
+      return null
+    }
+  }
+
+  const refreshFirewallStatus = async () => {
+    try {
+      const fw = await window.roadplan.getSyncFirewallStatus()
+      setFirewallAllowed(fw.allowed)
+    } catch {
+      setFirewallAllowed(true)
+    }
+  }
+
+  const handleFixFirewall = async () => {
+    setFirewallBusy(true)
+    try {
+      const fw = await window.roadplan.fixSyncFirewall()
+      setFirewallAllowed(fw.allowed)
+      pushToast(fw.allowed ? '已允许手机连接这台电脑' : '未完成放行，请在系统弹窗中点击允许', fw.allowed ? 'success' : 'warning')
+    } catch {
+      pushToast('未完成放行，请在系统弹窗中点击允许', 'warning')
+    } finally {
+      setFirewallBusy(false)
+    }
+  }
+
+  const startPairing = async () => {
+    setSyncError(null)
+    setSyncBusy(true)
+    try {
+      const session = await window.roadplan.startSyncPairing()
+      setPairSession(session)
+      setShowAddDeviceQr(true)
+      await refreshSyncStatus(false)
+    } catch (err) {
+      setSyncError(formatSyncError(err))
+    } finally {
+      setSyncBusy(false)
+    }
+  }
+
+  const pushHandoff = async (deviceConnected = true) => {
+    setSyncError(null)
+    setSyncBusy(true)
+    try {
+      const input = buildMeridianBookInput()
+      const map = (window as Window & { __roadplanMap?: { getCenter(): { lng: number; lat: number }; getZoom(): number } }).__roadplanMap
+      const center = map?.getCenter()
+      const zoom = map?.getZoom()
+      const res = await window.roadplan.pushSyncHandoff(
+        input,
+        bookOrigin,
+        center ? { centerLon: center.lng, centerLat: center.lat, zoom } : undefined
+      )
+      pushToast(
+        res.delivered > 0
+          ? `已发送到 ${res.delivered} 台手机`
+          : (deviceConnected ? '已保存，手机连上后自动接收' : '已暂存，手机连上后自动接收'),
+        'success'
+      )
+    } catch (err) {
+      setSyncError(formatSyncError(err))
+    } finally {
+      setSyncBusy(false)
+    }
+  }
 
   const startLan = async (preferredAddress?: string) => {
     setLanError(null)
@@ -115,13 +208,24 @@ export const Modals: React.FC = () => {
         void window.roadplan.stopLanTransfer().catch(() => undefined)
       }
       setLanError(null)
+      setPairSession(null)
+      setSyncError(null)
+      setTransferMode('connect')
+      setShowAddDeviceQr(false)
+      setShowManualLink(false)
+      return
+    }
+    if (transferMode === 'connect') {
+      void window.roadplan.stopLanTransfer().catch(() => undefined)
+      void refreshSyncStatus(true)
+      void refreshFirewallStatus()
       return
     }
     void startLan(lanAddr)
     return () => {
       void window.roadplan.stopLanTransfer().catch(() => undefined)
     }
-  }, [activeModal])
+  }, [activeModal, transferMode])
 
   useEffect(() => {
     if (!lanInfo) return
@@ -211,7 +315,7 @@ export const Modals: React.FC = () => {
           )}
           {activeModal === 'phone-transfer' && (
             <>
-              <Download className="w-4 h-4 text-ink" /> 手机扫码互传 (.meridian)
+              <Smartphone className="w-4 h-4 text-ink" /> {transferMode === 'share' ? '发给其他人' : '连接手机'}
             </>
           )}
           {activeModal === 'incoming-book' && (
@@ -221,7 +325,7 @@ export const Modals: React.FC = () => {
           )}
           {activeModal === 'book-copies' && (
             <>
-              <History className="w-4 h-4 text-ink" /> 本机路书副本 (.meridian)
+              <History className="w-4 h-4 text-ink" /> 我的路书 (.meridian)
             </>
           )}
         </h2>
@@ -482,60 +586,200 @@ export const Modals: React.FC = () => {
           </div>
         )}
 
-        {activeModal === 'phone-transfer' && (
+        {activeModal === 'phone-transfer' && (() => {
+          const pairedDevices = syncStatus?.devices ?? []
+          const formatLastSeen = (ms: number) => {
+            if (!ms) return '尚未同步'
+            const d = new Date(ms)
+            const pad = (n: number) => String(n).padStart(2, '0')
+            return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+          }
+          return (
           <div className="space-y-3 text-[12px]">
-            {lanError && (
-              <div role="alert" className="rounded-md border border-line bg-panel p-3 text-ink">
-                无法启动局域网传输：{lanError}
-              </div>
-            )}
-            {!lanInfo && !lanError && <p className="text-muted">正在生成二维码与临时链接…</p>}
-            {lanInfo && (
-              <>
-                <div className="flex flex-col items-center gap-2 rounded-lg border border-line bg-panel p-3">
-                  <img src={lanInfo.qrDataUrl} alt="手机扫码传输二维码" className="h-52 w-52 rounded bg-white p-1" />
-                  <div className="text-center font-medium text-ink">
-                    {lanInfo.summary.name} · {(lanInfo.summary.distanceM / 1000).toFixed(2)} km · {lanInfo.summary.legCount} 段
-                    {lanInfo.summary.isMixedStrategy ? ' · 混合策略' : ''}
-                  </div>
-                  <div className="text-center text-[11px] text-muted">{lanInfo.boundsText}</div>
-                  <div className="flex w-full items-center gap-1.5">
-                    <input readOnly value={lanInfo.url} aria-label="局域网传输链接"
-                      className="min-w-0 flex-1 rounded border border-line bg-workspace px-2 py-1 text-[11px] tabular-nums" />
-                    <button type="button" className="ui-key shrink-0 rounded bg-workspace px-2.5 py-1 text-[11px] hover:bg-hover"
-                      onClick={() => void navigator.clipboard.writeText(lanInfo.url).then(() => pushToast('已复制局域网链接', 'success')).catch(() => undefined)}>
-                      复制
+            {transferMode === 'connect' && (
+              <div className="space-y-3">
+                {!firewallAllowed && (
+                  <div role="status" className="flex items-center justify-between gap-2 rounded-md border border-line bg-panel px-3 py-2 text-ink">
+                    <span>手机可能连不上这台电脑</span>
+                    <button type="button" disabled={firewallBusy} onClick={() => void handleFixFirewall()}
+                      className="ui-key shrink-0 rounded bg-workspace px-2.5 py-1 text-[11px] font-medium text-ink hover:bg-hover disabled:opacity-45">
+                      {firewallBusy ? '处理中…' : '一键允许'}
                     </button>
                   </div>
-                </div>
-                {lanInfo.interfaces.length > 1 && (
-                  <label className="flex items-center gap-2 text-[11px] text-muted">
-                    <span>局域网网卡：</span>
-                    <select value={lanAddr ?? lanInfo.address}
-                      onChange={(e) => void startLan(e.target.value)}
-                      className="flex-1 rounded border border-line bg-panel px-2 py-1 text-ink">
-                      {lanInfo.interfaces.map((nic) => (
-                        <option key={nic.address} value={nic.address}>
-                          {nic.name} ({nic.address}){nic.virtual ? ' · 虚拟' : ''}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
                 )}
-                <div className="flex items-center justify-between text-[11px] text-muted">
-                  <span>{lanRemainSec > 0 ? `一次性链接，${lanRemainSec} 秒后自动关闭` : '链接已过期，请重新打开'}</span>
-                  <button type="button" className="ui-key rounded bg-panel px-2.5 py-1 text-ink hover:bg-hover"
-                    onClick={() => void startLan(lanAddr)}>
-                    刷新令牌
+
+                {syncError && (
+                  <div role="alert" className="rounded-md border border-line bg-panel p-2.5 text-ink">
+                    {syncError}
+                  </div>
+                )}
+
+                {pairedDevices.length === 0 ? (
+                  <div className="flex flex-col items-center gap-2.5 rounded-lg border border-line bg-panel p-4">
+                    {pairSession ? (
+                      <img src={pairSession.qrDataUrl} alt="连接手机二维码" className="h-52 w-52 rounded bg-white p-1.5" />
+                    ) : (
+                      <div className="flex h-52 w-52 items-center justify-center rounded bg-workspace text-muted">
+                        {syncError ? '暂时无法生成二维码' : '正在生成二维码…'}
+                      </div>
+                    )}
+                    <p className="text-[12.5px] font-medium text-ink">用 Meridian 手机版扫一扫</p>
+                    {pairSession && (
+                      <div className="w-full space-y-2 pt-1">
+                        <div className="text-center">
+                          <button type="button" onClick={() => setShowManualLink((v) => !v)}
+                            className="text-[11px] text-muted underline-offset-2 hover:text-ink hover:underline">
+                            无法扫码？
+                          </button>
+                        </div>
+                        {showManualLink && (
+                          <div className="flex w-full items-center gap-1.5">
+                            <input readOnly value={pairSession.pairingUri} aria-label="连接链接"
+                              className="min-w-0 flex-1 rounded border border-line bg-workspace px-2 py-1 text-[10px] tabular-nums" />
+                            <button type="button" className="ui-key shrink-0 rounded bg-workspace px-2.5 py-1 text-[11px] hover:bg-hover"
+                              onClick={() => void navigator.clipboard.writeText(pairSession.pairingUri).then(() => pushToast('已复制连接链接', 'success')).catch(() => undefined)}>
+                              复制连接链接
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {pairedDevices.map((dev) => (
+                      <div key={dev.deviceId} className="space-y-2.5 rounded-lg border border-line bg-panel p-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className={`ui-dot shrink-0 ${dev.connected ? 'is-ok' : ''}`} />
+                            <span className="truncate font-medium text-ink">{dev.name}</span>
+                            <span className="shrink-0 text-[11px] text-muted">{dev.connected ? '在线' : '离线'}</span>
+                          </div>
+                          <span className="shrink-0 text-[11px] text-muted tabular-nums">
+                            {formatLastSeen(dev.lastSeenMs)}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button type="button" disabled={syncBusy || legs.length === 0}
+                            onClick={() => void pushHandoff(dev.connected)}
+                            className={`${dev.connected ? 'ui-primary' : 'ui-key bg-workspace text-muted hover:bg-hover'} rounded-md px-3 py-1.5 text-[12px] font-medium disabled:opacity-45`}>
+                            {dev.connected ? '发送当前路线' : '待连上后发送'}
+                          </button>
+                          <button type="button" disabled={syncBusy}
+                            onClick={() => void startPairing()}
+                            className="ui-key rounded-md bg-workspace px-3 py-1.5 text-[12px] text-ink hover:bg-hover disabled:opacity-45">
+                            再连一台
+                          </button>
+                          <button type="button"
+                            className="ml-auto text-[11.5px] text-muted hover:text-ink"
+                            onClick={() => void window.roadplan.unpairSyncDevice(dev.deviceId).then(() => refreshSyncStatus(false))}>
+                            解除连接
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+
+                    {showAddDeviceQr && pairSession && (
+                      <div className="flex flex-col items-center gap-2 rounded-lg border border-line bg-panel p-3">
+                        <img src={pairSession.qrDataUrl} alt="连接新手机二维码" className="h-44 w-44 rounded bg-white p-1" />
+                        <p className="text-[11.5px] text-muted">用另一台 Meridian 手机版扫一扫</p>
+                        <button type="button" onClick={() => setShowManualLink((v) => !v)}
+                          className="text-[11px] text-muted underline-offset-2 hover:text-ink hover:underline">
+                          无法扫码？
+                        </button>
+                        {showManualLink && (
+                          <div className="flex w-full items-center gap-1.5">
+                            <input readOnly value={pairSession.pairingUri} aria-label="连接链接"
+                              className="min-w-0 flex-1 rounded border border-line bg-workspace px-2 py-1 text-[10px] tabular-nums" />
+                            <button type="button" className="ui-key shrink-0 rounded bg-workspace px-2.5 py-1 text-[11px] hover:bg-hover"
+                              onClick={() => void navigator.clipboard.writeText(pairSession.pairingUri).then(() => pushToast('已复制连接链接', 'success')).catch(() => undefined)}>
+                              复制连接链接
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex justify-center pt-1">
+                  <button type="button" onClick={() => setTransferMode('share')}
+                    className="text-[11.5px] text-muted underline-offset-2 hover:text-ink hover:underline">
+                    发给其他人
                   </button>
                 </div>
-                <p className="text-[11px] text-muted">
-                  用手机相机扫码下载 .meridian 并在 Meridian 打开；编辑导出后，可在同一页面选择文件传回电脑。文件包含真实路线坐标，不含高德 Key 或隐私区配置。
-                </p>
+              </div>
+            )}
+
+            {transferMode === 'share' && (
+              <>
+                {legs.length === 0 ? (
+                  <p className="rounded-md border border-line bg-panel p-3 text-muted">请先规划一条路线后再分享给其他人。</p>
+                ) : (
+                  <>
+                    {lanError && (
+                      <div role="alert" className="rounded-md border border-line bg-panel p-3 text-ink">
+                        暂时无法生成分享二维码，请稍后重试
+                      </div>
+                    )}
+                    {!lanInfo && !lanError && <p className="text-muted">正在生成临时分享二维码…</p>}
+                    {lanInfo && (
+                      <>
+                        <div className="flex flex-col items-center gap-2 rounded-lg border border-line bg-panel p-3">
+                          <img src={lanInfo.qrDataUrl} alt="临时分享二维码" className="h-52 w-52 rounded bg-white p-1" />
+                          <div className="text-center font-medium text-ink">
+                            {lanInfo.summary.name} · {(lanInfo.summary.distanceM / 1000).toFixed(2)} km · {lanInfo.summary.legCount} 段
+                            {lanInfo.summary.isMixedStrategy ? ' · 混合策略' : ''}
+                          </div>
+                          <div className="text-center text-[11px] text-muted">{lanInfo.boundsText}</div>
+                          <div className="flex w-full items-center gap-1.5">
+                            <input readOnly value={lanInfo.url} aria-label="临时分享链接"
+                              className="min-w-0 flex-1 rounded border border-line bg-workspace px-2 py-1 text-[11px] tabular-nums" />
+                            <button type="button" className="ui-key shrink-0 rounded bg-workspace px-2.5 py-1 text-[11px] hover:bg-hover"
+                              onClick={() => void navigator.clipboard.writeText(lanInfo.url).then(() => pushToast('已复制分享链接', 'success')).catch(() => undefined)}>
+                              复制
+                            </button>
+                          </div>
+                        </div>
+                        {lanInfo.interfaces.length > 1 && (
+                          <label className="flex items-center gap-2 text-[11px] text-muted">
+                            <span>网络选择：</span>
+                            <select value={lanAddr ?? lanInfo.address}
+                              onChange={(e) => void startLan(e.target.value)}
+                              className="flex-1 rounded border border-line bg-panel px-2 py-1 text-ink">
+                              {lanInfo.interfaces.map((nic) => (
+                                <option key={nic.address} value={nic.address}>
+                                  {nic.name} ({nic.address}){nic.virtual ? ' · 虚拟' : ''}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
+                        <div className="flex items-center justify-between text-[11px] text-muted">
+                          <span>{lanRemainSec > 0 ? `一次性链接，${lanRemainSec} 秒后自动关闭` : '链接已过期，请重新生成'}</span>
+                          <button type="button" className="ui-key rounded bg-panel px-2.5 py-1 text-ink hover:bg-hover"
+                            onClick={() => void startLan(lanAddr)}>
+                            刷新
+                          </button>
+                        </div>
+                        <p className="text-[11px] text-muted">
+                          对方用手机扫码即可接收当前路线；如需回传修改后的路线，在同一页面选择文件即可。不包含隐私区与密钥。
+                        </p>
+                      </>
+                    )}
+                  </>
+                )}
+                <div className="flex justify-center pt-1">
+                  <button type="button" onClick={() => setTransferMode('connect')}
+                    className="text-[11.5px] text-muted underline-offset-2 hover:text-ink hover:underline">
+                    返回连接手机
+                  </button>
+                </div>
               </>
             )}
           </div>
-        )}
+          )
+        })()}
 
         {activeModal === 'incoming-book' && incomingBook && (() => {
           const currentDistM = legs.reduce((sum, l) => sum + l.distanceM, 0)
@@ -628,7 +872,20 @@ export const Modals: React.FC = () => {
 
         {activeModal === 'book-copies' && (
           <div className="space-y-2.5 text-[12px]">
-            <p className="text-[11px] text-muted">打开外来路书或保留并行分支时，完整 `.meridian` 副本会自动保存于此（最多保留 30 份）。</p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] text-muted">管理本机与手机同步的 `.meridian` 路书（最多保留 30 份）。</p>
+              <button
+                type="button"
+                className="ui-key shrink-0 rounded-md bg-panel px-2.5 py-1.5 text-[11.5px] font-medium text-ink hover:bg-hover"
+                onClick={() => {
+                  void window.roadplan.openMeridianBookDialog().then((res) => {
+                    if (res) setIncomingBook({ source: 'file', book: res.book, filePath: res.filePath })
+                  }).catch((err) => pushToast(`打开路书失败: ${(err as Error).message}`, 'error'))
+                }}
+              >
+                打开文件
+              </button>
+            </div>
             {copiesLoading && <p className="text-muted">正在加载副本…</p>}
             {!copiesLoading && bookCopies.length === 0 && (
               <p className="rounded-md border border-line bg-panel p-3 text-muted">暂无已保存的本机路书副本。</p>

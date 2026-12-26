@@ -21,7 +21,7 @@ import kotlin.math.*
             OutlinedTextField(name,{name=it.take(48)},Modifier.weight(1f),singleLine=true,label={Text("路线名称")})
             TextButton(enabled=vm.readOnly==null,onClick={vm.rename(name);vm.showPins=false}){Text("保存")}
         }
-        LineAction("打开 .meridian 路书","导入"){vm.showPins=false;openBook()}
+        LineAction("导入路线文件","导入"){vm.showPins=false;openBook()}
         LineAction("导入 GPX 轨迹","导入"){vm.showPins=false;openGpx()}
         LineAction("已保留的本机副本","查看"){vm.showPins=false;vm.listCopies()}
         HorizontalDivider()
@@ -37,7 +37,7 @@ import kotlin.math.*
                 Text(number,color=Skin.current.green,fontWeight=FontWeight.Bold,modifier=Modifier.width(26.dp))
                 Column(Modifier.weight(1f).clickable{native.center(p.point);vm.showPins=false}.padding(vertical=6.dp)) {
                     Text(title,fontWeight=FontWeight.Medium,maxLines=1,overflow=TextOverflow.Ellipsis)
-                    Text(plan.portable?.regions?.get(p.point.pair())?:address?.subtitle?.takeIf{it.isNotBlank()} ?: if(title==p.point.pair())"WGS-84" else p.point.pair(),
+                    Text(plan.portable?.regions?.get(p.point.pair())?:address?.subtitle?.takeIf{it.isNotBlank()} ?: p.point.pair(),
                         color=Skin.current.muted,fontSize=12.sp,maxLines=2)
                 }
                 if(vm.canEdit && p.shape)TextButton(onClick={vm.changePin(i,true)}){Text("转途经")}
@@ -64,19 +64,22 @@ import kotlin.math.*
             }
         }
         HorizontalDivider()
-        vm.data.amap?.let{LineAction((if(it.line.source==Provider.AMAP)"高德骑行" else "路网备选")+" · "+it.line.km+" km",if(vm.readOnly==null)"切换" else "只读",if(it.line.complete)"" else "高程不完整"){vm.swap(it)}}
-        vm.data.other?.let{LineAction((if(it.line.source==Provider.AMAP)"高德骑行" else "路网备选")+" · "+it.line.km+" km",if(vm.readOnly==null)"切换" else "只读"){vm.swap(it)}}
+        vm.data.amap?.let{LineAction((if(it.line.source==Provider.AMAP)"高德骑行" else "骑行备选")+" · "+it.line.km+" km",if(vm.readOnly==null)"切换" else "只读",if(it.line.complete)"" else "高程不完整"){vm.swap(it)}}
+        vm.data.other?.let{LineAction((if(it.line.source==Provider.AMAP)"高德骑行" else "骑行备选")+" · "+it.line.km+" km",if(vm.readOnly==null)"切换" else "只读"){vm.swap(it)}}
         if(vm.review.isNotBlank())Text("桥隧走向 · "+vm.review,Modifier.padding(8.dp),fontSize=12.sp,color=Skin.current.muted)
         LineAction("添加地点","搜索"){vm.showPins=false;vm.showSearch=true}
-        if(vm.canEdit && plan.pins.size>=2)LineAction("保持路点重新算路","重算"){vm.showPins=false;vm.retry()}
+        if(vm.canEdit && plan.pins.size>=2)LineAction("保持路点更新路线","更新路线"){vm.showPins=false;vm.retry()}
         LineAction("新建空白路线","新建"){vm.reset()}
-        LineAction("赣江两岸示例","加载"){vm.demo()}
     }
 }
 @Composable internal fun PlaceSheet(vm:Planner){
     val hit=vm.pending?:return
     Sheet(hit.label.ifBlank{"所选位置"},{vm.pending=null}){
-        Text(hit.point.pair()+"  ·  WGS-84",color=Skin.current.muted,fontSize=13.sp)
+        if(hit.label.isNotBlank())Text(hit.point.pair(),color=Skin.current.muted,fontSize=13.sp)
+        if(vm.rideProgress.status!=RideStatus.IDLE && vm.rideProgress.nextWaypoint!=null && vm.canEdit){
+            val nextLabel=vm.rideProgress.nextWaypoint!!.label
+            LineAction("插到下一站前（当前段）","＋","位于「$nextLabel」之前"){vm.insertBeforeNextWaypoint(hit)}
+        }
         LineAction("设为起点","起"){vm.place(0)}
         if(vm.data.plan.pins.isNotEmpty()){
             if(vm.data.plan.pins.size>1)LineAction("插入途经点","＋"){vm.place(1)}
@@ -92,24 +95,5 @@ import kotlin.math.*
         Text(p.point.pair(),color=Skin.current.muted)
         LineAction("转为正式途经点","保留"){vm.changePin(i,true)}
         LineAction("删除此改道点","删除"){vm.changePin(i,false)}
-    }
-}
-@Composable internal fun SearchSheet(vm:Planner,native:NativeMap){
-    var query by remember{mutableStateOf("")}
-    var tried by remember{mutableStateOf(false)}
-    Sheet("搜索地点",vm::cancelSearch){
-        Row(verticalAlignment=Alignment.CenterVertically){
-            OutlinedTextField(query,{query=it;tried=false},Modifier.weight(1f),singleLine=true,label={Text("地名或经度,纬度")})
-            TextButton(enabled=query.isNotBlank(),onClick={tried=true;vm.search(query)}){Text("搜索")}
-        }
-        Text(if(vm.privateMode||vm.policy.strict||!vm.network)"本地检索 · 南昌地标与 WGS-84 坐标" else "支持 WGS-84 坐标，如 115.882,28.686",
-            color=Skin.current.muted,fontSize=12.sp,modifier=Modifier.padding(vertical=9.dp))
-        if(vm.searching)LinearProgressIndicator(Modifier.fillMaxWidth())
-        else if(tried&&vm.results.isEmpty())Text("没有结果，请换一个关键词或直接输入坐标")
-        else for(r in if(tried)vm.results else DemoNames.all.take(5)){
-            LineAction(r.label,"选点",r.detail.ifBlank{r.point.pair()}){
-                vm.cancelSearch();native.center(r.point);vm.pending=r
-            }
-        }
     }
 }

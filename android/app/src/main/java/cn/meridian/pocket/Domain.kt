@@ -5,7 +5,11 @@ import kotlin.math.*
 
 data class Pin(val point:Place, val shape:Boolean=false, val label:String="")
 data class Plan(val pins:List<Pin>, val title:String="我的骑行路线", val mode:Strategy=Strategy.MAIN,
-                val portable:PortableMeta?=null, val legModes:List<Strategy>?=null) {
+                val portable:PortableMeta?=null, val legModes:List<Strategy>?=null,
+                val avoid:List<AvoidPoint> = emptyList(),
+                val cues:List<CuePoint> = emptyList(),
+                val directLegs:Set<Int> = emptySet(),
+                val dismissedRisks:Set<String> = emptySet()) {
     val points get()=pins.map { it.point }
     val visible get()=pins.filterNot { it.shape }
     val legCount get()=(visible.size-1).coerceAtLeast(0)
@@ -19,6 +23,26 @@ data class Plan(val pins:List<Pin>, val title:String="我的骑行路线", val m
         next[leg]=strategy
         return if(next.distinct().size==1) copy(mode=strategy, legModes=null)
         else copy(legModes=next)
+    }
+    fun reversed():Plan {
+        if(pins.size<2) return this
+        val revPins=pins.reversed()
+        val revModes=if(isMixedStrategy) effectiveLegModes().reversed() else null
+        val n=legCount
+        val revDirect=directLegs.filter { it in 0 until n }.map { n - 1 - it }.toSet()
+        return copy(pins=revPins, legModes=revModes, directLegs=revDirect)
+    }
+    fun clearLegBendsAt(track:Track, target:Place):Plan {
+        if(visible.size<2) return this
+        val stops=visible.map { it.point }
+        val hits=match(track.nodes, stops)
+        val at=match(track.nodes, listOf(target)).first().along
+        val leg=(0 until stops.lastIndex).firstOrNull { at <= hits[it+1].along } ?: (stops.lastIndex-1)
+        val visIndices=pins.indices.filterNot { pins[it].shape }
+        val lo=visIndices[leg]
+        val hi=visIndices[leg+1]
+        val filtered=pins.filterIndexed { i, p -> i !in (lo+1 until hi) || !p.shape }
+        return if(filtered.size==pins.size) this else copy(pins=filtered)
     }
     fun modeAt(track:Track, target:Place):Strategy {
         if(!isMixedStrategy || visible.size<2) return mode
@@ -42,7 +66,7 @@ data class Plan(val pins:List<Pin>, val title:String="我的骑行路线", val m
         val removed=retracedBends(track.nodes,indices.map { pins[it].point },track.spans).map{indices[it]}.toSet()
         return if(removed.isEmpty()) this else copy(pins=pins.filterIndexed {i,_-> i !in removed })
     }
-    fun isBuiltInDemo():Boolean = title==demo.title && (points==demo.points || points==alternate.points)
+    fun isBuiltInDemo():Boolean = title.startsWith(demo.title) && (points==demo.points || points==alternate.points || visible.map { it.point }==Demo.points())
     companion object {
         val demo=Plan(Demo.points().map { Pin(it) },"赣江两岸")
         val alternate=demo.copy(pins=demo.pins.toMutableList().apply { add(1,Pin(Demo.detour,true)) })

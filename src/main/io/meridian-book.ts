@@ -486,13 +486,24 @@ export async function writeMeridianBook(
     const toWp = input.waypoints[i + 1]
     assert(fromWp && toWp, `第 ${i + 1} 段缺少起终点`)
     assert(!leg.isPending, `第 ${i + 1} 段仍在计算中，请等待完成后再导出路书`)
-    assert(!leg.isDirectFallback, `第 ${i + 1} 段尚未接通道路，无法导出路书`)
-    assert(leg.mode !== 'transfer' && leg.mode !== 'freehand' && leg.mode !== 'ferry', `第 ${i + 1} 段为非骑行或手绘模式，暂不支持导出为 .meridian 路书`)
-    assert(leg.coordinates.length >= 2, `第 ${i + 1} 段缺少完整轨迹几何`)
 
-    const mode = plannerMode(leg.mode) as CyclingStrategy
+    const isDirectLike = leg.mode === 'freehand' || leg.mode === 'transfer' || !!leg.isDirectFallback
+    const isFerryOnly = leg.mode === 'ferry'
+    const coords: Coord[] = leg.coordinates.length >= 2
+      ? leg.coordinates
+      : [[fromWp.lon, fromWp.lat], [toWp.lon, toWp.lat]]
+
+    const mode: CyclingStrategy = (isDirectLike || isFerryOnly)
+      ? (leg.requestedMode && VALID_MODES.has(leg.requestedMode) ? leg.requestedMode : 'cycle-main')
+      : (plannerMode(leg.mode) as CyclingStrategy)
     assert(VALID_MODES.has(mode), `第 ${i + 1} 段骑行策略不受支持`)
     legModes.push(mode)
+
+    const effectiveParts: RoutePart[] | undefined = isDirectLike
+      ? [{ startIndex: 0, endIndex: coords.length - 1, source: 'direct', gradeUnknown: true }]
+      : isFerryOnly
+        ? [{ startIndex: 0, endIndex: coords.length - 1, source: 'local-brouter', gradeUnknown: true, ferry: { bicycle: 'unknown' } }]
+        : leg.parts
 
     const mergedSet = new Set(mergedStops)
     const viaCoords = leg.viaCoords ?? []
@@ -509,34 +520,34 @@ export async function writeMeridianBook(
     let mergedBreaks: number[] = []
     if (stopViaIndices.length > 0) {
       if (leg.mergedBreaks && leg.mergedBreaks.length === stopViaIndices.length &&
-          leg.mergedBreaks.every((idx, k) => idx >= 1 && idx < leg.coordinates.length - 1 && (k === 0 || idx > leg.mergedBreaks![k - 1]))) {
+          leg.mergedBreaks.every((idx, k) => idx >= 1 && idx < coords.length - 1 && (k === 0 || idx > leg.mergedBreaks![k - 1]))) {
         mergedBreaks = [...leg.mergedBreaks]
       } else {
         const stopPts = stopViaIndices.map((idx) => viaCoords[idx])
-        const hits = projectStopsMonotonic(leg.coordinates, stopPts)
+        const hits = projectStopsMonotonic(coords, stopPts)
         mergedBreaks = hits.map((h) => {
           const raw = h.fraction > 0.5 ? h.endIndex : h.endIndex - 1
-          return Math.max(1, Math.min(leg.coordinates.length - 2, raw))
+          return Math.max(1, Math.min(coords.length - 2, raw))
         })
       }
       assert(mergedBreaks.every((idx, k) => k === 0 || idx > mergedBreaks[k - 1]), `第 ${i + 1} 段合并切点顺序异常`)
     }
 
-    const legDist = computeGeodesicLengthMeters(leg.coordinates)
+    const legDist = computeGeodesicLengthMeters(coords)
     if (mergedBreaks.length === 0) {
       assert(legDist <= MERIDIAN_LIMITS.maxLegDistanceM, `第 ${i + 1} 段超过 250 km 且未分段合并`)
     }
     totalDistanceM += legDist
 
     const audit: 'complete' | 'partial' | 'unknown' =
-      !leg.parts?.length ? 'unknown' : leg.auditIncomplete ? 'partial' : 'complete'
+      (isDirectLike || isFerryOnly) ? 'partial' : !effectiveParts?.length ? 'unknown' : leg.auditIncomplete ? 'partial' : 'complete'
     const selectedId = `t${i}_0`
-    const selectedTrack = buildTrackJson(selectedId, leg.coordinates, leg.parts, mode, leg.risks, audit, via, mergedBreaks)
+    const selectedTrack = buildTrackJson(selectedId, coords, effectiveParts, mode, leg.risks, audit, via, mergedBreaks)
     totalPoints += selectedTrack.positions.length
     if (selectedTrack.positions.some((p) => p[2] === null)) hasMissingElevation = true
-    allPoints.push(...leg.coordinates)
+    allPoints.push(...coords)
     entries.set(`tracks/${selectedId}.json`, Buffer.from(JSON.stringify(selectedTrack), 'utf8'))
-    exportedSelectedTracks.push({ legIndex: i, trackId: selectedId, coords: leg.coordinates })
+    exportedSelectedTracks.push({ legIndex: i, trackId: selectedId, coords })
 
     // Export up to 2 alternatives (originalPath first if valid)
     const altIds: string[] = []
@@ -544,8 +555,8 @@ export async function writeMeridianBook(
       const orig = leg.originalPath
       const origDist = computeGeodesicLengthMeters(orig.coordinates)
       if (origDist <= MERIDIAN_LIMITS.maxLegDistanceM &&
-          distanceMeters(orig.coordinates[0], leg.coordinates[0]) <= 180 &&
-          distanceMeters(orig.coordinates[orig.coordinates.length - 1], leg.coordinates[leg.coordinates.length - 1]) <= 180) {
+          distanceMeters(orig.coordinates[0], coords[0]) <= 180 &&
+          distanceMeters(orig.coordinates[orig.coordinates.length - 1], coords[coords.length - 1]) <= 180) {
         const altId = `t${i}_1`
         const altAudit: 'complete' | 'partial' | 'unknown' = !orig.parts?.length ? 'unknown' : orig.auditIncomplete ? 'partial' : 'complete'
         const altTrack = buildTrackJson(altId, orig.coordinates, orig.parts, mode, orig.risks, altAudit, [], [])
@@ -836,8 +847,7 @@ export async function readMeridianBook(rawBytes: Uint8Array): Promise<MeridianBo
       assert(typeof first === 'number' && Number.isInteger(first) && typeof last === 'number' && Number.isInteger(last), '分段范围必须为整数')
       assert(first === cursor && last > first && last < coords.length, '轨迹来源范围不连续')
       const srcStr = typeof item.source === 'string' ? item.source : ''
-      if (srcStr === 'direct') protect('路书包含手绘连接，当前仅支持只读预览')
-      else if (srcStr !== 'ferry' && !['local-brouter', 'online-brouter', 'amap', 'amap-bike'].includes(srcStr)) {
+      if (srcStr !== 'direct' && srcStr !== 'ferry' && !['local-brouter', 'online-brouter', 'amap', 'amap-bike'].includes(srcStr)) {
         protect('路书包含未知路网来源')
       }
       if (srcStr === 'local-brouter' || srcStr === 'online-brouter') providers.add('brouter')
@@ -946,6 +956,7 @@ export async function readMeridianBook(rawBytes: Uint8Array): Promise<MeridianBo
     totalDistanceM += selected.distanceM
     allPoints.push(...selected.coords)
 
+    const isAllDirect = selected.parts.length > 0 && selected.parts.every((p) => p.source === 'direct')
     const primaryAlt = altTracks[0]
     legs.push({
       id: `leg_${legId}`,
@@ -953,7 +964,7 @@ export async function readMeridianBook(rawBytes: Uint8Array): Promise<MeridianBo
       toIndex: i + 1,
       fromWaypointId: waypoints[i].id,
       toWaypointId: waypoints[i + 1].id,
-      mode: selected.mode,
+      mode: isAllDirect ? 'freehand' : selected.mode,
       viaCoords: selected.viaCoords.length ? selected.viaCoords : undefined,
       mergedBreaks: selected.mergedBreaks.length ? selected.mergedBreaks : undefined,
       coordinates: selected.coords,

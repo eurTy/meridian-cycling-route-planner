@@ -10,6 +10,7 @@ fun roadTrack(nodes:List<Place>,raw:List<String>,source:Provider,via:Place?=null
     val edges=raw.map(StructureProfile::edge)
     val unknown=edges.mapIndexedNotNull { i,edge->if(edge?.unknown==true)i+1 else null }.toSet()
     val spans=mutableListOf<Span>()
+    val contraflow=mutableSetOf<Int>()
     var main=0.0;var secondary=0.0;var known=0.0;var adjust=0.0
     var run=0.0;var longest=0.0;var prev=""
     val tags=HashMap<String,Map<String,String>>()
@@ -41,6 +42,9 @@ fun roadTrack(nodes:List<Place>,raw:List<String>,source:Provider,via:Place?=null
         val evidence=separated || track || lane || allowed in setOf("yes","designated") ||
                 allowed !in setOf("no","use_sidepath") && t["bicycle"] in setOf("yes","designated","permissive")
         val one=t["oneway"] in setOf("yes","true","1","-1")
+        if(one && t["reversedirection"]=="yes" && !track && !lane && t["oneway:bicycle"]!="no" && t["bicycle:backward"] !in setOf("yes","designated","permissive")) {
+            contraflow.add(i+1)
+        }
         val speed=t["maxspeed"]?.toIntOrNull() ?: 0
         val lanes=t["lanes"]?.toIntOrNull() ?: 0
         val trunk=!evidence && h.substringBefore("_link")=="trunk"
@@ -62,5 +66,8 @@ fun roadTrack(nodes:List<Place>,raw:List<String>,source:Provider,via:Place?=null
         val roughTrack=h=="track" && surface !in listOf("asphalt","paved","concrete","concrete:plates","concrete:lanes","paving_stones")
         adjust+=length*((if(exposed).45 else if(network)-.02 else 0.0)+(if(roughTrack).45 else 0.0)+penalty-discount)
     }
-    return Track(StructureProfile.correct(nodes,edges),via,unknown,source,spans,Roads(main,secondary,known,longest,adjust))
+    val corrected=StructureProfile.correct(nodes,edges)
+    val base=Track(corrected,via,unknown,source,spans,Roads(main,secondary,known,longest,adjust))
+    val risks=RiskAudit.analyze(base.nodes,base.along,base.spans,base.unknownEdges,contraflow)
+    return Track(corrected,via,unknown,source,spans,base.roads,null,risks)
 }

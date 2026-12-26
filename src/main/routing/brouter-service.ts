@@ -904,6 +904,22 @@ export class BRouterService {
     return path.join(this.baseDir, 'segments4')
   }
 
+  /**
+   * Resolves a validated RD5 tile path for LAN relay streaming to a paired mobile device.
+   * Prefers local cache/bundled tiles; falls back to deduplicated desktop download when allowed.
+   */
+  async resolveTileForRelay(name: string, signal?: AbortSignal): Promise<string | null> {
+    if (!isBRouterTileName(name) || !this.tiles) return null
+    const existing = await this.tiles.find(name, true)
+    if (existing) return existing
+    if (this.offlineOnly || !onlineNetworkAvailable()) return null
+    try {
+      return await this.tiles.ensure(name, signal)
+    } catch {
+      return null
+    }
+  }
+
   private getJavaPath(): string {
     return this.bundled ? path.join(this.bundled, 'jre', 'bin', process.platform === 'win32' ? 'java.exe' : 'java') : 'java'
   }

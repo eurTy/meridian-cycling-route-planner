@@ -176,7 +176,7 @@ class ResilienceTest {
             installed = { mapOf("E110_N20.rd5" to 80L) })
         val e = assertThrows(MissingSegmentException::class.java) { c.route(p, noLocal, live) }
         assertTrue(tried.any { it.startsWith(PUBLIC_NODE) } && tried.any { it.startsWith(backup) })
-        assertEquals(listOf("E115_N20.rd5", "E120_N20.rd5"), e.requiredTiles)
+        assertEquals(setOf("E115_N20.rd5", "E120_N20.rd5"), e.requiredTiles.toSet())
         assertTrue(e.message!!.contains("E115_N20.rd5"))
     }
 

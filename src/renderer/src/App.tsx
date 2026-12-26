@@ -173,6 +173,8 @@ export const App: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
     return stop
   }, [setLocalRoutingStatus])
 
+  const [dragOverlay, setDragOverlay] = useState(false)
+
   useEffect(() => {
     const stopFile = window.roadplan.onMeridianBookIncoming((event) => {
       useAppStore.getState().setIncomingBook(event)
@@ -180,9 +182,85 @@ export const App: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
     const stopLan = window.roadplan.onLanTransferReceived((event) => {
       useAppStore.getState().setIncomingBook(event)
     })
+    const stopSync = window.roadplan.onSyncEvent((event) => {
+      if (event.type === 'book-updated') {
+        const curOrigin = useAppStore.getState().bookOrigin
+        if (curOrigin && curOrigin.documentId === event.summary.documentId && event.summary.revision > curOrigin.revision) {
+          pushToast(`手机端已更新《${event.summary.title}》至 r${event.summary.revision}，可在「本机副本」加载`, 'info')
+        } else {
+          pushToast(`已从手机同步《${event.summary.title}》`, 'success')
+        }
+      } else if (event.type === 'ride-received' && !event.duplicate) {
+        void window.roadplan.openDefaultProject().then((updated) => {
+          useAppStore.getState().setProject(updated)
+        }).catch(() => undefined)
+        pushToast(`已收到手机骑行记录 · ${(event.distanceM / 1000).toFixed(1)} km`, 'success')
+      }
+    })
     return () => {
       stopFile()
       stopLan()
+      stopSync()
+    }
+  }, [])
+
+  // Window-level drag & drop batch import for FIT / GPX / TCX / ZIP ride histories
+  useEffect(() => {
+    let dragDepth = 0
+    const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files')
+    const onDragEnter = (e: DragEvent) => {
+      if (!hasFiles(e)) return
+      e.preventDefault()
+      dragDepth++
+      setDragOverlay(true)
+    }
+    const onDragOver = (e: DragEvent) => {
+      if (!hasFiles(e)) return
+      e.preventDefault()
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'
+    }
+    const onDragLeave = (e: DragEvent) => {
+      if (!hasFiles(e)) return
+      dragDepth = Math.max(0, dragDepth - 1)
+      if (dragDepth === 0) setDragOverlay(false)
+    }
+    const onDrop = (e: DragEvent) => {
+      if (!hasFiles(e)) return
+      e.preventDefault()
+      dragDepth = 0
+      setDragOverlay(false)
+      const files = Array.from(e.dataTransfer?.files ?? [])
+      const paths = window.roadplan.getPathsForFiles(files)
+      const trackPaths = paths.filter((p) => /\.(fit|gpx|tcx|zip)$/i.test(p))
+      if (trackPaths.length === 0) return
+      void (async () => {
+        try {
+          const report = await window.roadplan.importTrackFiles(trackPaths)
+          if (report.parsedTracks.length > 0) {
+            useAppStore.getState().addImportedTracks(report.parsedTracks)
+          }
+          const updated = await window.roadplan.openDefaultProject()
+          useAppStore.getState().setProject(updated)
+          const dupMsg = report.duplicateFiles.length > 0 ? `，跳过 ${report.duplicateFiles.length} 条重复` : ''
+          if (report.importedRecords.length > 0 || report.duplicateFiles.length > 0) {
+            pushToast(`已导入 ${report.importedRecords.length} 条骑行记录${dupMsg}`, 'success')
+          } else if (report.errors && report.errors.length > 0) {
+            pushToast(`导入失败：${report.errors[0]}`, 'warning')
+          }
+        } catch (err) {
+          pushToast(`导入失败：${(err as Error).message}`, 'error')
+        }
+      })()
+    }
+    window.addEventListener('dragenter', onDragEnter)
+    window.addEventListener('dragover', onDragOver)
+    window.addEventListener('dragleave', onDragLeave)
+    window.addEventListener('drop', onDrop)
+    return () => {
+      window.removeEventListener('dragenter', onDragEnter)
+      window.removeEventListener('dragover', onDragOver)
+      window.removeEventListener('dragleave', onDragLeave)
+      window.removeEventListener('drop', onDrop)
     }
   }, [])
 
@@ -458,6 +536,13 @@ export const App: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
           </div>
           {showElevationDrawer && <div className="elevation-body island-enter"><ElevationChart /></div>}
         </section>
+      )}
+      {dragOverlay && (
+        <div className="pointer-events-none fixed inset-0 z-[90] flex items-center justify-center bg-black/20 backdrop-blur-[2px]">
+          <div className="ui-glass rounded-2xl border border-emerald-500/50 px-6 py-4 text-sm font-medium text-ink shadow-lg">
+            松开导入骑行记录 · FIT / GPX / TCX
+          </div>
+        </div>
       )}
       <Suspense fallback={null}><Modals /></Suspense>
     </main>

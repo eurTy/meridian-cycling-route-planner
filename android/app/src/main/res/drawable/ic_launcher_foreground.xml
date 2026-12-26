@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- Scaled to 62% centered in 108dp adaptive-icon safe zone -->
+    <group
+        android:translateX="195"
+        android:translateY="195"
+        android:scaleX="0.62"
+        android:scaleY="0.62">
+        <!-- Compass dial arcs -->
+        <path
+            android:pathData="M207,635 A329,329 0 0,1 600,195"
+            android:strokeColor="#E8FFF5"
+            android:strokeWidth="62"
+            android:strokeLineCap="round"
+            android:fillColor="#00000000" />
+        <path
+            android:pathData="M829,424 A329,329 0 0,1 430,831"
+            android:strokeColor="#9EF2D0"
+            android:strokeWidth="62"
+            android:strokeLineCap="round"
+            android:fillColor="#00000000" />
+        <!-- Winding route ribbon -->
+        <path
+            android:pathData="M299,766 C298,608 354,562 459,599 Q548,631 613,446"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="79"
+            android:strokeLineCap="round"
+            android:fillColor="#00000000" />
+        <!-- Start waypoint dot -->
+        <path
+            android:pathData="M299,699 A73,73 0 1,0 299.1,699 Z"
+            android:fillColor="#A3FFDA" />
+        <path
+            android:pathData="M299,743 A29,29 0 1,0 299.1,743 Z"
+            android:fillColor="#04745A" />
+        <!-- Compass needle (two-tone white & mint) -->
+        <path
+            android:pathData="M826,188 Q847,180 839,203 L687,609 Q677,634 664,610 L589,438 L418,365 Q390,352 421,340 Z"
+            android:fillColor="#FFFFFF" />
+        <path
+            android:pathData="M837,191 L589,438 L664,610 Q677,634 687,609 L839,203 Q842,194 837,191 Z"
+            android:fillColor="#D1FDE9" />
+    </group>
+</vector>

@@ -67,7 +67,23 @@ private val paths = mapOf(
     "plus" to "M12,5V19M5,12H19",
     "trash" to "M4,7H20M9,7V4H15V7M6,7L7,20H17L18,7",
     "folder" to "M3,6H9L11,8H21V19H3V6Z",
-    "close" to "M6,6L18,18M18,6L6,18"
+    "close" to "M6,6L18,18M18,6L6,18",
+    "minus" to "M5,12H19",
+    "fullscreen" to "M4,9V4H9M15,4H20V9M20,15V20H15M9,20H4V15",
+    "exitFullscreen" to "M9,4V9H4M20,9H15V4M15,20V15H20M4,15H9V20",
+    "compass" to "M12,2L15.5,12L12,22L8.5,12Z",
+    "chevronLeft" to "M15,6L9,12L15,18",
+    "chevronRight" to "M9,6L15,12L9,18",
+    "redo" to "M20,10L15,5M20,10L15,15M20,10H10C2,10 2,20 10,20H13",
+    "reverse" to "M7,4L3,8L7,12M3,8H17M17,12L21,16L17,20M21,16H7",
+    "freehand" to "M4,20L9,15L14,17L20,5M3,21L7,21",
+    "ban" to "M12,3A9,9 0,1 1,11.99 3M6,6L18,18",
+    "flag" to "M5,3V21M5,4H16L14,8.5L16,13H5",
+    "warning" to "M12,3L2,20H22L12,3ZM12,10V14M12,17V17.5",
+    "eyeOff" to "M3,3L21,21M10,6A8,8 0,0 1,21 12M3,12A8,8 0,0 0,14 18",
+    "pencil" to "M4,20H8L19,9L15,5L4,16V20Z",
+    "more" to "M5,12A1,1 0,1 0,5.01 12M12,12A1,1 0,1 0,12.01 12M19,12A1,1 0,1 0,19.01 12",
+    "send" to "M22,2L11,13M22,2L15,22L11,13L2,9L22,2Z"
 )
 
 @Composable

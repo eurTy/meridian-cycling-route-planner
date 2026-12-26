@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M0,0H108V108H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="17"
+                android:startY="0"
+                android:endX="83"
+                android:endY="108">
+                <item android:color="#FF29D6A7" android:offset="0.0" />
+                <item android:color="#FF059B75" android:offset="0.47" />
+                <item android:color="#FF00574B" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Subtle topographic contour arcs echoing desktop build/icon.svg -->
+    <path
+        android:pathData="M-8,65 Q-3,28 15,24 C27,21 20,7 53,1"
+        android:strokeColor="#308DFFDA"
+        android:strokeWidth="0.9"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M2,74 Q7,37 25,33 C37,30 30,16 63,10"
+        android:strokeColor="#308DFFDA"
+        android:strokeWidth="0.9"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M116,43 Q111,80 93,84 C81,87 88,101 55,107"
+        android:strokeColor="#308DFFDA"
+        android:strokeWidth="0.9"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M106,34 Q101,71 83,75 C71,78 78,92 45,98"
+        android:strokeColor="#308DFFDA"
+        android:strokeWidth="0.9"
+        android:fillColor="#00000000" />
+</vector>

@@ -12,14 +12,35 @@ import kotlin.math.*
 data class ImportedGpx(val title: String, val nodes: List<Place>)
 
 object RouteFiles {
+    const val MAX_FIT_COURSE_POINTS = 100
+
+    fun safeExportFileName(
+        ext: String,
+        at: java.time.LocalDateTime = java.time.LocalDateTime.now()
+    ): String {
+        val cleanExt = ext.trim().trimStart('.').lowercase().ifBlank { "fit" }
+        return String.format(
+            java.util.Locale.US,
+            "Meridian_%04d%02d%02d_%02d%02d.%s",
+            at.year, at.monthValue, at.dayOfMonth, at.hour, at.minute, cleanExt
+        )
+    }
+
     fun fileName(title:String,track:Track,ext:String,date:java.time.LocalDate=java.time.LocalDate.now()):String {
         val safe=title.map{if(it.code<32||it in "/\\:*?\"<>|")'_' else it}.joinToString("").trim(' ','.').take(48).ifBlank {"Meridian"}
         return String.format(java.util.Locale.US,"%s-%.1fkm-%02d%02d.%s",safe,track.meters/1000,date.monthValue,date.dayOfMonth,ext)
     }
-    fun gpx(route: Track,title:String="赣江两岸"): ByteArray = buildString {
+    private fun xmlEscape(raw: String): String =
+        raw.filter { it.code >= 32 }.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+
+    fun gpx(route: Track, title: String = "我的骑行路线", cuePoints: List<CuePoint> = emptyList()): ByteArray = buildString {
         append("""<?xml version="1.0" encoding="UTF-8"?>""")
         append("""<gpx creator="Meridian Android 0.4" version="1.1" xmlns="http://www.topografix.com/GPX/1/1">""")
-        val name=title.filter{it.code>=32}.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")
+        for (cp in cuePoints) {
+            append("""<wpt lat="${cp.point.lat}" lon="${cp.point.lon}"><name>${xmlEscape(formatCueDisplayText(cp.kind, cp.text))}</name></wpt>""")
+            append('\n')
+        }
+        val name = xmlEscape(title)
         append("<trk><name>$name</name><trkseg>")
         for (p in route.nodes) {
             append("""<trkpt lat="${p.lat}" lon="${p.lon}">""")
@@ -111,7 +132,13 @@ object RouteFiles {
     }
 
     // FIT Course timestamps encode a virtual 5 m/s rider, never a recorded activity.
-    fun fit(route: Track, unix: Long=System.currentTimeMillis()/1000,title:String="Meridian",points:List<Pin> = emptyList()): ByteArray {
+    fun fit(
+        route: Track,
+        unix: Long=System.currentTimeMillis()/1000,
+        title:String="Meridian",
+        points:List<Pin> = emptyList(),
+        cuePoints:List<CuePoint> = emptyList()
+    ): ByteArray {
         fun label(name:String):ByteArray{
             var s=name.filter{it.code>=32}.take(31)
             while(s.toByteArray().size>31)s=s.dropLast(1)
@@ -143,19 +170,43 @@ object RouteFiles {
             write(3); le(t,4); write(0); write(0)
             definition(4,20, 253,4,u32, 0,4,i32, 1,4,i32, 2,2,u16, 5,4,u32)
             definition(5,32, 254,2,u16, 1,4,u32, 2,4,i32, 3,4,i32, 4,4,u32, 5,1,enum, 6,32,7)
-            val cues=match(route.nodes,points.map{it.point}).mapIndexed { n,h->
+            val pinCues=match(route.nodes,points.map{it.point}).mapIndexed { n,h->
                 val i=when(n){0->0;points.lastIndex->route.nodes.lastIndex;else->if(h.fraction>.5)h.end else h.end-1}
                 val cue=points[n].label.ifBlank{when(n){0->"起点";points.lastIndex->"终点";else->"途经点 $n"}}
-                i to cue
-            }.groupBy({it.first},{it.second})
+                i to (0 to cue)
+            }
+            val userCues=cuePoints.map { cp->
+                val idx=route.nodes.indices.minBy { route.nodes[it].distance(cp.point) }
+                val text=formatCueDisplayText(cp.kind, cp.text)
+                idx to (cp.kind.fitTypeByte to text)
+            }
+            val rawCues = (pinCues + userCues).sortedBy { it.first }
+            val cappedCues = if (rawCues.size <= MAX_FIT_COURSE_POINTS) {
+                rawCues
+            } else {
+                val first = rawCues.first()
+                val last = rawCues.last()
+                val middle = rawCues.subList(1, rawCues.lastIndex)
+                val keepMiddle = MAX_FIT_COURSE_POINTS - 2
+                val sampled = (0 until keepMiddle).map { slot ->
+                    val pos = if (keepMiddle == 1) 0 else ((slot.toLong() * (middle.size - 1)) / (keepMiddle - 1)).toInt()
+                    middle[pos]
+                }
+                buildList(MAX_FIT_COURSE_POINTS) {
+                    add(first)
+                    addAll(sampled)
+                    add(last)
+                }
+            }
+            val cues = cappedCues.groupBy({ it.first }, { it.second })
             var count=0
             route.nodes.forEachIndexed { i,p ->
                 write(4); le(ts(i),4); le(semi(p.lat),4); le(semi(p.lon),4)
                 le(p.height?.let { ((it+500)*5).roundToInt().takeIf { raw -> raw in 0..65534 } } ?: 65535,2)
                 le((route.along[i]*100).roundToLong(),4)
-                for(name in cues[i].orEmpty()){
+                for((typeByte, name) in cues[i].orEmpty()){
                     write(5); le(count++,2); le(ts(i),4);le(semi(p.lat),4);le(semi(p.lon),4)
-                    le((route.along[i]*100).roundToLong(),4); write(0); write(label(name))
+                    le((route.along[i]*100).roundToLong(),4); write(typeByte); write(label(name))
                 }
             }
             write(3); le(end,4); write(0); write(4)

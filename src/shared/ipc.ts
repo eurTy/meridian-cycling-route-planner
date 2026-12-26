@@ -13,6 +13,11 @@ import type {
   MeridianProvenance
 } from './meridian-book'
 import type {
+  SyncEventPayload,
+  SyncPairingSession,
+  SyncStatusSnapshot
+} from './sync-protocol'
+import type {
   AuditReportSummary,
   BRouterProbe,
   BRouterTarget,
@@ -56,6 +61,7 @@ export const IPC = {
   PROJECT_SAVE: 'project:save',
 
   TRACK_IMPORT_DIALOG: 'track:import-dialog',
+  TRACK_IMPORT_FILES: 'track:import-files',
   TRACK_GENERATE_DRAFTS: 'track:generate-drafts',
 
   SEGMENT_ACCEPT: 'segment:accept',
@@ -83,6 +89,13 @@ export const IPC = {
   LAN_TRANSFER_START: 'lan-transfer:start',
   LAN_TRANSFER_STOP: 'lan-transfer:stop',
   LAN_TRANSFER_RECEIVED: 'lan-transfer:received',
+  SYNC_GET_STATUS: 'sync:get-status',
+  SYNC_START_PAIRING: 'sync:start-pairing',
+  SYNC_UNPAIR_DEVICE: 'sync:unpair-device',
+  SYNC_PUSH_HANDOFF: 'sync:push-handoff',
+  SYNC_FIREWALL_STATUS: 'sync:firewall-status',
+  SYNC_FIX_FIREWALL: 'sync:fix-firewall',
+  SYNC_EVENT: 'sync:event',
 
   ROUTE_COMPUTE: 'route:compute',
   ROUTE_PASSENGER_ACCESS: 'route:passenger-access',
@@ -121,6 +134,8 @@ export interface RoadPlanAPI {
   saveProject: () => Promise<{ fileSha256: string }>
 
   importTracksDialog: () => Promise<ImportReport | null>
+  importTrackFiles: (filePaths: string[]) => Promise<ImportReport>
+  getPathsForFiles: (files: File[]) => string[]
   generateDraftsFromTrack: (track: ParsedTrack) => Promise<{
     state: ProjectStatePayload
     createdDrafts: FootprintSegment[]
@@ -157,6 +172,13 @@ export interface RoadPlanAPI {
   startLanTransfer: (request: LanTransferStartRequest) => Promise<LanTransferStartResult>
   stopLanTransfer: () => Promise<void>
   onLanTransferReceived: (listener: (event: LanTransferIncomingEvent) => void) => () => void
+  getSyncStatus: () => Promise<SyncStatusSnapshot>
+  startSyncPairing: () => Promise<SyncPairingSession>
+  unpairSyncDevice: (deviceId: string) => Promise<boolean>
+  pushSyncHandoff: (input: MeridianBookInput, origin?: MeridianProvenance | null, view?: { centerLon?: number; centerLat?: number; zoom?: number }) => Promise<{ delivered: number; documentId: string; revision: number }>
+  getSyncFirewallStatus: () => Promise<{ supported: boolean; allowed: boolean }>
+  fixSyncFirewall: () => Promise<{ supported: boolean; allowed: boolean }>
+  onSyncEvent: (listener: (event: SyncEventPayload) => void) => () => void
 
   computeRoute: (
     waypoints: [number, number][],

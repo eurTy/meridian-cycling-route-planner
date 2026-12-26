@@ -4,7 +4,7 @@
  * 提供路线名称编辑、全局骑行策略切换、分段重算与避让点管理、
  * 途经点顺序调整/插点/合并/返程、风险路段定位审计、码表路点提示管理及 GPX/FIT/GeoJSON 导出。
  */
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   ArrowUpDown,
   Ban,
@@ -14,6 +14,7 @@ import {
   Download,
   Edit3,
   FileClock,
+  FolderOpen,
   GitMerge,
   Ellipsis,
   GripVertical,
@@ -21,6 +22,7 @@ import {
   Plus,
   Redo2,
   RotateCcw,
+  Smartphone,
   Trash2,
   Undo2,
   X
@@ -278,6 +280,23 @@ export const PlannerSidebar: React.FC = () => {
   const setDefaultRoutingMode = useAppStore((s) => s.setDefaultRoutingMode)
   const setCyclingStrategy = useAppStore((s) => s.setCyclingStrategy)
   const [strategyScope, setStrategyScope] = useState<'all' | 'next'>('all')
+  const [footerMenuOpen, setFooterMenuOpen] = useState(false)
+  const footerMenuRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!footerMenuOpen) return
+    const onPointerDown = (e: PointerEvent) => {
+      if (!footerMenuRef.current?.contains(e.target as Node)) setFooterMenuOpen(false)
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFooterMenuOpen(false)
+    }
+    window.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [footerMenuOpen])
   const nogoPoints = useAppStore((s) => s.nogoPoints)
   const removeNogoPoint = useAppStore((s) => s.removeNogoPoint)
   const clearNogoPoints = useAppStore((s) => s.clearNogoPoints)
@@ -1038,48 +1057,86 @@ export const PlannerSidebar: React.FC = () => {
         </div>
       </div>
 
-      {/* Export Footer */}
-      <div className="shrink-0 space-y-1.5 border-t border-line px-3.5 py-2.5">
-        <div className="grid grid-cols-[1fr_.8fr_1.1fr] gap-2">
-          {(['fit', 'gpx', 'geojson'] as const).map((format) => (
-            <button key={format} type="button" onClick={() => void handleExport(format)}
-              disabled={format !== 'geojson' && legs.some(hasProhibitedCrossing)}
-              className={'ui-key flex h-[34px] items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium disabled:opacity-50 ' +
-                (format === 'fit' ? 'ui-primary export-fit' : 'bg-panel text-ink enabled:hover:bg-hover')}>
-              <Download aria-hidden="true" className="size-3.5" />
-              {format === 'fit' ? 'FIT 路书' : format === 'gpx' ? 'GPX' : 'GeoJSON'}
-            </button>
-          ))}
-        </div>
-        <div className="grid grid-cols-4 gap-1.5">
-          <button type="button" className="ui-key h-[28px] rounded-md bg-panel px-1 text-[11px] text-ink hover:bg-hover"
-            onClick={() => {
-              void window.roadplan.openMeridianBookDialog().then((res) => {
-                if (res) useAppStore.getState().setIncomingBook({ source: 'file', book: res.book, filePath: res.filePath })
-              }).catch((err) => pushToast(`打开路书失败: ${(err as Error).message}`, 'error'))
-            }}>
-            打开路书
+      {/* Export Footer: pruned to 3 essentials (FIT▾ + 路书 + 手机), GeoJSON dropped, open+copies merged */}
+      <div className="shrink-0 border-t border-line px-3.5 py-2.5">
+        <div className="flex items-center gap-2">
+          <div ref={footerMenuRef} className="relative flex min-w-0 flex-1">
+            <div className="flex h-[36px] min-w-0 flex-1 overflow-hidden rounded-[8px] shadow-[0_1px_2px_rgba(15,23,42,0.08)]">
+              <button
+                type="button"
+                onClick={() => void handleExport('fit')}
+                disabled={legs.some(hasProhibitedCrossing)}
+                className="ui-primary export-fit flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap pl-3 pr-3.5 text-[13px] font-medium disabled:opacity-50"
+              >
+                <Download aria-hidden="true" className="size-3.5 shrink-0" />
+                导出 FIT
+              </button>
+              <span aria-hidden="true" className="w-px shrink-0 bg-white/25" />
+              <button
+                type="button"
+                aria-label="更多导出格式"
+                aria-haspopup="menu"
+                aria-expanded={footerMenuOpen}
+                onClick={() => setFooterMenuOpen((v) => !v)}
+                className="ui-primary flex w-9 shrink-0 items-center justify-center transition-opacity hover:brightness-105"
+              >
+                <ChevronDown aria-hidden="true" className={'size-3.5 transition-transform duration-150 ' + (footerMenuOpen ? 'rotate-180' : '')} />
+              </button>
+            </div>
+
+            {footerMenuOpen && (
+              <div
+                role="menu"
+                className="absolute inset-x-0 bottom-[calc(100%+8px)] z-40 rounded-[10px] border border-line bg-surface p-1 shadow-[0_12px_32px_rgba(15,23,42,0.16),0_2px_8px_rgba(15,23,42,0.08)] overscroll-contain"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={legs.some(hasProhibitedCrossing)}
+                  onClick={() => { setFooterMenuOpen(false); void handleExport('gpx') }}
+                  className="flex min-h-[34px] w-full items-center gap-2 rounded-[6px] px-2.5 text-start text-[12.5px] text-ink hover:bg-hover disabled:opacity-45"
+                >
+                  <Download aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
+                  导出 GPX
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={legs.length === 0}
+                  onClick={() => {
+                    setFooterMenuOpen(false)
+                    const s = useAppStore.getState()
+                    void window.roadplan.exportMeridianBookDialog(s.buildMeridianBookInput(), s.bookOrigin).then((res) => {
+                      if (!res) return
+                      s.setBookOrigin(res.origin)
+                      pushToast(`已导出 .meridian 路书（r${res.origin.revision}）`, 'success')
+                    }).catch((err) => pushToast(`导出路书失败: ${(err as Error).message}`, 'error'))
+                  }}
+                  className="flex min-h-[34px] w-full items-center gap-2 rounded-[6px] px-2.5 text-start text-[12.5px] text-ink hover:bg-hover disabled:opacity-45"
+                >
+                  <Download aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
+                  导出 .meridian 路书
+                </button>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => useAppStore.getState().setActiveModal('book-copies')}
+            className="ui-key flex h-[36px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] bg-panel px-2.5 text-[12.5px] font-medium text-ink hover:bg-hover"
+          >
+            <FolderOpen aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
+            路书
           </button>
-          <button type="button" className="ui-key h-[28px] rounded-md bg-panel px-1 text-[11px] text-ink hover:bg-hover disabled:opacity-50"
-            disabled={legs.length === 0}
-            onClick={() => {
-              const s = useAppStore.getState()
-              void window.roadplan.exportMeridianBookDialog(s.buildMeridianBookInput(), s.bookOrigin).then((res) => {
-                if (!res) return
-                s.setBookOrigin(res.origin)
-                pushToast(`已导出 .meridian 路书（r${res.origin.revision}）`, 'success')
-              }).catch((err) => pushToast(`导出路书失败: ${(err as Error).message}`, 'error'))
-            }}>
-            导出路书
-          </button>
-          <button type="button" className="ui-key h-[28px] rounded-md bg-panel px-1 text-[11px] text-ink hover:bg-hover"
-            onClick={() => useAppStore.getState().setActiveModal('book-copies')}>
-            本机副本
-          </button>
-          <button type="button" className="ui-key h-[28px] rounded-md bg-panel px-1 text-[11px] text-ink hover:bg-hover disabled:opacity-50"
-            disabled={legs.length === 0}
-            onClick={() => useAppStore.getState().setActiveModal('phone-transfer')}>
-            手机互传
+
+          <button
+            type="button"
+            onClick={() => useAppStore.getState().setActiveModal('phone-transfer')}
+            className="ui-key flex h-[36px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] bg-panel px-2.5 text-[12.5px] font-medium text-ink hover:bg-hover"
+          >
+            <Smartphone aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
+            连接手机
           </button>
         </div>
       </div>

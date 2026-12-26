@@ -33,24 +33,74 @@ fun viewportTiles(west: Double, south: Double, east: Double, north: Double): Lis
     return buildList { for (y in from..to) for (x in a..b) add(segmentName(x, y)) }
 }
 
-fun requiredTiles(points: List<Place>): List<String> {
+private fun wrapLon(lon: Double): Double =
+    if (lon in -180.0..<180.0) lon else ((lon + 180.0) % 360.0 + 360.0) % 360.0 - 180.0
+
+private fun tileNameForCoord(lon: Double, lat: Double): String {
+    val west = floor(wrapLon(lon) / 5.0).toInt()
+    val south = floor(lat.coerceIn(-90.0, 89.999999) / 5.0).toInt().coerceIn(-18, 17)
+    return segmentName(west, south)
+}
+
+private fun addBoundaryCrossings(crossings: MutableList<Double>, start: Double, end: Double) {
+    if (start == end) return
+    val lo = minOf(start, end)
+    val hi = maxOf(start, end)
+    var edge = (floor(lo / 5.0) + 1.0) * 5.0
+    while (edge < hi) {
+        crossings.add((edge - start) / (end - start))
+        edge += 5.0
+    }
+}
+
+private fun addBufferedTiles(out: MutableSet<String>, lon: Double, lat: Double, bufferKm: Double) {
+    out.add(tileNameForCoord(lon, lat))
+    if (bufferKm <= 0.0) return
+    val dLat = bufferKm / 111.0
+    val cosLat = kotlin.math.cos(Math.toRadians(lat.coerceIn(-85.0, 85.0))).coerceAtLeast(0.1)
+    val dLon = bufferKm / (111.0 * cosLat)
+    out.add(tileNameForCoord(lon - dLon, lat))
+    out.add(tileNameForCoord(lon + dLon, lat))
+    out.add(tileNameForCoord(lon, (lat - dLat).coerceIn(-89.9, 89.9)))
+    out.add(tileNameForCoord(lon, (lat + dLat).coerceIn(-89.9, 89.9)))
+}
+
+/**
+ * Segment-crossing 5°×5° RD5 selector ported from desktop `brouterTileNames`, with optional buffer (default 2 km).
+ * Significantly reduces tile count on diagonal cross-province routes compared to a bounding box.
+ */
+fun requiredTiles(points: List<Place>, bufferKm: Double = 2.0): List<String> {
     if (points.isEmpty()) return emptyList()
-    var previous = points.first().lon
-    var west = previous
-    var east = previous
-    var south = points.first().lat
-    var north = south
+    val tiles = LinkedHashSet<String>()
     for (p in points) {
         require(p.lon in -180.0..180.0 && p.lat in -90.0..90.0) { "路点坐标无效" }
-        // Follow the short crossing of the date line without expanding to all 72 longitude bands.
-        val lon = p.lon + 360 * kotlin.math.round((previous - p.lon) / 360)
-        west = minOf(west, lon)
-        east = maxOf(east, lon)
-        south = minOf(south, p.lat)
-        north = maxOf(north, p.lat)
-        previous = lon
+        addBufferedTiles(tiles, p.lon, p.lat, bufferKm)
     }
-    return viewportTiles(west, south, east, north)
+    for (i in 1 until points.size) {
+        val a = points[i - 1]
+        val b = points[i]
+        val deltaLon = wrapLon(b.lon - a.lon)
+        val deltaLat = b.lat - a.lat
+        val crossings = mutableListOf(0.0, 1.0)
+        addBoundaryCrossings(crossings, a.lon, a.lon + deltaLon)
+        addBoundaryCrossings(crossings, a.lat, b.lat)
+        crossings.sort()
+        for (k in 1 until crossings.size) {
+            val t0 = crossings[k - 1]
+            val t1 = crossings[k]
+            if (t1 - t0 <= 1e-12) continue
+            val mid = (t0 + t1) / 2.0
+            val mLon = wrapLon(a.lon + mid * deltaLon)
+            val mLat = a.lat + mid * deltaLat
+            addBufferedTiles(tiles, mLon, mLat, bufferKm)
+            if (k < crossings.lastIndex) {
+                val cLon = wrapLon(a.lon + t1 * deltaLon)
+                val cLat = a.lat + t1 * deltaLat
+                addBufferedTiles(tiles, cLon, cLat, bufferKm)
+            }
+        }
+    }
+    return tiles.toList()
 }
 
 internal const val MAX_RD5_BYTES = 1024L * 1024 * 1024

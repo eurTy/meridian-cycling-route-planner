@@ -24,20 +24,38 @@ val SHANGHAI_CENTER=Place(121.4737,31.2304)
 
 fun parseStartupLocation(json:String):Place?=runCatching {
     val obj=JsonParser.parseString(json).asJsonObject
-    if(obj.get("success")?.asBoolean!=true) return null
-    val lon=obj.get("longitude")?.asDouble ?: return null
-    val lat=obj.get("latitude")?.asDouble ?: return null
+    if(obj.has("success") && obj.get("success")?.asBoolean!=true) return null
+    fun num(key:String):Double? {
+        val el=obj.get(key) ?: return null
+        return when {
+            el.isJsonPrimitive && el.asJsonPrimitive.isNumber -> el.asDouble
+            el.isJsonPrimitive && el.asJsonPrimitive.isString -> el.asString.trim().toDoubleOrNull()
+            else -> null
+        }
+    }
+    val lon=num("longitude") ?: num("lon") ?: return null
+    val lat=num("latitude") ?: num("lat") ?: return null
     if(!lon.isFinite() || !lat.isFinite() || kotlin.math.abs(lon)>180.0 || kotlin.math.abs(lat)>85.05 || (lon==0.0 && lat==0.0)) return null
     Place(kotlin.math.round(lon*100.0)/100.0, kotlin.math.round(lat*100.0)/100.0)
 }.getOrNull()
 
+private val STARTUP_IP_ENDPOINTS = listOf(
+    "https://ipwho.is/" to mapOf("fields" to "success,longitude,latitude"),
+    "https://api.ip.sb/geoip" to emptyMap(),
+    "https://get.geojs.io/v1/ip/geo.json" to emptyMap()
+)
+
 fun fetchStartupLocation(web:Sender, permitted:()->Boolean):Place? {
-    if(!permitted()) return null
-    return runCatching {
-        val raw=web.send(Query("https://ipwho.is/", mapOf("fields" to "success,longitude,latitude"), timeoutMs=3000), permitted)
+    for ((url, params) in STARTUP_IP_ENDPOINTS) {
         if(!permitted()) return null
-        parseStartupLocation(raw)
-    }.getOrNull()
+        val hit = runCatching {
+            val raw=web.send(Query(url, params, timeoutMs=2500), permitted)
+            if(!permitted()) return null
+            parseStartupLocation(raw)
+        }.getOrNull()
+        if(hit != null) return hit
+    }
+    return null
 }
 data class Zone(val center:Place,val meters:Double) {
     fun valid()=center.lon in -180.0..180.0 && center.lat in -90.0..90.0 && meters in 1.0..200000.0
@@ -134,6 +152,7 @@ fun sha(value:String)=java.security.MessageDigest.getInstance("SHA-256").digest(
     .joinToString(""){"%02x".format(it)}
 fun Place.pair()=String.format(java.util.Locale.US,"%.6f,%.6f",lon,lat)
 typealias LocalSolve = (Strategy,List<Place>)->Track
+typealias LocalSolveWithNogos = (Strategy,List<Place>,List<AvoidPoint>)->Track
 data class ResultLine(val primary:Choice,val alternate:Choice?=null,val fallback:String="")
 
 private enum class Window(val uploadMs:Long,val routeMs:Long) {
@@ -251,15 +270,23 @@ class RoutingCoordinator(
     }
 
     private fun solveOnline(base:String,mode:Strategy,profile:Profile,pts:List<Place>,
-                            window:Window,ok:()->Boolean,batch:Any):Track {
+                            window:Window,ok:()->Boolean,batch:Any,nogos:List<AvoidPoint> = emptyList()):Track {
         val params=mutableMapOf("lonlats" to pts.joinToString("|"){it.pair()},"profile" to profile.id,
             "format" to "geojson","alternativeidx" to "0","profile:processUnusedTags" to "1")
         mode.param?.let {params["profile:roadplan_strategy"]=it}
+        val publicNogos=nogos.filter { !policy().privateAt(listOf(it.point)) }
+        val nogoStr=formatNogosParam(pts, publicNogos)
+        if(nogoStr.isNotEmpty()) params["nogos"]=nogoStr
         if(!ok())throw CancellationException()
         try {
             val response=web.send(Query(base,params,timeoutMs=window.routeMs,batch=batch),ok)
             if(!ok())throw CancellationException()
-            return parseBRouter(response,pts)
+            val track=parseBRouter(response,pts)
+            val privateNogos=nogos.filter { policy().privateAt(listOf(it.point)) }
+            if(privateNogos.isNotEmpty() && trackConflictsWithNogos(track.nodes, privateNogos)){
+                throw IllegalStateException("路线经过隐私避让区，已切换本地")
+            }
+            return track
         }catch(e:WebError){
             if(e.status==400 || e.status==404)profiles.remove(profile.cacheKey)
             throw e
@@ -277,9 +304,10 @@ class RoutingCoordinator(
         val unknown=mutableSetOf<Int>()
         val spans=mutableListOf<Span>()
         val cuts=mutableListOf<Int>()
-        var allComplete=true
+        val risks=mutableListOf<RouteRisk>()
         for(t in parts){
             val shift=nodes.lastIndex.coerceAtLeast(0)
+            val distOffset=if(nodes.isEmpty()) 0.0 else nodes.zipWithNext().sumOf { (a,b) -> a.distance(b) }
             if(nodes.isNotEmpty()){
                 val prev=nodes.last()
                 val start=t.nodes.first()
@@ -292,15 +320,24 @@ class RoutingCoordinator(
             t.verifiedBreaks.orEmpty().mapTo(cuts){ it+shift }
             t.unknownEdges.mapTo(unknown){ it+shift }
             t.spans.mapTo(spans){ it.copy(start=it.start+shift, end=it.end+shift) }
-            if(!t.complete) allComplete=false
+            t.risks.mapTo(risks){ r->
+                r.copy(
+                    id="${r.kind}_${risks.size}",
+                    startIdx=r.startIdx+shift,
+                    endIdx=r.endIdx+shift,
+                    startDistM=r.startDistM+distOffset,
+                    endDistM=r.endDistM+distOffset
+                )
+            }
         }
         val sources=parts.map { it.source }.distinct()
         val chosen=if(sources.size==1) sources.single() else if(Provider.AMAP in sources) Provider.AMAP else fallbackSource
-        return Track(nodes, unknownEdges=unknown, source=chosen, spans=spans, verifiedBreaks=cuts.ifEmpty { null })
+        return Track(nodes, unknownEdges=unknown, source=chosen, spans=spans, verifiedBreaks=cuts.ifEmpty { null }, risks=risks)
     }
 
-    private fun routeLeg(initial:Plan,local:LocalSolve,live:()->Boolean,budget:java.util.concurrent.atomic.AtomicInteger):ResultLine {
+    private fun routeLeg(initial:Plan,local:LocalSolveWithNogos,live:()->Boolean,budget:java.util.concurrent.atomic.AtomicInteger):ResultLine {
         require(initial.pins.size>=2)
+        val nogos=initial.avoid
         var plan=initial
         var fallback=""
         var localOnly=!online(initial.points)
@@ -319,7 +356,7 @@ class RoutingCoordinator(
                 if(!permit())throw CancellationException()
                 budget.addAndGet(modes.size)
                 val lines=parallel(modes){mode,batch->
-                    solveOnline(base,mode,prepared.getValue(mode.script),pts,window,permit,batch)
+                    solveOnline(base,mode,prepared.getValue(mode.script),pts,window,permit,batch,nogos)
                 }
                 choose(fixed,lines.first(),lines.getOrNull(1))
             }
@@ -327,9 +364,9 @@ class RoutingCoordinator(
             val result=onlineResult ?: run {
                 localOnly=true
                 if(!hasLocal(pts))missing(pts)
-                val first=local(Strategy.SHORT,pts)
+                val first=local(Strategy.SHORT,pts,nogos)
                 if(!live())throw CancellationException()
-                val next=if(fixed.mode!=Strategy.SHORT)local(fixed.mode,pts) else null
+                val next=if(fixed.mode!=Strategy.SHORT)local(fixed.mode,pts,nogos) else null
                 choose(fixed,first,next).copy(fallback=fallback)
             }
             if(!live())throw CancellationException()
@@ -345,10 +382,13 @@ class RoutingCoordinator(
         }
     }
 
-    fun route(initial:Plan,local:LocalSolve,live:()->Boolean):ResultLine {
+    fun route(initial:Plan,local:LocalSolve,live:()->Boolean):ResultLine =
+        routeWithNogos(initial,{s,p,_->local(s,p)},live)
+
+    fun routeWithNogos(initial:Plan,local:LocalSolveWithNogos,live:()->Boolean):ResultLine {
         require(initial.pins.size>=2)
         val budget=java.util.concurrent.atomic.AtomicInteger(0)
-        if(!initial.isMixedStrategy) return routeLeg(initial,local,live,budget)
+        if(!initial.isMixedStrategy && initial.directLegs.isEmpty()) return routeLeg(initial,local,live,budget)
         val visibleIndices=initial.pins.indices.filterNot { initial.pins[it].shape }
         val legResults=mutableListOf<ResultLine>()
         val keptPins=mutableListOf<Pin>()
@@ -358,8 +398,13 @@ class RoutingCoordinator(
             val from=visibleIndices[i]
             val to=visibleIndices[i+1]
             val legMode=initial.modeOf(i)
-            val subPlan=Plan(initial.pins.subList(from,to+1).toList(), initial.title, legMode)
-            val solved=routeLeg(subPlan,local,live,budget)
+            val subPlan=Plan(initial.pins.subList(from,to+1).toList(), initial.title, legMode, avoid=initial.avoid)
+            val solved=if(i in initial.directLegs){
+                val direct=directTrack(subPlan.points)
+                ResultLine(Choice(subPlan,direct))
+            }else{
+                routeLeg(subPlan,local,live,budget)
+            }
             if(solved.fallback.isNotEmpty() && fallback.isEmpty()) fallback=solved.fallback
             legResults.add(solved)
             legModes.add(legMode)
@@ -377,14 +422,18 @@ class RoutingCoordinator(
         return ResultLine(Choice(finalPlan,primaryTrack), altTrack?.let { Choice(finalPlan,it) }, fallback)
     }
 
-    fun preview(track:Track,plan:Plan,target:Place,local:LocalSolve,live:()->Boolean):Track {
+    fun preview(track:Track,plan:Plan,target:Place,local:LocalSolve,live:()->Boolean):Track =
+        previewWithNogos(track,plan,target,{s,p,_->local(s,p)},live)
+
+    fun previewWithNogos(track:Track,plan:Plan,target:Place,local:LocalSolveWithNogos,live:()->Boolean):Track {
         val legMode=plan.modeAt(track,target)
         val edited=plan.insertBend(track,target)
         val window=LocalWindow.forTarget(track,edited,target)
         val pts=window.points
+        val nogos=plan.avoid
         if(!live())throw CancellationException()
         if(hasLocal(pts)){
-            val mid=local(legMode,pts)
+            val mid=local(legMode,pts,nogos)
             if(!live())throw CancellationException()
             return window.splice(mid,target)
         }
@@ -394,7 +443,7 @@ class RoutingCoordinator(
         val result=tryNodes(timeout,gate){base->
             val batch=Any()
             val profile=upload(base,legMode,timeout,gate,batch)
-            val mid=solveOnline(base,legMode,profile,pts,timeout,gate,batch)
+            val mid=solveOnline(base,legMode,profile,pts,timeout,gate,batch,nogos)
             window.splice(mid,target)
         }
         if(!live())throw CancellationException()

@@ -24,7 +24,39 @@ import kotlin.math.*
     val all=when(lib.tab){0->route;1->view;else->lib.sizes.keys.sorted()}
     var limit by remember(lib.tab){mutableIntStateOf(24)}
     var remove by remember{mutableStateOf<String?>(null)}
-    Sheet("离线路网",{lib.visible=false}){
+    var confirmClear by remember{mutableStateOf(false)}
+    val protected=remember(vm.data.plan.points){requiredTiles(vm.data.plan.points).toSet()}
+    Sheet("离线数据",{lib.visible=false},opaque=true){
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(34.dp)
+                .background(Glass.current.slotBg, RoundedCornerShape(9.dp))
+                .padding(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            for (cap in SUPPORTED_TILE_LIMITS_MIB) {
+                val active = lib.limitMiB == cap
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(7.dp))
+                        .background(if (active) Glass.current.emeraldFill else Color.Transparent)
+                        .clickable { lib.setLimitMiB(cap, protected) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        "上限 ${tileLimitLabel(cap)}",
+                        fontSize = 11.5.sp,
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (active) Color.White else c.ink.copy(alpha = 0.8f),
+                        style = TabularStyle
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth().clip(shape).background(c.pale).padding(3.dp)){
             listOf("当前路线","地图视野","已缓存").forEachIndexed{i,label->
                 val active=lib.tab==i
@@ -36,10 +68,11 @@ import kotlin.math.*
             }
         }
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-            Text("共 "+all.size+" 块 · 已存 "+bytesLabel(lib.sizes.values.sum()),Modifier.weight(1f),fontSize=13.sp,color=c.muted)
-            TextButton(onClick=importTile,enabled=idle){Text("导入 .rd5")}
+            Text("已用 "+bytesLabel(lib.usageBytes)+" / "+tileLimitLabel(lib.limitMiB),Modifier.weight(1f),fontSize=12.5.sp,color=c.muted,style=TabularStyle)
+            if(lib.sizes.isNotEmpty()) TextButton(onClick={confirmClear=true},enabled=idle){Text("清空缓存",color=c.muted)}
+            TextButton(onClick=importTile,enabled=idle){Text("导入离线数据")}
         }
-        if(!vm.canDownload)Text(if(vm.data.isolated)"导入的路书保持本地，可在算路设置中允许联网。"
+        if(!vm.canDownload)Text(if(vm.data.isolated)"导入的路线保持本地，可在设置中允许联网。"
             else "当前仅允许本地文件导入。",color=c.muted,fontSize=13.sp)
         if(!idle){
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
@@ -51,7 +84,7 @@ import kotlin.math.*
             Text(bytesLabel(lib.received)+" / "+bytesLabel(lib.total),color=c.muted,fontSize=12.sp)
         }
         if(lib.feedback.isNotEmpty())Text(lib.feedback,color=c.muted,fontSize=13.sp)
-        if(all.isEmpty())Text(if(lib.tab==0)"请先添加路点，或切换到地图视野。" else "暂无路网文件",Modifier.padding(vertical=15.dp),color=c.muted)
+        if(all.isEmpty())Text(if(lib.tab==0)"请先添加路点，或切换到地图视野。" else "暂无离线数据",Modifier.padding(vertical=15.dp),color=c.muted)
         for(name in all.take(limit)){
             val size=lib.sizes[name]
             Row(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalAlignment=Alignment.CenterVertically){
@@ -70,15 +103,18 @@ import kotlin.math.*
         if(all.size>limit)TextButton(onClick={limit+=24}){Text("显示更多")}
         if(vm.canEdit && vm.data.plan.pins.size>=2 && !vm.editing && route.all{it in lib.sizes}){
             Button(onClick={lib.visible=false;vm.about=false;vm.retry()},enabled=idle && !vm.working,modifier=Modifier.fillMaxWidth(),shape=shape){
-                Text("重新算路")
+                Text("更新路线")
             }
         }
-        Spacer(Modifier.height(12.dp))
-        Text("每块覆盖 5° × 5°，用于本机算路。地图单独缓存浏览过的区域，离线可用范围取决于缓存。",fontSize=12.sp,color=c.muted)
     }
     remove?.let{file->
-        AlertDialog(onDismissRequest={remove=null},title={Text("移除 $file？")},text={Text("草稿保留，离线重算前需要重新下载或导入。")},
+        AlertDialog(onDismissRequest={remove=null},title={Text("移除 $file？")},text={Text("草稿保留，离线更新路线前需要重新下载或导入。")},
             confirmButton={TextButton(onClick={lib.remove(file);remove=null}){Text("移除")}},
             dismissButton={TextButton(onClick={remove=null}){Text("取消")}})
+    }
+    if(confirmClear){
+        AlertDialog(onDismissRequest={confirmClear=false},title={Text("清空离线数据？")},text={Text("将清理非当前路线占用的全部离线数据，后续规划需要时会自动重新获取。")},
+            confirmButton={TextButton(onClick={lib.clearCache(protected);confirmClear=false}){Text("清空")}},
+            dismissButton={TextButton(onClick={confirmClear=false}){Text("取消")}})
     }
 }

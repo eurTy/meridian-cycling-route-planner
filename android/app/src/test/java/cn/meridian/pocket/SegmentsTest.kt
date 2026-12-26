@@ -50,14 +50,17 @@ class SegmentsTest {
     }
 
     @Test fun coversEntireBoundsInBothHemispheres() {
-        assertEquals(listOf("W5_S5.rd5","E0_S5.rd5","W5_N0.rd5","E0_N0.rd5"),
-            requiredTiles(listOf(Place(-.01, -.01), Place(0.0, 0.0))))
-        assertEquals(listOf("E110_N20.rd5","E115_N20.rd5","E120_N20.rd5"),
-            requiredTiles(listOf(Place(111.9, 21.0), Place(120.2, 24.5))))
+        assertEquals(setOf("W5_S5.rd5","E0_N0.rd5"),
+            requiredTiles(listOf(Place(-.01, -.01), Place(0.0, 0.0)), bufferKm = 0.0).toSet())
+        assertEquals(setOf("W5_S5.rd5","E0_S5.rd5","W5_N0.rd5","E0_N0.rd5"),
+            requiredTiles(listOf(Place(-.01, -.01), Place(0.0, 0.0)), bufferKm = 2.0).toSet())
+        assertEquals(setOf("E110_N20.rd5","E115_N20.rd5","E120_N20.rd5"),
+            requiredTiles(listOf(Place(111.9, 21.0), Place(120.2, 24.5)), bufferKm = 0.0).toSet())
         assertEquals(listOf("E175_N10.rd5","W180_N10.rd5"), viewportTiles(179.2, 10.0, -179.0, 11.0))
-        assertEquals(listOf("E175_N10.rd5","W180_N10.rd5"),
-            requiredTiles(listOf(Place(-179.8, 10.0), Place(179.7, 11.0))))
-        assertEquals(listOf("W180_N85.rd5"), requiredTiles(listOf(Place(180.0,90.0))))
+        assertEquals(setOf("E175_N10.rd5","W180_N10.rd5"),
+            requiredTiles(listOf(Place(-179.8, 10.0), Place(179.7, 11.0)), bufferKm = 0.0).toSet())
+        assertEquals(listOf("W180_N85.rd5"), requiredTiles(listOf(Place(180.0,90.0)), bufferKm = 0.0))
+        assertTrue(requiredTiles(listOf(Place(180.0,90.0)), bufferKm = 2.0).contains("W180_N85.rd5"))
         assertEquals(72*36, viewportTiles(-180.0,-90.0,180.0,90.0).toSet().size)
         assertTrue(requiredTiles(emptyList()).isEmpty())
     }
@@ -169,5 +172,64 @@ class SegmentsTest {
         } finally {
             pool.shutdownNow()
         }
+    }
+
+    @Test fun rd5CacheJsonLivesOutsideSegmentsDir() {
+        val mobile = SegmentStore(tmp.root)
+        mobile.importTile(name, fixture().inputStream())
+        assertTrue(File(tmp.root, "rd5-cache.json").isFile)
+        assertEquals(listOf(name), folder.list()?.toList())
+    }
+
+    @Test fun lruEvictionRemovesOldestAndProtectsActiveTiles() {
+        val mobile = SegmentStore(tmp.root)
+        val t1 = "E110_N25.rd5"
+        val t2 = "E115_N25.rd5"
+        val t3 = "E120_N25.rd5"
+        val data = fixture()
+        mobile.importTile(t1, data.inputStream())
+        mobile.importTile(t2, data.inputStream())
+        mobile.importTile(t3, data.inputStream())
+        // Explicit timestamps: t2 is oldest, t1 is recently touched, t3 is protected.
+        mobile.setLastUsedForTest(t1, 3000L)
+        mobile.setLastUsedForTest(t3, 1000L)
+        mobile.setLastUsedForTest(t2, 500L)
+        // Limit fits ~2 tiles, forcing eviction of 1 oldest non-protected tile.
+        mobile.setLimitBytesForTest((data.size * 2.1).toLong())
+        val removed = mobile.trimToLimit(protectedTiles = setOf(t3), targetRatio = 1.0)
+        assertEquals(1, removed)
+        assertTrue("Recently touched t1 must stay", mobile.has(t1))
+        assertFalse("Oldest t2 must be evicted", mobile.has(t2))
+        assertTrue("Protected t3 must stay", mobile.has(t3))
+    }
+
+    @Test fun limitMiBPersistsAcrossStoreRestart() {
+        val first = SegmentStore(tmp.root)
+        assertEquals(1024, first.limitMiB())
+        first.setLimitMiB(512)
+        assertEquals(512, SegmentStore(tmp.root).limitMiB())
+        first.setLimitMiB(2048)
+        assertEquals(2048, SegmentStore(tmp.root).limitMiB())
+    }
+
+    @Test fun clearAllPreservesProtectedTiles() {
+        val mobile = SegmentStore(tmp.root)
+        val t1 = "E110_N25.rd5"
+        val t2 = "E115_N25.rd5"
+        val data = fixture()
+        mobile.importTile(t1, data.inputStream())
+        mobile.importTile(t2, data.inputStream())
+        assertEquals(1, mobile.clearAll(protectedTiles = setOf(t1)))
+        assertTrue(mobile.has(t1))
+        assertFalse(mobile.has(t2))
+    }
+
+    @Test fun wifiPrewarmGateBlocksMeteredDisabledPrivacyAndCompleteCache() {
+        val missing = listOf("E115_N25.rd5")
+        assertTrue(shouldPrewarmTilesOnWifi(enabled = true, unmeteredWifi = true, canDownload = true, missingTiles = missing))
+        assertFalse(shouldPrewarmTilesOnWifi(enabled = true, unmeteredWifi = false, canDownload = true, missingTiles = missing))
+        assertFalse(shouldPrewarmTilesOnWifi(enabled = false, unmeteredWifi = true, canDownload = true, missingTiles = missing))
+        assertFalse(shouldPrewarmTilesOnWifi(enabled = true, unmeteredWifi = true, canDownload = false, missingTiles = missing))
+        assertFalse(shouldPrewarmTilesOnWifi(enabled = true, unmeteredWifi = true, canDownload = true, missingTiles = emptyList()))
     }
 }

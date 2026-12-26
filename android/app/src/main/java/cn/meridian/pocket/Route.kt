@@ -31,7 +31,7 @@ object Demo {
 
 class Track(val nodes: List<Place>, val via: Place? = null, val unknownEdges: Set<Int> = emptySet(),
             val source:Provider=Provider.LOCAL, val spans:List<Span> = emptyList(), val roads:Roads=Roads(),
-            val verifiedBreaks:List<Int>?=null) {
+            val verifiedBreaks:List<Int>?=null, val risks:List<RouteRisk> = emptyList()) {
     fun metric()=Metric(meters, if(complete && unknownEdges.isEmpty())ascent.toDouble() else null,
         roads.main,roads.secondary,roads.known,roads.continuity,roads.adjustment,source.name)
     val along = DoubleArray(nodes.size)
@@ -102,6 +102,17 @@ class Track(val nodes: List<Place>, val via: Place? = null, val unknownEdges: Se
         return Place(a.lon+(b.lon-a.lon)*t, a.lat+(b.lat-a.lat)*t,
             if(i !in unknownEdges && a.height != null && b.height != null) a.height+(b.height-a.height)*t else null)
     }
+}
+
+/** Builds a direct (freehand) track preserving missing elevation strictly as `null`. */
+fun directTrack(points: List<Place>): Track {
+    require(points.size >= 2) { "手动连线至少需要 2 个点" }
+    val clean = points.map { Place(it.lon, it.lat, null) }
+    val unknown = (1..clean.lastIndex).toSet()
+    val spans = listOf(Span(0, clean.lastIndex, "direct"))
+    val tmp = Track(clean, unknownEdges = unknown, source = Provider.LOCAL, spans = spans)
+    val risks = RiskAudit.analyze(tmp.nodes, tmp.along, tmp.spans, tmp.unknownEdges)
+    return Track(tmp.nodes, unknownEdges = unknown, source = Provider.LOCAL, spans = spans, risks = risks)
 }
 
 fun climbChoice(base: Track, candidate: Track): Track {

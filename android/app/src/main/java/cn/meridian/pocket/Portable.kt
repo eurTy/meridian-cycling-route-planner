@@ -57,7 +57,12 @@ object Portable {
                 "via" to selected.via(i),"selected" to tracks.first(),"alternatives" to tracks.drop(1),
                 "mergedBreaks" to selected.mergedCuts(i))
         }
-        for(c in meta?.cues.orEmpty()){
+        val effectiveCues: List<PortableCue> = if (board.plan.cues.isNotEmpty()) {
+            board.plan.cues.map { PortableCue(it.id, it.kind.wireId, it.text, it.point, it.slot) }
+        } else {
+            meta?.cues.orEmpty()
+        }
+        for(c in effectiveCues){
             val (slot,idx)=variants.mapIndexed { slot,v->
                 val nodes=v.line.nodes
                 val idx=nodes.indices.minBy{nodes[it].distance(c.point)}
@@ -69,10 +74,13 @@ object Portable {
             val leg=(0 until cuts.lastIndex).first{idx<=cuts[it+1]}
             cues.add(mapOf("id" to c.id,"kind" to c.kind,"text" to c.text,"track" to "t${leg}_$slot","index" to idx-cuts[leg]))
         }
+        val avoidList = board.plan.avoid.map { a ->
+            mapOf("id" to a.id, "ll" to a.point.ll(), "radiusM" to a.radiusM)
+        }
         val routeJson=mapOf("name" to board.plan.title,"waypoints" to waypoints.mapIndexed {i,p->
             mapOf("id" to ids[i],"ll" to p.point.ll(),"label" to p.label,
                 "region" to meta?.regions?.get(p.point.pair()).orEmpty())
-        },"legs" to legs,"avoid" to emptyList<Any>(),"cues" to cues)
+        },"legs" to legs,"avoid" to avoidList,"cues" to cues)
         entries["route.json"]=PortableArchive.bytes(routeJson)
         return PortableArchive.pack(meta,entries)
     }

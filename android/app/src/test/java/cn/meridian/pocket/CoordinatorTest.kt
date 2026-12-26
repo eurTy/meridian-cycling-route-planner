@@ -195,7 +195,26 @@ class CoordinatorTest {
     @Test fun builtInDemoDetectionMatchesOnlyUnmodifiedDemo(){
         assertTrue(Plan.demo.isBuiltInDemo())
         assertTrue(Plan.alternate.isBuiltInDemo())
+        assertTrue(Plan.demo.copy(title="赣江两岸 · 跨端样本").isBuiltInDemo())
         assertFalse(Plan.demo.copy(title="自定义").isBuiltInDemo())
         assertFalse(Plan(emptyList()).isBuiltInDemo())
+    }
+    @Test fun startupLocationFallsBackAcrossMultipleIpSources(){
+        // Primary fails, fallback 1 (api.ip.sb) fails, fallback 2 (geojs string coords) succeeds.
+        val tried = mutableListOf<String>()
+        val resolved = fetchStartupLocation(Sender { req, _ ->
+            tried += req.base
+            when {
+                req.base.contains("ipwho.is") -> throw java.io.IOException("timeout")
+                req.base.contains("ip.sb") -> """{"error":"blocked"}"""
+                else -> """{"longitude":"121.4737","latitude":"31.2304"}"""
+            }
+        }) { true }
+        assertEquals(Place(121.47, 31.23), resolved)
+        assertEquals(3, tried.size)
+        // Parse ip.sb numeric format
+        assertEquals(Place(116.4, 39.91), parseStartupLocation("""{"longitude":116.3971,"latitude":39.9082}"""))
+        // All failing returns null (caller uses SHANGHAI_CENTER)
+        assertNull(fetchStartupLocation(Sender { _, _ -> throw java.io.IOException("offline") }) { true })
     }
 }

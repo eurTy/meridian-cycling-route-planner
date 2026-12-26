@@ -60,6 +60,8 @@ export class BookCopiesStore {
       name: parsed.name,
       documentId: parsed.origin.documentId,
       revision: parsed.origin.revision,
+      manifestHash: parsed.origin.manifestHash,
+      parentManifestSha256: parsed.origin.parentManifestSha256,
       sourceDevice: parsed.origin.sourceDevice ?? 'unknown',
       distanceM: parsed.summary.distanceM,
       waypointCount: parsed.summary.waypointCount,
@@ -108,6 +110,14 @@ export class BookCopiesStore {
     }
     const buf = fs.readFileSync(file)
     return readMeridianBook(new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength))
+  }
+
+  getRawBytes(id: string): Uint8Array | null {
+    this.assertId(id)
+    const file = this.bookPath(id)
+    if (!fs.existsSync(file)) return null
+    const buf = fs.readFileSync(file)
+    return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
   }
 
   delete(id: string): boolean {

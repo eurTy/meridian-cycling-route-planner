@@ -44,11 +44,29 @@ class Engine(private val root: File) {
         return climbChoice(solve(id,Strategy.SHORT,via,points),best)
     }
 
-    fun solve(id: Long, mode: Strategy, via: Place?, points: List<Place>): Track {
+    fun solve(id: Long, mode: Strategy, via: Place?, points: List<Place>, nogos: List<AvoidPoint> = emptyList()): Track {
         guard(id)
         val rc = RoutingContext()
+        rc.memoryclass = 64
         rc.localFunction = File(root,"profiles2/cycling-${mode.script}.brf").absolutePath
         rc.keyValues = HashMap<String,String>().apply { mode.param?.let { put("roadplan_strategy",it) } }
+        if (nogos.isNotEmpty()) {
+            val list = ArrayList<OsmNodeNamed>(nogos.size)
+            nogos.forEach { n ->
+                val r = n.radiusM.coerceIn(20.0, 50000.0).roundToInt()
+                val node = OsmNodeNamed().apply {
+                    ilon = ((n.point.lon + 180.0) * 1e6).roundToInt()
+                    ilat = ((n.point.lat + 90.0) * 1e6).roundToInt()
+                    radius = r.toDouble()
+                    nogoWeight = Double.NaN
+                    isNogo = true
+                    name = "nogo$r"
+                }
+                list.add(node)
+            }
+            RoutingContext.prepareNogoPoints(list)
+            rc.nogopoints = list
+        }
         val stops = points.mapIndexed { i, p ->
             OsmNodeNamed().apply {
                 ilon = ((p.lon + 180)*1e6).roundToInt()
