@@ -132,6 +132,16 @@ class LanDirectTransport(
     private fun authReq(url: String): Request.Builder =
         Request.Builder().url(url).header("Authorization", "Bearer ${desktop.authToken}")
 
+    internal fun claimStravaApp(key: String) = withHostFallback { host, port ->
+        val body = PortableArchive.bytes(mapOf("key" to key)).toRequestBody("application/json".toMediaType())
+        val req = authReq("https://$host:$port/api/v1/strava/app").post(body).build()
+        client.newCall(req).execute().use { response ->
+            if (!response.isSuccessful) throw StravaProblem("配置已过期，请在电脑上重新发送")
+            val payload = JsonParser.parseString(response.body?.string()).asJsonObject
+            StravaApp(payload.str("clientId"), payload.str("secret"))
+        }
+    }
+
     fun received(transferId:String, hashes:List<String>) = withHostFallback { host, port ->
         val payload=PortableArchive.bytes(mapOf("transferId" to transferId,"hashes" to hashes))
         val req=authReq("https://$host:$port/api/v1/handoff/received")
@@ -249,6 +259,7 @@ class SyncWebSocketClient(
     private val onClosed: () -> Unit,
     private val onUnauthorized: () -> Unit,
     private val onHandoff: (SyncHandoffEvent) -> Unit,
+    private val onStravaApp: (String) -> Unit = {},
     private val onIndexChanged: () -> Unit
 ) {
     private val client = SyncTls.buildPinnedClient(
@@ -298,6 +309,7 @@ class SyncWebSocketClient(
                                 )
                             )
                         }
+                        "strava-app" -> obj.opt("key")?.let(onStravaApp)
                         "index-changed" -> onIndexChanged()
                     }
                 }

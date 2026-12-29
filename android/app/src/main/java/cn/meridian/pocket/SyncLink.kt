@@ -39,6 +39,7 @@ class SyncLink(
     private val onEndpointVerified: (host: String, port: Int) -> Unit,
     private val onUnauthorized: () -> Unit,
     private val onHandoff: (SyncHandoffEvent) -> Unit,
+    private val onStravaApp: (String, String) -> Unit = { _, _ -> },
     private val onIndexChanged: () -> Unit
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -268,6 +269,9 @@ class SyncLink(
             onOpen = { dispatch(LinkEvent.WsOpen) },
             onClosed = { dispatch(LinkEvent.WsClosed) },
             onUnauthorized = { dispatch(LinkEvent.Unauthorized) },
+            onStravaApp = { key -> mainHandler.post {
+                if (!disposed && paired.deviceId == desktop?.deviceId) onStravaApp(paired.deviceId, key)
+            } },
             onHandoff = { ev -> mainHandler.post { if (!disposed) onHandoff(ev) } },
             onIndexChanged = { mainHandler.post { if (!disposed) onIndexChanged() } }
         )
