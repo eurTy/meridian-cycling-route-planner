@@ -66,3 +66,21 @@ it('keeps cues on the same freehand geometry after dragging an endpoint and reve
   expect(state().cuePoints[0].distanceM).toBeCloseTo(leg.distanceM - moved.distanceM, 0)
   expect(route).not.toHaveBeenCalled()
 })
+
+it('reverses a two-stop track when exchanging the rows in the sidebar', async () => {
+  vi.stubGlobal('window', { roadplan: { computeRoute: route } })
+  state().startPlan(parsePlan(source, 'test'))
+  await state().reorderWaypoints(1, 0)
+  expect(route).not.toHaveBeenCalled()
+  expect(state().legs[0].coordinates).toEqual([...line].reverse())
+  expect(state().legs[0].mode).toBe('freehand')
+})
+
+it('changes the start from search without rerouting the rest of a track', async () => {
+  vi.stubGlobal('window', { roadplan: { computeRoute: route } })
+  state().startPlan(parsePlan(source, 'test'))
+  await state().setStartWaypoint(114.98, 28, 'Park')
+  expect(route).not.toHaveBeenCalled()
+  expect(state().waypoints[0].label).toBe('Park')
+  expect(state().legs[0].coordinates.slice(1)).toEqual(line.slice(1))
+})

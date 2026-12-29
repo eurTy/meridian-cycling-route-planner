@@ -341,7 +341,7 @@ interface AppState {
   removeNogoPoint: (id: string) => Promise<void>
   clearNogoPoints: () => Promise<void>
   addWaypoint: (lon: number, lat: number, label?: string) => Promise<void>
-  moveWaypoint: (index: number, lon: number, lat: number) => Promise<void>
+  moveWaypoint: (index: number, lon: number, lat: number, label?: string) => Promise<void>
   reshapeLeg: (leg: RouteLeg, viaIndex: number, replace: boolean, target: BendPoint, picked?: BendPoint, radiusM?: number) => Promise<void>
   clearLegBends: (leg: RouteLeg, index?: number) => Promise<void>
   updateLegBends: (leg: RouteLeg, via: BendPoint[], clearing?: boolean) => Promise<void>
@@ -2324,11 +2324,11 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
   },
 
-  moveWaypoint: async (index, lon, lat) => {
+  moveWaypoint: async (index, lon, lat, label) => {
     const s = get()
     if (index < 0 || index >= s.waypoints.length) return
     const snap = createSnapshot(s)
-    const nextWps = s.waypoints.map((w, i) => (i === index ? { ...w, lon, lat, place: undefined, label: undefined } : w))
+    const nextWps = s.waypoints.map((w, i) => (i === index ? { ...w, lon, lat, place: undefined, label } : w))
     const nextLegs = [...s.legs]
     const jobs = [index - 1, index].filter((i) => i >= 0 && i + 1 < nextWps.length && s.legs[i]?.mode !== 'transfer').map((i) => {
       const existing = s.legs[i]
@@ -2427,6 +2427,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     ) {
       return
     }
+    if (s.waypoints.length === 2 && s.legs[0] && hasStoredLine(s.legs[0])) return s.reverseRoute()
     const snap = createSnapshot(s)
     const nextWps = [...s.waypoints]
     const [moved] = nextWps.splice(fromIndex, 1)
@@ -2680,6 +2681,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   setStartWaypoint: async (lon, lat, label) => {
     const s = get()
     set({ mode: 'planner' })
+    if (s.legs[0] && hasStoredLine(s.legs[0])) return s.moveWaypoint(0, lon, lat, label)
     if (s.waypoints.length === 0) {
       await get().addWaypoint(lon, lat, label)
       return
