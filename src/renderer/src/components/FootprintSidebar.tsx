@@ -131,10 +131,10 @@ export const FootprintSidebar: React.FC = () => {
   }
 
   return (
-    <div className="flex min-h-0 flex-col h-full overflow-y-auto text-xs">
+    <div className="footprint-ledger flex min-h-0 flex-col h-full overflow-y-auto text-xs">
       {/* Ledger Stats */}
       <div className="p-3 border-b border-line space-y-2.5">
-        <div className="grid grid-cols-2 gap-2 rounded-xl border border-line bg-panel p-3">
+        <div className="footprint-totals grid grid-cols-2 gap-2 rounded-xl border border-line bg-panel p-3">
           <div>
             <div className="text-[11px] text-muted">已核验里程</div>
             <div className="text-sm font-semibold tabular-nums text-ink">

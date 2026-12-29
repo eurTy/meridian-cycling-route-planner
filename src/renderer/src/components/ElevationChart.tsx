@@ -28,9 +28,15 @@ import { draggedPastThreshold } from './route-hit'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip)
 
-function chartPalette() {
+function chartPalette(analysis: boolean) {
   const style = getComputedStyle(document.documentElement)
-  const token = (name: string) => style.getPropertyValue(name).trim()
+  // The analysis strip stays graphite in both themes. Chart.js resolves drawing
+  // colors on the canvas, so use the same palette even on the first render.
+  const graphite: Record<string, string> = {
+    '--profile': '#5fdef1', '--color-muted': '#b3bfce', '--color-ink': '#f4fbff',
+    '--warn': '#ffb75b', '--color-workspace': '#15242d', '--key-edge': '#394b56'
+  }
+  const token = (name: string) => analysis ? graphite[name] : style.getPropertyValue(name).trim()
   const tint = (color: string, percent: number) => `color-mix(in srgb, ${color} ${percent}%, transparent)`
   const profileColor = token('--profile'), estimate = token('--color-muted')
   return {
@@ -313,12 +319,12 @@ export function elevationPointerControls(
   }
 }
 
-export const ElevationChart: React.FC = () => {
+export const ElevationChart: React.FC<{ analysis?: boolean }> = ({ analysis = false }) => {
   const roads = useAppStore(selectMeasuredLegs)
   const terrain = useAppStore(selectTerrainLegs)
   const legs = terrain ?? roads
   const theme = useAppStore((s) => s.theme)
-  const palette = useMemo(chartPalette, [theme])
+  const palette = useMemo(() => chartPalette(analysis), [theme, analysis])
   const { profileColor, focusColor, gradeColor } = palette
   const focus = useAppStore((s) => s.focusedRisk)
   const measurements = measureCompletedRoutes(legs)
@@ -727,8 +733,14 @@ export const ElevationChart: React.FC = () => {
   }
   const { data, options } = chart
 
-  return (
-    <div data-testid="elevation-chart-container" className="w-full h-full px-3 py-1">
+  return <>
+    {analysis && domain && <dl className="summit-extrema">
+      <div><dt>{terrain ? '估算最高点' : measurements.partialElevation ? '已知最高点' : '最高点'}</dt>
+        <dd>{Math.round(domain.high)} <small>m</small></dd></div>
+      <div><dt>{terrain ? '估算最低点' : measurements.partialElevation ? '已知最低点' : '最低点'}</dt>
+        <dd>{Math.round(domain.low)} <small>m</small></dd></div>
+    </dl>}
+    <div data-testid="elevation-chart-container" className="w-full min-w-0 h-full px-3 py-1">
       <Line {...controls.handlers} role="slider" tabIndex={0} aria-label="海拔与坡度，方向键定位，回车查看陡坡"
         aria-valuemin={0} aria-valuemax={Math.ceil(distanceM)} aria-valuenow={Math.round(point.distanceM)}
         aria-valuetext={[(point.distanceM / 1000).toFixed(2) + ' km', (point.terrain || point.estimated ? '估算 ' : '') +
@@ -742,5 +754,5 @@ export const ElevationChart: React.FC = () => {
           chart?.update('none')
         }} className="touch-none cursor-crosshair" data={data} options={options} plugins={[overlayPlugin]} />
     </div>
-  )
+  </>
 }

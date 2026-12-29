@@ -277,6 +277,8 @@ interface AppState {
   bookOrigin: MeridianProvenance | null
   bookReadOnly: string | null
   incomingBook: LanTransferIncomingEvent | null
+  /** A one-shot camera request on explicit open, independent of saves or revisions. */
+  openedBookSeq: number
   routingPriority: RoutingPriority
   passagePreferences: PassagePreferences
   setPassagePreferences: (value: PassagePreferences) => Promise<void>
@@ -1656,7 +1658,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   selectedSegmentId: null,
   roadCandidates: [],
 
-  routeName: '新建骑行路书',
+  routeName: '新建骑行路线',
   defaultRoutingMode: 'cycle-main',
   nogoPoints: currentNogoPoints,
   waypoints: [],
@@ -1683,6 +1685,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   bookOrigin: null,
   bookReadOnly: null,
   incomingBook: null,
+  openedBookSeq: 0,
   routingPriority: 'smart',
   passagePreferences: loadPassagePreferences(),
   routingLogs: [],
@@ -1752,6 +1755,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       undoStack: prevSnap ? pushHistory(s.undoStack, prevSnap) : s.undoStack,
       redoStack: [],
       routeName: book.name,
+      mode: 'planner',
+      openedBookSeq: s.openedBookSeq + 1,
       waypoints: book.waypoints,
       legs: selectMeasuredLegs({ legs: nextLegs, dismissedRiskKeys: s.dismissedRiskKeys }),
       cuePoints: book.cuePoints,

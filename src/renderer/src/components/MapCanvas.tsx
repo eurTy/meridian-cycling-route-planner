@@ -43,7 +43,7 @@ import { projectBends } from '@shared/route-bends'
 import { roadMatches, matchLabel, routedWaypoint } from '@shared/waypoint-snap'
 import { sourceNeedsUpdate, sameDisplayLine } from './map-source-data'
 import { syncFootprintLayers } from './footprint-layers'
-import { inProfileView, matchDetailsId, matchLevel, showRoadMatch } from './map-viewport'
+import { inProfileView, matchDetailsId, matchLevel, showFullPlan, showRoadMatch } from './map-viewport'
 import { prepareLegBend, projectOnCompletedRoute } from '@shared/route-measurements'
 import { MapRouteChoices } from './MapRouteChoices'
 import { routeChoiceAt, draggedPastThreshold, DRAG_THRESHOLD_PX } from './route-hit'
@@ -271,6 +271,8 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({ onInitialFrame, terrainCon
   const hoverCoord = useAppStore((s) => s.hoverCoord)
   const draggingProfile = useAppStore((s) => s.draggingProfile)
   const focusedRisk = useAppStore((s) => s.focusedRisk)
+  const openedBookSeq = useAppStore((s) => s.openedBookSeq)
+  const framedBook = useRef(0)
   const selectedSegmentId = useAppStore((s) => s.selectedSegmentId)
 
   const showOfficialFootprints = useAppStore((s) => s.showOfficialFootprints)
@@ -479,10 +481,7 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({ onInitialFrame, terrainCon
         map.jumpTo({ center: view.center, zoom: view.zoom, bearing: view.bearing, pitch: view.terrain ? 0 : view.pitch })
         if (view.terrain && !restriction(view.center, view.basemap)) enableTerrain(view.pitch)
       } else if (state.waypoints.length && (!cameraClaimed || activePath)) {
-        const bounds = new maplibregl.LngLatBounds()
-        for (const wp of state.waypoints) bounds.extend(displayCenter([wp.lon, wp.lat]))
-        for (const leg of state.legs) for (const [x, y] of leg.coordinates) bounds.extend(displayCenter([x, y]))
-        map.fitBounds(bounds, { padding: Math.min(80, canvas.clientHeight / 5, canvas.clientWidth / 5), duration: 0, maxZoom: 15 })
+        showFullPlan(map, state.getActiveBasemap().crs, state.waypoints, state.legs, 0)
       } else if (!activePath && !state.waypoints.length && !state.project?.privacyZones.some(z => z.enabled)) {
         void locateEmptyMap(path)
       }
@@ -904,6 +903,16 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({ onInitialFrame, terrainCon
   }, [basemapId, activeCrs])
 
   useEffect(() => { restoreCameraRef.current?.() }, [project?.filePath, styleEpoch])
+
+  // Wait for both the style and the new route's panels. Never reframe on an
+  // ordinary edit, layout change, export, or a subsequent basemap reload.
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !styleLoadedRef.current || framedBook.current === openedBookSeq) return
+    const { waypoints, legs } = useAppStore.getState()
+    framedBook.current = openedBookSeq
+    showFullPlan(map, activeCrs, waypoints, legs, 0)
+  }, [openedBookSeq, styleEpoch, activeCrs])
 
   useEffect(() => {
     const map = mapRef.current

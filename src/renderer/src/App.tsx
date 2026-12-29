@@ -8,6 +8,9 @@ import { BasemapPicker } from './components/BasemapPicker'
 import { ElevationChart, ElevationHeading, ElevationHeaderBadges } from './components/ElevationChart'
 import { MapCanvas } from './components/MapCanvas'
 import { MapFullscreen } from './components/MapFullscreen'
+import { WorkspacePicker } from './components/WorkspacePicker'
+import { ExpeditionStatus, FitRouteButton, MapSummary, RelayDock } from './components/WorkspaceDetails'
+import { readLayout, workspaceKey, type WorkspaceLayout } from './components/workspace-layout'
 import { WindowControls } from './components/WindowControls'
 import { PlannerSidebar } from './components/PlannerSidebar'
 import { SearchBox } from './components/SearchBox'
@@ -15,6 +18,7 @@ import { controlsMoved, movablePanel, resetMapTools } from './components/movable
 import { useAppStore } from './store/useAppStore'
 import { openPlannerProject, watchPlannerDraft } from './store/planner-draft'
 import { isValidXyzUrl } from '@shared/map-style'
+import './components/Workspace.css'
 
 const FootprintSidebar = lazy(() =>
   import('./components/FootprintSidebar').then((m) => ({ default: m.FootprintSidebar }))
@@ -38,10 +42,20 @@ export const App: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
   const showDraftLayer = useAppStore((s) => s.showDraftLayer)
   const showRawTracks = useAppStore((s) => s.showRawTracks)
   const showLegend = useAppStore((s) => s.showLegend)
+  const [layout, setLayout] = useState(readLayout)
   const chartVisible = useAppStore((s) => s.showElevationDrawer)
   const [smallChart, setSmallChart] = useState(false)
   const [short, setShort] = useState(() => window.innerHeight < 520)
-  const showElevationDrawer = short ? smallChart : chartVisible
+  // Trying another layout leaves the planner's saved elevation preference intact.
+  const [charts, setCharts] = useState<Partial<Record<WorkspaceLayout, boolean>>>({
+    atlas: false, expedition: false, relay: false, summit: true
+  })
+  const showElevationDrawer = short ? smallChart : charts[layout] ?? chartVisible
+  const toggleChart = () => {
+    if (short) setSmallChart(!smallChart)
+    else if (layout === 'classic') toggleLayer('showElevationDrawer')
+    else setCharts(current => ({ ...current, [layout]: !showElevationDrawer }))
+  }
   const showHeatmapOverlay = useAppStore((s) => s.showHeatmapOverlay)
   const showContours = useAppStore((s) => s.showContours)
   const showAlternatives = useAppStore((s) => s.showRouteAlternatives)
@@ -69,9 +83,14 @@ export const App: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
 
   const [compact, setCompact] = useState(() => window.innerWidth < 920)
   const [drawer, setDrawer] = useState(false)
-  const [folded, setFolded] = useState(false)
-  const collapsed = compact ? !drawer : folded
-  const setCollapsed = (value: boolean) => compact ? setDrawer(!value) : setFolded(value)
+  const [folded, setFolded] = useState<Partial<Record<WorkspaceLayout, boolean>>>({ atlas: true })
+  const collapsed = compact ? !drawer : Boolean(folded[layout])
+  const docked = (layout === 'relay' || layout === 'expedition') && !compact && !short && !collapsed && mode === 'planner'
+  const setCollapsed = (value: boolean) => compact ? setDrawer(!value) : setFolded(s => ({ ...s, [layout]: value }))
+  const chooseLayout = (next: WorkspaceLayout) => {
+    setLayout(next)
+    try { localStorage.setItem(workspaceKey, next) } catch { /* Session-only on read-only storage. */ }
+  }
   const swipe = useRef<{ x: number; y: number } | null>(null)
   const drawerGesture = {
     onPointerDown(e: React.PointerEvent<HTMLButtonElement>) {
@@ -124,7 +143,7 @@ export const App: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
 
   useLayoutEffect(() => {
     surface.current?.dispatchEvent(new Event(controlsMoved))
-  }, [collapsed, showElevationDrawer, showLayerMenu, mode, mapFullscreen, edgeTools])
+  }, [layout, collapsed, showElevationDrawer, showLayerMenu, mode, mapFullscreen, edgeTools])
 
   useLayoutEffect(() => {
     if (mapFullscreen && !edgeTools) setShowLayerMenu(false)
@@ -284,6 +303,7 @@ export const App: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
 
   return (
     <main ref={surface} data-map-surface="" className="atlas" data-collapsed={collapsed} data-map-fullscreen={mapFullscreen}
+      data-layout={layout} data-workspace-mode={mode}
       data-edge-tools={mapFullscreen && edgeTools || undefined}>
       <MapCanvas onInitialFrame={onReady && !mapRendered ? firstFrame : undefined}
         terrainContours={terrainContours} onTerrainChange={setTerrainActive} />
@@ -307,16 +327,19 @@ export const App: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
           </nav>
         </header>
         <div key={mode} className="min-h-0 flex-1 island-enter">
-          {mode === 'planner' ? <PlannerSidebar /> : (
+          {mode === 'planner' ? <PlannerSidebar layout={layout} docked={docked} /> : (
             <Suspense fallback={<div className="p-3 text-xs text-muted">加载足迹台账…</div>}>
               <FootprintSidebar />
             </Suspense>
           )}
         </div>
       </aside>
-      {collapsed && <button type="button" className="workbench-tab" data-map-toolbar="" {...drawerGesture}
+      {collapsed && <button type="button" className={layout === 'atlas' ? 'workbench-tab map-summary' : 'workbench-tab'} data-map-toolbar="" {...drawerGesture}
         title="展开侧栏" aria-label="展开侧栏" aria-expanded="false" aria-controls="workbench"
-        onClick={() => setCollapsed(false)}><ChevronRight size={17} aria-hidden="true" /></button>}
+        onClick={() => setCollapsed(false)}>
+        {layout === 'atlas' && <MapSummary />}
+        <ChevronRight size={17} aria-hidden="true" />
+      </button>}
 
       <div className="map-bar">
         <SearchBox suspended={mapFullscreen} />
@@ -362,9 +385,10 @@ export const App: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
             />
           )}
 
-          <button onClick={() => setActiveModal('local-routing')} title="算路与缓存" className="ui-glass project-action">
+          <button onClick={() => setActiveModal('local-routing')} title="算路与缓存" data-routing="" className="ui-glass project-action">
             <SlidersHorizontal size={16} /><span className="routing-label">算路与缓存</span>
           </button>
+          {!mapFullscreen && <WorkspacePicker value={layout} onChange={chooseLayout} />}
           <button onClick={toggleTheme} title="切换深/浅灰界面亮度" data-testid="theme-toggle"
             aria-label={isDark ? '切换日间模式' : '切换深色模式'} className="ui-glass ui-map-tool theme-toggle">
             {isDark ? <Sun size={19} /> : <Moon size={19} />}
@@ -529,14 +553,17 @@ export const App: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
           <div className="flex h-9 items-center gap-2 px-3.5 text-xs">
             <ElevationHeading />
             {showElevationDrawer && <ElevationHeaderBadges />}
-            <button onClick={() => short ? setSmallChart(value => !value) : toggleLayer('showElevationDrawer')} aria-expanded={showElevationDrawer}
+            {layout !== 'classic' && <FitRouteButton />}
+            <button onClick={toggleChart} aria-expanded={showElevationDrawer}
               className="ui-tool -mr-1.5 ml-auto text-muted">
               {showElevationDrawer ? <>收起 <ChevronDown size={13} /></> : <>展开 <ChevronUp size={13} /></>}
             </button>
           </div>
-          {showElevationDrawer && <div className="elevation-body island-enter"><ElevationChart /></div>}
+          {showElevationDrawer && <div className="elevation-body island-enter"><ElevationChart analysis={layout === 'summit'} /></div>}
         </section>
       )}
+      {docked && layout === 'relay' && <RelayDock />}
+      {docked && layout === 'expedition' && <div data-map-toolbar="" className="expedition-dock"><ExpeditionStatus /></div>}
       {dragOverlay && (
         <div className="pointer-events-none fixed inset-0 z-[90] flex items-center justify-center bg-black/20 backdrop-blur-[2px]">
           <div className="ui-glass rounded-2xl border border-emerald-500/50 px-6 py-4 text-sm font-medium text-ink shadow-lg">

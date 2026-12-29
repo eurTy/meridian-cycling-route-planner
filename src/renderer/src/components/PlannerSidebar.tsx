@@ -42,6 +42,8 @@ import { canRematchTransfer, canSetTransfer, hasEditableBends, selectMeasuredLeg
 import { steepRiskDetails } from './elevation-profile'
 import { LegRouteSource } from './RoutingDetails'
 import { RouteReviewCard } from './RouteReviewCard'
+import { ExpeditionStatus, exportCurrentBook, RelayDetails } from './WorkspaceDetails'
+import { cumulativeStops, type WorkspaceLayout } from './workspace-layout'
 
 const STRATEGIES = [
   { mode: 'cycle-main', label: '大路优先' },
@@ -273,7 +275,8 @@ function LegRisks({ risks, index }: { risks: RouteRiskSegment[]; index: number }
 }
 
 
-export const PlannerSidebar: React.FC = () => {
+export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boolean }> = ({ layout = 'classic', docked }) => {
+  const relayDocked = docked && layout === 'relay'
   const routeName = useAppStore((s) => s.routeName)
   const setRouteName = useAppStore((s) => s.setRouteName)
   const defaultRoutingMode = useAppStore((s) => s.defaultRoutingMode)
@@ -282,20 +285,20 @@ export const PlannerSidebar: React.FC = () => {
   const [strategyScope, setStrategyScope] = useState<'all' | 'next'>('all')
   const [footerMenuOpen, setFooterMenuOpen] = useState(false)
   const footerMenuRef = useRef<HTMLDivElement>(null)
+  const formatTrigger = useRef<HTMLButtonElement>(null)
+  const closeFormats = () => {
+    setFooterMenuOpen(false)
+    formatTrigger.current?.focus({ preventScroll: true })
+  }
   useEffect(() => {
     if (!footerMenuOpen) return
     const onPointerDown = (e: PointerEvent) => {
       if (!footerMenuRef.current?.contains(e.target as Node)) setFooterMenuOpen(false)
     }
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setFooterMenuOpen(false)
-    }
+    const items = footerMenuRef.current?.querySelectorAll<HTMLButtonElement>('[role=menuitem]:enabled')
+    items?.[0]?.focus({ preventScroll: true })
     window.addEventListener('pointerdown', onPointerDown)
-    window.addEventListener('keydown', onKeyDown)
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown)
-      window.removeEventListener('keydown', onKeyDown)
-    }
+    return () => window.removeEventListener('pointerdown', onPointerDown)
   }, [footerMenuOpen])
   const nogoPoints = useAppStore((s) => s.nogoPoints)
   const removeNogoPoint = useAppStore((s) => s.removeNogoPoint)
@@ -360,6 +363,7 @@ export const PlannerSidebar: React.FC = () => {
   const [expandedRisk, setExpandedRisk] = useState<SidebarRisk | null>(null)
 
   const measurements = measureCompletedRoutes(legs)
+  const cumulative = layout === 'roadbook' ? cumulativeStops(measurements.legs) : undefined
   const hasCompleted = measurements.legs.some((l) => l.hasPath)
   const incomplete = measurements.legs.some((l) => !l.complete)
   const hasUnverifiedWater = legs.some((leg) => {
@@ -531,8 +535,14 @@ export const PlannerSidebar: React.FC = () => {
   const freehandLabel = isDrawingFreehand ? '手动模式已开启，双击结束' : '手动模式，逐点连线，不吸附道路'
 
   return (
-    <div className="flex h-full min-h-0 flex-col text-xs text-ink">
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 pb-3 pt-4">
+    <div className="plan-editor flex h-full min-h-0 flex-col text-xs text-ink">
+      <div className="plan-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 pb-3 pt-4">
+        {layout === 'expedition' && !docked && <ExpeditionStatus />}
+        {layout === 'roadbook' && !manageOpen && <label className="roadbook-title">
+          <input aria-label="编辑行程名称" placeholder="输入路书名称" value={routeName}
+            onChange={e => setRouteName(e.target.value)} title={routeName} />
+          <Edit3 size={14} aria-hidden="true" />
+        </label>}
         <div className="plan-totals">
           <div>
             <div>{incomplete ? '已算里程' : hasUnverifiedWater ? '草案里程' : '总里程'}</div>
@@ -554,7 +564,7 @@ export const PlannerSidebar: React.FC = () => {
             </div>
           </div>
         </div>
-        <div className="mt-4">
+        <div className="plan-strategy mt-4">
           <div role="group" aria-label="骑行路线策略" className="ui-segmented strategy">
             {STRATEGIES.map(({ mode, label }) => (
               <button type="button" key={mode} data-cycling-strategy={mode} aria-pressed={selectedStrategy === mode}
@@ -587,8 +597,13 @@ export const PlannerSidebar: React.FC = () => {
             title={freehandLabel} aria-label={freehandLabel} aria-pressed={isDrawingFreehand}><Pencil className="size-4" />手动模式</button>
         </div>
 
-        <div className="py-3">
+        <div className="plan-itinerary py-3">
           <span className="sr-only">途经点 ({waypoints.length})</span>
+          {(layout === 'roadbook' || layout === 'relay') && waypoints.length > 0 &&
+            <div className="itinerary-columns">
+              <span>路点 · {waypoints.length}</span>
+              <span>{layout === 'roadbook' && legs.length > 1 ? '分段 / 累计里程' : '分段里程'}</span>
+            </div>}
           {mergeModeOpen && legs.length >= 2 && (
             <div className="mb-2 space-y-1.5 rounded-lg bg-panel p-2 text-[11px] text-muted">
               <div>选择至少两个相邻路段</div>
@@ -662,10 +677,11 @@ export const PlannerSidebar: React.FC = () => {
               双击地图设起点，单击添加途经点
             </div>
           ) : (
-            <div>
+            <div className="plan-stops">
               {waypoints.map((wp, idx) => {
                 const pin = routedWaypoint(legs, wp, idx)
                 const legIndex = idx - 1
+                const running = cumulative?.[legIndex]
                 const leg = legs[legIndex]
                 const status = leg && legStatus(leg, measurements.legs[legIndex])
                 return <div key={wp.id} className="stop" onMouseEnter={() => {
@@ -707,7 +723,9 @@ export const PlannerSidebar: React.FC = () => {
                     {leg && status && <span className="stop-distance flex shrink-0 items-center gap-1 text-xs tabular-nums text-muted"
                       title={leg.isDirectFallback ? leg.warning : undefined}>
                       {leg.isDirectFallback && !leg.isPending && !leg.routingIssue?.port && <span aria-hidden="true" className="ui-dot is-danger" />}
-                      {status}
+                      {running !== undefined && legs.length > 1 && leg.mode !== 'transfer'
+                        ? <><span>{status}</span><small>累计 {(running / 1000).toFixed(2)} km</small></>
+                        : status}
                     </span>}
                     <div className="stop-actions">
                       {leg && leg.mode !== 'transfer' && !insertModeOpen && pendingInsertLegIndex === null &&
@@ -1057,10 +1075,30 @@ export const PlannerSidebar: React.FC = () => {
         </div>
       </div>
 
-      {/* Export Footer: pruned to 3 essentials (FIT▾ + 路书 + 手机), GeoJSON dropped, open+copies merged */}
-      <div className="shrink-0 border-t border-line px-3.5 py-2.5">
-        <div className="flex items-center gap-2">
-          <div ref={footerMenuRef} className="relative flex min-w-0 flex-1">
+      {/* Keep FIT directly accessible and the other formats in a compact menu. */}
+      <div className="plan-footer shrink-0 border-t border-line px-3.5 py-2.5">
+        {layout === 'relay' && !docked && <RelayDetails />}
+        <div className="plan-exports flex items-center gap-2">
+          <div ref={footerMenuRef} className="format-picker relative flex min-w-0 flex-1"
+            onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFooterMenuOpen(false) }}
+            onKeyDown={e => {
+              if (!footerMenuOpen) return
+              if (e.key === 'Escape') {
+                e.preventDefault()
+                e.stopPropagation()
+                closeFormats()
+                return
+              }
+              if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return
+              e.preventDefault()
+              e.stopPropagation()
+              const items = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role=menuitem]:enabled'))
+              if (!items.length) return
+              const i = items.indexOf(document.activeElement as HTMLButtonElement)
+              const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 :
+                (i + (e.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length
+              items[next].focus()
+            }}>
             <div className="flex h-[36px] min-w-0 flex-1 overflow-hidden rounded-[8px] shadow-[0_1px_2px_rgba(15,23,42,0.08)]">
               <button
                 type="button"
@@ -1074,6 +1112,7 @@ export const PlannerSidebar: React.FC = () => {
               <span aria-hidden="true" className="w-px shrink-0 bg-white/25" />
               <button
                 type="button"
+                ref={formatTrigger}
                 aria-label="更多导出格式"
                 aria-haspopup="menu"
                 aria-expanded={footerMenuOpen}
@@ -1087,36 +1126,31 @@ export const PlannerSidebar: React.FC = () => {
             {footerMenuOpen && (
               <div
                 role="menu"
-                className="absolute inset-x-0 bottom-[calc(100%+8px)] z-40 rounded-[10px] border border-line bg-surface p-1 shadow-[0_12px_32px_rgba(15,23,42,0.16),0_2px_8px_rgba(15,23,42,0.08)] overscroll-contain"
+                aria-label="导出格式"
+                className="absolute min-w-[162px] inset-x-0 bottom-[calc(100%+8px)] z-40 rounded-[10px] border border-line bg-surface p-1 shadow-[0_12px_32px_rgba(15,23,42,0.16),0_2px_8px_rgba(15,23,42,0.08)] overscroll-contain"
               >
-                <button
-                  type="button"
-                  role="menuitem"
-                  disabled={legs.some(hasProhibitedCrossing)}
-                  onClick={() => { setFooterMenuOpen(false); void handleExport('gpx') }}
-                  className="flex min-h-[34px] w-full items-center gap-2 rounded-[6px] px-2.5 text-start text-[12.5px] text-ink hover:bg-hover disabled:opacity-45"
-                >
-                  <Download aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
-                  导出 GPX
-                </button>
-                <button
+                {(['gpx', 'geojson'] as const).map(format => (
+                  <button key={format}
+                    type="button"
+                    role="menuitem"
+                    disabled={legs.some(hasProhibitedCrossing)}
+                    onClick={() => { closeFormats(); void handleExport(format) }}
+                    className="flex min-h-[36px] w-full items-center gap-2 rounded-[6px] px-2.5 text-start text-[12.5px] text-ink hover:bg-hover disabled:opacity-45"
+                  >
+                    <Download aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
+                    导出 {format === 'gpx' ? 'GPX' : 'GeoJSON'}
+                  </button>
+                ))}
+                {!relayDocked && <button
                   type="button"
                   role="menuitem"
                   disabled={legs.length === 0}
-                  onClick={() => {
-                    setFooterMenuOpen(false)
-                    const s = useAppStore.getState()
-                    void window.roadplan.exportMeridianBookDialog(s.buildMeridianBookInput(), s.bookOrigin).then((res) => {
-                      if (!res) return
-                      s.setBookOrigin(res.origin)
-                      pushToast(`已导出 .meridian 路书（r${res.origin.revision}）`, 'success')
-                    }).catch((err) => pushToast(`导出路书失败: ${(err as Error).message}`, 'error'))
-                  }}
+                  onClick={() => { closeFormats(); void exportCurrentBook() }}
                   className="flex min-h-[34px] w-full items-center gap-2 rounded-[6px] px-2.5 text-start text-[12.5px] text-ink hover:bg-hover disabled:opacity-45"
                 >
                   <Download aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
                   导出 .meridian 路书
-                </button>
+                </button>}
               </div>
             )}
           </div>
@@ -1127,17 +1161,17 @@ export const PlannerSidebar: React.FC = () => {
             className="ui-key flex h-[36px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] bg-panel px-2.5 text-[12.5px] font-medium text-ink hover:bg-hover"
           >
             <FolderOpen aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
-            路书
+            {relayDocked ? '路书与副本' : '路书'}
           </button>
 
-          <button
+          {!relayDocked && <button
             type="button"
             onClick={() => useAppStore.getState().setActiveModal('phone-transfer')}
-            className="ui-key flex h-[36px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] bg-panel px-2.5 text-[12.5px] font-medium text-ink hover:bg-hover"
+            className="phone-handoff ui-key flex h-[36px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] bg-panel px-2.5 text-[12.5px] font-medium text-ink hover:bg-hover"
           >
             <Smartphone aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
             连接手机
-          </button>
+          </button>}
         </div>
       </div>
     </div>

@@ -1259,7 +1259,8 @@ async function testCase(app, win, test) {
   await app.evaluate(({ dialog }, filePath) => {
     dialog.showSaveDialog = async () => ({ canceled: false, filePath })
   }, exportPath)
-  await win.getByRole('button', { name: 'GeoJSON', exact: true }).click()
+  await win.getByRole('button', { name: '更多导出格式', exact: true }).click()
+  await win.getByRole('menuitem', { name: '导出 GeoJSON', exact: true }).click()
   const exportedToast = win.getByText(/^已导出 GEOJSON 至/)
   await exportedToast.waitFor()
   await exportedToast.click()

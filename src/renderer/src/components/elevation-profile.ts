@@ -33,7 +33,7 @@ export function elevationDomain(profiles: ElevationSample[][]) {
     Number.isInteger(n) && Math.floor(max / n) - Math.ceil(min / n) < 5) ?? 10 * unit
   const ticks: number[] = []
   for (let v = Math.ceil(min / step) * step; v <= max; v += step) ticks.push(v || 0)
-  return { min, max, ticks, endM }
+  return { min, max, ticks, endM, low, high }
 }
 
 export function sampleElevationBuckets(

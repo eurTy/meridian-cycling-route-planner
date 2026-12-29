@@ -13,6 +13,13 @@ const stressBaseline = process.argv.includes('--progressive-baseline')
 const rootDir = path.resolve(__dirname, '..', stressBaseline ? 'dist/batch-b/baseline' : '.')
 const tmpUserData = fs.mkdtempSync(path.join(os.tmpdir(), 'roadplan-e2e-ud-'))
 
+async function exportAction(page, format) {
+  if (format === 'fit') return page.getByRole('button', { name: '导出 FIT', exact: true })
+  const trigger = page.getByRole('button', { name: '更多导出格式', exact: true })
+  if (await trigger.getAttribute('aria-expanded') !== 'true') await trigger.click()
+  return page.getByRole('menuitem', { name: format === 'gpx' ? '导出 GPX' : '导出 GeoJSON', exact: true })
+}
+
 const STUB_PBF = Buffer.alloc(0)
 const STUB_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
@@ -815,7 +822,7 @@ async function main() {
       assert.equal(await win.getByText('未接通', { exact: true }).count(), 0)
       const output = path.join(tmpUserData, 'transfer.gpx')
       await app.evaluate(({ dialog }, filePath) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath }) }, output)
-      await win.getByRole('button', { name: 'GPX', exact: true }).click()
+      await (await exportAction(win, 'gpx')).click()
       await win.getByText(/已导出 分段 GPX/).first().waitFor()
       assert.equal(fs.readFileSync(output, 'utf8').match(/<trkseg>/g)?.length, 2)
       await assertIsolated()
@@ -1064,7 +1071,7 @@ async function main() {
       for (const format of ['fit', 'gpx']) {
         const output = path.join(tmpUserData, 'merged.' + format)
         await app.evaluate(({ dialog }, filePath) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath }) }, output)
-        await win.getByRole('button', { name: format === 'fit' ? 'FIT 路书' : 'GPX', exact: true }).click()
+        await (await exportAction(win, format)).click()
         for (let i = 0; i < 50 && !fs.existsSync(output); i++) await win.waitForTimeout(100)
         bytes[format] = fs.statSync(output).size
         assert(bytes[format] > 0)
@@ -1837,7 +1844,12 @@ async function main() {
     await win.mouse.click(box.x + box.width * .61, box.y + box.height * .62)
     await win.getByText('桥隧禁止骑行', { exact: true }).waitFor({ timeout: 8000 })
     assert(await toDraft.isDisabled(), 'A failed cycling leg has no footprint to convert')
-    assert(await win.getByRole('button', { name: 'GPX', exact: true }).isDisabled(), 'A prohibited crossing cannot be exported')
+    for (const format of ['fit', 'gpx', 'geojson']) {
+      const action = await exportAction(win, format)
+      assert(await action.isDisabled(), 'A prohibited crossing cannot be exported as ' + format)
+    }
+    await win.keyboard.press('Escape')
+    await win.getByRole('menu', { name: '导出格式' }).waitFor({ state: 'hidden' })
     assert.strictEqual(
       await win.locator('[data-sidebar-risk="bridge"]').count(),
       0,
@@ -2078,7 +2090,7 @@ async function main() {
     assert.equal(await win.locator('[data-waypoint-index]').count(), 2, 'Changing choices must preserve the stops')
     const selectedFile = path.join(tmpUserData, 'selected.geojson')
     await app.evaluate(({ dialog }, filePath) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath }) }, selectedFile)
-    await win.getByRole('button', { name: 'GeoJSON', exact: true }).click()
+    await (await exportAction(win, 'geojson')).click()
     await win.getByText(/已导出 GEOJSON/).first().waitFor()
     const exported = JSON.parse(fs.readFileSync(selectedFile, 'utf8')).features.find((f) => f.geometry.type === 'LineString')
     assert.deepEqual(exported.geometry.coordinates.map((c) => c.slice(0, 2)), chosen.geometry.coordinates)
@@ -2172,7 +2184,7 @@ async function main() {
       await win.getByTestId('ferry-status-0').getByRole('button', { name: text }).waitFor()
       if (policy === 'unknown') {
         await win.getByText('草案里程', { exact: true }).waitFor()
-        await win.getByRole('button', { name: 'GPX', exact: true }).click()
+        await (await exportAction(win, 'gpx')).click()
         await win.getByText(/已导出 GPX/).first().waitFor()
         assert.match(fs.readFileSync(selectedFile, 'utf8'), /<trkpt /)
       }
@@ -2272,7 +2284,7 @@ async function main() {
     const converted = (await source('draft-segments')).filter((f) => !draftIds.includes(f.properties.segmentId))
     assert.deepEqual(converted.map((f) => f.geometry.coordinates), pendingMap.map((f) => f.geometry.coordinates),
       'Draft conversion must preserve only the displayed, calculated paths')
-    await win.getByRole('button', { name: 'GPX', exact: true }).click()
+    await (await exportAction(win, 'gpx')).click()
     await win.getByText('路线仍有未完成的分段，请先完成算路').waitFor({ timeout: 5000 })
     releaseRouteGate()
     routeGate = undefined

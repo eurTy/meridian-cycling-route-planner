@@ -37,6 +37,7 @@
     "src/renderer/src/components/map-viewport.ts",
     "src/renderer/src/components/preview-context.ts",
     "src/renderer/src/components/elevation-profile.ts",
+    "src/renderer/src/components/workspace-layout.ts",
     "src/tests/**/*"
   ]
 }

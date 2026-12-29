@@ -10,6 +10,16 @@ import type { RouteReviewUpdate, RouteProgressStage, RoutingTileProgress, RouteW
 
 window.addEventListener('online', () => ipcRenderer.send(IPC.ROUTING_RECONNECTED))
 
+// A file launched from Explorer can be decoded before the lazy React tree mounts.
+// Retain just the latest open request until the confirmation dialog can receive it.
+type BookListener = Parameters<RoadPlanAPI['onMeridianBookIncoming']>[0]
+const bookListeners = new Set<BookListener>()
+let pendingBook: Parameters<BookListener>[0] | undefined
+ipcRenderer.on(IPC.BOOK_INCOMING, (_event, payload: Parameters<BookListener>[0]) => {
+  if (!bookListeners.size) pendingBook = payload
+  else for (const listener of bookListeners) listener(payload)
+})
+
 const progressListeners = new Map<string, Parameters<RoadPlanAPI['onRouteProgress']>[1]>()
 ipcRenderer.on(IPC.ROUTE_PROGRESS, (_event, payload: { requestKey: string; stage: RouteProgressStage; tile?: RoutingTileProgress; work?: RouteWorkProgress }) => {
   progressListeners.get(payload.requestKey)?.(payload.stage, payload.tile, payload.work)
@@ -61,9 +71,13 @@ const api: RoadPlanAPI = {
   openMeridianBookDialog: () => ipcRenderer.invoke(IPC.BOOK_OPEN_DIALOG),
   exportMeridianBookDialog: (input, origin) => ipcRenderer.invoke(IPC.BOOK_EXPORT_DIALOG, input, origin),
   onMeridianBookIncoming: (listener) => {
-    const handler = (_event: Electron.IpcRendererEvent, payload: Parameters<typeof listener>[0]) => listener(payload)
-    ipcRenderer.on(IPC.BOOK_INCOMING, handler)
-    return () => { ipcRenderer.removeListener(IPC.BOOK_INCOMING, handler) }
+    bookListeners.add(listener)
+    if (pendingBook) {
+      const incoming = pendingBook
+      pendingBook = undefined
+      listener(incoming)
+    }
+    return () => { bookListeners.delete(listener) }
   },
   listBookCopies: () => ipcRenderer.invoke(IPC.BOOK_COPIES_LIST),
   saveBookCopy: (input, origin) => ipcRenderer.invoke(IPC.BOOK_COPY_SAVE, input, origin),
