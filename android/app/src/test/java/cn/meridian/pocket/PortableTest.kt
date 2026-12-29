@@ -345,9 +345,10 @@ class PortableTest {
             </trkseg></trk></gpx>""".trimIndent()
         val parsed=RouteFiles.parseGpx(xml.byteInputStream())
         assertEquals("晨骑路线",parsed.title)
-        assertEquals(3,parsed.nodes.size)
-        assertEquals(15.5,parsed.nodes[0].height!!,0.001)
-        assertNull(parsed.nodes[2].height)
+        val nodes=parsed.segments.single()
+        assertEquals(3,nodes.size)
+        assertEquals(15.5,nodes[0].height!!,0.001)
+        assertNull(nodes[2].height)
         assertThrows(IllegalArgumentException::class.java){RouteFiles.parseGpx("<broken".byteInputStream())}
         assertThrows(IllegalArgumentException::class.java){RouteFiles.parseGpx("<gpx><trk><trkseg/></trk></gpx>".byteInputStream())}
     }

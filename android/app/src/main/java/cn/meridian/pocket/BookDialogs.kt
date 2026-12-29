@@ -33,7 +33,7 @@ import kotlin.math.*
     val book=vm.incoming
     AlertDialog(
         onDismissRequest=vm::dismissBook,containerColor=Skin.current.paper,
-        title={ Text(when {book!=null->book.plan.title;vm.importFailure.isNotEmpty()->"无法打开路线";else->"正在校验路线"}) },
+        title={ Text(when {book!=null->book.plan.title;vm.importNotice.isNotEmpty()->"无法打开路线";else->"正在校验路线"}) },
         text={Column(Modifier.verticalScroll(rememberScrollState())){
             if(book!=null){
                 Text((book.route?.km?.plus(" km  ·  ")?:"")+book.plan.visible.size+" 个路点  ·  "+book.plan.strategyLabel())
@@ -50,13 +50,14 @@ import kotlin.math.*
                     Text(detail,fontSize=12.sp,color=Skin.current.muted)
                 }
                 book.plan.portable?.readOnly?.let{Text(publicNotice(it),color=Skin.current.muted)}
-            }else if(vm.importFailure.isNotBlank())Text(publicNotice(vm.importFailure))
-            if(book==null && vm.importFailure.isBlank() || vm.committing)LinearProgressIndicator()
+            }
+            if(vm.importNotice.isNotBlank())Text(publicNotice(vm.importNotice))
+            if(book==null && vm.importNotice.isBlank() || vm.committing)LinearProgressIndicator()
         }},
         confirmButton={
             if(book!=null)TextButton(onClick=vm::acceptBook,enabled=!vm.committing){Text("打开路线")}
         },
-        dismissButton={TextButton(onClick=vm::dismissBook,enabled=!vm.committing){Text(if(vm.importFailure.isBlank())"取消" else "关闭")}}
+        dismissButton={TextButton(onClick=vm::dismissBook,enabled=!vm.committing){Text(if(book!=null || vm.importNotice.isBlank())"取消" else "关闭")}}
     )
 }
 

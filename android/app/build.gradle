@@ -110,31 +110,6 @@ tasks.withType(Test).configureEach {
     systemProperty 'meridian.desktopRoot', desktopRoot.absolutePath
 }
 
-// Planner is an AndroidViewModel. Compile its pure post-parse block verbatim for JVM tests
-// until the importer exposes this operation directly. Never substitute a test implementation.
-def gpxAssemblyDir = layout.buildDirectory.dir('generated/testGpxAssembly')
-def gpxAssembly = tasks.register('gpxAssemblyForUnitTest') {
-    def planner = file('src/main/java/cn/meridian/pocket/Planner.kt')
-    inputs.file(planner)
-    outputs.dir(gpxAssemblyDir)
-    doLast {
-        def lines = planner.readLines('UTF-8')
-        def start = lines.findIndexOf { it.contains('fun importGpx(') }
-        def parse = lines.findIndexOf(start + 1) { it.contains('RouteFiles::parseGpx') }
-        def end = lines.findIndexOf(parse + 1) { it == '    }' }
-        if (start < 0 || parse <= start || end <= parse || !lines[parse].trim().startsWith('val gpx=')) {
-            throw new GradleException('Planner.importGpx changed. Check the JVM assembly boundary before testing.')
-        }
-        def body = lines.subList(parse + 1, end).join('\n')
-        gpxAssemblyDir.get().file('ImportedGpxAssembly.kt').asFile.setText(
-            "package cn.meridian.pocket\ninternal fun assembleImportedGpx(gpx: ImportedGpx, data: Board): Board = run {\n$body\n}\n",
-            'UTF-8')
-    }
-}
-android.sourceSets.test.java.srcDir(gpxAssemblyDir)
-tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-    if (name.endsWith('UnitTestKotlin')) dependsOn(gpxAssembly)
-}
 kotlin { jvmToolchain(17) }
 
 dependencies {

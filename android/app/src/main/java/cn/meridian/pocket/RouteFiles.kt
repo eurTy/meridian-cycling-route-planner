@@ -9,7 +9,38 @@ import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.math.*
 
-data class ImportedGpx(val title: String, val nodes: List<Place>)
+data class ImportedGpx(
+    val title: String,
+    val segments: List<List<Place>>,
+    val cues: List<CuePoint>,
+    val skippedCues: Int
+) {
+    val distancesM get() = segments.map { points ->
+        (1..points.lastIndex).sumOf { points[it - 1].distance(points[it]) }
+    }
+    val notice get() = if (skippedCues == 0) "" else "已跳过 $skippedCues 个无法定位或不支持的提示点。"
+
+    fun toBoard(mode: Strategy): Board {
+        // Track represents one continuous line. Reject before any points from different segments meet.
+        require(segments.size == 1) {
+            val km = String.format(java.util.Locale.US, "%.2f", distancesM.sum() / 1000)
+            "多段 GPX 共 ${segments.size} 段，合计 $km km。无法无损合并，请按段分别导入。原规划已保留。" + notice
+        }
+        val nodes = segments.single()
+        val breaks = mutableListOf<Int>()
+        var span = 0.0
+        for (i in 1 until nodes.size) {
+            span += nodes[i - 1].distance(nodes[i])
+            if (span >= 200_000.0 && i < nodes.lastIndex) {
+                breaks.add(i)
+                span = 0.0
+            }
+        }
+        val track = Track(nodes, verifiedBreaks = breaks.ifEmpty { null })
+        val pins = listOf(Pin(nodes.first(), label = "起点"), Pin(nodes.last(), label = "终点"))
+        return Board(Plan(pins, title, mode, cues = cues), track, isolated = true)
+    }
+}
 
 object RouteFiles {
     const val MAX_FIT_COURSE_POINTS = 100
@@ -74,39 +105,60 @@ object RouteFiles {
         } catch (_: Exception) {
             throw IllegalArgumentException("GPX 文件格式无效")
         }
-        fun firstText(parent: Element?, tag: String): String? {
-            if (parent == null) return null
-            val list = parent.getElementsByTagNameNS("*", tag)
-            if (list.length == 0) return null
-            return list.item(0)?.textContent?.trim()?.takeIf { it.isNotEmpty() }
+        fun Element.children(tag: String) = generateSequence(firstChild) { it.nextSibling }
+            .filterIsInstance<Element>().filter { it.localName == tag && it.namespaceURI == namespaceURI }
+        fun Element.text(tag: String) = children(tag).firstOrNull()?.textContent?.trim()?.ifEmpty { null }
+        fun Element.position(): Place? {
+            val lat = getAttribute("lat").toDoubleOrNull() ?: return null
+            val lon = getAttribute("lon").toDoubleOrNull() ?: return null
+            return if (lat in -90.0..90.0 && lon in -180.0..180.0) Place(lon, lat) else null
         }
-        val trks = doc.getElementsByTagNameNS("*", "trk")
-        val metadata = doc.getElementsByTagNameNS("*", "metadata")
-        val title = (firstText(if (trks.length > 0) trks.item(0) as? Element else null, "name")
-            ?: firstText(if (metadata.length > 0) metadata.item(0) as? Element else null, "name")
+
+        val root = doc.documentElement
+        val tracks = root.children("trk")
+        val title = (tracks.firstOrNull()?.text("name") ?: root.children("metadata").firstOrNull()?.text("name")
             ?: "导入的 GPX 轨迹").take(48)
-        val rawPts = doc.getElementsByTagNameNS("*", "trkpt").let {
-            if (it.length > 0) it else doc.getElementsByTagNameNS("*", "rtept")
-        }
-        require(rawPts.length >= 2) { "GPX 未包含有效轨迹点" }
-        val nodes = mutableListOf<Place>()
-        for (i in 0 until rawPts.length) {
-            val el = rawPts.item(i) as? Element ?: continue
-            val lat = el.getAttribute("lat").toDoubleOrNull()
-            val lon = el.getAttribute("lon").toDoubleOrNull()
-            require(lat != null && lon != null && lat.isFinite() && lon.isFinite() && lat in -90.0..90.0 && lon in -180.0..180.0) {
-                "GPX 坐标超出范围"
+        val waypoints = root.children("wpt").toList()
+        // The library and FIT locate cues by vertex. Count visits across segments, ignoring elevation.
+        val visits = mutableMapOf<Place, Int>()
+        var count = 0
+        fun segment(parent: Element, tag: String): List<Place>? {
+            val nodes = mutableListOf<Place>()
+            for (el in parent.children(tag)) {
+                val point = requireNotNull(el.position()) { "GPX 坐标超出范围" }
+                val prev = nodes.lastOrNull()
+                if (prev != null && prev.lon == point.lon && prev.lat == point.lat) continue
+                val ele = el.text("ele")?.toDoubleOrNull()?.takeIf { it in -1000.0..12000.0 }
+                nodes.add(point.copy(height = ele))
+                if (waypoints.isNotEmpty()) visits[point] = (visits[point] ?: 0) + 1
+                require(++count <= 150_000) { "GPX 轨迹点超过 150,000 上限" }
             }
-            val ele = firstText(el, "ele")?.toDoubleOrNull()?.takeIf { it.isFinite() && it in -1000.0..12000.0 }
-            val next = Place(lon, lat, ele)
-            val prev = nodes.lastOrNull()
-            if (prev == null || prev.lon != next.lon || prev.lat != next.lat) {
-                nodes.add(next)
-                require(nodes.size <= 150000) { "GPX 轨迹点超过 150,000 上限" }
-            }
+            require(nodes.size != 1) { "GPX 轨迹段有效点不足，请检查原文件" }
+            return nodes.ifEmpty { null }
         }
-        require(nodes.size >= 2) { "GPX 有效轨迹点不足" }
-        return ImportedGpx(title, nodes)
+        val segments = tracks.ifEmpty { sequenceOf(root) }
+            .flatMap { trk -> trk.children("trkseg").ifEmpty { sequenceOf(trk) } }
+            .mapNotNull { segment(it, "trkpt") }
+            .ifEmpty { root.children("rte").ifEmpty { sequenceOf(root) }.mapNotNull { segment(it, "rtept") } }
+            .toList()
+        require(segments.isNotEmpty()) { "GPX 未包含有效轨迹点" }
+
+        val cues = waypoints.mapIndexedNotNull { i, wpt ->
+            val point = wpt.position() ?: return@mapIndexedNotNull null
+            if (visits[point] != 1) return@mapIndexedNotNull null
+            val name = wpt.text("name").orEmpty()
+            val type = wpt.text("type")
+            val kind = if (type != null) {
+                CueKind.entries.firstOrNull { it.wireId.equals(type, ignoreCase = true) } ?: return@mapIndexedNotNull null
+            } else {
+                // Android GPX exports the exact display label in the name, without a type element.
+                CueKind.entries.firstOrNull { it.label == name.substringBefore(" · ") } ?: CueKind.fromWireId(name)
+            }
+            val text = name.removePrefix("${kind.label} · ")
+            if (text.length > 2048 || text.isBlank() && kind == CueKind.GENERIC) return@mapIndexedNotNull null
+            CuePoint("gpx_$i", kind, text, point)
+        }
+        return ImportedGpx(title, segments, cues, waypoints.size - cues.size)
     }
 
     private class Buffer : ByteArrayOutputStream() {

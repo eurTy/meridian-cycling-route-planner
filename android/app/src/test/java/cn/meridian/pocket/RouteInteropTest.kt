@@ -119,7 +119,7 @@ class RouteInteropTest {
     private fun desktopGpx(name: String) = interopFixture("$name-desktop.gpx").readBytes()
     private fun desktopBook(name: String) = interopFixture("$name-desktop.meridian").readBytes()
 
-    private fun importGpx(name: String): Board? {
+    private fun importGpx(name: String): ImportedGpx {
         val bytes = desktopGpx(name)
         val source = readGpx(bytes)
         assertEquals(0, source.pointTimes)
@@ -127,10 +127,32 @@ class RouteInteropTest {
         assertEquals(expectedNavigation(name).gpx, source.sections.map { Section(tenth(it.startM), tenth(it.distanceM)) })
         assertEquals(RideImportOutcome.RouteInstead(ExternalTrackFormat.GPX), ingest(bytes))
         assertTrue(store.listAll().isEmpty())
-        return transferOperation(name == TRANSFER) {
-            val parsed = RouteFiles.parseGpx(bytes.inputStream())
-            assembleImportedGpx(parsed, Board(Plan(emptyList())))
+        return RouteFiles.parseGpx(bytes.inputStream())
+    }
+
+    private fun segmentedPreview(): ImportedGpx {
+        val preview = importGpx(TRANSFER)
+        val expected = expectedNavigation(TRANSFER)
+        val distances = preview.distancesM
+        val sections = preview.segments.mapIndexed { i, points ->
+            Section(tenth(points.first().lon * METRES_PER_DEGREE), tenth(distances[i]))
         }
+        assertEquals(expected.gpx, sections)
+        assertEquals(expected.ridingM, distances.sum(), 0.05)
+        assertEquals(0, preview.skippedCues)
+        val cue = preview.cues.single()
+        assertEquals(CueKind.WATER, cue.kind)
+        assertEquals("Water", cue.text)
+        assertEquals(500.0, preview.segments.first().first().distance(cue.point), 0.05)
+        println("preview segments=$sections Water=$cue")
+        return preview
+    }
+
+    private fun assertSegmentedRefusal(preview: ImportedGpx) {
+        val failure = assertThrows(IllegalArgumentException::class.java) { preview.toBoard(Strategy.MAIN) }
+        assertEquals("多段 GPX 共 2 段，合计 2.00 km。无法无损合并，请按段分别导入。原规划已保留。", failure.message)
+        assertEquals(failure.message, publicNotice(requireNotNull(failure.message)))
+        println(failure.message)
     }
 
     @Test fun untimedSegmentedGpxIsClassifiedAsARouteBeforeAssembly() {
@@ -160,23 +182,115 @@ class RouteInteropTest {
     }
 
     @Test fun continuousGpxRemainsOneTwoKilometreCourse() {
-        val board = requireNotNull(importGpx(CONTINUOUS))
+        val board = importGpx(CONTINUOUS).toBoard(Strategy.MAIN)
         assertEquals(expectedNavigation(CONTINUOUS), export(board, false).navigation)
     }
 
     @Test fun continuousGpxRetainsWaterEvenWithoutATransfer() {
-        val board = requireNotNull(importGpx(CONTINUOUS))
+        val board = importGpx(CONTINUOUS).toBoard(Strategy.MAIN)
         assertWater(export(board, false))
     }
 
     @Test fun segmentedGpxRetainsTheBreakThroughAssemblyAndNavigation() {
-        val board = importGpx(TRANSFER) ?: return
-        assertEquals(expectedNavigation(TRANSFER), export(board, true).navigation)
+        val preview = segmentedPreview()
+        assertEquals(5000.0, preview.segments[0].last().distance(preview.segments[1].first()), 0.05)
+        assertSegmentedRefusal(preview)
     }
 
     @Test fun segmentedGpxRetainsWaterAtFiveHundredMetres() {
-        val board = importGpx(TRANSFER) ?: return
-        assertWater(export(board, true))
+        val preview = segmentedPreview()
+        val water = preview.cues.single().point
+        assertTrue(water in preview.segments.first())
+        assertFalse(water in preview.segments.last())
+        assertSegmentedRefusal(preview)
+    }
+
+    @Test fun coincidentEndpointsDoNotJoinSeparateTracksOrSegments() {
+        val a = """<trkpt lat="0" lon="0"/>"""
+        val b = """<trkpt lat="0" lon="0.01"/>"""
+        val c = """<trkpt lat="0" lon="0.02"/>"""
+        for (boundary in listOf("</trkseg><trkseg>", "</trkseg></trk><trk><trkseg>")) {
+            val xml = "<gpx><trk><trkseg>$a$b$boundary$b$c</trkseg></trk></gpx>"
+            val gpx = RouteFiles.parseGpx(xml.byteInputStream())
+            assertEquals(listOf(2, 2), gpx.segments.map { it.size })
+            assertEquals(gpx.segments.first().last(), gpx.segments.last().first())
+            val failure = assertThrows(IllegalArgumentException::class.java) {
+                gpx.toBoard(Strategy.MAIN)
+            }
+            assertEquals("多段 GPX 共 2 段，合计 2.22 km。无法无损合并，请按段分别导入。原规划已保留。", failure.message)
+        }
+    }
+
+    @Test fun continuousGpxSurvivesDraftAndLibraryReopen() {
+        val board = importGpx(CONTINUOUS).toBoard(Strategy.SHORT)
+        assertTrue(board.isolated)
+        assertEquals(Strategy.SHORT, board.plan.mode)
+        val draft = DraftCodec.decode(DraftCodec.encode(board))
+        val bundle = Portable.write(board)
+        val reopened = assignLibraryIdentity(Portable.read(bundle.inputStream()), "gpx-local")
+        for (restored in listOf(draft, reopened)) {
+            val output = export(restored, false)
+            assertEquals(expectedNavigation(CONTINUOUS), output.navigation)
+            assertWater(output)
+            val cue = restored.plan.cues.single()
+            assertEquals("Water", cue.text)
+            val map = MapStyles.buildCuesGeoJson(restored.plan.cues, MapCrs.WGS84)
+            val marker = com.google.gson.JsonParser.parseString(map).asJsonObject.list("features").single().asJsonObject
+            assertEquals("cue-water", marker.getAsJsonObject("properties").str("icon"))
+            assertEquals(500.0, marker.getAsJsonObject("geometry").list("coordinates")[0].asDouble * METRES_PER_DEGREE, 0.05)
+        }
+    }
+
+    @Test fun invalidOrAmbiguousWaypointsOnlySkipThoseHints() {
+        val xml = """<gpx>
+            <wpt lat="0" lon="0"><name>Loop</name></wpt>
+            <wpt lat="0" lon="0.01"><name>Revisited</name></wpt>
+            <wpt lat="1" lon="1"><name>Off track</name></wpt>
+            <wpt lat="NaN" lon="0.02"><name>Invalid</name></wpt>
+            <wpt lat="0" lon="0.02"><type>unsupported</type></wpt>
+            <wpt lat="0" lon="0.02"><type>water</type><name>Water</name></wpt>
+            <trk><trkseg>
+                <trkpt lat="0" lon="0"/><trkpt lat="0" lon="0.01"/>
+                <trkpt lat="0" lon="0.02"><ele>4</ele></trkpt>
+                <trkpt lat="0" lon="0.01"/><trkpt lat="0" lon="0"/>
+            </trkseg></trk>
+        </gpx>"""
+        val gpx = RouteFiles.parseGpx(xml.byteInputStream())
+        assertEquals("已跳过 5 个无法定位或不支持的提示点。", gpx.notice)
+        val board = gpx.toBoard(Strategy.MAIN)
+        val cue = board.plan.cues.single()
+        assertEquals(CueKind.WATER, cue.kind)
+        assertEquals("Water", cue.text)
+        assertEquals(5, board.route!!.nodes.size)
+        val reimport = RouteFiles.parseGpx(RouteFiles.gpx(board.route, board.plan.title, board.plan.cues).inputStream())
+        assertEquals("", reimport.notice)
+        assertEquals("Water", reimport.cues.single().text)
+        assertEquals(CueKind.WATER, reimport.cues.single().kind)
+    }
+
+    @Test fun readsAnImplicitTrackWithoutPullingPointsFromExtensions() {
+        val xml = """<gpx>
+            <extensions><trkpt lat="1" lon="1"/></extensions>
+            <trkseg><trkpt lat="0" lon="0"/><trkpt lat="0" lon="0.01"/></trkseg>
+        </gpx>"""
+        val board = RouteFiles.parseGpx(xml.byteInputStream()).toBoard(Strategy.MAIN)
+        assertEquals(listOf(Place(0.0, 0.0), Place(0.01, 0.0)), board.route!!.nodes)
+    }
+
+    @Test fun ignoresEmptySegmentsAndKeepsRoutePointFallbackWithoutJoiningRoutes() {
+        val points = """<rtept lat="0" lon="0"/><rtept lat="0" lon="0.01"/>"""
+        val route = "<rte>$points</rte>"
+        val empty = "<trk><trkseg/></trk>"
+        fun parse(xml: String) = RouteFiles.parseGpx("<gpx>$xml</gpx>".byteInputStream())
+        assertEquals(2, parse(empty + route).toBoard(Strategy.MAIN).route!!.nodes.size)
+        assertEquals(2, parse(route + route).segments.size)
+        assertEquals(2, parse(empty + "<trk><trkseg>${points.replace("rtept", "trkpt")}</trkseg></trk>").segments.single().size)
+        assertThrows(IllegalArgumentException::class.java) {
+            parse("""<trk><trkseg><trkpt lat="91" lon="0"/><trkpt lat="0" lon="0"/></trkseg></trk>""")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            parse("""<trk><trkseg><trkpt lat="0" lon="0"/></trkseg></trk>$route""")
+        }
     }
 
     @Test fun continuousDesktopBookPreservesDistanceSectionsAndWater() {

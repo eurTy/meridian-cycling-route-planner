@@ -235,7 +235,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
     var missing by mutableStateOf(listOf<String>());private set
     var incoming by mutableStateOf<Board?>(null);private set
     var opening by mutableStateOf(false);private set
-    var importFailure by mutableStateOf("");private set
+    var importNotice by mutableStateOf("");private set
     var copies by mutableStateOf(listOf<File>());private set
     var showCopies by mutableStateOf(false)
     @Volatile private var openId=0
@@ -1401,7 +1401,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
     fun openBook(uri:Uri)=readBook{
         require(uri.scheme=="content" && uri.authority!=app.packageName+".files"){"请选择文件管理器中的路线"}
         val raw=app.contentResolver.openInputStream(uri)?.use { PortableArchive.readLimited(it) } ?:error("文件读取失败")
-        Portable.read(raw.inputStream()).also { incomingRaw=raw }
+        Portable.read(raw.inputStream()).also { incomingRaw=raw } to ""
     }
     fun refreshRides(){
         storage.execute {
@@ -1503,29 +1503,17 @@ class Planner(private val app:Application):AndroidViewModel(app){
     fun importGpx(uri:Uri)=readBook{
         require(uri.scheme=="content" && uri.authority!=app.packageName+".files"){"请选择文件管理器中的 GPX 文件"}
         val gpx=app.contentResolver.openInputStream(uri)?.use(RouteFiles::parseGpx)?:error("文件读取失败")
-        val nodes=gpx.nodes
-        val breaks=mutableListOf<Int>()
-        var span=0.0
-        for(i in 1 until nodes.size){
-            span+=nodes[i-1].distance(nodes[i])
-            if(span>=200000.0 && i<nodes.lastIndex){
-                breaks.add(i)
-                span=0.0
-            }
-        }
-        val track=Track(nodes,verifiedBreaks=breaks.ifEmpty{null})
-        val plan=Plan(listOf(Pin(nodes.first(),label="起点"),Pin(nodes.last(),label="终点")),gpx.title,data.plan.mode)
-        Board(plan,track,isolated=true)
+        gpx.toBoard(data.plan.mode) to gpx.notice
     }
     fun openCopy(copy:File){
         if(copy !in copies)return
-        readBook{DraftCodec.decode(copy.readBytes())}
+        readBook{DraftCodec.decode(copy.readBytes()) to ""}
     }
-    private fun readBook(load:()->Board){
+    private fun readBook(load:()->Pair<Board,String>){
         if(committing)return
         val token=++openId
         invalidate()
-        opening=true;incoming=null;importFailure=""
+        opening=true;incoming=null;importNotice=""
         showCopies=false;showPins=false;about=false;sharing=false;library.visible=false
         refreshMap()
         storage.execute{
@@ -1533,11 +1521,12 @@ class Planner(private val app:Application):AndroidViewModel(app){
             val result=runCatching(load)
             ui.post{
                 if(!disposed && token==openId){
-                    result.onSuccess {
-                        incoming=it
-                        Log.i(TAG,"book verified pins="+it.plan.pins.size+" points="+it.route?.nodes?.size+" bends="+it.plan.pins.count{p->p.shape}+" alternatives="+listOfNotNull(it.other,it.amap).size)
+                    result.onSuccess { (board,notice) ->
+                        incoming=board
+                        importNotice=notice
+                        Log.i(TAG,"book verified pins="+board.plan.pins.size+" points="+board.route?.nodes?.size+" bends="+board.plan.pins.count{p->p.shape}+" alternatives="+listOfNotNull(board.other,board.amap).size)
                     }.onFailure {
-                        importFailure=if(it is IllegalArgumentException && it.message?.contains(Regex("[一-龥]"))==true)
+                        importNotice=if(it is IllegalArgumentException && it.message?.contains(Regex("[一-龥]"))==true)
                             it.message!!.take(90) else "路线无法读取，原规划已保留"
                     }
                 }
@@ -1547,7 +1536,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
     var committing by mutableStateOf(false);private set
     fun dismissBook(){
         if(committing)return
-        openId++;incomingRaw=null;opening=false;incoming=null;importFailure="";refreshMap()
+        openId++;incomingRaw=null;opening=false;incoming=null;importNotice="";refreshMap()
     }
     fun acceptBook(){
         if(committing)return
@@ -1581,7 +1570,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
                         if(!routeSaved && next.plan.portable?.readOnly==null)saveCurrentRoute()
                         Log.i(TAG,"book opened local=true mode="+data.plan.mode+" elev="+current?.complete)
                     }else{
-                        incoming=null;importFailure="保存空间不足或写入失败，当前规划未改变"
+                        incoming=null;importNotice="保存空间不足或写入失败，当前规划未改变"
                     }
                 }
             }
