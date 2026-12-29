@@ -1314,6 +1314,13 @@ function buildMergedLeg(spans: RouteLeg[], from: RouteWaypoint, to: RouteWaypoin
   return { ...leg, distanceM }
 }
 
+// A drawn or imported line owns its vertices. Routing just its endpoints
+// through the direct provider would discard every interior sample.
+function hasStoredLine(leg: RouteLeg) {
+  return leg.mode === 'freehand' && !leg.isPending && !leg.isDirectFallback &&
+    !leg.viaCoords?.length && !leg.parts?.length && leg.coordinates.length >= 2
+}
+
 function buildLegFromPrecomputedCoords(
   from: RouteWaypoint,
   to: RouteWaypoint,
@@ -2331,6 +2338,12 @@ export const useAppStore = create<AppState>((set, get) => ({
       const to = i + 1 !== index && isCyclingMode(mode) ? routingWaypoint(s, i + 1) : nextWps[i + 1]
       const via = existing?.viaCoords
       const moveEnd = i < index
+      if (existing && hasStoredLine(existing)) {
+        const coordinates = existing.coordinates.slice()
+        coordinates[moveEnd ? coordinates.length - 1 : 0] = [lon, lat]
+        nextLegs[i] = buildLegFromPrecomputedCoords(from, to, i, i + 1, mode, { coordinates })
+        return
+      }
       const anchor = moveEnd ? via?.at(-1) : via?.[0]
       const id = nextLegId(`leg_${from.id}_${to.id}`)
       const pending = buildPendingLeg(id, from, to, i, i + 1, mode, via)
@@ -2353,7 +2366,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
       nextLegs[i] = pending
       return { i, id, from, to, mode, via, moveEnd, fixed, token: beginLegJob(id) }
-    })
+    }).filter(job => job !== undefined)
     set({
       waypoints: nextWps,
       legs: nextLegs,
@@ -2560,15 +2573,16 @@ export const useAppStore = create<AppState>((set, get) => ({
     const viaBArg = viaB.length > 0 ? viaB : undefined
 
     // On-route insertion keeps the surveyed geometry and its audit evidence.
-    if (mode === existingLeg.mode && !existingLeg.isPending && !existingLeg.isDirectFallback &&
-        projection.distanceM > 1 && projection.distanceM < computeGeodesicLengthMeters(coords) - 1 &&
-        fastHaversineMeters(projection.snappedLon, projection.snappedLat, lon, lat) <= 80) {
+    const onRoute = mode === existingLeg.mode && !existingLeg.isPending && !existingLeg.isDirectFallback &&
+      projection.distanceM > 1 && projection.distanceM < computeGeodesicLengthMeters(coords) - 1 &&
+      fastHaversineMeters(projection.snappedLon, projection.snappedLat, lon, lat) <= 80
+    if (onRoute || hasStoredLine(existingLeg)) {
       const { segmentEndIndex, fraction } = projection
-      const splitIdx = fraction === 0 ? segmentEndIndex - 1 : segmentEndIndex
-      const splitPt = fraction === 0 || fraction === 1 ? coords[splitIdx]
+      const splitIdx = onRoute && fraction === 0 ? segmentEndIndex - 1 : segmentEndIndex
+      const splitPt: Coord = !onRoute ? [lon, lat] : fraction === 0 || fraction === 1 ? coords[splitIdx]
         : measureCompletedRoutes(s.legs).legs[legIndex].gradeGaps?.has(splitIdx) ? [projection.snappedLon, projection.snappedLat] as Coord
         : interpolateRouteCoordinate(coords[splitIdx - 1], coords[splitIdx], fraction)
-      const sampledLeg = fraction > 0 && fraction < 1 ? {
+      const sampledLeg = !onRoute || (fraction > 0 && fraction < 1) ? {
         ...existingLeg,
         coordinates: [...coords.slice(0, splitIdx), splitPt, ...coords.slice(splitIdx)],
         mergedBreaks: existingLeg.mergedBreaks?.map(i => i + Number(i >= splitIdx)),
@@ -2812,7 +2826,11 @@ export const useAppStore = create<AppState>((set, get) => ({
     const fromWp = nextWps[index - 1]
     const toWp = nextWps[index]
 
-    const cachedBridge = getCachedLeg(fromWp, toWp, index - 1, index, bridgeMode, viaArg)
+    const cachedBridge = hasStoredLine(prevLeg) && hasStoredLine(nextLeg)
+      ? buildLegFromPrecomputedCoords(fromWp, toWp, index - 1, index, bridgeMode, {
+          coordinates: [...prevLeg.coordinates.slice(0, -1), ...nextLeg.coordinates.slice(1)]
+        })
+      : getCachedLeg(fromWp, toWp, index - 1, index, bridgeMode, viaArg)
     if (cachedBridge) {
       const nextLegs = reindexLegs([...beforeLegs, cachedBridge, ...afterLegs], nextWps)
       set({
@@ -3198,7 +3216,11 @@ export const useAppStore = create<AppState>((set, get) => ({
       const mode = oldLeg?.requestedMode ?? oldLeg?.mode ?? s.defaultRoutingMode
       const revVia = oldLeg?.viaCoords ? [...oldLeg.viaCoords].reverse() : undefined
       const lid = nextLegId(`leg_rev_${nextWps[i].id}_${nextWps[i + 1].id}`)
-      reversedPending.push(buildPendingLeg(lid, nextWps[i], nextWps[i + 1], i, i + 1, mode, revVia))
+      reversedPending.push(oldLeg && hasStoredLine(oldLeg)
+        ? buildLegFromPrecomputedCoords(nextWps[i], nextWps[i + 1], i, i + 1, mode, {
+            coordinates: oldLeg.coordinates.slice().reverse()
+          })
+        : buildPendingLeg(lid, nextWps[i], nextWps[i + 1], i, i + 1, mode, revVia))
     }
 
     set({
@@ -3209,7 +3231,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       redoStack: []
     })
 
-    await recomputeLegsBatch(get, set, 'all', {
+    const pending = reversedPending.flatMap((leg, i) => leg.isPending ? [i] : [])
+    if (pending.length) await recomputeLegsBatch(get, set, pending, {
       onlyCycling: false,
       skipLockedLongVia: false,
       surfaceWarningToast: false
