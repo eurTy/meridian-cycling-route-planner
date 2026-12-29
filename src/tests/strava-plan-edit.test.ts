@@ -47,3 +47,22 @@ it('reverses and edits one track without bridging the gap or changing its neighb
   expect(edited).toEqual(expect.arrayContaining(line))
   expect(route).not.toHaveBeenCalled()
 })
+
+it('keeps cues on the same freehand geometry after dragging an endpoint and reversing', async () => {
+  vi.stubGlobal('window', { roadplan: { computeRoute: route } })
+  state().startPlan(parsePlan(source, 'test'))
+  state().addCuePoint({ name: 'Spring', type: 'water', lon: line[1][0], lat: line[1][1] })
+  const distance = state().cuePoints[0].distanceM
+  await state().moveWaypoint(0, 114.98, 28)
+  const moved = state().cuePoints[0]
+  expect(moved.detached).toBeFalsy()
+  expect(moved.distanceM).toBeGreaterThan(distance)
+  expect(moved.anchor?.legId).toBe(state().legs[0].id)
+  await state().reverseRoute()
+  const [leg] = state().legs
+  expect(leg.mode).toBe('freehand')
+  expect(leg.coordinates.slice(0, 4)).toEqual(line.slice(1).reverse())
+  expect(state().cuePoints[0].anchor?.legId).toBe(leg.id)
+  expect(state().cuePoints[0].distanceM).toBeCloseTo(leg.distanceM - moved.distanceM, 0)
+  expect(route).not.toHaveBeenCalled()
+})
