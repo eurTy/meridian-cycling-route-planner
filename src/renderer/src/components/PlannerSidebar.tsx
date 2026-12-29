@@ -22,7 +22,6 @@ import {
   Plus,
   Redo2,
   RotateCcw,
-  Smartphone,
   Trash2,
   Undo2,
   X
@@ -147,7 +146,10 @@ function LegStrategy({ leg, index }: { leg: RouteLeg; index: number }) {
   const intended = leg.requestedMode ?? current
   const changeStatus = (intended !== current || leg.strategyIssue) ? [LEG_LABELS[current], leg.strategyIssue].filter(Boolean).join('。') : undefined
   return <>
-    <div className="relative -ml-1 w-[116px] shrink-0">
+    <div className="leg-selector relative -ml-1 w-[126px] shrink-0">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center pl-1 text-[11px] text-muted">
+        {STRATEGIES.find(item => item.mode === intended)?.label}
+      </span>
       <select aria-label={`第 ${index + 1} 段骑行策略`} data-leg-mode={leg.mode} data-leg-status={leg.isPending ? 'pending' :
         leg.routingIssue?.code ?? (leg.isDirectFallback ? 'unresolved' : leg.strategyIssue ? 'unchanged' : 'ready')} value={intended}
         title={changeStatus} aria-description={changeStatus}
@@ -294,7 +296,18 @@ function FixedRows({ label, children }: { label: string; children: React.ReactNo
 }
 
 export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boolean }> = ({ layout = 'classic', docked }) => {
-  const relayDocked = docked && layout === 'relay'
+  const [online, setOnline] = useState(false)
+  const [primaryFormat, setPrimaryFormat] = useState<'fit' | 'gpx'>('fit')
+  useEffect(() => {
+    let live = true
+    const stop = window.roadplan.onSyncEvent(event => {
+      if (event.type === 'devices-changed') setOnline(event.devices.some(d => d.connected))
+    })
+    void window.roadplan.getSyncStatus().then(status => {
+      if (live) setOnline(status.devices.some(d => d.connected))
+    }).catch(() => { if (live) setOnline(false) })
+    return () => { live = false; stop() }
+  }, [])
   const routeName = useAppStore((s) => s.routeName)
   const setRouteName = useAppStore((s) => s.setRouteName)
   const defaultRoutingMode = useAppStore((s) => s.defaultRoutingMode)
@@ -325,7 +338,6 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
   const restoreDismissedRisks = useAppStore((s) => s.restoreDismissedRisks)
   const waypoints = useAppStore((s) => s.waypoints)
   const legs = useAppStore(s => s.legs)
-  const showPhoneSend = !relayDocked && legs.length > 0
   const measuredLegs = useAppStore(selectMeasuredLegs)
   const terrain = useAppStore(selectTerrainLegs)
   const routeProgress = useAppStore((s) => s.routeProgress)
@@ -555,7 +567,13 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
 
   return (
     <div className="plan-editor flex h-full min-h-0 flex-col overflow-clip text-xs text-ink">
-      <div className="plan-scroll flex min-h-0 flex-1 flex-col px-3.5 pb-3 pt-4">
+      <nav aria-label="规划操作" className="planner-actions">
+        <button type="button" onClick={() => useAppStore.getState().startPlan()}><Plus size={14} />新建</button>
+        <button type="button" onClick={() => setActiveModal('book-copies')}><FolderOpen size={14} />路线库</button>
+        <button type="button" onClick={() => setActiveModal('strava')}>从 Strava 导入</button>
+      </nav>
+      {layout === 'relay' && !docked && <RelayDetails />}
+      <div className="plan-scroll overflow-y-auto flex min-h-0 flex-1 flex-col px-3.5 pb-3 pt-4">
         {layout === 'expedition' && !docked && <ExpeditionStatus />}
         {layout === 'roadbook' && !manageOpen && <label className="roadbook-title">
           <input aria-label="编辑行程名称" placeholder="输入路线名称" value={routeName}
@@ -616,12 +634,12 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
             title={freehandLabel} aria-label={freehandLabel} aria-pressed={isDrawingFreehand}><Pencil className="size-4" />手动模式</button>
         </div>
 
-        <div className="plan-itinerary flex min-h-0 flex-1 flex-col py-3">
+        <div className="plan-itinerary flex min-h-[140px] flex-1 flex-col py-3">
           <span className="sr-only">途经点 ({waypoints.length})</span>
           {(layout === 'roadbook' || layout === 'relay') && waypoints.length > 0 &&
             <div className="itinerary-columns">
               <span>路点 · {waypoints.length}</span>
-              <span>{layout === 'roadbook' && legs.length > 1 ? '分段 / 累计里程' : '分段里程'}</span>
+              <span>{layout === 'roadbook' && legs.length > 1 ? '分段 / 累计里程' : '里程 / 爬升'}</span>
             </div>}
           {mergeModeOpen && legs.length >= 2 && (
             <div className="mb-2 space-y-1.5 rounded-lg bg-panel p-2 text-[11px] text-muted">
@@ -744,7 +762,12 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
                       {leg.isDirectFallback && !leg.isPending && !leg.routingIssue?.port && <span aria-hidden="true" className="ui-dot is-danger" />}
                       {running !== undefined && legs.length > 1 && leg.mode !== 'transfer'
                         ? <><span>{status}</span><small>累计 {(running / 1000).toFixed(2)} km</small></>
-                        : status}
+                        : <span>{status}</span>}
+                      {measurements.legs[legIndex].hasPath && <small>
+                        ↑{elevation.legs[legIndex].elevationM > 0
+                          ? ((terrain && terrain[legIndex] !== leg ? '约 ' : '') + Math.round(elevation.legs[legIndex].ascentM) + ' m')
+                          : '—'}
+                      </small>}
                     </span>}
                     <div className="stop-actions">
                       {leg && leg.mode !== 'transfer' && !insertModeOpen && pendingInsertLegIndex === null &&
@@ -830,7 +853,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
                       <button type="button" onClick={() => setPendingInsertLegIndex(legIndex)} aria-label="就近添加途经点"
                         className="rounded underline underline-offset-2 focus-visible:outline">就近加点</button>
                     </div>}
-                    {leg.mode !== 'transfer' && <LegRouteSource leg={measuredLegs[legIndex]} index={legIndex} risks={displayedRisks[legIndex]}
+                    {leg.mode !== 'transfer' && <LegRouteSource compact leg={measuredLegs[legIndex]} index={legIndex} risks={displayedRisks[legIndex]}
                       estimatedAscentM={terrain && terrain[legIndex] !== leg ? elevation.legs[legIndex].ascentM : undefined}>
                       {!leg.isPending && leg.review && (
                         <RouteReviewCard legId={leg.id} review={leg.review} />
@@ -1096,8 +1119,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
 
       {/* Keep FIT directly accessible and the other formats in a compact menu. */}
       <div className="plan-footer shrink-0 border-t border-line px-3.5 py-2.5">
-        {layout === 'relay' && !docked && <RelayDetails />}
-        <div className={`plan-exports flex items-center ${showPhoneSend ? 'gap-1' : 'gap-2'}`}>
+        <div className="plan-exports flex items-center gap-2">
           <div ref={footerMenuRef} className="format-picker relative flex min-w-0 flex-1"
             onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFooterMenuOpen(false) }}
             onKeyDown={e => {
@@ -1118,17 +1140,15 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
                 (i + (e.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length
               items[next].focus()
             }}>
-            <div className="flex h-[36px] min-w-0 flex-1 overflow-hidden rounded-[8px] shadow-[0_1px_2px_rgba(15,23,42,0.08)]">
+            <div className="planner-split export-split">
               <button
                 type="button"
-                onClick={() => void handleExport('fit')}
+                onClick={() => void handleExport(primaryFormat)}
                 disabled={legs.some(hasProhibitedCrossing)}
-                className="ui-primary export-fit flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap pl-3 pr-3.5 text-[13px] font-medium disabled:opacity-50"
+                className="export-fit flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap px-1 text-[13px] font-medium disabled:opacity-50"
               >
-                {!showPhoneSend && <Download aria-hidden="true" className="size-3.5 shrink-0" />}
-                导出 FIT
+                导出 {primaryFormat.toUpperCase()}
               </button>
-              <span aria-hidden="true" className="w-px shrink-0 bg-white/25" />
               <button
                 type="button"
                 ref={formatTrigger}
@@ -1136,7 +1156,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
                 aria-haspopup="menu"
                 aria-expanded={footerMenuOpen}
                 onClick={() => setFooterMenuOpen((v) => !v)}
-                className="ui-primary flex w-9 shrink-0 items-center justify-center transition-opacity hover:brightness-105"
+                className="split-arrow"
               >
                 <ChevronDown aria-hidden="true" className={'size-3.5 transition-transform duration-150 ' + (footerMenuOpen ? 'rotate-180' : '')} />
               </button>
@@ -1146,21 +1166,21 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
               <div
                 role="menu"
                 aria-label="导出格式"
-                className="absolute min-w-[162px] inset-x-0 bottom-[calc(100%+8px)] z-40 rounded-[10px] border border-line bg-surface p-1 shadow-[0_12px_32px_rgba(15,23,42,0.16),0_2px_8px_rgba(15,23,42,0.08)] overscroll-contain"
+                className="absolute min-w-[210px] inset-x-0 bottom-[calc(100%+8px)] z-40 rounded-[10px] border border-line bg-surface p-1 shadow-[0_12px_32px_rgba(15,23,42,0.16),0_2px_8px_rgba(15,23,42,0.08)] overscroll-contain"
               >
-                {(['gpx', 'geojson'] as const).map(format => (
+                {(['fit', 'gpx', 'geojson'] as const).map(format => (
                   <button key={format}
                     type="button"
                     role="menuitem"
                     disabled={legs.some(hasProhibitedCrossing)}
-                    onClick={() => { closeFormats(); void handleExport(format) }}
+                    onClick={() => { closeFormats(); if (format !== 'geojson') setPrimaryFormat(format); void handleExport(format) }}
                     className="flex min-h-[36px] w-full items-center gap-2 rounded-[6px] px-2.5 text-start text-[12.5px] text-ink hover:bg-hover disabled:opacity-45"
                   >
                     <Download aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
-                    导出 {format === 'gpx' ? 'GPX' : 'GeoJSON'}
+                    导出 {format === 'geojson' ? 'GeoJSON' : format.toUpperCase()}
                   </button>
                 ))}
-                {!relayDocked && <button
+                <button
                   type="button"
                   role="menuitem"
                   disabled={legs.length === 0}
@@ -1168,32 +1188,20 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
                   className="flex min-h-[34px] w-full items-center gap-2 rounded-[6px] px-2.5 text-start text-[12.5px] text-ink hover:bg-hover disabled:opacity-45"
                 >
                   <Download aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
-                  导出 .meridian 路线
-                </button>}
+                  保存路线文件（.meridian）
+                </button>
               </div>
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => useAppStore.getState().setActiveModal('book-copies')}
-            className="ui-key flex h-[36px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] bg-panel px-2.5 text-[12.5px] font-medium text-ink hover:bg-hover"
-          >
-            {!showPhoneSend && <FolderOpen aria-hidden="true" className="size-3.5 shrink-0 text-muted" />}
-            {relayDocked ? '路线与副本' : '路线库'}
-          </button>
-
-          {showPhoneSend && <button type="button" className="ui-primary h-[36px] shrink-0 rounded-[8px] px-2 text-[12.5px] font-medium"
-            onClick={() => useAppStore.getState().setActiveModal('phone-send')}>发送至手机</button>}
-          {!relayDocked && <button
-            type="button"
-            onClick={() => useAppStore.getState().setActiveModal('phone-transfer')}
-            title="连接手机" aria-label="连接手机"
-            className="phone-handoff ui-key flex h-[36px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] bg-panel px-2.5 text-[12.5px] font-medium text-ink hover:bg-hover"
-          >
-            <Smartphone aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
-            {legs.length === 0 && '连接手机'}
-          </button>}
+          <div className="planner-split send-split">
+            <button type="button" onClick={() => setActiveModal(legs.length ? 'phone-send' : 'phone-transfer')}>
+              <span className="phone-presence" data-online={online} aria-label={online ? '手机在线' : '手机离线'} />
+              发送至手机
+            </button>
+            <button type="button" className="split-arrow" onClick={() => setActiveModal('phone-transfer')}
+              title="连接或管理手机" aria-label="连接或管理手机"><ChevronDown size={14} /></button>
+          </div>
         </div>
       </div>
     </div>

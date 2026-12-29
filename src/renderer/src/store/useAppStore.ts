@@ -274,7 +274,7 @@ interface AppState {
   pendingInsertLegIndex: number | null
 
   // Modals & Engine
-  activeModal: 'none' | 'privacy' | 'snapshots' | 'local-routing' | 'audit' | 'phone-transfer' | 'phone-send' | 'incoming-book' | 'book-copies'
+  activeModal: 'none' | 'privacy' | 'snapshots' | 'local-routing' | 'audit' | 'phone-transfer' | 'phone-send' | 'incoming-book' | 'book-copies' | 'strava'
   coverageLegId?: string
   bookOrigin: MeridianProvenance | null
   bookReadOnly: string | null
@@ -366,6 +366,7 @@ interface AppState {
   setWaypointMode: (index: number, mode?: RoutingMode) => Promise<void>
   mergeLegs: (startLegIndex: number, endLegIndex: number) => boolean
   reverseRoute: () => Promise<void>
+  startPlan: (plan?: { name: string; waypoints: RouteWaypoint[]; legs: RouteLeg[] }) => void
   clearRoute: () => void
   addCuePoint: (cp: Omit<CuePoint, 'id' | 'distanceM'> & { distanceM?: number }) => void
   updateCuePoint: (
@@ -3212,6 +3213,20 @@ export const useAppStore = create<AppState>((set, get) => ({
       onlyCycling: false,
       skipLockedLongVia: false,
       surfaceWarningToast: false
+    })
+  },
+
+  startPlan: plan => {
+    const s = get()
+    clearAllLegJobs()
+    void stopEngineRoute()
+    set({
+      undoStack: pushHistory(s.undoStack, createSnapshot(s, false, true)), redoStack: [],
+      routeName: plan?.name || '新建骑行路线', mode: 'planner',
+      waypoints: plan?.waypoints ?? [], legs: plan?.legs ?? [], cuePoints: [],
+      bookOrigin: null, bookReadOnly: null, activeModal: 'none',
+      activeBendLegId: undefined, pendingInsertLegIndex: null, focusedRisk: null,
+      openedBookSeq: s.openedBookSeq + 1, isRouting: false
     })
   },
 

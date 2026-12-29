@@ -68,3 +68,12 @@ it('shows current cycling labels, clean saved place names, six decimals and unsi
   expect(html).toContain('data-stop-coordinates="35.064, 118.334"')
   expect(html).toMatch(/data-testid="plan-descent"[^>]*>0 <span/)
 })
+
+it('keeps planning actions above the stops and separates sending from connection', async () => {
+  const html = await sidebar({})
+  expect(html.indexOf('从 Strava 导入')).toBeLessThan(html.indexOf('plan-stops'))
+  expect(html).toContain('连接或管理手机')
+  expect(html).toContain('leg-selector')
+  expect(html).toMatch(/stop-distance[\s\S]+↑0 m/)
+  expect(html.split('plan-footer')[1]).not.toContain('路线库')
+})

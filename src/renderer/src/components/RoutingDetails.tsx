@@ -7,8 +7,8 @@ import { useAppStore } from '../store/useAppStore'
 import { passageLabels, resultLabels, time } from '../store/routing-log'
 import { hasProviderReview } from './RouteReviewCard'
 
-export function LegRouteSource({ leg, index, risks = leg.risks ?? [], estimatedAscentM, children }: {
-  leg: RouteLeg; index: number; risks?: RouteRiskSegment[]; estimatedAscentM?: number; children?: ReactNode
+export function LegRouteSource({ leg, index, risks = leg.risks ?? [], estimatedAscentM, compact, children }: {
+  leg: RouteLeg; index: number; risks?: RouteRiskSegment[]; estimatedAscentM?: number; compact?: boolean; children?: ReactNode
 }) {
   if (leg.isPending) return null
   const options = (leg.review?.alternatives ?? []).filter(a => a.path.coordinates.length >= 2)
@@ -17,13 +17,13 @@ export function LegRouteSource({ leg, index, risks = leg.risks ?? [], estimatedA
     !leg.isDirectFallback && leg.coordinates.length > 1 && !leg.auditIncomplete &&
     leg.coordinates.every(c => Number.isFinite(c[2])) ? '爬升 ' + Math.round(leg.ascentM) + ' m' : ''
   const summary = [selected?.source === 'amap' ? '高德骑行' : selected?.reconstructedFrom ? '3D 路网' : '',
-    ascent, options.length && options.length + ' 条备选', ferryStatus(leg) && '轮渡', risks.length && '风险明细'].filter(Boolean).join(' · ')
+    !compact && ascent, options.length && options.length + ' 条备选', ferryStatus(leg) && '轮渡', risks.length && '风险明细'].filter(Boolean).join(' · ')
   const canExpand = leg.viaCoords?.length || options.length || risks.length || ferryStatus(leg) || leg.review?.amapUrl ||
     leg.review?.otherSections?.some(s => s.amapUrl) || leg.parts?.some(p => p.roadRef)
   if (!canExpand && !summary) return null
   return <div data-testid={`leg-routing-details-${index}`} className="text-xs leading-5 text-muted tabular-nums">
     {canExpand ? <details data-testid={leg.review && hasProviderReview(leg.review) ? 'route-review' : undefined} className="group/leg">
-      <summary className="relative flex min-h-6 cursor-pointer list-none items-center rounded pr-4 hover:text-ink" aria-label="本次算路详情">
+      <summary data-risk={risks.length > 0} className="relative flex min-h-6 cursor-pointer list-none items-center rounded pr-4 hover:text-ink" aria-label="本次算路详情">
         <span>{summary || '路线详情'}</span>
         <ChevronDown aria-hidden="true" className="absolute right-0 top-1/2 size-3.5 -translate-y-1/2 group-open/leg:rotate-180" />
       </summary>

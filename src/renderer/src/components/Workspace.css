@@ -634,3 +634,45 @@ html[data-theme] .atlas[data-layout=relay] {
   html[data-theme] .atlas[data-layout=relay] .plan-strategy { position: static; }
   html[data-theme] .atlas[data-layout=relay] .relay-summary { display: none; }
 }
+
+/* Fixed planner actions surround the independently scrolling itinerary. */
+.planner-actions {
+  display: flex; flex: none; justify-content: space-between; gap: 2px;
+  padding: 9px 12px; border-bottom: 1px solid var(--color-line); background: var(--color-surface);
+}
+.planner-actions button {
+  display: inline-flex; align-items: center; gap: 4px; padding: 6px;
+  border-radius: 6px; font-weight: 550; white-space: nowrap;
+}
+.planner-actions button:last-child { color: #ba3900; background: #fff1eb; padding-inline: 9px; }
+.planner-actions button:hover { box-shadow: inset 0 0 0 1px var(--key-edge); }
+html[data-theme] .atlas .plan-editor {
+  & .plan-exports { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr); }
+  & .planner-split {
+    display: flex; height: 38px; flex: 1; min-width: 0; border-radius: 8px;
+    border: 1px solid #C9C1B1; background: #FFFFFF; color: #1a1f1d; font-size: 13px; font-weight: 600;
+  }
+  & .send-split { background: #0C6B4E; color: white; border-color: #0C6B4E; }
+  & .planner-split button {
+    display: flex; align-items: center; justify-content: center; white-space: nowrap;
+    gap: 5px; flex: 1; border-radius: 7px 0 0 7px;
+  }
+  & .planner-split .split-arrow { border-radius: 0 7px 7px 0; border-left: 1px solid #C9C1B1; flex: 0 0 30px; }
+  & .send-split .split-arrow { border-color: #ffffff59; }
+  & .planner-split button:hover:enabled { background: #0000000e; }
+  & .send-split button:hover { background: #095840; }
+  & .phone-presence { width: 7px; height: 7px; background: #ffffff70; border-radius: 50%; }
+  & .phone-presence[data-online=true] { background: #90ffba; }
+  & .stop { padding-block: 5px; }
+  & .stop-row .stop-distance {
+    flex-direction: column; align-items: end; text-align: right; gap: 0;
+    font-variant-numeric: tabular-nums; max-width: 48%; line-height: 17px;
+  }
+  & .stop-distance > span { color: var(--color-ink); font-size: 13px; font-weight: 600; }
+  & .stop-distance small { font-size: 11px; }
+  & .road-match > summary, & summary[data-risk=true] { color: #bb5109; font-weight: 600; }
+  & .stop-detail .leg-tools { display: flex; }
+  & .stop:not(:hover,:focus-within) .leg-selector :is(select,svg),
+  & .stop:not(:hover,:focus-within) .leg-tools button:has(.lucide-rotate-ccw):not([aria-busy=true]) { opacity: 0; }
+  & .stop:is(:hover,:focus-within) .leg-selector > span { display: none; }
+}
