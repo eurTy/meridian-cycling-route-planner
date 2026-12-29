@@ -176,6 +176,7 @@ class OfflinePreparer(
                 request == OfflineIntent.PAUSE -> update(OfflineStateKind.PAUSED, "已暂停，继续时复用本机数据")
                 restriction.isNotBlank() -> update(OfflineStateKind.DEGRADED, restriction)
                 waitForeground -> update(OfflineStateKind.INTERRUPTED, "系统中断了后台下载，回到应用后继续")
+                roads.complete && !request.allowMap() -> update(OfflineStateKind.IDLE, "路网已就绪，点击准备沿线地图")
                 !enabled -> update(OfflineStateKind.IDLE, "自动准备已关闭")
                 !same && request.interrupted -> update(OfflineStateKind.INTERRUPTED, "上次下载中断，连接不限流量的 Wi-Fi 后继续")
                 else -> update(OfflineStateKind.NEEDS_WIFI, "连接不限流量的 Wi-Fi 后继续")
@@ -208,7 +209,7 @@ class OfflinePreparer(
                 resumeRouting?.invoke()
                 return
             }
-            val network = source == OfflineSource.NETWORK && request.allowMap(automatic)
+            val network = source == OfflineSource.NETWORK && request.allowMap()
             map = map.copy(stage = "检查本地缓存")
             if (network && !maps.hasMap(key)) {
                 if (!startBackground()) return

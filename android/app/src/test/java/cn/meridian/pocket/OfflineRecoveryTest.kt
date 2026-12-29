@@ -9,17 +9,17 @@ class OfflineRecoveryTest {
         val paused = OfflineIntent.read("pause")
         assertEquals(OfflineIntent.PAUSE, paused)
         assertFalse(paused.allowRoads(automatic = true, routing = true))
-        assertFalse(paused.allowMap(automatic = true))
+        assertFalse(paused.allowMap())
         assertEquals(paused, paused.afterInterruption())
-        assertTrue(OfflineIntent.read("requested").allowMap(automatic = false))
+        assertTrue(OfflineIntent.read("requested").allowMap())
     }
 
     @Test fun mapGateAllowsRoadRepairButDoesNotOpenANewMapBatch() {
         val next = OfflineIntent.read("next")
         assertTrue(next.allowRoads(automatic = true, routing = false))
         assertTrue(next.allowRoads(automatic = false, routing = true))
-        assertFalse(next.allowMap(automatic = true))
-        assertFalse(next.allowMap(automatic = false))
+        assertFalse(next.allowMap())
+        assertFalse(OfflineIntent.AUTO.allowMap())
         assertEquals(next, next.afterInterruption())
         assertTrue(OfflineCopy.label(OfflineRouteState(OfflineStateKind.NEXT_BATCH)).contains("点击继续下一批"))
     }
@@ -27,11 +27,11 @@ class OfflineRecoveryTest {
     @Test fun automaticRecoveryRespectsWifiPreferenceAndManualRequestSurvivesInterruption() {
         val automatic = OfflineIntent.read(null).afterInterruption()
         assertTrue(automatic.interrupted)
-        assertFalse(automatic.allowMap(automatic = false))
-        assertTrue(automatic.allowMap(automatic = true))
+        assertFalse(automatic.allowMap())
+        assertFalse(automatic.allowMap())
         val requested = OfflineIntent.REQUESTED.afterInterruption()
         assertTrue(requested.interrupted)
-        assertTrue(OfflineIntent.read(requested.value).allowMap(automatic = false))
+        assertTrue(OfflineIntent.read(requested.value).allowMap())
         assertEquals(requested, requested.afterInterruption())
         assertEquals(OfflineSource.NONE, offlineSource(false, true, false))
         assertEquals(OfflineSource.DESKTOP_ONLY, offlineSource(false, true, true))

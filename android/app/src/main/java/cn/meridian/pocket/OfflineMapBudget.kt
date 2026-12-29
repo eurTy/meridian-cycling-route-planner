@@ -31,8 +31,7 @@ internal object OfflineMapBudget : Interceptor {
         private var closed = false
 
         @Synchronized fun canStart(part: OfflineMapPart): Boolean {
-            val upperBound = part.centres.size * (part.maxZoom - part.minZoom + 1).toInt()
-            return !closed && !exhausted && bytes < 32_000_000L && tiles + upperBound <= MAX_TILES
+            return !closed && !exhausted && bytes < 32_000_000L && tiles + part.tileCount <= MAX_TILES
         }
 
         @Synchronized fun charge(length: Long, tile: Boolean = false, success: Boolean = true) {
@@ -71,10 +70,12 @@ internal object OfflineMapBudget : Interceptor {
         }
         val batch = current
         val clean = url.newBuilder().removeAllQueryParameters("meridian_offline").build()
-        batch?.charge(0, tile = url.encodedPath.startsWith("/planet/latest/"))
-        val response = chain.proceed(request.newBuilder().url(clean).build())
+        val source=request.newBuilder().url(clean)
+        if(batch==null)return chain.proceed(source.cacheControl(okhttp3.CacheControl.FORCE_CACHE).build())
+        batch.charge(0, tile = url.encodedPath.startsWith("/planet/latest/"))
+        val response = chain.proceed(source.build())
         val body = response.body ?: return response
-        if (batch == null || response.networkResponse == null) return response
+        if (response.networkResponse == null) return response
         // Count reads, including streaming and transparently decompressed responses,
         // without loading a second copy of the response in memory.
         return response.newBuilder().body(object : ResponseBody() {

@@ -14,7 +14,7 @@ internal enum class OfflineIntent(val value: String) {
     val interrupted get() = this == INTERRUPTED || this == INTERRUPTED_AUTO
     val explicit get() = this == REQUESTED || this == INTERRUPTED
     fun allowRoads(automatic: Boolean, routing: Boolean) = this != PAUSE && (automatic || explicit || routing)
-    fun allowMap(automatic: Boolean) = this != NEXT && allowRoads(automatic, false)
+    fun allowMap() = explicit
     fun afterInterruption() = when {
         this == PAUSE || this == NEXT -> this
         explicit -> INTERRUPTED

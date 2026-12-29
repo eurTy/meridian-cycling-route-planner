@@ -194,7 +194,10 @@ internal class OfflineMapQueue(context: Context, private val loadBaseStyleText: 
             })
         } ?: throw MapFailure("无法读取地图缓存")
         val entries = regions.mapNotNullTo(mutableListOf(), ::readEntry)
-        for (entry in entries) entry.status = status(entry.region)
+        // SDK callbacks stay on Main. Bound outstanding database lookups for older fragmented routes.
+        for (group in entries.chunked(4)) coroutineScope {
+            group.map { entry -> async { entry.status = status(entry.region) } }.awaitAll()
+        }
         publish(entries)
         return entries
     }
@@ -207,9 +210,8 @@ internal class OfflineMapQueue(context: Context, private val loadBaseStyleText: 
         val route = entries.filter { it.key == key }
         val legacy = route.firstOrNull { it.plan.isEmpty() && it.count == 1 && it.complete }
         legacyView = legacy != null
-        val styles = withContext(Dispatchers.IO) {
-            if (writeCanonicalOsmStyleFile() == null) throw MapFailure("无法保存离线地图样式")
-            listOf(styleFile, tileStyleFile).associateWith { it.readBytes() }
+        if(!hasCachedOfflineStyle() || !tileStyleFile.isFile || legacy!=null && !legacyStyleFile.isFile){
+            if(withContext(Dispatchers.IO){writeCanonicalOsmStyleFile()}==null)throw MapFailure("无法保存离线地图样式")
         }
         if (legacy != null) {
             touch(legacy)
@@ -218,9 +220,22 @@ internal class OfflineMapQueue(context: Context, private val loadBaseStyleText: 
             progress(legacy.bytes, legacy.resources, legacy.resources, "地图已缓存")
             return
         }
+        // A complete v2 corridor already covers the same cells. Do not redownload after upgrade.
+        val cached=route.filter { it.complete }.groupBy { it.plan to it.count }.values.firstOrNull {
+            it.distinctBy { entry -> entry.part }.size==it.first().count
+        }?.distinctBy { it.part }
+        if(cached!=null){
+            touch(cached.first())
+            val bytes=cached.sumOf { it.bytes }
+            val resources=cached.sumOf { it.resources }
+            verifiedKey=key
+            verifiedMap=OfflinePart("底图",bytes,count=resources,expected=resources,complete=true)
+            progress(bytes,resources,resources,"地图已缓存")
+            return
+        }
         val (parts, plan) = withContext(Dispatchers.Default) {
             val all = offlineMapPlan(nodes) { ensureActive() }
-            all to "v2-${all.hashCode()}"
+            all to "v3-${all.hashCode()}"
         }
         val selected = route.filter { it.plan == plan && it.count == parts.size }
             .sortedWith(compareBy<Entry> { it.complete }.thenBy { it.bytes }).associateBy { it.part }.toMutableMap()
@@ -249,6 +264,9 @@ internal class OfflineMapQueue(context: Context, private val loadBaseStyleText: 
         currentCoroutineContext().ensureActive()
         // OfflineDownload looks in the resource DB, then goes directly to its
         // HTTP source. A file:/// URI alone does not seed the offline database.
+        val styles=withContext(Dispatchers.IO) {
+            parts.map { if(it.labels)styleFile else tileStyleFile }.distinct().associateWith { it.readBytes() }
+        }
         for ((file, data) in styles) {
             manager.putResourceWithUrl(Uri.fromFile(file).toString(), data, 0L, 0L, null, false)
         }

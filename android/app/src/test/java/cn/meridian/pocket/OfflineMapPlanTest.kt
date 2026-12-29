@@ -14,6 +14,30 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class OfflineMapPlanTest {
+    @Test fun corridorWorkload() {
+        val nodes=listOf(Place(111.0,21.0),Place(115.0,26.0),Place(117.5,24.9))
+        val plan=offlineMapPlan(nodes)
+        val raw=File("../../src/shared/styles/liberty.json").readText()
+        val styles=listOf(true,false).associateWith { offlineMapStyle(raw,it).toByteArray().size }
+        fun tile(point:Place,z:Int):Long {
+            val n=1 shl z
+            val x=((point.lon+180)*n/360).toLong()
+            val y=((1-kotlin.math.asinh(kotlin.math.tan(Math.toRadians(point.lat)))/Math.PI)*n/2).toLong()
+            return (z.toLong() shl 32)+(y shl 16)+x
+        }
+        val resources=plan.map { part ->
+            (part.minZoom.toInt()..minOf(14,part.maxZoom.toInt())).flatMap { z -> part.centres.map { tile(it,z) } }.toSet()
+        }
+        val union=resources.flatten().toSet()
+        println("parts=${plan.size} tiles=${resources.sumOf { it.size }} unique=${union.size} z14=${union.count { it shr 32==14L }} styles=${plan.sumOf { styles.getValue(it.labels) }} labels=${plan.count { it.labels }}")
+        assertEquals(2407,union.size)
+        assertEquals(1492,union.count { it shr 32==14L })
+        assertEquals(union.size,resources.sumOf { it.size })
+        assertEquals(1,plan.size)
+        assertEquals(union.size,plan.single().tileCount)
+        assertTrue(plan.all { OfflineMapBudget.Batch().canStart(it) })
+    }
+
     @Test fun shortRideUsesOnePartAndOverzoom() {
         val part = offlineMapPlan(listOf(Demo.start, Demo.finish)).single()
         assertEquals(0.0, part.minZoom, 0.0)
@@ -27,13 +51,13 @@ class OfflineMapPlanTest {
         val start = Place(111.0, 21.0)
         val end = Place(124.0, 34.0)
         val plan = offlineMapPlan(listOf(start, end))
-        assertTrue(plan.size > 3)
-        val endpoints = plan.first().centres
+        assertTrue(plan.size in 2..4)
+        val endpoints = plan.first { it.minZoom == OFFLINE_MAP_MIN_ZOOM }.centres
         assertTrue(endpoints.any { it.distance(start) < 2_000 })
         assertTrue(endpoints.any { it.distance(end) < 2_000 })
-        assertEquals(0.0, plan[1].minZoom, 0.0)
+        assertEquals(0.0, plan.first().minZoom, 0.0)
         assertEquals(1, plan.count { it.labels })
-        assertTrue(plan.all { it.centres.size in 1..128 })
+        assertTrue(plan.all { it.tileCount in 1..2900 && it.centres.isNotEmpty() })
         val street = plan.filter { it.minZoom == OFFLINE_MAP_MIN_ZOOM }.flatMap { it.centres }
         assertEquals(street.size, street.distinct().size)
         assertTrue(street.size < 6_000)

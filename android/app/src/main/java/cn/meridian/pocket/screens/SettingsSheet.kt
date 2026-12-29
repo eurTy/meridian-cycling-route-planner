@@ -150,7 +150,7 @@ internal fun SettingsTabScreen(vm: Planner, native: NativeMap, selectLayout: (Wo
                 Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Wi-Fi 下自动准备离线", Modifier.weight(1f), fontSize = 13.5.sp, color = c.ink)
+                Text("Wi-Fi 下自动准备路网", Modifier.weight(1f), fontSize = 13.5.sp, color = c.ink)
                 Switch(checked = vm.autoPrewarmWifi, onCheckedChange = { vm.updateAutoPrewarmWifi(it) })
             }
             Row(

@@ -8,7 +8,7 @@ import kotlin.math.*
 // OpenFreeMap's vector source ends at 14. MapLibre overzooms these tiles at street level.
 private const val GRID_ZOOM = 14
 private const val GRID = 1 shl GRID_ZOOM
-private const val PART_SIZE = 128
+private const val REGION_TILES = 2700
 private const val OVERVIEW = 9
 internal const val OFFLINE_VECTOR_TILES = "https://tiles.openfreemap.org/planet/latest/{z}/{x}/{y}.pbf?meridian_offline=1"
 
@@ -17,7 +17,8 @@ internal data class OfflineMapPart(
     val centres: List<Place>,
     val minZoom: Double,
     val maxZoom: Double,
-    val labels: Boolean
+    val labels: Boolean,
+    val tileCount: Int
 )
 
 private fun centre(id: Int, z: Int): Place {
@@ -76,26 +77,54 @@ internal fun offlineMapPlan(nodes: List<Place>, checkActive: () -> Unit = {}): L
         prevRadius = radius
     }
 
-    if (cells.size <= PART_SIZE) {
-        return listOf(OfflineMapPart("沿线地图", cells.map { centre(it, GRID_ZOOM) }, 0.0, OFFLINE_MAP_MAX_ZOOM, true))
+    // One native MultiPoint region includes each parent once. Count actual source
+    // tiles (Z15 is overzoom) instead of multiplying every point by 16 levels.
+    fun parent(id:Int, from:Int, to:Int):Int {
+        val shift=from-to
+        val x=(id and ((1 shl from)-1)) shr shift
+        return ((id shr from shr shift) shl to) + x
     }
-    val overview = cells.mapTo(linkedSetOf()) {
-        val shift = GRID_ZOOM - OVERVIEW
-        ((it / GRID shr shift) shl OVERVIEW) + (it % GRID shr shift)
-    }
-    cells.removeAll(ends)
-    return buildList {
-        fun addParts(title: String, ids: Set<Int>, zoom: Int, min: Double, max: Double) {
-            val count = (ids.size + PART_SIZE - 1) / PART_SIZE
-            ids.chunked(PART_SIZE).forEachIndexed { index, chunk ->
-                checkActive()
-                val label = if (count == 1) title else "$title ${index + 1}/$count"
-                add(OfflineMapPart(label, chunk.map { centre(it, zoom) }, min, max, zoom == OVERVIEW && index == 0))
-            }
+    fun tileCount(ids:Collection<Int>, min:Int, max:Int):Int {
+        var level=ids
+        var total=level.size
+        for(z in max downTo min+1){
+            checkActive()
+            level=level.mapTo(HashSet()) { parent(it,z,z-1) }
+            total+=level.size
         }
-        addParts("起终点地图", ends, GRID_ZOOM, OFFLINE_MAP_MIN_ZOOM, OFFLINE_MAP_MAX_ZOOM)
-        addParts("路线概览", overview, OVERVIEW, 0.0, OVERVIEW.toDouble())
-        addParts("沿线地图", cells, GRID_ZOOM, OFFLINE_MAP_MIN_ZOOM, OFFLINE_MAP_MAX_ZOOM)
+        return total
+    }
+    if(cells.size<=REGION_TILES){
+        val cost=tileCount(cells,0,GRID_ZOOM)
+        if(cost<=REGION_TILES)return listOf(OfflineMapPart("沿线地图",cells.map { centre(it,GRID_ZOOM) },
+            0.0,OFFLINE_MAP_MAX_ZOOM,true,cost))
+    }
+    // Long routes keep one overview, then whole Z10 families. Sibling regions
+    // never ask Native to enumerate or persist the same street tile twice.
+    val min=OFFLINE_MAP_MIN_ZOOM.toInt()
+    val groups=(ends+cells).groupBy { parent(it,GRID_ZOOM,min) }
+    val overview=groups.keys.mapTo(linkedSetOf()) { parent(it,min,OVERVIEW) }
+    return buildList {
+        // Even a very long itinerary remains within the per-action ceiling.
+        overview.chunked(REGION_TILES/(OVERVIEW+1)).forEachIndexed { index, ids ->
+            add(OfflineMapPart("路线概览",ids.map { centre(it,OVERVIEW) },0.0,OVERVIEW.toDouble(),
+                index==0,tileCount(ids,0,OVERVIEW)))
+        }
+        var chunk=mutableListOf<Place>()
+        var count=0
+        fun flush(){
+            if(chunk.isEmpty())return
+            add(OfflineMapPart("沿线地图",chunk,OFFLINE_MAP_MIN_ZOOM,OFFLINE_MAP_MAX_ZOOM,false,count))
+            chunk=mutableListOf()
+            count=0
+        }
+        for(ids in groups.values){
+            val cost=tileCount(ids,min,GRID_ZOOM)
+            if(count+cost>REGION_TILES)flush()
+            ids.mapTo(chunk) { centre(it,GRID_ZOOM) }
+            count+=cost
+        }
+        flush()
     }
 }
 
