@@ -41,14 +41,44 @@ android {
     packaging { resources.excludes += ['META-INF/LICENSE.md', 'META-INF/LICENSE-notice.md'] }
 }
 def demo = providers.gradleProperty('includeDemo').getOrElse('false').toBoolean()
-def runtimeAssets = tasks.register('runtimeAssets', Sync) {
-    from('src/main/assets') {
-        if (!demo) {
-            exclude 'segments4/**'
-            filesMatching('engine.txt') {
-                filter { String line -> line.endsWith('.rd5') ? null : line }
+def desktopProfiles = file('../../resources/profiles')
+def expectedProfiles = ['cycling-distance.brf', 'cycling-frontage-first.brf', 'cycling-main-road.brf']
+def engineFiles = ['profiles2/lookups.dat': file('src/main/assets/profiles2/lookups.dat')]
+expectedProfiles.each { name -> engineFiles["profiles2/$name".toString()] = new File(desktopProfiles, name) }
+if (demo) engineFiles['segments4/E115_N25.rd5'] = file('src/main/assets/segments4/E115_N25.rd5')
+def manifestDir = layout.buildDirectory.dir('generated/meridianEngine')
+def engineManifest = tasks.register('engineManifest') {
+    inputs.files(engineFiles.values())
+    inputs.file('src/main/assets/engine.txt')
+    inputs.property('paths', engineFiles.keySet().toList())
+    outputs.file(manifestDir.map { it.file('engine.txt') })
+    doLast {
+        // The source archive pins only the RD5 fixture and lookups. Profiles come from the desktop tree.
+        def pins = file('src/main/assets/engine.txt').readLines('UTF-8')
+        def rows = engineFiles.collect { name, source ->
+            def md = java.security.MessageDigest.getInstance('SHA-256')
+            source.withInputStream { stream ->
+                byte[] buffer = new byte[65536]
+                int n
+                while ((n = stream.read(buffer)) > 0) md.update(buffer, 0, n)
             }
+            def row = "${md.digest().encodeHex()} ${source.length()} $name".toString()
+            if (!name.endsWith('.brf') && !pins.contains(row)) throw new GradleException("Engine input mismatch $name")
+            row
         }
+        manifestDir.get().file('engine.txt').asFile.setText(rows.join('\n') + '\n', 'UTF-8')
+    }
+}
+def runtimeAssets = tasks.register('runtimeAssets', Sync) {
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    from('src/main/assets') {
+        exclude 'engine.txt'
+        if (!demo) exclude 'segments4/**'
+    }
+    from(engineManifest)
+    from(desktopProfiles) {
+        include expectedProfiles
+        into 'profiles2'
     }
     from('../../src/shared/styles') {
         include 'liberty.json', 'bright.json', 'positron.json'
@@ -58,6 +88,16 @@ def runtimeAssets = tasks.register('runtimeAssets', Sync) {
 }
 android.sourceSets.main.assets.setSrcDirs([layout.buildDirectory.dir('generated/meridianAssets')])
 tasks.named('preBuild') { dependsOn(runtimeAssets) }
+def testEngine = tasks.register('testEngineAssets', Sync) {
+    from(runtimeAssets) { include 'profiles2/**' }
+    from('src/main/assets') { include 'segments4/E115_N25.rd5' }
+    into layout.buildDirectory.dir('generated/testEngine')
+}
+tasks.withType(Test).configureEach {
+    dependsOn(testEngine)
+    inputs.dir(layout.buildDirectory.dir('generated/testEngine'))
+    systemProperty 'meridian.testEngine', layout.buildDirectory.dir('generated/testEngine').get().asFile.absolutePath
+}
 kotlin { jvmToolchain(17) }
 
 dependencies {

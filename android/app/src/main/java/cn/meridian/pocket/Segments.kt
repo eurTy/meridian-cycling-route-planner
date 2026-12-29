@@ -17,6 +17,17 @@ private fun segmentName(x: Int, y: Int): String {
 
 private val rd5Name = Regex("""([EW])([0-9]{1,3})_([NS])([0-9]{1,2})\.rd5""")
 
+internal fun offlineAreaLabel(name: String): String {
+    if (name == "prewarm") return "正在准备离线数据"
+    val (ew, lon, ns, lat) = rd5Name.matchEntire(name)?.destructured ?: return publicNotice(name)
+    fun range(value: String, direction: String): String {
+        val n = value.toInt()
+        val start = if (direction == "W" || direction == "S") n - 5 else n
+        return "$start–${start + 5}°$direction"
+    }
+    return range(lon, ew) + " · " + range(lat, ns)
+}
+
 internal fun validTileName(name: String): Boolean {
     val (ew, lon, ns, lat) = rd5Name.matchEntire(name)?.destructured ?: return false
     val west = lon.toInt() * if (ew == "W") -1 else 1
@@ -36,10 +47,37 @@ fun viewportTiles(west: Double, south: Double, east: Double, north: Double): Lis
 private fun wrapLon(lon: Double): Double =
     if (lon in -180.0..<180.0) lon else ((lon + 180.0) % 360.0 + 360.0) % 360.0 - 180.0
 
-private fun tileNameForCoord(lon: Double, lat: Double): String {
-    val west = floor(wrapLon(lon) / 5.0).toInt()
-    val south = floor(lat.coerceIn(-90.0, 89.999999) / 5.0).toInt().coerceIn(-18, 17)
-    return segmentName(west, south)
+private class TileSelection(private val bufferKm: Double) {
+    private val seen = LongArray((72 * 36 + 63) / 64)
+    private val latitudeBuffer = bufferKm / 111.0
+    private val maxLongitudeBuffer = bufferKm / (111.0 * kotlin.math.cos(Math.toRadians(85.0)))
+    val names = ArrayList<String>()
+
+    private fun add(x: Int, y: Int) {
+        val cell = (y + 18) * 72 + x + 36
+        val index = cell ushr 6
+        val mask = 1L shl (cell and 63)
+        if (seen[index] and mask != 0L) return
+        seen[index] = seen[index] or mask
+        names.add(segmentName(x, y))
+    }
+
+    private fun x(lon: Double) = floor(wrapLon(lon) / 5.0).toInt()
+    private fun y(lat: Double) = floor(lat / 5.0).toInt().coerceIn(-18, 17)
+
+    fun include(lon: Double, lat: Double) {
+        val col = x(lon)
+        val row = y(lat)
+        add(col, row)
+        if (latitudeBuffer <= 0.0) return
+        if (lon - maxLongitudeBuffer <= col * 5.0 || lon + maxLongitudeBuffer >= (col + 1) * 5.0) {
+            val dLon = bufferKm / (111.0 * kotlin.math.cos(Math.toRadians(lat.coerceIn(-85.0, 85.0))))
+            add(x(lon - dLon), row)
+            add(x(lon + dLon), row)
+        }
+        if (lat - latitudeBuffer <= row * 5.0) add(col, y((lat - latitudeBuffer).coerceIn(-89.9, 89.9)))
+        if (lat + latitudeBuffer >= (row + 1) * 5.0) add(col, y((lat + latitudeBuffer).coerceIn(-89.9, 89.9)))
+    }
 }
 
 private fun addBoundaryCrossings(crossings: MutableList<Double>, start: Double, end: Double) {
@@ -53,35 +91,27 @@ private fun addBoundaryCrossings(crossings: MutableList<Double>, start: Double, 
     }
 }
 
-private fun addBufferedTiles(out: MutableSet<String>, lon: Double, lat: Double, bufferKm: Double) {
-    out.add(tileNameForCoord(lon, lat))
-    if (bufferKm <= 0.0) return
-    val dLat = bufferKm / 111.0
-    val cosLat = kotlin.math.cos(Math.toRadians(lat.coerceIn(-85.0, 85.0))).coerceAtLeast(0.1)
-    val dLon = bufferKm / (111.0 * cosLat)
-    out.add(tileNameForCoord(lon - dLon, lat))
-    out.add(tileNameForCoord(lon + dLon, lat))
-    out.add(tileNameForCoord(lon, (lat - dLat).coerceIn(-89.9, 89.9)))
-    out.add(tileNameForCoord(lon, (lat + dLat).coerceIn(-89.9, 89.9)))
-}
-
-/**
- * Segment-crossing 5°×5° RD5 selector ported from desktop `brouterTileNames`, with optional buffer (default 2 km).
- * Significantly reduces tile count on diagonal cross-province routes compared to a bounding box.
- */
 fun requiredTiles(points: List<Place>, bufferKm: Double = 2.0): List<String> {
     if (points.isEmpty()) return emptyList()
-    val tiles = LinkedHashSet<String>()
+    val tiles = TileSelection(bufferKm)
+    val crossings = ArrayList<Double>()
     for (p in points) {
         require(p.lon in -180.0..180.0 && p.lat in -90.0..90.0) { "路点坐标无效" }
-        addBufferedTiles(tiles, p.lon, p.lat, bufferKm)
+        tiles.include(p.lon, p.lat)
     }
     for (i in 1 until points.size) {
         val a = points[i - 1]
         val b = points[i]
         val deltaLon = wrapLon(b.lon - a.lon)
         val deltaLat = b.lat - a.lat
-        val crossings = mutableListOf(0.0, 1.0)
+        if (floor(a.lon / 5.0) == floor((a.lon + deltaLon) / 5.0) &&
+            floor(a.lat / 5.0) == floor(b.lat / 5.0)) {
+            tiles.include(wrapLon(a.lon + .5 * deltaLon), a.lat + .5 * deltaLat)
+            continue
+        }
+        crossings.clear()
+        crossings.add(0.0)
+        crossings.add(1.0)
         addBoundaryCrossings(crossings, a.lon, a.lon + deltaLon)
         addBoundaryCrossings(crossings, a.lat, b.lat)
         crossings.sort()
@@ -92,15 +122,15 @@ fun requiredTiles(points: List<Place>, bufferKm: Double = 2.0): List<String> {
             val mid = (t0 + t1) / 2.0
             val mLon = wrapLon(a.lon + mid * deltaLon)
             val mLat = a.lat + mid * deltaLat
-            addBufferedTiles(tiles, mLon, mLat, bufferKm)
+            tiles.include(mLon, mLat)
             if (k < crossings.lastIndex) {
                 val cLon = wrapLon(a.lon + t1 * deltaLon)
                 val cLat = a.lat + t1 * deltaLat
-                addBufferedTiles(tiles, cLon, cLat, bufferKm)
+                tiles.include(cLon, cLat)
             }
         }
     }
-    return tiles.toList()
+    return tiles.names
 }
 
 internal const val MAX_RD5_BYTES = 1024L * 1024 * 1024
@@ -127,23 +157,23 @@ internal fun verifyRd5(file: File, downloaded: Boolean = false, guard: () -> Uni
         var start = HEADER_SIZE.toLong()
         for (i in ends.indices) {
             val end = index.long and 0xffffffffffffL
-            require(end in start..size) { "RD5 分区索引损坏" }
+            require(end in start..size) { "路网数据分区索引损坏" }
             ends[i] = end
             start = end
         }
         val trailer = size - start
         hasFooter = trailer != 0L
         if (hasFooter) {
-            require(trailer == FOOTER_SIZE.toLong() || trailer == FOOTER_SIZE + 1L) { "RD5 校验尾不完整" }
+            require(trailer == FOOTER_SIZE.toLong() || trailer == FOOTER_SIZE + 1L) { "路网数据校验尾不完整" }
             f.seek(start + 8)
             divisor = when (f.readInt() xor crc(header)) {
                 0 -> 80
                 2 -> 32
-                else -> throw IOException("RD5 分区索引校验失败")
+                else -> throw IOException("路网数据分区索引校验失败")
             }
             for (i in checksums.indices) checksums[i] = f.readInt()
         } else {
-            require(!downloaded) { "下载的 RD5 缺少校验尾" }
+            require(!downloaded) { "下载的路网数据不完整" }
         }
     }
     val index = ByteArray(4 * divisor * divisor)
@@ -158,15 +188,15 @@ internal fun verifyRd5(file: File, downloaded: Boolean = false, guard: () -> Uni
             start = ends[i]
             if (length == 0) continue
             guard()
-            require(length >= index.size) { "RD5 单元索引不完整" }
+            require(length >= index.size) { "路网数据单元索引不完整" }
             input.readFully(index)
-            if (hasFooter) require(crc(index) == checksums[i]) { "RD5 单元索引校验失败" }
+            if (hasFooter) require(crc(index) == checksums[i]) { "路网数据单元索引校验失败" }
             val offsets = ByteBuffer.wrap(index)
             var cursor = index.size
             while (offsets.hasRemaining()) {
                 val end = offsets.int
                 if (end == cursor) continue
-                require(end in (cursor + 5)..length) { "RD5 单元长度异常" }
+                require(end in (cursor + 5)..length) { "路网数据单元长度异常" }
                 crc.reset()
                 var left = end - cursor - 4
                 while (left > 0) {
@@ -179,13 +209,13 @@ internal fun verifyRd5(file: File, downloaded: Boolean = false, guard: () -> Uni
                 // BRouter 1.7.10 reads MicroCache2 only. Legacy untagged payloads cannot be routed.
                 val sum = crc.value.toInt().inv()
                 val stored = input.readInt()
-                require(stored != sum) { "此路网使用旧版编码，请更新 RD5" }
-                require(stored == (sum xor 2)) { "RD5 道路单元校验失败" }
+                require(stored != sum) { "此路网使用旧版编码，请更新离线数据" }
+                require(stored == (sum xor 2)) { "路网数据校验失败" }
                 cursor = end
                 hasData = true
             }
-            require(cursor == length) { "RD5 分区长度不匹配" }
+            require(cursor == length) { "路网数据分区长度不匹配" }
         }
     }
-    require(hasData) { "此瓦片没有道路数据" }
+    require(hasData) { "这一区域没有道路数据" }
 }

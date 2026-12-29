@@ -14,8 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -25,7 +23,7 @@ import java.util.Locale
 /** Cardless vertical timeline waypoints. Tap or long-press a leg pill to switch that leg's strategy. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun WorkbenchWaypoints(vm: Planner, native: NativeMap) {
+internal fun WorkbenchWaypoints(vm: Planner, locate: (Place) -> Unit) {
     val c = Skin.current
     val g = Glass.current
     val plan = vm.data.plan
@@ -43,8 +41,8 @@ internal fun WorkbenchWaypoints(vm: Planner, native: NativeMap) {
             val title = p.label.ifBlank { address?.title ?: shortCoord }
             val sub = plan.portable?.regions?.get(p.point.pair())?.takeIf { it.isNotBlank() }
                 ?: address?.subtitle?.takeIf { it.isNotBlank() }
-            val legIdx = if (!p.shape) plan.pins.subList(0, i).count { !it.shape } else -1
-            val visPos = visIndices.indexOf(i)
+            val visPos = if (p.shape) -1 else visIndices.binarySearch(i)
+            val legIdx = visPos
             val number = when {
                 p.shape -> "改"
                 isFirst -> "起"
@@ -57,7 +55,7 @@ internal fun WorkbenchWaypoints(vm: Planner, native: NativeMap) {
                     Modifier
                         .fillMaxWidth()
                         .height(IntrinsicSize.Min)
-                        .clickable { native.center(p.point) },
+                        .clickable(onClickLabel = "定位路点") { locate(p.point) },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
@@ -129,62 +127,21 @@ internal fun WorkbenchWaypoints(vm: Planner, native: NativeMap) {
                         }
                     }
                     if (vm.canEdit) {
-                        if (!p.shape && vm.current != null && !isLast) {
-                            Box(
-                                Modifier
-                                    .size(26.dp)
-                                    .clip(CircleShape)
-                                    .clickable { vm.setManualProgressAt(p.point) }
-                                    .semantics { contentDescription = "设为当前位置" },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Mark(
-                                    "locate",
-                                    if (vm.rideProgress.manualAnchor && vm.rideProgress.currentLegIndex == legIdx && vm.rideProgress.status != RideStatus.IDLE) c.green
-                                    else c.muted.copy(alpha = 0.72f),
-                                    13
-                                )
-                            }
-                        }
                         if (p.shape) {
-                            Box(
-                                Modifier
-                                    .size(28.dp)
-                                    .clip(CircleShape)
-                                    .clickable { vm.changePin(i, true) }
-                                    .semantics { contentDescription = "转为正式途经点" },
-                                contentAlignment = Alignment.Center
-                            ) { Mark("plus", c.green, 14) }
+                            DrawingTool("转为正式途经点", "plus", tint = c.green) { vm.changePin(i, true) }
                         } else {
                             if (visPos > 0) {
-                                Box(
-                                    Modifier
-                                        .size(26.dp)
-                                        .clip(CircleShape)
-                                        .clickable { vm.reorderPin(i, visIndices[visPos - 1]) }
-                                        .semantics { contentDescription = "上移路点" },
-                                    contentAlignment = Alignment.Center
-                                ) { Mark("chevronUp", c.muted, 14) }
+                                DrawingTool("上移路点", "chevronUp", tint = c.muted) {
+                                    vm.reorderPin(i, visIndices[visPos - 1])
+                                }
                             }
                             if (visPos in 0 until visIndices.lastIndex) {
-                                Box(
-                                    Modifier
-                                        .size(26.dp)
-                                        .clip(CircleShape)
-                                        .clickable { vm.reorderPin(i, visIndices[visPos + 1]) }
-                                        .semantics { contentDescription = "下移路点" },
-                                    contentAlignment = Alignment.Center
-                                ) { Mark("chevronDown", c.muted, 14) }
+                                DrawingTool("下移路点", "chevronDown", tint = c.muted) {
+                                    vm.reorderPin(i, visIndices[visPos + 1])
+                                }
                             }
                         }
-                        Box(
-                            Modifier
-                                .size(26.dp)
-                                .clip(CircleShape)
-                                .clickable { vm.changePin(i, false) }
-                                .semantics { contentDescription = "删除路点" },
-                            contentAlignment = Alignment.Center
-                        ) { Mark("trash", c.muted, 13) }
+                        DrawingTool("删除路点", "trash", tint = c.muted) { vm.changePin(i, false) }
                     }
                 }
 

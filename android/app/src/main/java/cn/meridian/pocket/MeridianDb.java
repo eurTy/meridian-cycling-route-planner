@@ -2,9 +2,11 @@ package cn.meridian.pocket;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.room.ColumnInfo;
 import androidx.room.Dao;
 import androidx.room.Database;
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
@@ -15,7 +17,7 @@ import java.util.List;
 
 @Database(
     entities = {MeridianDb.DraftRow.class, MeridianDb.Area.class, MeridianDb.BookRow.class, MeridianDb.RideRow.class},
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 public abstract class MeridianDb extends RoomDatabase {
@@ -47,6 +49,18 @@ public abstract class MeridianDb extends RoomDatabase {
         public int deleted = 0;
         @NonNull public String filePath = "";
         @Nullable public String conflictOf = null;
+        @Nullable public Double ascentM = null;
+        @ColumnInfo(defaultValue = "0") public boolean partialElevation;
+        @ColumnInfo(defaultValue = "0") public int steepCount;
+        @ColumnInfo(defaultValue = "''") @NonNull public String previewPolyline = "";
+        @ColumnInfo(defaultValue = "''") @NonNull public String startLabel = "";
+        @ColumnInfo(defaultValue = "''") @NonNull public String endLabel = "";
+        @ColumnInfo(defaultValue = "''") @NonNull public String regions = "";
+        @ColumnInfo(defaultValue = "''") @NonNull public String tileNames = "";
+        @ColumnInfo(defaultValue = "''") @NonNull public String offlineKey = "";
+        @ColumnInfo(defaultValue = "0") public boolean offlineReady;
+        @ColumnInfo(defaultValue = "0") public boolean newFromDesktop;
+        @Ignore @NonNull public float[] miniature = new float[0];
     }
 
     @Entity(
@@ -64,6 +78,9 @@ public abstract class MeridianDb extends RoomDatabase {
         @Nullable public String sourceApp = null;
         @NonNull public String rawPath = "";
         @NonNull public String previewPolyline = "";
+        @ColumnInfo(defaultValue = "''") @NonNull public String mapPolyline = "";
+        @ColumnInfo(defaultValue = "''") @NonNull public String title = "";
+        @Ignore @NonNull public float[] miniature = new float[0];
         @NonNull public String syncState = "pending"; // "pending" | "synced" | "failed"
         public long importedAtMs = 0L;
         @Nullable public Long deletedAtMs = null;
@@ -81,18 +98,25 @@ public abstract class MeridianDb extends RoomDatabase {
     @Dao
     public interface BookDao {
         @Query("SELECT * FROM books ORDER BY updatedAtMs DESC") List<BookRow> listAll();
+        @Query("SELECT * FROM books WHERE deleted=0 ORDER BY updatedAtMs DESC, documentId") List<BookRow> listActive();
+        @Query("SELECT * FROM books WHERE deleted=0 AND previewPolyline=''") List<BookRow> missingSummaries();
+        @Query("UPDATE books SET newFromDesktop=0 WHERE documentId=:id AND manifestSha256=:hash") void opened(String id, String hash);
+        @Query("UPDATE books SET offlineReady=1 WHERE offlineKey=:key AND offlineReady=0") void markOfflineReady(String key);
+        @Query("UPDATE books SET offlineReady=0 WHERE offlineReady=1") void resetOfflineReady();
         @Query("SELECT * FROM books WHERE documentId=:documentId LIMIT 1") BookRow findById(String documentId);
         @Insert(onConflict = OnConflictStrategy.REPLACE) void upsert(BookRow row);
-        @Query("UPDATE books SET deleted=1, updatedAtMs=:nowMs, syncState='pending' WHERE documentId=:documentId") void markDeleted(String documentId, long nowMs);
+        @Query("UPDATE books SET deleted=1, updatedAtMs=:nowMs, syncState=CASE WHEN syncState IN ('isolated','conflict') THEN syncState ELSE 'pending' END WHERE documentId=:documentId") void markDeleted(String documentId, long nowMs);
         @Query("DELETE FROM books WHERE documentId=:documentId") void deleteById(String documentId);
     }
 
     @Dao
     public interface RideDao {
-        @Query("SELECT * FROM rides WHERE deletedAtMs IS NULL ORDER BY startTimeMs DESC, importedAtMs DESC")
+        String SUMMARIES = "SELECT id, rawSha256, startTimeMs, durationS, distanceM, ascentM, sourceFormat, sourceApp, " +
+            "rawPath, previewPolyline, '' AS mapPolyline, title, syncState, importedAtMs, deletedAtMs FROM rides ";
+        @Query(SUMMARIES + "WHERE deletedAtMs IS NULL ORDER BY CASE WHEN startTimeMs > 0 THEN startTimeMs ELSE importedAtMs END DESC, importedAtMs DESC")
         List<RideRow> listActive();
 
-        @Query("SELECT * FROM rides ORDER BY importedAtMs DESC")
+        @Query(SUMMARIES + "ORDER BY importedAtMs DESC")
         List<RideRow> listAll();
 
         @Query("SELECT * FROM rides WHERE id=:id LIMIT 1")

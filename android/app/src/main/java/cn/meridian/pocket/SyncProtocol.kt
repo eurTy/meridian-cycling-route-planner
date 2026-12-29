@@ -213,6 +213,7 @@ interface LocalSyncStore {
     fun readLocalBookBytes(documentId: String): ByteArray?
     fun applyPulledBook(summary: SyncBookSummary, bytes: ByteArray)
     fun markLocalSynced(documentId: String, remoteSummary: SyncBookSummary)
+    fun confirmExisting(remoteSummary: SyncBookSummary) {}
     fun applyRemoteDelete(documentId: String)
     fun preserveConflictBranch(local: SyncBookSummary, remote: SyncBookSummary, remoteBytes: ByteArray)
 }
@@ -231,7 +232,11 @@ class SyncEngine(private val transport: SyncTransport) {
 
         for (action in actions) {
             when (action.kind) {
-                SyncActionKind.SKIP -> skipped++
+                SyncActionKind.SKIP -> {
+                    val r=action.remote
+                    if(r!=null && !r.deleted && action.local?.manifestSha256==r.manifestSha256) store.confirmExisting(r)
+                    skipped++
+                }
                 SyncActionKind.PULL -> {
                     val r = action.remote ?: continue
                     val bytes = transport.downloadBook(r.documentId, r.manifestSha256)

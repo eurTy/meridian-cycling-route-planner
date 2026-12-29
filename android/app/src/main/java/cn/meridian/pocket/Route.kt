@@ -29,9 +29,27 @@ object Demo {
     }
 }
 
-class Track(val nodes: List<Place>, val via: Place? = null, val unknownEdges: Set<Int> = emptySet(),
+internal const val MAX_LEG_METERS = 250_000.0
+internal class LegTooLong : IllegalArgumentException("相邻途经点之间的路线需在 1 m 到 250 km 之间")
+
+class Track(nodes: List<Place>, val via: Place? = null, val unknownEdges: Set<Int> = emptySet(),
             val source:Provider=Provider.LOCAL, val spans:List<Span> = emptyList(), val roads:Roads=Roads(),
-            val verifiedBreaks:List<Int>?=null, val risks:List<RouteRisk> = emptyList()) {
+            val verifiedBreaks:List<Int>?=null, risks:List<RouteRisk>? = null,
+            contraflowEdges:Set<Int> = emptySet(), extraRisks: List<RouteRisk> = emptyList()) {
+    val nodes: List<Place>
+    @Transient val gradeGaps: Set<Int>
+    val risks: List<RouteRisk>
+    @Transient val steepCount: Int
+    @Transient val profile: ElevationProfile
+    @Transient private val climb = DoubleArray(nodes.size)
+    @Transient private val observed = DoubleArray(nodes.size)
+    val hasElevation get() = observed.last() > 0.0
+    val partialElevation get() = hasElevation && (!complete || unknownEdges.isNotEmpty())
+    fun riseText(withSign: Boolean = false) = meterLabel(ascent, withSign, "+")
+    fun fallText(withSign: Boolean = false) = meterLabel(descent, withSign, "−")
+    private fun meterLabel(value: Int, withSign: Boolean, sign: String): String =
+        if (!hasElevation) "—" else (if (withSign && value > 0) sign else "") + value + " m"
+
     fun metric()=Metric(meters, if(complete && unknownEdges.isEmpty())ascent.toDouble() else null,
         roads.main,roads.secondary,roads.known,roads.continuity,roads.adjustment,source.name)
     val along = DoubleArray(nodes.size)
@@ -39,10 +57,19 @@ class Track(val nodes: List<Place>, val via: Place? = null, val unknownEdges: Se
     val descent: Int
     val meters get() = along.last()
     val km get() = String.format(Locale.US,"%.2f",meters / 1000)
-    val complete get() = nodes.all { it.height != null }
+    @Transient val knownRiseM: Double
+    @Transient val complete: Boolean
     init {
         require(nodes.size >= 2) { "没有连通的路段" }
-        require(nodes.all{it.lon in -180.0..180.0 && it.lat in -90.0..90.0 && it.height?.isFinite()!=false}) { "坐标异常" }
+        require(nodes.all{it.lon in -180.0..180.0 && it.lat in -90.0..90.0}) { "坐标异常" }
+        for (i in 1 until nodes.size) {
+            along[i] = along[i - 1] + nodes[i - 1].distance(nodes[i])
+        }
+        val analysis = ElevationAnalysis(nodes, along, unknownEdges, spans)
+        this.nodes = analysis.points
+        val points = this.nodes
+        complete = points.all { it.height != null }
+        gradeGaps = analysis.gradeGaps
         val band = 1.5
         var up = 0.0
         var down = 0.0
@@ -53,29 +80,36 @@ class Track(val nodes: List<Place>, val via: Place? = null, val unknownEdges: Se
         var high = 0
         fun commitPeak() {
             if (direction == 0 || peak <= anchor) return
-            val delta = nodes[peak].height!! - nodes[anchor].height!!
-            if (delta > 0) up += delta else down -= delta
+            val delta = points[peak].height!! - points[anchor].height!!
+            if (delta > 0) {
+                var extreme = points[anchor].height!!
+                for (j in anchor + 1..peak) {
+                    val z = points[j].height!!
+                    if (z > extreme) {
+                        climb[j] = z - extreme
+                        extreme = z
+                    }
+                }
+                up += delta
+            } else down -= delta
             anchor = peak
         }
-        for (i in 1 until nodes.size) {
-            along[i] = along[i - 1] + nodes[i - 1].distance(nodes[i])
-        }
-        for (i in 0 until nodes.size) {
-            val z = nodes[i].height
-            if (i == 0 || i in unknownEdges || z == null || nodes[i - 1].height == null) {
+        for (i in 0 until points.size) {
+            val z = points[i].height
+            if (i == 0 || i in unknownEdges || z == null || points[i - 1].height == null) {
                 commitPeak()
                 direction = 0
                 anchor = i; peak = i; low = i; high = i
             } else if (direction == 0) {
-                if (z < nodes[low].height!!) low = i
-                if (z > nodes[high].height!!) high = i
-                if (nodes[high].height!! - nodes[low].height!! > band) {
+                if (z < points[low].height!!) low = i
+                if (z > points[high].height!!) high = i
+                if (points[high].height!! - points[low].height!! > band) {
                     direction = if (i == high) 1 else -1
                     anchor = if (direction == 1) low else high
                     peak = i
                 }
             } else {
-                val step = direction * (z - nodes[peak].height!!)
+                val step = direction * (z - points[peak].height!!)
                 if (step > 0) peak = i
                 else if (step < -band) {
                     commitPeak()
@@ -85,13 +119,38 @@ class Track(val nodes: List<Place>, val via: Place? = null, val unknownEdges: Se
             }
         }
         commitPeak()
+        for (i in 1 until points.size) {
+            climb[i] += climb[i - 1]
+            val measured = i !in unknownEdges && points[i].height != null && points[i-1].height != null
+            observed[i] = observed[i-1] + if (measured) along[i] - along[i-1] else 0.0
+        }
+        knownRiseM = up
         ascent = up.roundToInt()
         descent = down.roundToInt()
-        val boundaries = listOf(0)+verifiedBreaks.orEmpty()+nodes.lastIndex
-        require(boundaries.zipWithNext().all { (a,b) ->
-            b in nodes.indices && b>a && along[b]-along[a] in 1.0..250000.0
-        }) { "单次算路需在 1 m 到 250 km 之间" }
+        val boundaries = listOf(0)+verifiedBreaks.orEmpty()+points.lastIndex
+        if (!boundaries.zipWithNext().all { (a,b) ->
+            b in points.indices && b>a && along[b]-along[a] in 1.0..MAX_LEG_METERS
+        }) throw LegTooLong()
+        this.risks = risks ?: RiskAudit.analyze(points, along, spans, gradeGaps, contraflowEdges, extraRisks)
+        steepCount = this.risks.count { it.kind == "steep" }
+        profile = ElevationProfile(points, along, gradeGaps, hasElevation)
     }
+
+    fun ascentBetween(from: Double, to: Double): Int? {
+        fun sample(data: DoubleArray, d: Double): Double {
+            val s = d.coerceIn(0.0, meters)
+            val idx = along.binarySearch(s)
+            if (idx >= 0) return data[idx]
+            val i = -idx - 1
+            val t = (s - along[i-1]) / (along[i] - along[i-1])
+            return data[i-1] + (data[i] - data[i-1]) * t
+        }
+        if (!hasElevation) return null
+        if (from >= to) return 0
+        if (sample(observed, to) <= sample(observed, from)) return null
+        return (sample(climb, to) - sample(climb, from)).roundToInt()
+    }
+
     fun at(f: Double): Place {
         val s = f.coerceIn(0.0,1.0) * meters
         val idx = along.binarySearch(s)
@@ -104,23 +163,53 @@ class Track(val nodes: List<Place>, val via: Place? = null, val unknownEdges: Se
     }
 }
 
+/** Imported recording splits are not necessarily waypoints the rider can edit. */
+internal fun Track.verifiedStopIndices(plan: Plan): List<Int>? {
+    val stops = plan.visible
+    val cuts = verifiedBreaks.orEmpty()
+    if (stops.size != cuts.size + 2 || plan.pins.first().shape || plan.pins.last().shape) return null
+    val boundaries = listOf(0) + cuts + nodes.lastIndex
+    return boundaries.takeIf { indices ->
+        indices.indices.all { i -> nodes[indices[i]].distance(stops[i].point) <= 180.0 }
+    }
+}
+
+internal fun Track.hasVerifiedLegs(plan: Plan) = meters <= MAX_LEG_METERS || verifiedStopIndices(plan) != null
+
+/** Project bends within their actual leg. A loop can visit the same road or stop several times. */
+internal fun Track.pinHits(plan: Plan): List<Hit> {
+    val boundaries = verifiedStopIndices(plan) ?: return match(nodes, plan.points, along)
+    val pins = plan.pins
+    val hits = ArrayList<Hit>(pins.size)
+    var stop = 0
+    var previousPin = 0
+    for (i in pins.indices) {
+        if (pins[i].shape) continue
+        val at = boundaries[stop]
+        if (i > previousPin + 1) {
+            val from = boundaries[stop - 1]
+            val bends = pins.subList(previousPin + 1, i).map { it.point }
+            val onLeg = match(nodes.subList(from, at + 1), bends, along.copyOfRange(from, at + 1))
+            onLeg.mapTo(hits) { it.copy(end = it.end + from) }
+        }
+        hits += Hit(maxOf(at, 1), nodes[at], along[at], nodes[at].distance(pins[i].point), if (at == 0) 0.0 else 1.0)
+        previousPin = i
+        stop++
+    }
+    return hits
+}
+
 /** Builds a direct (freehand) track preserving missing elevation strictly as `null`. */
 fun directTrack(points: List<Place>): Track {
     require(points.size >= 2) { "手动连线至少需要 2 个点" }
     val clean = points.map { Place(it.lon, it.lat, null) }
     val unknown = (1..clean.lastIndex).toSet()
     val spans = listOf(Span(0, clean.lastIndex, "direct"))
-    val tmp = Track(clean, unknownEdges = unknown, source = Provider.LOCAL, spans = spans)
-    val risks = RiskAudit.analyze(tmp.nodes, tmp.along, tmp.spans, tmp.unknownEdges)
-    return Track(tmp.nodes, unknownEdges = unknown, source = Provider.LOCAL, spans = spans, risks = risks)
+    return Track(clean, unknownEdges = unknown, source = Provider.LOCAL, spans = spans)
 }
 
-fun climbChoice(base: Track, candidate: Track): Track {
-    val extra = candidate.meters - base.meters
-    val budget = minOf(base.meters * .05,5000.0 + max(0.0,base.meters - 100000) * .03,250000 - base.meters)
-    return if (base.complete && candidate.complete && base.unknownEdges.isEmpty() && candidate.unknownEdges.isEmpty() && extra <= budget &&
-        20 * max(base.ascent - candidate.ascent - 20,0) > extra) candidate else base
-}
+fun climbChoice(base: Track, candidate: Track): Track =
+    MeasuredRoutes(listOf(base, candidate)).select(Strategy.CLIMB)
 
 data class Selection(val route: Track, val other: Track, val mode: Strategy) {
     fun swap() = copy(route=other,other=route)
@@ -129,4 +218,57 @@ data class Selection(val route: Track, val other: Track, val mode: Strategy) {
         return if (!other.complete || !route.complete) km
         else km + "  " + String.format(Locale.US,"%+d m",other.ascent - route.ascent)
     }
+}
+
+internal fun joinTracks(parts: List<Track>, source: Provider): Track {
+    require(parts.isNotEmpty())
+    if (parts.size == 1 && parts[0].source == source) return parts[0]
+    val nodes = ArrayList<Place>(parts.sumOf { it.nodes.size })
+    val gaps = mutableSetOf<Int>()
+    val spans = mutableListOf<Span>()
+    val cuts = mutableListOf<Int>()
+    val extras = mutableListOf<RouteRisk>()
+    var offset = 0.0
+    for (part in parts) {
+        val shift = nodes.lastIndex.coerceAtLeast(0)
+        if (nodes.isEmpty()) nodes.add(part.nodes.first())
+        else {
+            val prev = nodes.last()
+            val start = part.nodes.first()
+            require(prev.distance(start) <= 2.0) { "相邻轨迹存在断点" }
+            if (start.height != prev.height) {
+                when {
+                    prev.height == null -> {
+                        nodes[shift] = prev.copy(height = start.height)
+                        gaps.add(shift)
+                    }
+                    start.height == null -> gaps.add(shift + 1)
+                    else -> nodes[shift] = prev.copy(height = null)
+                }
+            }
+            cuts.add(shift)
+        }
+        nodes.addAll(part.nodes.subList(1, part.nodes.size))
+        part.verifiedBreaks.orEmpty().mapTo(cuts) { it + shift }
+        part.unknownEdges.mapTo(gaps) { it + shift }
+        for (span in part.spans) {
+            val prev = spans.lastOrNull()
+            if (prev != null && prev.kind == span.kind && prev.end == span.start + shift)
+                spans[spans.lastIndex] = prev.copy(end = span.end + shift)
+            else spans.add(span.copy(start = span.start + shift, end = span.end + shift))
+        }
+        for (risk in part.risks) {
+            if (risk.kind != "contraflow" && risk.kind != "road-access" &&
+                risk.access != "prohibited" && risk.access != "unverified") continue
+            extras += risk.copy(id = risk.kind + "_" + extras.size,
+                startIdx = risk.startIdx + shift, endIdx = risk.endIdx + shift,
+                startDistM = risk.startDistM + offset, endDistM = risk.endDistM + offset)
+        }
+        offset += part.meters + nodes[shift].distance(part.nodes[1]) - part.along[1]
+    }
+    val roads = Roads(main = parts.sumOf { it.roads.main }, secondary = parts.sumOf { it.roads.secondary },
+        known = parts.sumOf { it.roads.known }, continuity = parts.maxOf { it.roads.continuity },
+        adjustment = parts.sumOf { it.roads.adjustment }, unknownBoarding = parts.any { it.roads.unknownBoarding })
+    return Track(nodes, unknownEdges = gaps, source = source, spans = spans, roads = roads,
+        verifiedBreaks = cuts.ifEmpty { null }, extraRisks = extras)
 }

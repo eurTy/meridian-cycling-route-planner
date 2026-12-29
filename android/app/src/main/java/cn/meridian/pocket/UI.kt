@@ -4,7 +4,12 @@ import android.os.SystemClock
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.Crossfade
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.TextStyle
+import kotlinx.coroutines.delay
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -31,56 +36,80 @@ import androidx.core.view.WindowCompat
 @Composable
 fun MeridianUI(
     vm: Planner,
-    native: NativeMap,
+    map: NativeMap?,
     onExport: (ExportRequest) -> Unit,
     onImport: () -> Unit,
-    openBook: () -> Unit,
-    openGpx: () -> Unit = {}
+    openBook: () -> Unit
 ) {
-    val c = if (vm.dark) night else day
-    val g = if (vm.dark) darkGlass else lightGlass
     val view = LocalView.current
     val activity = view.context as ComponentActivity
+    val appearance = remember(activity) {
+        activity.getSharedPreferences("meridian-appearance", android.content.Context.MODE_PRIVATE)
+    }
+    var workspace by remember(appearance) {
+        mutableStateOf(WorkspaceLayout.fromId(appearance.getString(WorkspaceLayout.PREFERENCE_KEY, null)))
+    }
+    val c = remember(workspace, vm.dark) { workspace.palette(vm.dark) }
+    val g = remember(c, workspace) { workspace.surfaces(vm.dark, c) }
     SideEffect {
         WindowCompat.getInsetsController(activity.window, view).apply {
             isAppearanceLightStatusBars = !vm.dark
             isAppearanceLightNavigationBars = !vm.dark
         }
     }
-    LaunchedEffect(vm.startupCenter) {
-        native.moveToStartup(vm.startupCenter)
-    }
-    LaunchedEffect(vm.recenterRequest) {
-        if (vm.recenterRequest > 0) native.recenterStartup(vm.startupCenter)
-    }
     val scheme = if (vm.dark) darkColorScheme() else lightColorScheme()
-    var showIntro by rememberSaveable { mutableStateOf(true) }
-    var drawerDetent by rememberSaveable { mutableStateOf(DrawerDetent.PEEK) }
-    var sideCollapsed by rememberSaveable { mutableStateOf(false) }
-    var lastBackAt by remember { mutableLongStateOf(0L) }
-
-    // Smoothly lift drawer to HALF when a fresh route is produced; drop to PEEK on reset.
-    val hasRoute = vm.current != null
-    LaunchedEffect(hasRoute) {
-        if (hasRoute && drawerDetent == DrawerDetent.PEEK) drawerDetent = DrawerDetent.HALF
+    val tab = vm.tab
+    val holder = rememberSaveableStateHolder()
+    val landscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
+        android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    val hideTabs = tab == AppTab.MAP && (vm.immersiveMap || landscape && vm.drawingMap)
+    var confirmNew by rememberSaveable { mutableStateOf(false) }
+    val newRoute: () -> Unit = {
+        vm.reset()
+        vm.navigate(AppTab.MAP)
+        vm.mapEditing = true
     }
-    LaunchedEffect(vm.recenterRequest) {
-        if (vm.recenterRequest > 0) drawerDetent = DrawerDetent.PEEK
-    }
-    LaunchedEffect(vm.showPins) {
-        if (vm.showPins) {
-            drawerDetent = DrawerDetent.EXPANDED
-            sideCollapsed = false
-            vm.showPins = false
+    val onPreview: (MeridianDb.RideRow) -> Unit = { vm.previewLibraryRide(it) }
+    BackHandler(enabled = tab != AppTab.HOME || vm.opening) {
+        when {
+            vm.opening -> vm.dismissBook()
+            vm.previewingRide != null -> { vm.previewingRide = null; vm.navigate(AppTab.RECORDS) }
+            vm.freehandMode -> vm.cancelFreehand()
+            vm.editing -> vm.cancel()
+            vm.showSearch -> vm.cancelSearch()
+            vm.immersiveMap -> vm.immersiveMap = false
+            vm.mapEditing -> vm.finishMapEdit()
+            else -> vm.navigate(AppTab.HOME)
         }
     }
-    val introReady = vm.initialized && vm.startupLocationReady && native.mapReady
-
-    CompositionLocalProvider(Skin provides c, Glass provides g, LocalContentColor provides c.ink) {
+    val navigationStart = remember(tab) { SystemClock.elapsedRealtime() }
+    LaunchedEffect(tab) {
+        withFrameNanos {}
+        android.util.Log.i(TAG, "tabFrame=$tab elapsedMs=" + (SystemClock.elapsedRealtime()-navigationStart))
+    }
+    LaunchedEffect(vm.message) {
+        if (vm.message != null) { delay(3000); vm.message = null }
+    }
+    val numerals = remember {
+        val base = Typography()
+        fun TextStyle.numeric() = copy(fontFeatureSettings = "tnum")
+        Typography(
+            displayLarge=base.displayLarge.numeric(), displayMedium=base.displayMedium.numeric(),
+            displaySmall=base.displaySmall.numeric(), headlineLarge=base.headlineLarge.numeric(),
+            headlineMedium=base.headlineMedium.numeric(), headlineSmall=base.headlineSmall.numeric(),
+            titleLarge=base.titleLarge.numeric(), titleMedium=base.titleMedium.numeric(),
+            titleSmall=base.titleSmall.numeric(), bodyLarge=base.bodyLarge.numeric(),
+            bodyMedium=base.bodyMedium.numeric(), bodySmall=base.bodySmall.numeric(),
+            labelLarge=base.labelLarge.numeric(), labelMedium=base.labelMedium.numeric(),
+            labelSmall=base.labelSmall.numeric()
+        )
+    }
+    CompositionLocalProvider(LocalWorkspace provides workspace, Skin provides c, Glass provides g, LocalContentColor provides c.ink) {
         MaterialTheme(
+            typography = numerals,
             colorScheme = scheme.copy(
                 primary = c.green,
-                onPrimary = if (vm.dark) Color(0xff08291f) else Color.White,
+                onPrimary = if (workspace == WorkspaceLayout.CLASSIC && vm.dark) Color(0xff08291f) else c.onAccent,
                 onSurface = c.ink,
                 onSurfaceVariant = c.muted,
                 background = c.paper,
@@ -91,431 +120,256 @@ fun MeridianUI(
                 onSecondaryContainer = c.ink
             )
         ) {
-            // Keep screen on during active ride tracking / camera follow so handlebar map stays visible.
-            val keepScreenOn = vm.rideTrackingActive || vm.followMode != FollowMode.FREE
-            DisposableEffect(keepScreenOn) {
-                val win = activity.window
-                if (keepScreenOn) win.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                else win.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                onDispose { win.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
-            }
-
-            // Layered back dismissal + double-back-to-exit at root map screen (prevents accidental exit).
-            BackHandler(enabled = true) {
-                when {
-                    vm.showSyncSheet -> vm.showSyncSheet = false
-                    vm.showMyBooks -> vm.showMyBooks = false
-                    vm.showRidesSheet -> vm.showRidesSheet = false
-                    vm.previewingRide != null -> vm.previewingRide = null
-                    vm.renamingTitle -> vm.renamingTitle = false
-                    vm.editingCue != null -> vm.editingCue = null
-                    vm.showLayersSheet -> vm.showLayersSheet = false
-                    vm.routeMenuPoint != null -> vm.routeMenuPoint = null
-                    vm.pinMenuIndex >= 0 -> vm.pinMenuIndex = -1
-                    vm.freehandMode -> vm.cancelFreehand()
-                    vm.editing -> vm.cancel()
-                    vm.showSearch -> vm.cancelSearch()
-                    vm.focusedRisk != null -> vm.focusRisk(null)
-                    vm.immersiveMap -> vm.immersiveMap = false
-                    drawerDetent != DrawerDetent.PEEK -> drawerDetent = DrawerDetent.PEEK
-                    else -> {
-                        val now = SystemClock.uptimeMillis()
-                        if (DrawerMath.shouldExitOnDoubleBack(now, lastBackAt)) {
-                            activity.finish()
-                        } else {
-                            lastBackAt = now
-                            Toast.makeText(activity, "再按一次返回退出", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }
-            }
-
-            LaunchedEffect(vm.previewingRide) {
-                native.refreshRidePreview()
-            }
-            var cursor by remember { mutableStateOf<Double?>(null) }
-            var topBarHeightPx by remember { mutableIntStateOf(0) }
-            var rightToolsWidthPx by remember { mutableIntStateOf(0) }
-            var drawerHeightPx by remember { mutableIntStateOf(0) }
-            var sideWidthPx by remember { mutableIntStateOf(0) }
-
-            val onProfileHover: (Double?) -> Unit = { frac ->
-                cursor = frac
-                if (frac != null) {
-                    val active = vm.preview ?: vm.current
-                    if (active != null) native.ensureVisible(active.at(frac))
-                }
-            }
-
-            Box(Modifier.fillMaxSize().background(c.paper)) {
-                BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-                    val wide = maxWidth > maxHeight && maxWidth > 560.dp
-                    val maxH = maxHeight.value
-                    val density = LocalDensity.current
-                    val bottomDrawerDp = with(density) { drawerHeightPx.toDp() }
-                    val leftSideDp = with(density) { sideWidthPx.toDp() }
-
-                    LaunchedEffect(wide, sideCollapsed, vm.immersiveMap, topBarHeightPx, rightToolsWidthPx, drawerHeightPx, sideWidthPx) {
-                        native.updateViewportInsets(
-                            when {
-                                vm.immersiveMap -> ViewportInsets()
-                                wide -> ViewportInsets(
-                                    leftPx = if (sideCollapsed) 0 else sideWidthPx,
-                                    topPx = topBarHeightPx,
-                                    rightPx = rightToolsWidthPx,
-                                    bottomPx = 0
-                                )
-                                else -> ViewportInsets(
-                                    leftPx = 0,
-                                    topPx = topBarHeightPx,
-                                    rightPx = rightToolsWidthPx,
-                                    bottomPx = drawerHeightPx
-                                )
+            Box(Modifier.fillMaxSize().background(c.paper).windowInsetsPadding(WindowInsets.safeDrawing)) {
+                Column(Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxWidth().weight(1f)) {
+                        if (map != null) {
+                            MapSurface(vm, map)
+                            LaunchedEffect(map, vm.startupCenter) { map.moveToStartup(vm.startupCenter) }
+                            LaunchedEffect(map, vm.recenterRequest) {
+                                if (vm.recenterRequest > 0) map.recenterStartup(vm.startupCenter)
                             }
-                        )
-                    }
-
-                    Box(Modifier.fillMaxSize()) {
-                        Cartography(
-                            vm = vm,
-                            native = native,
-                            cursor = cursor,
-                            modifier = Modifier.fillMaxSize(),
-                            bottomPadding = when {
-                                vm.immersiveMap || wide -> 0.dp
-                                drawerHeightPx > 0 -> bottomDrawerDp
-                                else -> DrawerMath.peekDp().dp
-                            },
-                            startPadding = if (wide && !vm.immersiveMap && !sideCollapsed) leftSideDp else 0.dp,
-                            hideRightTools = !wide && !vm.immersiveMap && drawerDetent == DrawerDetent.EXPANDED,
-                            onTopBarHeight = { topBarHeightPx = it },
-                            onRightToolsWidth = { rightToolsWidthPx = it }
-                        )
-
-                        if (wide) {
-                            // Desktop-style floating glass left workbench (collapsible to compact pill)
-                            AnimatedVisibility(
-                                visible = !vm.immersiveMap && !sideCollapsed,
-                                enter = slideInHorizontally { -it } + fadeIn(),
-                                exit = slideOutHorizontally { -it } + fadeOut(),
-                                modifier = Modifier
-                                    .align(Alignment.CenterStart)
-                                    .padding(12.dp)
-                                    .fillMaxHeight()
-                                    .width(minOf(336.dp, this@BoxWithConstraints.maxWidth * 0.42f))
-                                    .onSizeChanged { sideWidthPx = it.width + with(density) { 12.dp.roundToPx() } }
-                            ) {
-                                GlassSurface(
-                                    shape = RoundedCornerShape(16.dp),
-                                    elevation = 12.dp,
-                                    strong = true,
-                                    modifier = Modifier.fillMaxSize()
-                                ) {
-                                    Column(Modifier.fillMaxSize()) {
-                                        ControlsHeader(
-                                            vm = vm,
-                                            detent = DrawerDetent.EXPANDED,
-                                            onToggleDetent = {},
-                                            sideMode = true,
-                                            onCollapseSide = { sideCollapsed = true }
-                                        )
-                                        ControlsBody(
-                                            vm = vm,
-                                            native = native,
-                                            compact = true,
-                                            detent = DrawerDetent.EXPANDED,
-                                            openBook = openBook,
-                                            openGpx = openGpx,
-                                            onExpandDetails = { sideCollapsed = false },
-                                            sideMode = true,
-                                            hover = onProfileHover
-                                        )
+                            LaunchedEffect(map, vm.previewingRide) { map.refreshRidePreview() }
+                        }
+                        Crossfade(tab, Modifier.fillMaxSize(), animationSpec=spring(.9f,720f),label="page") { screen ->
+                            holder.SaveableStateProvider(screen.name) {
+                                val background = if (screen.showsMap) Modifier else Modifier
+                                    .background(c.panel).pointerInput(Unit) { awaitPointerEventScope { while(true) awaitPointerEvent() } }
+                                Box(Modifier.fillMaxSize().then(background)) {
+                                    when (screen) {
+                                        AppTab.HOME -> HomeTabScreen(vm,
+                                            onConnect={ vm.showSyncSheet = true },
+                                            onManage={ vm.navigate(AppTab.SETTINGS); vm.storageRequested = true },
+                                            onNewRoute={ if(vm.data.plan.pins.isEmpty()) newRoute() else confirmNew=true },
+                                            onPreviewRide=onPreview, onImport=openBook,
+                                            onStop={ point -> vm.navigate(AppTab.MAP); map?.focusStop(point) })
+                                        AppTab.MAP -> if(map != null) MapTabScreen(vm,map)
+                                        AppTab.RECORDS -> RidesTabScreen(vm,openBook,onPreview)
+                                        AppTab.SETTINGS -> if(map != null) SettingsTabScreen(vm,map) { next ->
+                                            workspace = next
+                                            appearance.edit().putString(WorkspaceLayout.PREFERENCE_KEY, next.id).apply()
+                                        }
                                     }
                                 }
                             }
-                            if (!vm.immersiveMap && sideCollapsed) {
-                                GlassIconButton(
-                                    onClick = { sideCollapsed = false },
-                                    modifier = Modifier
-                                        .align(Alignment.TopStart)
-                                        .padding(start = 12.dp, top = 68.dp)
-                                        .semantics { contentDescription = "展开工作台" }
-                                ) {
-                                    Mark("chevronRight", c.ink, 18)
+                        }
+                        if (vm.previewingRide != null && tab==AppTab.MAP && !hideTabs) {
+                            RidePreviewBanner(vm, Modifier.align(Alignment.TopCenter).padding(top=65.dp,start=16.dp,end=16.dp))
+                        }
+                        vm.message?.let { text ->
+                            val placement = when {
+                                tab != AppTab.MAP || vm.showSearch -> Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp)
+                                vm.immersiveMap -> Modifier.align(Alignment.TopCenter).padding(top = 12.dp)
+                                else -> {
+                                    val bottom = map?.labelObstacles?.get("heading")?.bottom
+                                    val offset = bottom?.let { with(LocalDensity.current) { it.toDp() } }
+                                        ?: if (vm.drawingMap) 60.dp else 104.dp
+                                    Modifier.align(Alignment.TopCenter).padding(top = offset + 8.dp)
                                 }
                             }
-                        } else if (!vm.immersiveMap) {
-                            // Portrait 3-detent damped glass drawer (PEEK ~112dp / HALF ~42% / EXPANDED ~75%)
-                            ThreeDetentGlassDrawer(
-                                detent = drawerDetent,
-                                onDetentChange = { drawerDetent = it },
-                                maxHeightDp = maxH,
-                                onSettledHeightPx = { drawerHeightPx = it },
-                                modifier = Modifier.align(Alignment.BottomCenter),
-                                header = { dragModifier ->
-                                    ControlsHeader(
-                                        vm = vm,
-                                        detent = drawerDetent,
-                                        onToggleDetent = { drawerDetent = DrawerMath.nextTapDetent(drawerDetent) },
-                                        sideMode = false,
-                                        dragModifier = dragModifier
-                                    )
-                                },
-                                body = {
-                                    ControlsBody(
-                                        vm = vm,
-                                        native = native,
-                                        compact = maxH < 710f,
-                                        detent = drawerDetent,
-                                        openBook = openBook,
-                                        openGpx = openGpx,
-                                        onExpandDetails = { drawerDetent = DrawerDetent.EXPANDED },
-                                        sideMode = false,
-                                        hover = onProfileHover
-                                    )
-                                }
-                            )
+                            GlassSurface(placement.padding(horizontal = 16.dp).clickable { vm.message=null }, strong=true) {
+                                Text(publicNotice(text), Modifier.padding(horizontal=16.dp,vertical=10.dp),color=c.ink,fontSize=14.sp)
+                            }
                         }
                     }
+                    if(!hideTabs) BottomTabs(tab, vm::navigate)
                 }
+                if(confirmNew) AlertDialog(
+                    onDismissRequest={confirmNew=false},title={Text("开始新路线？")},
+                    text={Text("当前规划会保留在本机副本中。")},
+                    confirmButton={TextButton(onClick={confirmNew=false;vm.preserveDraft(newRoute)}){Text("新建")}},
+                    dismissButton={TextButton(onClick={confirmNew=false}){Text("取消")}})
+                if(map != null) PlannerDialogs(vm,map,onExport,onImport)
+            }
+        }
+    }
+}
 
-                when {
-                    vm.opening -> OpenBookDialog(vm)
-                    vm.library.visible -> SegmentsSheet(vm, native, onImport)
-                    vm.showLayersSheet -> MapLayersSheet(vm)
-                    vm.showSyncSheet -> DeviceSyncSheet(vm)
-                    vm.showMyBooks -> MyBooksSheet(vm, openBook, openGpx)
-                    vm.showRidesSheet -> RidesSheet(vm, openBook)
-                    vm.about -> About(vm, native, openBook)
-                    vm.showCopies -> CopiesSheet(vm)
+@Composable
+private fun PlannerDialogs(vm:Planner,native:NativeMap,onExport:(ExportRequest)->Unit,onImport:()->Unit) {
+    val c=Skin.current
+    val haptic=androidx.compose.ui.platform.LocalHapticFeedback.current
+    when {
+        vm.opening -> OpenBookDialog(vm)
+        vm.showOfflineDetails -> OfflineDetails(vm)
+        vm.library.visible -> SegmentsSheet(vm,native,onImport)
+        vm.showLayersSheet -> MapLayersSheet(vm)
+        vm.showSyncSheet -> DeviceSyncSheet(vm)
+        vm.showCopies -> CopiesSheet(vm)
+        vm.sharing -> ExportSheet(vm){ haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove);onExport(it);vm.exportBoard=null }
+    }
+    if (vm.pending != null) PlaceSheet(vm)
+    if (vm.selectedPin >= 0) GuideSheet(vm)
+    if (vm.editingCue != null) CueEditorSheet(vm, vm.editingCue!!)
+    if (vm.routeMenuPoint != null) {
+        val pt = vm.routeMenuPoint!!
+        Sheet("路线操作", { vm.routeMenuPoint = null }) {
+            if (vm.canEdit) LineAction("在此插入途经点", "插入") {
+                vm.routeMenuPoint = null
+                vm.insertViaAt(pt)
+            }
+            if (vm.canEdit) {
+                LineAction("设 150 m 禁行避让点", "避让") {
+                    vm.routeMenuPoint = null
+                    vm.addAvoidPoint(pt)
                 }
-                if (vm.previewingRide != null && !vm.immersiveMap) {
-                    RidePreviewBanner(
-                        vm = vm,
+                LineAction("添加提示点", "添加") {
+                    vm.routeMenuPoint = null
+                    vm.editingCue = CuePoint(point = pt)
+                }
+            }
+            if (vm.data.plan.pins.any { it.shape } && vm.canEdit) {
+                LineAction("清除本段改道", "清除") {
+                    vm.routeMenuPoint = null
+                    vm.clearLegBendsAt(pt)
+                }
+            }
+            if (vm.canEdit) LineAction("设为起点", "起") {
+                vm.routeMenuPoint = null
+                vm.pending = SearchHit(pt, "")
+                vm.place(0)
+            }
+            if (vm.canEdit) LineAction("设为终点", "终") {
+                vm.routeMenuPoint = null
+                vm.pending = SearchHit(pt, "")
+                vm.place(2)
+            }
+        }
+    }
+    if (vm.pinMenuIndex in vm.data.plan.pins.indices) {
+        val idx = vm.pinMenuIndex
+        val pin = vm.data.plan.pins[idx]
+        val visIndices = vm.data.plan.pins.indices.filterNot { vm.data.plan.pins[it].shape }
+        val visPos = visIndices.indexOf(idx)
+        val title = when {
+            pin.shape -> "改道点操作"
+            visPos == 0 -> "起点操作"
+            visPos == visIndices.lastIndex && visIndices.size >= 2 -> "终点操作"
+            visPos > 0 -> "途经点 $visPos 操作"
+            else -> "路点操作"
+        }
+        var labelDraft by remember(idx, pin.label) { mutableStateOf(pin.label) }
+        Sheet(title, { vm.pinMenuIndex = -1 }, opaque = true) {
+            Text(
+                String.format(java.util.Locale.US, "%.4f, %.4f", pin.point.lon, pin.point.lat),
+                color = c.muted,
+                fontSize = 12.sp,
+                style = TabularStyle,
+                modifier = Modifier.padding(horizontal = 8.dp)
+            )
+            Spacer(Modifier.height(8.dp))
+            if (vm.canEdit) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    androidx.compose.foundation.text.BasicTextField(
+                        value = labelDraft,
+                        onValueChange = { labelDraft = it.take(48) },
+                        singleLine = true,
+                        textStyle = androidx.compose.ui.text.TextStyle(color = c.ink, fontSize = 13.5.sp),
+                        cursorBrush = androidx.compose.ui.graphics.SolidColor(c.green),
+                        decorationBox = { inner ->
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .border(1.dp, Glass.current.hairline, RoundedCornerShape(8.dp))
+                                    .padding(horizontal = 10.dp, vertical = 9.dp)
+                            ) {
+                                if (labelDraft.isEmpty()) {
+                                    Text("输入名称或备注", color = c.muted, fontSize = 13.sp)
+                                }
+                                inner()
+                            }
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        "保存",
+                        color = c.green,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
                         modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .windowInsetsPadding(WindowInsets.statusBars)
-                            .padding(top = 66.dp, start = 16.dp, end = 16.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable {
+                                vm.labelPin(idx, labelDraft)
+                                vm.pinMenuIndex = -1
+                            }
+                            .padding(horizontal = 10.dp, vertical = 8.dp)
                     )
                 }
-                val handoff = vm.incomingHandoff
-                if (handoff != null && !vm.immersiveMap) {
-                    GlassSurface(
-                        shape = RoundedCornerShape(12.dp),
-                        elevation = 8.dp,
-                        strong = true,
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .windowInsetsPadding(WindowInsets.statusBars)
-                            .padding(top = 66.dp, start = 16.dp, end = 16.dp)
-                            .clickable { vm.acceptHandoff() }
-                    ) {
-                        Row(
-                            Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Box(Modifier.size(7.dp).background(c.green, CircleShape))
-                            Text(
-                                "电脑已推送《${handoff.title.ifBlank { "路线" }}》，点击立即打开",
-                                color = c.ink,
-                                fontSize = 12.5.sp,
-                                fontWeight = FontWeight.Medium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false)
-                            )
-                            Text("打开", color = c.green, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
-                        }
+                HorizontalDivider(color = Glass.current.hairline, thickness = 1.dp)
+            }
+            if (vm.canEdit && !pin.shape) {
+                LineAction("在此添加提示点", "标注", "设为补给、垭口或地标提醒") {
+                    vm.pinMenuIndex = -1
+                    vm.editingCue = CuePoint(point = pin.point, text = pin.label)
+                }
+                if (visPos > 0) {
+                    LineAction("设为起点", "起") {
+                        vm.pinMenuIndex = -1
+                        vm.movePinToEndpoint(idx, asStart = true)
                     }
                 }
-                if (vm.sharing && vm.current != null) ExportSheet(vm, onExport)
-                if (vm.pending != null) PlaceSheet(vm)
-                if (vm.selectedPin >= 0) GuideSheet(vm)
-                if (vm.editingCue != null) CueEditorSheet(vm, vm.editingCue!!)
-                if (vm.routeMenuPoint != null) {
-                    val pt = vm.routeMenuPoint!!
-                    Sheet("路线操作", { vm.routeMenuPoint = null }) {
-                        if (vm.current != null) {
-                            LineAction("标记我在这里", "定位", "设为当前骑行进度") {
-                                vm.routeMenuPoint = null
-                                vm.setManualProgressAt(pt)
-                            }
-                        }
-                        LineAction("在此插入途经点", "插入") {
-                            vm.routeMenuPoint = null
-                            vm.insertViaAt(pt)
-                        }
-                        if (vm.canEdit) {
-                            LineAction("设 150 m 禁行避让点", "避让") {
-                                vm.routeMenuPoint = null
-                                vm.addAvoidPoint(pt)
-                            }
-                            LineAction("添加提示点", "添加") {
-                                vm.routeMenuPoint = null
-                                vm.editingCue = CuePoint(point = pt)
-                            }
-                        }
-                        if (vm.data.plan.pins.any { it.shape } && vm.canEdit) {
-                            LineAction("清除本段改道", "清除") {
-                                vm.routeMenuPoint = null
-                                vm.clearLegBendsAt(pt)
-                            }
-                        }
-                        LineAction("设为起点", "起") {
-                            vm.routeMenuPoint = null
-                            vm.pending = SearchHit(pt, "")
-                            vm.place(0)
-                        }
-                        LineAction("设为终点", "终") {
-                            vm.routeMenuPoint = null
-                            vm.pending = SearchHit(pt, "")
-                            vm.place(2)
-                        }
+                if (visPos in 0 until visIndices.lastIndex) {
+                    LineAction("设为终点", "终") {
+                        vm.pinMenuIndex = -1
+                        vm.movePinToEndpoint(idx, asStart = false)
                     }
                 }
-                if (vm.pinMenuIndex in vm.data.plan.pins.indices) {
-                    val idx = vm.pinMenuIndex
-                    val pin = vm.data.plan.pins[idx]
-                    val visIndices = vm.data.plan.pins.indices.filterNot { vm.data.plan.pins[it].shape }
-                    val visPos = visIndices.indexOf(idx)
-                    val title = when {
-                        pin.shape -> "改道点操作"
-                        visPos == 0 -> "起点操作"
-                        visPos == visIndices.lastIndex && visIndices.size >= 2 -> "终点操作"
-                        visPos > 0 -> "途经点 $visPos 操作"
-                        else -> "路点操作"
+                if (visPos > 0) {
+                    LineAction("上移一位", "↑") {
+                        vm.pinMenuIndex = -1
+                        vm.reorderPin(idx, visIndices[visPos - 1])
                     }
-                    var labelDraft by remember(idx, pin.label) { mutableStateOf(pin.label) }
-                    Sheet(title, { vm.pinMenuIndex = -1 }, opaque = true) {
-                        Text(
-                            String.format(java.util.Locale.US, "%.4f, %.4f", pin.point.lon, pin.point.lat),
-                            color = c.muted,
-                            fontSize = 12.sp,
-                            style = TabularStyle,
-                            modifier = Modifier.padding(horizontal = 8.dp)
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        if (vm.canEdit) {
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                androidx.compose.foundation.text.BasicTextField(
-                                    value = labelDraft,
-                                    onValueChange = { labelDraft = it.take(48) },
-                                    singleLine = true,
-                                    textStyle = androidx.compose.ui.text.TextStyle(color = c.ink, fontSize = 13.5.sp),
-                                    cursorBrush = androidx.compose.ui.graphics.SolidColor(c.green),
-                                    decorationBox = { inner ->
-                                        Box(
-                                            Modifier
-                                                .fillMaxWidth()
-                                                .border(1.dp, Glass.current.hairline, RoundedCornerShape(8.dp))
-                                                .padding(horizontal = 10.dp, vertical = 9.dp)
-                                        ) {
-                                            if (labelDraft.isEmpty()) {
-                                                Text("输入名称或备注", color = c.muted, fontSize = 13.sp)
-                                            }
-                                            inner()
-                                        }
-                                    },
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Text(
-                                    "保存",
-                                    color = c.green,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .clickable {
-                                            vm.labelPin(idx, labelDraft)
-                                            vm.pinMenuIndex = -1
-                                        }
-                                        .padding(horizontal = 10.dp, vertical = 8.dp)
-                                )
-                            }
-                            HorizontalDivider(color = Glass.current.hairline, thickness = 1.dp)
-                        }
-                        if (vm.canEdit && !pin.shape) {
-                            LineAction("在此添加提示点", "标注", "设为补给、垭口或地标提醒") {
-                                vm.pinMenuIndex = -1
-                                vm.editingCue = CuePoint(point = pin.point, text = pin.label)
-                            }
-                            if (visPos > 0) {
-                                LineAction("设为起点", "起") {
-                                    vm.pinMenuIndex = -1
-                                    vm.movePinToEndpoint(idx, asStart = true)
-                                }
-                            }
-                            if (visPos in 0 until visIndices.lastIndex) {
-                                LineAction("设为终点", "终") {
-                                    vm.pinMenuIndex = -1
-                                    vm.movePinToEndpoint(idx, asStart = false)
-                                }
-                            }
-                            if (visPos > 0) {
-                                LineAction("上移一位", "↑") {
-                                    vm.pinMenuIndex = -1
-                                    vm.reorderPin(idx, visIndices[visPos - 1])
-                                }
-                            }
-                            if (visPos in 0 until visIndices.lastIndex) {
-                                LineAction("下移一位", "↓") {
-                                    vm.pinMenuIndex = -1
-                                    vm.reorderPin(idx, visIndices[visPos + 1])
-                                }
-                            }
-                        }
-                        if (pin.shape && vm.canEdit) {
-                            LineAction("转为正式途经点", "保留") {
-                                vm.pinMenuIndex = -1
-                                vm.changePin(idx, true)
-                            }
-                        }
-                        LineAction("定位到此点", "查看") {
+                }
+                if (visPos in 0 until visIndices.lastIndex) {
+                    LineAction("下移一位", "↓") {
+                        vm.pinMenuIndex = -1
+                        vm.reorderPin(idx, visIndices[visPos + 1])
+                    }
+                }
+            }
+            if (pin.shape && vm.canEdit) {
+                LineAction("转为正式途经点", "保留") {
+                    vm.pinMenuIndex = -1
+                    vm.changePin(idx, true)
+                }
+            }
+            LineAction("定位到此点", "查看") {
+                vm.pinMenuIndex = -1
+                native.center(pin.point)
+            }
+            if (vm.canEdit) {
+                HorizontalDivider(color = Glass.current.hairline, thickness = 1.dp)
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 50.dp)
+                        .clip(shape)
+                        .clickable {
                             vm.pinMenuIndex = -1
-                            native.center(pin.point)
+                            vm.changePin(idx, false)
                         }
-                        if (vm.canEdit) {
-                            HorizontalDivider(color = Glass.current.hairline, thickness = 1.dp)
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 50.dp)
-                                    .clip(shape)
-                                    .clickable {
-                                        vm.pinMenuIndex = -1
-                                        vm.changePin(idx, false)
-                                    }
-                                    .padding(horizontal = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    "删除此路点",
-                                    color = MaterialTheme.colorScheme.error,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Text("删除", color = MaterialTheme.colorScheme.error, fontSize = 12.5.sp)
-                            }
-                        }
-                    }
-                }
-
-                if (showIntro) {
-                    MeridianIntro(dark = vm.dark, ready = introReady) {
-                        showIntro = false
-                    }
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "删除此路点",
+                        color = MaterialTheme.colorScheme.error,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text("删除", color = MaterialTheme.colorScheme.error, fontSize = 12.5.sp)
                 }
             }
         }
     }
+
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -532,7 +386,8 @@ internal fun Sheet(
         onDismissRequest = dismiss,
         sheetState = state,
         containerColor = sheetBg,
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+        shape = if (LocalWorkspace.current == WorkspaceLayout.CLASSIC) RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+            else RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)
     ) {
         Column(
             Modifier

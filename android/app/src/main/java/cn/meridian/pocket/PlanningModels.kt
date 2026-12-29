@@ -219,13 +219,13 @@ object RiskAudit {
                     out.add(makeRisk("bridge", "长桥 ${formatMeters(dist)}", span.start, span.end))
                 }
                 "ferry" -> out.add(makeRisk("ferry", "渡轮接驳 ${formatMeters(dist)}", span.start, span.end))
-                "direct" -> out.add(makeRisk("direct", "手绘连线 ${formatMeters(dist)}", span.start, span.end))
+                "direct" -> out.add(makeRisk("direct", "手动连线 ${formatMeters(dist)}", span.start, span.end))
             }
         }
 
         // 2. Contiguous contraflow runs
-        if (contraflowEdges.isNotEmpty()) {
-            val sorted = contraflowEdges.filter { it in 1..nodes.lastIndex }.sorted()
+        val sorted = contraflowEdges.filter { it in 1..nodes.lastIndex }.sorted()
+        if (sorted.isNotEmpty()) {
             var runStart = sorted.first()
             var runEnd = runStart
             for (k in 1 until sorted.size) {
@@ -240,57 +240,9 @@ object RiskAudit {
             out.add(makeRisk("contraflow", "疑似逆行 ${formatMeters(d)}", runStart - 1, runEnd, access = "caution"))
         }
 
-        // 3. Steep grade sliding window (>= 8% sustained over >= 120 m, excluding unknown/null edges)
-        var i = 0
-        while (i < nodes.lastIndex) {
-            val z0 = nodes[i].height
-            if (z0 == null || (i + 1) in unknownEdges) { i++; continue }
-            var j = i + 1
-            var valid = true
-            while (j < nodes.size && along[j] - along[i] < 120.0) {
-                if (nodes[j].height == null || j in unknownEdges) { valid = false; break }
-                j++
-            }
-            if (!valid || j >= nodes.size) { i = max(i + 1, j); continue }
-            val dist = along[j] - along[i]
-            val dz = nodes[j].height!! - z0
-            val grade = if (dist > 0) dz / dist * 100.0 else 0.0
-            if (abs(grade) >= 8.0 && abs(grade) <= 45.0) {
-                var endIdx = j
-                val sign = if (grade > 0) 1.0 else -1.0
-                var k = j + 1
-                while (k < nodes.size) {
-                    val zk = nodes[k].height ?: break
-                    val zp = nodes[k - 1].height ?: break
-                    if (k in unknownEdges) break
-                    val stepD = along[k] - along[k - 1]
-                    val stepG = if (stepD > 1.0) (zk - zp) / stepD * 100.0 * sign else 0.0
-                    if (stepG < 5.0) break
-                    endIdx = k
-                    k++
-                }
-                val totalD = along[endIdx] - along[i]
-                val totalDz = nodes[endIdx].height!! - z0
-                val avgGrade = if (totalD > 0) totalDz / totalD * 100.0 else grade
-                if (abs(avgGrade) <= 45.0) {
-                    val dirLabel = if (avgGrade >= 0) "陡上坡" else "陡下坡"
-                    out.add(
-                        makeRisk(
-                            "steep",
-                            String.format(Locale.US, "%s %.1f%% · %s", dirLabel, abs(avgGrade), formatMeters(totalD)),
-                            i, endIdx,
-                            gradePct = avgGrade,
-                            eleDelta = totalDz
-                        )
-                    )
-                }
-                i = endIdx + 1
-            } else {
-                i++
-            }
-        }
-
-        return (out + extra).sortedBy { it.startDistM }
+        out.addAll(steepIntervals(nodes, along, unknownEdges))
+        if (extra.isEmpty()) return out.sortedBy { it.startDistM }
+        return (extra + out).distinctBy { it.dismissKey }.sortedBy { it.startDistM }
     }
 
     private fun formatMeters(m: Double): String =

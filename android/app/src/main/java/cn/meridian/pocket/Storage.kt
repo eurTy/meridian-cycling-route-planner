@@ -19,12 +19,39 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 private const val alias="meridian.amap.v1"
+internal class SavedProfileIds(context: Context) : ProfileIds {
+    // Only remote profile handles belong to this store. Never remove route books or RD5 files.
+    private val prefs by lazy {
+        val store = context.getSharedPreferences("routing-profiles", Context.MODE_PRIVATE)
+        val version = context.assets.open("engine.txt").bufferedReader().use { sha(it.readText()) }
+        if (store.getString("inputs", null) != version)
+            store.edit().clear().putString("inputs", version).apply()
+        store
+    }
+    override fun lookup(key: String): String? {
+        val age = System.currentTimeMillis() - prefs.getLong("$key.time", 0L)
+        return if (age in 0 until 24 * 3600_000L) prefs.getString(key, null) else null
+    }
+    override fun put(key: String, name: String?) {
+        val edit = prefs.edit()
+        if (name == null) edit.remove(key).remove("$key.time")
+        else edit.putString(key, name).putLong("$key.time", System.currentTimeMillis())
+        edit.apply()
+    }
+}
+
 class Preferences(context:Context) {
     private val prefs=context.getSharedPreferences("meridian",Context.MODE_PRIVATE)
     private val gson=Gson()
     var dark:Boolean
         get()=prefs.getBoolean("dark",false)
         set(value){prefs.edit().putBoolean("dark",value).apply()}
+    var hillshade:Boolean
+        get()=prefs.getBoolean("hillshade",true)
+        set(value){prefs.edit().putBoolean("hillshade",value).apply()}
+    var exportFormat:String
+        get()=prefs.getString("export_format","fit")?.takeIf { it=="gpx" } ?: "fit"
+        set(value){prefs.edit().putString("export_format",value).apply()}
     var basemapId:BasemapId
         get()=BasemapId.fromId(prefs.getString("basemap_id",BasemapId.OSM.id))
         set(value){prefs.edit().putString("basemap_id",value.id).apply()}
@@ -160,26 +187,40 @@ internal object DraftCodec{
             dismissedRisks=(p.dismissedRisks as Set<String>?).orEmpty()
         )
         @Suppress("USELESS_CAST")
-        fun verified(track:Track):Track {
+        fun verified(track:Track, plan:Plan):Track {
             val nodes=(track.nodes as List<Place>?).orEmpty()
             val unknown=(track.unknownEdges as Set<Int>?).orEmpty()
             val spans=(track.spans as List<Span>?).orEmpty()
             val roads=(track.roads as Roads?) ?: Roads()
             val src=(track.source as Provider?) ?: Provider.LOCAL
             val rawRisks=(track.risks as List<RouteRisk>?).orEmpty()
-            val tmp=Track(nodes,track.via,unknown,src,spans,roads,track.verifiedBreaks,rawRisks)
-            return if(rawRisks.isNotEmpty()) tmp
-            else Track(nodes,track.via,unknown,src,spans,roads,track.verifiedBreaks,
-                RiskAudit.analyze(tmp.nodes,tmp.along,tmp.spans,tmp.unknownEdges))
+            fun restore(cuts: List<Int>?) = Track(nodes,track.via,unknown,src,spans,roads,cuts,
+                extraRisks = rawRisks.filter {
+                    it.kind == "contraflow" || it.kind == "road-access" ||
+                        it.access == "unverified" || it.access == "prohibited"
+                })
+            return try {
+                restore(track.verifiedBreaks)
+            } catch (e: LegTooLong) {
+                // Older drafts may have lost the stop indices. Recover only real, ordered stops
+                // on the stored geometry. Track validates each resulting distance again.
+                val stops = plan.visible
+                if (!track.verifiedBreaks.isNullOrEmpty() || stops.size < 3 || stops.size > 4096 ||
+                    stops.size.toLong() * nodes.size > 50_000_000L) throw e
+                val cuts = match(nodes, stops.map { it.point }).drop(1).dropLast(1).map {
+                    if (it.fraction > .5) it.end else it.end - 1
+                }
+                restore(cuts).takeIf { it.verifiedStopIndices(plan) != null } ?: throw e
+            }
         }
         val b=GZIPInputStream(bytes.inputStream()).bufferedReader().use { gson.fromJson(it,Board::class.java) }
         val safePlan=cleanPlan(b.plan)
         require(safePlan.points.all{it.lon in -180.0..180.0 && it.lat in -90.0..90.0})
         return b.copy(
             plan=safePlan,
-            route=b.route?.let(::verified),
-            other=b.other?.let{it.copy(plan=cleanPlan(it.plan), line=verified(it.line))},
-            amap=b.amap?.let{it.copy(plan=cleanPlan(it.plan), line=verified(it.line))}
+            route=b.route?.let { verified(it,safePlan) },
+            other=b.other?.let { choice -> cleanPlan(choice.plan).let { Choice(it,verified(choice.line,it)) } },
+            amap=b.amap?.let { choice -> cleanPlan(choice.plan).let { Choice(it,verified(choice.line,it)) } }
         )
     }
 }
@@ -231,11 +272,34 @@ object MeridianMigrations {
             db.execSQL(CREATE_RIDES_SHA_INDEX_SQL)
         }
     }
+    internal val ADD_SUMMARY_COLUMNS = buildList {
+        add("ALTER TABLE books ADD COLUMN ascentM REAL")
+        for (field in listOf("partialElevation", "steepCount", "offlineReady", "newFromDesktop")) {
+            add("ALTER TABLE books ADD COLUMN $field INTEGER NOT NULL DEFAULT 0")
+        }
+        for (field in listOf("previewPolyline", "startLabel", "endLabel", "regions", "tileNames", "offlineKey")) {
+            add("ALTER TABLE books ADD COLUMN $field TEXT NOT NULL DEFAULT ''")
+        }
+        add("ALTER TABLE rides ADD COLUMN mapPolyline TEXT NOT NULL DEFAULT ''")
+        add("ALTER TABLE rides ADD COLUMN title TEXT NOT NULL DEFAULT ''")
+    }
+    val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            ADD_SUMMARY_COLUMNS.forEach { db.execSQL(it) }
+            db.execSQL("UPDATE rides SET mapPolyline=previewPolyline")
+            db.query("SELECT id,mapPolyline FROM rides WHERE mapPolyline<>'' ORDER BY id").use { rows ->
+                while (rows.moveToNext()) {
+                    val preview = LibraryPreview.compact(rows.getString(1))
+                    db.execSQL("UPDATE rides SET previewPolyline=? WHERE id=?", arrayOf(preview, rows.getString(0)))
+                }
+            }
+        }
+    }
 }
 
 class Repository(context:Context){
     private val db=Room.databaseBuilder(context,MeridianDb::class.java,"meridian.db")
-        .addMigrations(MeridianMigrations.MIGRATION_1_2, MeridianMigrations.MIGRATION_2_3)
+        .addMigrations(MeridianMigrations.MIGRATION_1_2, MeridianMigrations.MIGRATION_2_3, MeridianMigrations.MIGRATION_3_4)
         .build()
     private val folder=File(context.filesDir,"route-copies")
     private val booksFolder=File(context.filesDir,"synced-books")
@@ -282,8 +346,31 @@ class Repository(context:Context){
         }
         return target.absolutePath
     }
-    fun listBooks():List<MeridianDb.BookRow> = db.books().listAll().filter { it.deleted == 0 }
-    fun listSyncSummaries():List<SyncBookSummary> = db.books().listAll().map { row ->
+    fun listBooks():List<MeridianDb.BookRow> = db.books().listActive().onEach {
+        it.miniature = LibraryPreview.project(it.previewPolyline)
+    }
+    fun markBookOpened(row: MeridianDb.BookRow) = db.books().opened(row.documentId, row.manifestSha256)
+    fun markOfflineReady(routeKey: String) {
+        if (routeKey.isNotBlank()) db.books().markOfflineReady(routeKey)
+    }
+    fun resetOfflineReady() = db.books().resetOfflineReady()
+    fun backfillBookSummaries(): Boolean {
+        var changed = false
+        for (old in db.books().missingSummaries()) {
+            val raw = readBookBytes(old.filePath) ?: continue
+            val board = runCatching { Portable.read(raw.inputStream()) }.getOrNull() ?: continue
+            val summary = describeLibraryRoute(board, ::find) ?: continue
+            db.runInTransaction {
+                val current = db.books().findById(old.documentId) ?: return@runInTransaction
+                if (current.deleted != 0 || current.filePath != old.filePath || current.previewPolyline.isNotEmpty()) return@runInTransaction
+                summary.writeTo(current)
+                db.books().upsert(current)
+                changed = true
+            }
+        }
+        return changed
+    }
+    fun listSyncSummaries():List<SyncBookSummary> = db.books().listAll().filter { it.canSync() }.map { row ->
         SyncBookSummary(
             documentId=row.documentId,
             title=row.title,
@@ -312,8 +399,11 @@ class Repository(context:Context){
         bytes:ByteArray,
         syncState:String,
         updatedAtMs:Long=System.currentTimeMillis(),
-        conflictOf:String?=null
+        conflictOf:String?=null,
+        board:Board?=null,
+        expected:BookSnapshot?=null
     ):MeridianDb.BookRow {
+        val details = describeLibraryRoute(board ?: Portable.read(bytes.inputStream()), ::find)
         val path=persistBookFile(bytes)
         return MeridianDb.BookRow().apply {
             this.documentId=documentId
@@ -328,24 +418,47 @@ class Repository(context:Context){
             this.deleted=0
             this.filePath=path
             this.conflictOf=conflictOf
-        }.also { db.books().upsert(it) }
+        }.also { row ->
+            details?.writeTo(row)
+            db.runInTransaction {
+                val old = db.books().findById(documentId)
+                expected?.checkCurrent(old)
+                row.offlineReady = old?.offlineReady == true && old.offlineKey == row.offlineKey
+                row.newFromDesktop = syncState == "synced" &&
+                    (old == null || old.manifestSha256 != manifestSha256 || old.newFromDesktop)
+                db.books().upsert(row)
+            }
+        }
     }
     fun markBookSynced(documentId:String, remote:SyncBookSummary) {
-        val row=db.books().findById(documentId) ?: return
-        row.manifestSha256=remote.manifestSha256
-        row.parentManifestSha256=remote.parentManifestSha256
-        row.revision=remote.revision
-        row.updatedAtMs=remote.updatedAtMs
-        row.syncState="synced"
-        db.books().upsert(row)
+        db.runInTransaction {
+            val row=db.books().findById(documentId) ?: return@runInTransaction
+            if (row.deleted != 0 || row.syncState == "isolated" || row.manifestSha256 != remote.manifestSha256) {
+                return@runInTransaction
+            }
+            row.parentManifestSha256=remote.parentManifestSha256
+            row.revision=remote.revision
+            row.updatedAtMs=remote.updatedAtMs
+            row.syncState="synced"
+            db.books().upsert(row)
+        }
     }
-    fun softDeleteBook(documentId:String, nowMs:Long=System.currentTimeMillis()) {
-        db.books().markDeleted(documentId, nowMs)
+    fun softDeleteBook(documentId:String, nowMs:Long=System.currentTimeMillis(),expected:BookSnapshot?=null) {
+        db.runInTransaction {
+            expected?.checkCurrent(db.books().findById(documentId))
+            db.books().markDeleted(documentId, nowMs)
+        }
     }
     fun hardDeleteBook(documentId:String) {
         db.books().deleteById(documentId)
     }
-    fun listActiveRides():List<MeridianDb.RideRow> = db.rides().listActive()
+    fun listActiveRides():List<MeridianDb.RideRow> = db.rides().listActive().onEach {
+        it.miniature = LibraryPreview.project(it.previewPolyline)
+    }
+    fun rideForMap(id:String):MeridianDb.RideRow? = db.rides().findById(id)?.takeIf {
+        it.deletedAtMs == null
+    }?.apply { if (mapPolyline.isNotEmpty()) previewPolyline = mapPolyline }
+    internal fun activeRideMetadata():List<MeridianDb.RideRow> = db.rides().listActive()
     fun listAllRides():List<MeridianDb.RideRow> = db.rides().listAll()
     fun findRideBySha(sha256:String):MeridianDb.RideRow? = db.rides().findBySha(sha256)
     fun upsertRide(row:MeridianDb.RideRow) { db.rides().upsert(row) }

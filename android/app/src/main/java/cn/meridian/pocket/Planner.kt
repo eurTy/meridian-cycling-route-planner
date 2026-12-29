@@ -16,6 +16,14 @@ import okhttp3.CacheControl
 import okhttp3.Cache
 
 const val TAG="Meridian"
+internal fun allowOnlineMap(
+    network: Boolean,
+    initialized: Boolean,
+    networkPause: Boolean,
+    strict: Boolean,
+    zones: List<Zone>?
+): Boolean = network && initialized && !networkPause && !strict && zones != null
+
 class Planner(private val app:Application):AndroidViewModel(app){
     private val ui=Handler(Looper.getMainLooper())
     private val storage=Executors.newSingleThreadExecutor()
@@ -25,7 +33,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
     private val store=Repository(app)
     private val prefs=Preferences(app)
     private val root=OfflineAssets.root(app)
-    private val engine=Engine(root)
+    private val engine=Engine(root){ Log.i(TAG,it) }
     private val web=Transport{Log.i(TAG,it)}
     private val cm=app.getSystemService(ConnectivityManager::class.java)
     private fun flight()=Settings.Global.getInt(app.contentResolver,Settings.Global.AIRPLANE_MODE_ON,0)==1
@@ -43,9 +51,150 @@ class Planner(private val app:Application):AndroidViewModel(app){
     @Volatile private var networkPause=false
     @Volatile private var canTransfer=false
     @Volatile private var canWarm=false
+    var tab by mutableStateOf(AppTab.HOME); private set
+    var mapEditing by mutableStateOf(false)
+    val mapVisible get()=tab.showsMap
+    var profileCursor by mutableStateOf<Double?>(null)
+    var storageRequested by mutableStateOf(false)
+    var exportFormat by mutableStateOf(prefs.exportFormat);private set
+    var exportBoard by mutableStateOf<Board?>(null)
+    var hillshade by mutableStateOf(prefs.hillshade);private set
+    var defaultShading by mutableStateOf(prefs.hillshade);private set
+    var defaultBasemap by mutableStateOf(prefs.basemapId);private set
+    var defaultContours by mutableStateOf(prefs.showContours);private set
+    var events by mutableStateOf(emptyList<String>());private set
+    private fun record(event:String){
+        val time=java.time.LocalTime.now().withNano(0)
+        events=(listOf("$time  $event")+events).take(24)
+    }
+    fun updateExportFormat(v:String){exportFormat=v;prefs.exportFormat=v}
+    fun updateHillshade(value:Boolean){
+        defaultShading=value;hillshade=value;prefs.hillshade=value;mapStyleRevision++
+    }
+    fun temporaryBasemap(id:BasemapId){if(id!=basemap){basemap=id;mapStyleRevision++}}
+    fun temporaryOverlays(shading:Boolean,contours:Boolean,alternatives:Boolean,heat:Boolean){
+        hillshade=shading;showContours=contours;showAlternatives=alternatives;showHeatmap=heat;mapStyleRevision++
+    }
+    fun navigate(to:AppTab) {
+        val transition=tabTransition(tab,to,mapEditing)
+        if(transition.endEdit)finishMapEdit()
+        if(transition.dismissPreview){
+            profileCursor=null;previewingRide=null;immersiveMap=false
+            showSearch=false;cancelSearch();pending=null;routeMenuPoint=null
+        }
+        tab=transition.to
+    }
+    fun finishMapEdit(){
+        if(editing)cancel()
+        if(freehandMode)cancelFreehand()
+        mapEditing=false;selectedPin=-1
+        if(!working && current!=null && !routeSaved)saveCurrentRoute()
+    }
+    private val writer=RouteLibraryWriter(store)
+    private var session=0L
+    private var saving:Board?=null
+    var routeSaved by mutableStateOf(false);private set
+    private val saveLater=Runnable { if(!disposed && !mapEditing && !routeSaved && !working)saveCurrentRoute() }
+    fun saveCurrentRoute(){
+        val b=data
+        if(disposed || b.route==null || b===saving || routeSaved || b.plan.portable?.readOnly!=null)return
+        ui.removeCallbacks(saveLater)
+        val localOnly=b.isolated || policy.privateAt(b.route.nodes) || policy.privateAt(b.plan.points)
+        val id=session
+        saving=b
+        val readyKey=offlineState.takeIf{it.kind==OfflineStateKind.READY}?.routeKey
+        storage.execute {
+            val result=runCatching {
+                val updated=writer.commit(id,b,localOnly)
+                readyKey?.let(store::markOfflineReady)
+                store.save(updated)
+                updated
+            }
+            ui.post {
+                if(disposed)return@post
+                if(saving===b)saving=null
+                result.onSuccess { updated ->
+                    if(session==id && data.plan===b.plan && current===b.route){
+                        data=data.atLibraryRevision(requireNotNull(updated.plan.portable))
+                        routeSaved=true
+                    }
+                    refreshMyBooks()
+                    if(!localOnly && pairedDesktop!=null){
+                        ui.removeCallbacks(syncPushDebounce)
+                        ui.postDelayed(syncPushDebounce,650L)
+                    }
+                }.onFailure {
+                    if(session==id)message="保存未完成，请检查存储空间或路线版本"
+                    record("路线保存未完成")
+                }
+            }
+        }
+    }
+    fun preserveDraft(then:()->Unit){
+        val b=data
+        storage.execute {
+            val ok=runCatching { store.activate(b,b) }.isSuccess
+            ui.post { if(!disposed && data===b) { if(ok)then() else message="无法保存当前副本" } }
+        }
+    }
+    fun previewLibraryRide(row:MeridianDb.RideRow){
+        storage.execute {
+            val line=runCatching{store.rideForMap(row.id)}.getOrNull()
+            ui.post { if(!disposed && line!=null){previewingRide=line;navigate(AppTab.MAP)} }
+        }
+    }
+    private fun loadRow(row:MeridianDb.BookRow):Board {
+        val raw=requireNotNull(store.readBookBytes(row.filePath))
+        return assignLibraryIdentity(Portable.read(raw.inputStream()),row.documentId).copy(isolated=!row.canSync())
+    }
+    fun exportLibraryRow(row:MeridianDb.BookRow){
+        val token=++openId
+        storage.execute {
+            val result=runCatching { loadRow(row) }
+            ui.post { if(!disposed && token==openId)result.onSuccess {
+                exportBoard=it;sharing=true
+            }.onFailure { message="暂时无法读取这条路线" } }
+        }
+    }
+    fun openLibraryRow(row:MeridianDb.BookRow,prepareOffline:Boolean=false){
+        val token=++openId
+        val started=SystemClock.elapsedRealtime()
+        val before=data
+        invalidate()
+        storage.execute {
+            val result=runCatching {
+                val next=loadRow(row)
+                if(disposed || token!=openId)throw CancellationException()
+                val currentRow=store.findBook(row.documentId)
+                if(currentRow?.manifestSha256!=row.manifestSha256 || currentRow.deleted!=0)throw BookChanged()
+                store.activate(before,next)
+                store.markBookOpened(row)
+                next
+            }
+            ui.post {
+                if(disposed || token!=openId)return@post
+                result.onSuccess {
+                    showLoaded(it)
+                    if(prepareOffline){prepareCurrentOffline();showOfflineDetails=true}
+                    Log.i(TAG,"libraryOpen elapsedMs="+(SystemClock.elapsedRealtime()-started)+" started="+started)
+                }.onFailure { message="路线无法读取，已保留当前规划" }
+            }
+        }
+    }
+    private fun showLoaded(b:Board){
+        strategyHistory.clear()
+        ui.removeCallbacks(saveLater)
+        session++;history.clear();redoStack.clear();canUndo=false;canRedo=false
+        data=b;mapEditing=false;routeSaved=true;profileCursor=null
+        places=emptyMap();lastNamed=null;previewingRide=null;focusRequest++
+        refreshMap();refreshMyBooks();navigate(AppTab.MAP)
+        prewarmRouteTilesIfWifi(b.route?.nodes ?: b.plan.points)
+        if(!b.isolated)enrich()
+    }
     val library=RoadLibrary(
         context=app,
         allowed={ canTransfer && !disposed },
+        relayAllowed={ initialized && !disposed && !opening && !flight() && !policy.strict && !privateMode && !data.isolated },
         relayProvider={
             val desktop=pairedDesktop
             val ep=syncLink.activeEndpoint
@@ -54,13 +203,30 @@ class Planner(private val app:Application):AndroidViewModel(app){
             } else null
         }
     )
+    var mapTilt=0.0
+    var progressLine by mutableStateOf<Track?>(null);private set
+    var betterRouteLabel by mutableStateOf<String?>(null);private set
+    var routeStartedAt=0L;private set
+    var routeStage by mutableStateOf("");private set
+    var showOfflineDetails by mutableStateOf(false)
+    var routeIssue by mutableStateOf("");private set
+    private val strategyHistory=StrategyHistory()
+    private var pendingPlan:Plan?=null
+    private var lastGood:Board?=null
     var offlineState by mutableStateOf(OfflineRouteState());private set
     val offlinePreparer:OfflinePreparer by lazy {
         OfflinePreparer(
             context=app,
             library=library,
             loadBaseStyleText={ name -> app.assets.open("styles/$name.json").bufferedReader().use { it.readText() } },
-            onStateChanged={ st -> if(!disposed) offlineState=st }
+            onStateChanged={ st -> if(!disposed) {
+                if(st!=offlineState && st.kind==OfflineStateKind.READY)storage.execute { store.markOfflineReady(st.routeKey);refreshMyBooks() }
+                offlineState=st
+                if(missing.isNotEmpty() && st.reason.isNotEmpty()){
+                    routeIssue=st.reason
+                    if(current==null)lastGood?.let{ data=it;refreshMap() }
+                }
+            } }
         )
     }
     private var notifiedOfflineMapFallback=false
@@ -72,10 +238,12 @@ class Planner(private val app:Application):AndroidViewModel(app){
     var importFailure by mutableStateOf("");private set
     var copies by mutableStateOf(listOf<File>());private set
     var showCopies by mutableStateOf(false)
-    private var openId=0
+    @Volatile private var openId=0
+    @Volatile private var incomingRaw:ByteArray?=null
     @Volatile private var customTileUrlRef=""
     @Volatile private var heatmapTileUrlRef=""
     val mapClient=OkHttpClient.Builder()
+        .addInterceptor(OfflineMapBudget)
         .followRedirects(true)
         .followSslRedirects(false)
         .cache(Cache(File(app.cacheDir,"map-areas"),96L*1024*1024))
@@ -95,7 +263,9 @@ class Planner(private val app:Application):AndroidViewModel(app){
         }.build()
     private fun covered(pts:List<Place>)=tilesReady && library.store.covers(pts)
     private val coordinator=RoutingCoordinator(web,{s->app.assets.open("profiles2/cycling-"+s.script+".brf").bufferedReader().use{it.readText()}},
-        ::covered,{effective},{!networkPause && available()},installed=library.store::installed)
+        ::covered,{effective},{!networkPause && available()},installed=library.store::installed,
+        concurrentRoutes=Runtime.getRuntime().let { it.availableProcessors() >= 6 && it.maxMemory() >= 384L*1024*1024 },
+        overlapOnline=true,profileIds=SavedProfileIds(app))
     private val provider=AmapGateway(web,{key},mainland::contains,onHealth={h->ui.post{if(!disposed)amapHealth=h}})
     var policy by mutableStateOf(effective);private set
     var initialized by mutableStateOf(false);private set
@@ -131,19 +301,6 @@ class Planner(private val app:Application):AndroidViewModel(app){
     var renamingTitle by mutableStateOf(false)
     var desktopInputMode by mutableStateOf(prefs.desktopInputMode);private set
     var autoPrewarmWifi by mutableStateOf(prefs.autoPrewarmWifi);private set
-    var riderFix by mutableStateOf<RiderFix?>(null);private set
-    var rideProgress by mutableStateOf(RideProgressState());private set
-    var followMode by mutableStateOf(FollowMode.FREE)
-    var rideTrackingActive by mutableStateOf(false);private set
-    var locationStatus by mutableStateOf<String?>(null);private set
-    private val progressEngine = RouteProgressEngine()
-    private val rideLocation by lazy {
-        RideLocationProvider(
-            context = app,
-            onFix = ::updateRiderFix,
-            onStatusChanged = { msg -> locationStatus = msg }
-        )
-    }
     var pairedDesktop by mutableStateOf<PairedDesktop?>(null);private set
     var linkState by mutableStateOf<LinkState>(LinkState.Unpaired);private set
     var syncBusy by mutableStateOf(false);private set
@@ -151,8 +308,6 @@ class Planner(private val app:Application):AndroidViewModel(app){
     var myBooks by mutableStateOf<List<MeridianDb.BookRow>>(emptyList());private set
     var rides by mutableStateOf<List<MeridianDb.RideRow>>(emptyList());private set
     var showSyncSheet by mutableStateOf(false)
-    var showMyBooks by mutableStateOf(false)
-    var showRidesSheet by mutableStateOf(false)
     var previewingRide by mutableStateOf<MeridianDb.RideRow?>(null)
     var incomingHandoff by mutableStateOf<SyncHandoffEvent?>(null)
     val rideInbox:RideInbox by lazy {
@@ -163,9 +318,16 @@ class Planner(private val app:Application):AndroidViewModel(app){
             context=app,
             onStateChanged={ st ->
                 if(!disposed){
-                    val wasOnline=linkState is LinkState.Online
+                    val wasOnline=linkState is LinkState.Online || linkState is LinkState.Syncing
                     linkState=st
-                    if(!wasOnline && st is LinkState.Online) syncPendingRidesNow()
+                    if(!wasOnline && st is LinkState.Online){
+                        if(!syncBusy){
+                            ui.removeCallbacks(syncPushDebounce)
+                            ui.postDelayed(syncPushDebounce,350L)
+                        }
+                        syncPendingRidesNow()
+                        resumeOffline()
+                    }
                 }
             },
             onEndpointVerified={ host, port ->
@@ -215,13 +377,14 @@ class Planner(private val app:Application):AndroidViewModel(app){
     var amapLive by mutableStateOf(false);private set
     private var targetPlan:Plan?=null
     private var lastDispatch=0L
-    private var privateSolve=false
+    private var privateSolve by mutableStateOf(false)
     private var waiting=false
     private var searchId=0L
     private var autoFetchedEpoch=-1L
-    val privateMode get()=privateSolve || policy.privateAt(data.plan.points+listOfNotNull(center)) || current?.let{ policy.privateAt(it.nodes) }==true
+    private val privateLine by derivedStateOf { current?.let{ policy.privateAt(it.nodes) }==true }
+    val privateMode get()=privateSolve || policy.privateAt(data.plan.points+listOfNotNull(center)) || privateLine
     val readOnly get()=data.plan.portable?.readOnly
-    val canEdit get()=readOnly==null && (current?.meters?:0.0)<=250000
+    val canEdit get()=readOnly==null && current?.hasVerifiedLegs(data.plan)!=false
     val canDownload get()=network && !policy.strict && !privateMode && !opening && !data.isolated
     val status get()=when{
         !initialized -> "准备中"
@@ -233,11 +396,11 @@ class Planner(private val app:Application):AndroidViewModel(app){
     }
     private fun refreshMap(){
         networkPause=opening || data.isolated
-        val allow=network && initialized && !networkPause && !policy.strict && policy.zones?.isEmpty()==true
+        val allow=allowOnlineMap(network, initialized, networkPause, policy.strict, policy.zones)
         if(allow) notifiedOfflineMapFallback=false
         canWarm=initialized && canDownload
         canTransfer=canWarm
-        if(!canTransfer)library.stop()
+        if(!canTransfer && !library.canRelay())library.stop()
         webMaps=allow
         if(!allow)mapClient.dispatcher.cancelAll()
         onlineMap=allow
@@ -251,12 +414,18 @@ class Planner(private val app:Application):AndroidViewModel(app){
         override fun onCapabilitiesChanged(network:Network,caps:NetworkCapabilities)=changed()
         private fun changed(){ui.post { updateConnection() }}
     }
+    private var onWifi=false
     private fun updateConnection(){
         if(disposed)return
         val was=network
         network=available()
         if(!network){amapLive=false;web.stop()}
         refreshMap()
+        val nextWifi=isUnmeteredNetwork()
+        if(initialized && (nextWifi!=onWifi || network!=was)) {
+            resumeOffline()
+        }
+        onWifi=nextWifi
         if(!was && network){
             if(onlineMap) mapStyleRevision++
             if(initialized && !working && !editing) enrich()
@@ -270,8 +439,9 @@ class Planner(private val app:Application):AndroidViewModel(app){
             val paired=runCatching { prefs.readPairedDesktop() }.getOrNull()
             val cachedCity=if(!p.strict && p.zones?.isEmpty()==true && available()) prefs.readCachedStartupCity() else null
             val problem=runCatching{key=prefs.readKey()}.isFailure
-            val draft=runCatching { store.read() }
             val booksList=runCatching { store.listBooks() }.getOrDefault(emptyList())
+            ui.post{ if(!disposed){myBooks=booksList;refreshRides()} }
+            val draft=runCatching { store.read() }
             ui.post {
                 if(disposed)return@post
                 effective=p;policy=p;hasKey=key.isNotEmpty()
@@ -282,12 +452,13 @@ class Planner(private val app:Application):AndroidViewModel(app){
                 }
                 if(cachedCity!=null){
                     startupCenter=cachedCity
-                    Log.i(TAG,"startup location=cached-ip(${cachedCity.lon},${cachedCity.lat})")
+                    Log.i(TAG,"startup location=cached")
                 }
                 initialized=true
                 val saved=draft.getOrNull()
                 val droppedDemo=saved!=null && saved.plan.isBuiltInDemo()
                 data=if(saved!=null && !droppedDemo) saved else Board(Plan(emptyList()))
+                routeSaved=current!=null && myBooks.any{it.manifestSha256==data.plan.portable?.manifestHash}
                 if(droppedDemo){
                     snapshot()
                     Log.i(TAG,"dropped built-in demo draft on startup")
@@ -299,8 +470,10 @@ class Planner(private val app:Application):AndroidViewModel(app){
                 Log.i(TAG,"draft restored="+(current!=null)+" pins="+data.plan.pins.size)
                 if(current!=null && !opening && !data.isolated)enrich()
                 locateStartupIfNeeded(isLaunch=true)
-                refreshRides()
-                storage.execute { runCatching { rideInbox.pruneOldSyncedRawFiles() } }
+                storage.execute {
+                    runCatching { rideInbox.pruneOldSyncedRawFiles() }
+                    if(runCatching{store.backfillBookSummaries()}.getOrDefault(false))refreshMyBooks()
+                }
             }
             val installed=runCatching{
                 OfflineAssets.prepare(app)
@@ -312,10 +485,11 @@ class Planner(private val app:Application):AndroidViewModel(app){
                 if(disposed)return@post
                 library.sync()
                 readyTiles=installed
+                resumeOffline()
                 if(!installed)message="本地路网校验失败"
                 if(!opening && !data.isolated && !working && installed){
                     if(current==null && draft.isSuccess && data.plan.pins.size>=2)compute(data.plan,false)
-                    else if(canWarm){
+                    else if(canWarm && !covered(data.plan.points)){
                         val points=data.plan.points+current?.nodes.orEmpty()
                         stages.submit { coordinator.prewarm(points){canWarm && !disposed} }
                     }
@@ -328,7 +502,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
         if(!shouldLocate){
             if(isLaunch){
                 startupLocationReady=true
-                Log.i(TAG,"startup location=default(${startupCenter.lon},${startupCenter.lat}) reason=skip")
+                Log.i(TAG,"startup location=default reason=skip")
             }
             return
         }
@@ -341,9 +515,9 @@ class Planner(private val app:Application):AndroidViewModel(app){
                     ipLocated=true
                     startupCenter=resolved
                     storage.execute { runCatching { prefs.writeCachedStartupCity(resolved) } }
-                    Log.i(TAG,"startup location=ip(${resolved.lon},${resolved.lat})")
+                    Log.i(TAG,"startup location=resolved")
                 }else if(isLaunch){
-                    Log.i(TAG,"startup location=default(${startupCenter.lon},${startupCenter.lat}) reason=fallback")
+                    Log.i(TAG,"startup location=default reason=fallback")
                 }
                 if(isLaunch)startupLocationReady=true
             }
@@ -351,14 +525,15 @@ class Planner(private val app:Application):AndroidViewModel(app){
     }
     private fun alive(v:Long)=v==epoch&&!disposed
     private fun after(v:Long,action:()->Unit){ui.post{if(alive(v))action()}}
-    private fun snapshot(){
+    private fun snapshot(changed:Boolean=true){
         val b=data
         if(!disposed)storage.execute{
             runCatching{store.save(b)}.onFailure { ui.post {message="草稿保存失败，请先导出"} }
         }
-        if(!disposed && pairedDesktop!=null && b.route!=null && b.plan.portable?.readOnly==null){
-            ui.removeCallbacks(syncPushDebounce)
-            ui.postDelayed(syncPushDebounce, 1500L)
+        if(changed && !disposed){
+            routeSaved=false
+            ui.removeCallbacks(saveLater)
+            if(!mapEditing && b.route!=null && b.plan.portable?.readOnly==null)ui.postDelayed(saveLater,350L)
         }
     }
     fun onSyncForeground(){ syncLink.onForeground() }
@@ -412,90 +587,44 @@ class Planner(private val app:Application):AndroidViewModel(app){
         if(cur.authToken.isNotBlank()) syncLink.updateDesktop(updated)
     }
     fun unpairDesktop(){
+        incomingHandoff=null
+        ui.removeCallbacks(syncPushDebounce)
         stopSyncRuntime()
         pairedDesktop=null
         syncNotice=""
         storage.execute { prefs.writePairedDesktop(null) }
     }
+    private var syncAgain=false
     fun syncNow(){
         val desktop=pairedDesktop ?: return
         if(desktop.authToken.isBlank() || linkState is LinkState.NeedsRepair) return
-        if(syncBusy) return
+        if(syncBusy){syncAgain=true;return}
+        syncAgain=false
         syncBusy=true; syncNotice=""
         syncLink.notifySyncStart()
-        val currentBoard=data
         stages.submit {
             val res=runCatching {
-                // Save current editable routed plan into books table as pending before reconciling
-                if(currentBoard.route!=null && currentBoard.plan.portable?.readOnly==null){
-                    val bytes=Portable.write(currentBoard)
-                    val loaded=PortableArchive.open(bytes.inputStream())
-                    store.upsertBook(
-                        documentId=loaded.documentId,
-                        title=currentBoard.plan.title,
-                        revision=loaded.revision,
-                        manifestSha256=loaded.hash,
-                        parentManifestSha256=loaded.parent,
-                        distanceM=currentBoard.route.meters,
-                        waypointCount=currentBoard.plan.visible.size,
-                        bytes=bytes,
-                        syncState="pending"
-                    )
-                }
                 val transport=LanDirectTransport(desktop) { syncLink.activeEndpoint }
                 val engine=SyncEngine(transport)
-                engine.reconcile(object:LocalSyncStore {
-                    override fun listLocalSummaries()=store.listSyncSummaries()
-                    override fun readLocalBookBytes(documentId:String)=store.findBook(documentId)?.let { store.readBookBytes(it.filePath) }
-                    override fun applyPulledBook(summary:SyncBookSummary, bytes:ByteArray){
-                        val parsed=Portable.read(bytes.inputStream())
-                        store.upsertBook(
-                            documentId=summary.documentId,
-                            title=parsed.plan.title,
-                            revision=summary.revision,
-                            manifestSha256=summary.manifestSha256,
-                            parentManifestSha256=summary.parentManifestSha256,
-                            distanceM=parsed.route?.meters ?: summary.distanceM,
-                            waypointCount=parsed.plan.visible.size,
-                            bytes=bytes,
-                            syncState="synced",
-                            updatedAtMs=summary.updatedAtMs
-                        )
-                    }
-                    override fun markLocalSynced(documentId:String, remoteSummary:SyncBookSummary)=store.markBookSynced(documentId, remoteSummary)
-                    override fun applyRemoteDelete(documentId:String)=store.softDeleteBook(documentId)
-                    override fun preserveConflictBranch(local:SyncBookSummary, remote:SyncBookSummary, remoteBytes:ByteArray){
-                        val parsed=Portable.read(remoteBytes.inputStream())
-                        val branchId="${remote.documentId}_remote_r${remote.revision}"
-                        store.upsertBook(
-                            documentId=branchId,
-                            title="${parsed.plan.title}（电脑版 r${remote.revision}）",
-                            revision=remote.revision,
-                            manifestSha256=remote.manifestSha256,
-                            parentManifestSha256=remote.parentManifestSha256,
-                            distanceM=parsed.route?.meters ?: remote.distanceM,
-                            waypointCount=parsed.plan.visible.size,
-                            bytes=remoteBytes,
-                            syncState="conflict",
-                            updatedAtMs=remote.updatedAtMs,
-                            conflictOf=local.documentId
-                        )
-                    }
-                })
+                engine.reconcile(LibrarySync(store))
             }
             ui.post {
                 if(disposed)return@post
                 syncBusy=false
                 syncLink.notifySyncEnd()
+                if(pairedDesktop?.authToken!=desktop.authToken)return@post
+                if(syncAgain){syncAgain=false;ui.postDelayed(syncPushDebounce,600L)}
                 res.onSuccess { r ->
-                    val updated=desktop.copy(lastSyncMs=System.currentTimeMillis())
+                    val updated=(pairedDesktop ?:return@post).copy(lastSyncMs=System.currentTimeMillis())
+                    record("同步完成 · 接收 "+r.pulled+" · 发出 "+r.pushed)
                     pairedDesktop=updated
                     storage.execute { prefs.writePairedDesktop(updated) }
                     refreshMyBooks()
                     if(r.conflicts>0) message="同步完成，发现 ${r.conflicts} 份冲突分支已保留"
                     else if(r.pulled>0 || r.pushed>0) message="已同步（拉取 ${r.pulled} · 推送 ${r.pushed}）"
                 }.onFailure { e ->
-                    Log.w(TAG, "sync reconcile failed: ${e.javaClass.simpleName} ${e.message}")
+                    Log.w(TAG, "sync reconcile failed: ${e.javaClass.simpleName}")
+                    if(e is BookChanged)ui.postDelayed(syncPushDebounce,650L)
                     if(e is SyncUnauthorizedException){
                         pairedDesktop=desktop.copy(authToken="")
                         storage.execute { prefs.writePairedDesktop(null) }
@@ -508,48 +637,33 @@ class Planner(private val app:Application):AndroidViewModel(app){
         val ev=incomingHandoff ?: return
         incomingHandoff=null
         val desktop=pairedDesktop ?: return
+        val token=++openId
+        val generation=epoch
         stages.submit {
-            val res=runCatching {
+            val result=runCatching {
                 val local=store.findBook(ev.documentId)
-                val bytes=if(local!=null && local.manifestSha256==ev.manifestSha256){
-                    store.readBookBytes(local.filePath)
-                } else {
-                    LanDirectTransport(desktop) { syncLink.activeEndpoint }.downloadBook(ev.documentId, ev.manifestSha256).also { raw ->
-                        val parsed=Portable.read(raw.inputStream())
-                        store.upsertBook(
-                            documentId=ev.documentId,
-                            title=parsed.plan.title,
-                            revision=ev.revision,
-                            manifestSha256=ev.manifestSha256,
-                            parentManifestSha256=parsed.plan.portable?.parentManifestSha256,
-                            distanceM=parsed.route?.meters ?: 0.0,
-                            waypointCount=parsed.plan.visible.size,
-                            bytes=raw,
-                            syncState="synced",
-                            updatedAtMs=ev.updatedAtMs
-                        )
-                    }
-                } ?: error("未找到分享的路线")
-                Portable.read(bytes.inputStream())
-            }
-            ui.post {
-                if(disposed)return@post
-                res.onSuccess { board ->
-                    remember(); data=board; places=emptyMap(); lastNamed=null
-                    focusRequest++; refreshMap(); refreshMyBooks()
-                    prewarmRouteTilesIfWifi(board.plan.points + board.route?.nodes.orEmpty())
-                    message="已打开《${board.plan.title}》"
-                }.onFailure { e ->
-                    Log.w(TAG, "acceptHandoff failed: ${e.javaClass.simpleName} ${e.message}")
-                    message="打开路线失败，请稍后重试"
+                if(local?.canSync()==false || local?.deleted==1)throw BookChanged()
+                if(local!=null && local.manifestSha256==ev.manifestSha256) local
+                else {
+                    val raw=LanDirectTransport(desktop) { syncLink.activeEndpoint }.downloadBook(ev.documentId, ev.manifestSha256)
+                    val board=Portable.read(raw.inputStream())
+                    val meta=requireMatchingBook(board,ev.documentId,ev.revision,ev.manifestSha256)
+                    if(local!=null && (meta.parentManifestSha256!=local.manifestSha256 || ev.revision<=local.revision))throw BookChanged()
+                    if(disposed || token!=openId || epoch!=generation)throw CancellationException()
+                    store.upsertBook(meta.documentId,board.plan.title,meta.revision,meta.manifestHash,meta.parentManifestSha256,
+                        board.route?.meters ?: 0.0,board.plan.visible.size,raw,"synced",ev.updatedAtMs,
+                        board=board,expected=bookSnapshot(local))
                 }
             }
-        }
-    }
-    fun openMyBook(row:MeridianDb.BookRow){
-        readBook {
-            val raw=store.readBookBytes(row.filePath) ?: error("路线文件缺失")
-            Portable.read(raw.inputStream())
+            ui.post {
+                if(disposed || token!=openId || generation!=epoch || pairedDesktop?.authToken!=desktop.authToken)return@post
+                result.onSuccess { openLibraryRow(it) }.onFailure { e ->
+                    if(e is BookChanged){
+                        refreshMyBooks();syncNow()
+                        message="版本已变化，已保留当前路线，请从主页选择最新版本"
+                    }else message="打开路线失败，请稍后重试"
+                }
+            }
         }
     }
     fun deleteMyBook(documentId:String){
@@ -574,16 +688,16 @@ class Planner(private val app:Application):AndroidViewModel(app){
     fun toggleTheme(){dark=!dark;prefs.dark=dark}
     fun updateDesktopInputMode(value:Boolean){desktopInputMode=value;prefs.desktopInputMode=value}
     fun selectBasemap(id:BasemapId){
-        basemap=id;prefs.basemapId=id;mapStyleRevision++
+        defaultBasemap=id;basemap=id;prefs.basemapId=id;mapStyleRevision++
     }
     fun updateCustomTileUrl(url:String){
         val trimmed=url.trim()
-        require(trimmed.isEmpty() || MapStyles.isValidHttpsXyzUrl(trimmed)){"请输入有效 HTTPS 地图地址"}
+        require(trimmed.isEmpty() || MapStyles.isValidHttpsXyzUrl(trimmed)){"请输入有效的安全地图地址"}
         customTileUrl=trimmed;customTileUrlRef=trimmed;prefs.customTileUrl=trimmed;mapStyleRevision++
     }
     fun updateHeatmapTileUrl(url:String){
         val trimmed=url.trim()
-        require(trimmed.isEmpty() || MapStyles.isValidHttpsXyzUrl(trimmed)){"请输入有效 HTTPS 热图地址"}
+        require(trimmed.isEmpty() || MapStyles.isValidHttpsXyzUrl(trimmed)){"请输入有效的安全热图地址"}
         heatmapTileUrl=trimmed;heatmapTileUrlRef=trimmed;prefs.heatmapTileUrl=trimmed;mapStyleRevision++
     }
     fun updateShowAlternatives(value:Boolean){
@@ -591,7 +705,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
         showAlternatives=value;prefs.showAlternatives=value;mapStyleRevision++
     }
     fun updateShowContours(value:Boolean){
-        if(showContours==value)return
+        defaultContours=value
         showContours=value;prefs.showContours=value;mapStyleRevision++
     }
     fun updateShowHeatmap(value:Boolean){
@@ -599,7 +713,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
         showHeatmap=value;prefs.showHeatmap=value;mapStyleRevision++
     }
     fun currentMapStyleOptions(useWithin:Boolean=false, inChinaRegion:Boolean=true)=MapStyleOptions(
-        basemap=basemap,
+        hillshade=hillshade,basemap=basemap,
         dark=dark,
         customTileUrl=customTileUrl,
         heatmapTileUrl=heatmapTileUrl,
@@ -610,6 +724,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
         inChinaRegion=inChinaRegion
     )
     fun updatePolicy(value:Policy,secret:String?){
+        strategyHistory.clear()
         val needsRestart=working
         invalidate()
         effective=Policy(true,null);policy=effective;refreshMap()
@@ -631,7 +746,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
                 working=false;refreshMap()
                 Log.i(TAG,"policy saved=$ok strict="+policy.strict+" zones="+policy.zones?.size)
                 if(ok && !data.isolated && data.plan.pins.size>=2 && (needsRestart || current==null || current?.source!=Provider.LOCAL && (privateMode||policy.strict))) compute(data.plan,false)
-                else enrich()
+                else {resumeOffline();enrich()}
             }
         }
     }
@@ -640,9 +755,10 @@ class Planner(private val app:Application):AndroidViewModel(app){
     }
     private fun invalidate(keepWarm:Boolean=false){
         epoch++;engine.cancel()
+        progressLine=null;betterRouteLabel=null
         if(!keepWarm)canWarm=false
-        if(library.autoMode || library.active=="prewarm")library.stop()
-        offlinePreparer.pause()
+        offlinePreparer.reset()
+        routeIssue="";routeStage="";pendingPlan=null;lastGood=null
         web.stop(keepWarm=keepWarm);cancelSearch()
         missing=emptyList()
         geo?.cancel(true);extra?.cancel(true)
@@ -657,59 +773,50 @@ class Planner(private val app:Application):AndroidViewModel(app){
         val version=epoch
         engine.submit(job={id->
             val t=SystemClock.elapsedRealtime()
-            task(id).also {Log.i(TAG,"$label id=$id elapsedMs="+(SystemClock.elapsedRealtime()-t))}
+            task(id).also {
+                val elapsed=SystemClock.elapsedRealtime()-t
+                Log.i(TAG,"$label id=$id elapsedMs="+elapsed)
+                if(label=="route")after(version){record("路线计算完成 · $elapsed ms")}
+            }
         }) { id,result->
             after(version){
                 if(!engine.valid(id))return@after
-                working=false
+                working=false;routeStage=""
+                if(label=="route")progressLine=null
                 result.onSuccess(accept).onFailure {e->
                     if(label=="preview")preview=null
                     Log.w(TAG,"$label failed type="+e.javaClass.simpleName)
-                    if(e is MissingSegmentException){
+                    if(e is MissingSegmentException && label=="route"){
                         missing=e.requiredTiles
-                        val shouldAuto=label=="route" && canDownload && autoFetchedEpoch!=version
-                        if(shouldAuto){
+                        if(autoFetchedEpoch!=version){
                             autoFetchedEpoch=version
                             message=null
-                            val needed=e.requiredTiles
-                            val protected=protectedTilesForEviction(data.plan.points)
-                            offlineState=OfflineRouteState(OfflineStateKind.PREPARING, 0, computeOfflineRouteKey(data.plan.points))
-                            library.ensureMissing(
-                                tiles=needed,
-                                protectedTiles=protected,
-                                onProgressPct={ pct ->
-                                    if(alive(version)){
-                                        offlineState=OfflineRouteState(OfflineStateKind.PREPARING, pct, computeOfflineRouteKey(data.plan.points))
-                                    }
-                                },
-                                onAllReady={
-                                    if(alive(version) && missing.isNotEmpty()){
-                                        missing=emptyList()
-                                        retry()
-                                    }
-                                },
-                                onFailed={ reason ->
-                                    if(alive(version)){
-                                        offlineState=OfflineRouteState(
-                                            if(reason.contains("空间不足")) OfflineStateKind.LOW_SPACE else OfflineStateKind.DEGRADED,
-                                            0,
-                                            computeOfflineRouteKey(data.plan.points)
-                                        )
-                                        message=reason
-                                    }
-                                }
-                            )
-                        }else{
-                            offlineState=OfflineRouteState(OfflineStateKind.NEEDS_WIFI, 0, computeOfflineRouteKey(data.plan.points))
-                        }
+                            resumeOffline()
+                        } else routeFailed("仍有沿途路网缺失，请检查离线数据")
                         return@onFailure
                     }
-                    message=if(e is IllegalStateException || e is IllegalArgumentException)
-                        e.message?.takeIf{it.length<100 && it.any { c->c.code in 0x3400..0x9fff }}?:"未找到匹配道路，请移动路点"
+                    val reason=if(e is MissingSegmentException)"改道附近缺少离线路网"
+                        else if(e is IllegalStateException || e is IllegalArgumentException)
+                            e.message?.takeIf{it.length<100 && it.any { c->c.code in 0x3400..0x9fff }}?:"未找到匹配道路，请移动路点"
                         else "更新路线未完成，请稍后重试"
+                    when(label){
+                        "route" -> routeFailed(reason)
+                        "preview" -> routeIssue=reason
+                        else -> message=reason
+                    }
                 }
             }
         }
+    }
+    private fun routeFailed(reason:String){
+        routeIssue=reason
+        val previous=lastGood
+        if(previous?.route!=null){
+            data=previous
+            privateSolve=false
+            refreshMap()
+            message="$reason · 已保留原路线"
+        }else snapshot()
     }
     private fun localWithNogos(id:Long):LocalSolveWithNogos={s,p,nogos->
         engine.guard(id)
@@ -718,17 +825,22 @@ class Planner(private val app:Application):AndroidViewModel(app){
         require(match(line.nodes,p).all{it.error<180}){"请将路点移近可骑道路"}
         line
     }
-    private fun compute(plan:Plan,saveUndo:Boolean=true,keepOld:Boolean=false,fit:Boolean=true){
+    private fun compute(plan:Plan,saveUndo:Boolean=true,keepOld:Boolean=false,fit:Boolean=true,afterDownload:Boolean=false){
         val before=data
+        val valid=if(before.route!=null)before else lastGood
         val isolated=before.isolated && plan.pins.isNotEmpty() && plan!==Plan.demo
         val hidden=policy.privateAt(plan.points)
         invalidate(!isolated && !hidden && !policy.strict)
         focusedRisk=null
         privateSolve=hidden
         if(saveUndo)remember()
+        if(plan.pins.size>=2){
+            pendingPlan=plan
+            lastGood=valid
+        }
         if(!keepOld){
             data=Board(plan,isolated=isolated)
-            snapshot()
+            if(valid==null || plan.pins.size<2)snapshot()
         }
         refreshMap()
         if(fit)focusRequest++
@@ -739,16 +851,30 @@ class Planner(private val app:Application):AndroidViewModel(app){
             return
         }
         val version=epoch
+        routeStartedAt=SystemClock.elapsedRealtime()
+        if(afterDownload)autoFetchedEpoch=version
         run("route",{ id->
-            coordinator.routeWithNogos(plan,localWithNogos(id)){alive(version)&&engine.valid(id)}
-        }){ result->
+            val solved=coordinator.routeWithNogos(plan,localWithNogos(id),onLeg={index,count ->
+                after(version){ if(engine.valid(id))routeStage="正在规划第 $index/$count 段" }
+            },onlyRequested=true,onPrefix={_,line->
+                after(version){
+                    if(engine.valid(id) && working){
+                        if(progressLine==null)Log.i(TAG,"firstLegReady elapsedMs="+(SystemClock.elapsedRealtime()-routeStartedAt))
+                        progressLine=line
+                    }
+                }
+            }){alive(version)&&engine.valid(id)}
+            val best=solved.primary
+            solved to (match(best.line.nodes,best.plan.visible.map{it.point}).maxOfOrNull{it.error} ?:0.0)
+        }){ (result,snapMax)->
             val c=result.primary
-            val prior=if(keepOld && saveUndo)before.route?.let{Choice(before.plan,it)} else null
+            pendingPlan=null;lastGood=null
+            val prior=if(keepOld)before.route?.let{Choice(before.plan,it)} else null
             data=Board(c.plan,c.line,prior ?: result.alternate,isolated=isolated)
+            strategyHistory.remember(data,policy,result.ranked,provisional=result.needsCompletion)
             network=available()
             refreshMap()
             failure=result.fallback
-            val snapMax=match(c.line.nodes, c.plan.visible.map { it.point }).maxOfOrNull { it.error } ?: 0.0
             if(plan.pins.size>c.plan.pins.size)message="已移除原路折返点"
             else if(snapMax>=1000.0)message="接道偏移 %.1f km，建议重新选点".format(snapMax/1000.0)
             else if(snapMax>=250.0)message="接道偏移 %.0f m，请核对起终点".format(snapMax)
@@ -756,8 +882,9 @@ class Planner(private val app:Application):AndroidViewModel(app){
             Log.i(TAG,"ready source="+c.line.source+" mode="+plan.strategyLabel()+" fallback="+failure+" points="+c.line.nodes.size+" bends="+c.plan.pins.count{it.shape})
             snapshot()
             enrich()
-            prewarmRouteTilesIfWifi(c.plan.points + c.line.nodes)
-            if(prior==null && plan.pins==Plan.demo.pins && tilesReady && c.line.source==Provider.LOCAL){
+            prewarmRouteTilesIfWifi(c.line.nodes)
+            if(result.needsCompletion)compareInBackground(version,c,result.finishOnline)
+            else if(prior==null && plan.pins==Plan.demo.pins && tilesReady && c.line.source==Provider.LOCAL){
                 engine.submit(job={id->library.store.withRoads{engine.route(id,plan.mode,Demo.detour)}}) {id,other->
                     after(version){
                         if(!engine.valid(id)||data.route!==c.line)return@after
@@ -770,8 +897,58 @@ class Planner(private val app:Application):AndroidViewModel(app){
             }
         }
     }
-    fun retry(){if(canEdit)compute(data.plan,false,keepOld=current!=null)}
+    private fun compareInBackground(version:Long,active:Choice,online:((()->Boolean)->ResultLine?)?=null){
+        val originalPolicy=policy
+        if(active.line.source!=Provider.LOCAL && online==null)return
+        engine.submit(delay=240,job={id->
+            val valid={alive(version)&&engine.valid(id)}
+            if(online!=null)online(valid) else coordinator.completeLocally(active.plan,localWithNogos(id),valid)
+        }){id,result->
+            after(version){
+                if(!engine.valid(id)||current!==active.line||editing||policy!=originalPolicy)return@after
+                val full=result.getOrNull() ?: return@after
+                val better=strategyHistory.complete(data,policy,full)
+                Log.i(TAG,"comparison source="+active.line.source+" elapsedMs="+(SystemClock.elapsedRealtime()-routeStartedAt)+
+                    " ranked="+full.ranked.mapValues{(_,v)->v.km+"/"+v.ascent}+" improved="+(better!=null))
+                if(better!=null){
+                    data=data.copy(other=better)
+                    betterRouteLabel=strategyHistory.improvement(active.line,better.line,active.plan.mode)
+                }
+            }
+        }
+    }
+    fun retry(){
+        if(!canEdit || working || editing)return
+        if(missing.isNotEmpty() && (pendingPlan!=null || current==null)){
+            if(meteredNetwork && canDownload && !library.canRelay())showOfflineDetails=true
+            else resumeOffline(manual=true)
+            return
+        }
+        coordinator.clearLocalCache()
+        strategyHistory.clear()
+        compute(pendingPlan?:data.plan,false,keepOld=current!=null)
+    }
+    private fun switchStrategy(target:Plan){
+        strategyHistory.remember(data,policy,replace=false)
+        val restored=strategyHistory.recall(data,target,policy)
+        if(restored==null){
+            compute(target,saveUndo=false,keepOld=current!=null,fit=false)
+            return
+        }
+        invalidate()
+        data=restored
+        refreshMap()
+        snapshot()
+        resumeOffline()
+        if(strategyHistory.incomplete(target))restored.route?.let {
+            routeStartedAt=SystemClock.elapsedRealtime()
+            compareInBackground(epoch,Choice(target,it))
+        }
+        Log.i(TAG,"strategy restored from session")
+    }
     fun reset(){
+        session++
+        strategyHistory.clear()
         showPins=false
         compute(Plan(emptyList(),mode=data.plan.mode))
         recenterRequest++
@@ -790,7 +967,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
             return
         }
         if(mode!=data.plan.mode || data.plan.isMixedStrategy)
-            compute(data.plan.copy(mode=mode, legModes=null))
+            switchStrategy(data.plan.copy(mode=mode, legModes=null))
     }
     fun reverseRoute(){
         if(!canEdit || editing || data.plan.pins.size<2)return
@@ -876,7 +1053,8 @@ class Planner(private val app:Application):AndroidViewModel(app){
         val next=data.plan.cues.filterNot { it.id==id }
         if(next.size==data.plan.cues.size)return
         remember()
-        data=data.copy(plan=data.plan.copy(cues=next))
+        val plan=data.plan
+        data=data.copy(plan=plan.copy(cues=next,portable=plan.portable?.copy(cues=plan.portable.cues.filterNot{it.id==id})))
         snapshot()
     }
     fun focusRisk(risk:RouteRisk?){ focusedRisk=risk }
@@ -894,33 +1072,26 @@ class Planner(private val app:Application):AndroidViewModel(app){
     fun updateAutoPrewarmWifi(enabled:Boolean){
         autoPrewarmWifi=enabled
         prefs.autoPrewarmWifi=enabled
-        if(enabled && data.plan.pins.size>=2){
-            prewarmRouteTilesIfWifi(data.plan.points + current?.nodes.orEmpty())
-        }
+        resumeOffline()
     }
     private fun isUnmeteredNetwork():Boolean {
         if(flight()) return false
         val net=cm.activeNetwork ?: return false
         val caps=cm.getNetworkCapabilities(net) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+        return caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
             caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) &&
             !cm.isActiveNetworkMetered
     }
     private fun protectedTilesForEviction(currentPoints:List<Place>):Set<String> {
         val out=LinkedHashSet<String>()
         runCatching { out.addAll(requiredTiles(currentPoints)) }
-        for(row in myBooks.take(3)){
-            runCatching {
-                val raw=store.readBookBytes(row.filePath) ?: return@runCatching
-                val board=Portable.read(raw.inputStream())
-                val pts=board.plan.points + board.route?.nodes.orEmpty()
-                if(pts.isNotEmpty()) out.addAll(requiredTiles(pts))
-            }
-        }
+        for(row in myBooks.take(3)) out.addAll(row.tileNames.orEmpty().split(',').filter { validTileName(it) })
         return out
     }
     private fun protectedRouteKeys():Set<String> {
         val out=LinkedHashSet<String>()
+        myBooks.take(3).mapNotNullTo(out){it.offlineKey?.takeIf(String::isNotBlank)}
         current?.nodes?.let { if(it.isNotEmpty()) out.add(computeOfflineRouteKey(it)) }
         return out
     }
@@ -936,26 +1107,59 @@ class Planner(private val app:Application):AndroidViewModel(app){
         }
     }
     fun clearAllOfflineData(){
-        val protected=protectedTilesForEviction(data.plan.points + current?.nodes.orEmpty())
+        val protected=protectedTilesForEviction(current?.nodes ?: data.plan.points)
         val protectedKeys=protectedRouteKeys()
         offlinePreparer.clearAllRegions(protectedKeys)
         library.clearCache(protected)
+        storage.execute {store.resetOfflineReady();refreshMyBooks()}
         offlineState=OfflineRouteState(OfflineStateKind.IDLE)
     }
     fun onHostTrimBackground(){
-        offlinePreparer.pause()
-        stages.submit { runCatching { mapClient.connectionPool.evictAll() } }
+        if(initialized)offlinePreparer.onBackground()
+        if(offlineState.kind!=OfflineStateKind.PREPARING)
+            stages.submit { runCatching { mapClient.connectionPool.evictAll() } }
     }
-    private fun prewarmRouteTilesIfWifi(points:List<Place>){
-        if(points.size<2) return
-        val unmetered=isUnmeteredNetwork()
-        val allow=autoPrewarmWifi && unmetered && canDownload
+    val meteredNetwork get()=network && !isUnmeteredNetwork()
+    val downloadRestriction get()=when{
+        policy.strict -> "严格离线模式已开启"
+        privateMode || pendingPlan?.let { policy.privateAt(it.points) }==true -> "涉及隐私区，仅使用本机数据"
+        data.isolated -> "导入路线仅限本机，可在设置允许联网"
+        opening -> "正在打开路线"
+        else -> ""
+    }
+    fun pauseOffline()=offlinePreparer.pause()
+    fun prepareCurrentOffline(metered:Boolean=false)=resumeOffline(true,metered)
+    private fun resumeOffline(manual:Boolean=false,metered:Boolean=false){
+        if(disposed || !initialized || editing || working)return
+        val route=pendingPlan?:data.plan
+        val needsRoads=missing.isNotEmpty()
+        val nodes=if(needsRoads)route.points else current?.nodes?:data.plan.points
+        prewarmRouteTilesIfWifi(nodes,manual,metered,if(needsRoads)route else null)
+    }
+    private fun prewarmRouteTilesIfWifi(points:List<Place>,manual:Boolean=false,metered:Boolean=false,route:Plan?=null){
+        if(points.size<2 || disposed || !initialized || editing || working)return
+        if(!tilesReady){
+            if(manual)message="正在检查本地路网"
+            return
+        }
+        val limit=downloadRestriction
+        val version=epoch
+        val needed=if(route==null)emptyList() else missing
         offlinePreparer.prepareRoute(
             nodes=points,
             protectedTiles=protectedTilesForEviction(points),
             protectedRouteKeys=protectedRouteKeys(),
-            unmeteredWifi=unmetered,
-            allowDownload=allow
+            unmeteredWifi=isUnmeteredNetwork(),
+            allowDownload=limit.isEmpty() && canDownload,
+            allowRelay=limit.isEmpty() && library.canRelay(),
+            automatic=autoPrewarmWifi, manual=manual, metered=metered, restriction=limit,
+            missing=needed,
+            resumeRouting=if(route==null)null else {{
+                if(alive(version) && missing==needed){
+                    missing=emptyList()
+                    compute(route,false,keepOld=current!=null,fit=false,afterDownload=true)
+                }
+            }}
         )
     }
     fun clearLegBendsAt(point:Place){
@@ -964,121 +1168,19 @@ class Planner(private val app:Application):AndroidViewModel(app){
         val next=data.plan.clearLegBendsAt(line, point)
         if(next!=data.plan) compute(next, saveUndo=true, fit=false)
     }
-    // --- Phase 5: Ride follow location, smart next-stage recognition & on-ride quick rerouting ---
-    fun cycleRideFollowMode(){
-        if(!rideTrackingActive){
-            rideTrackingActive=true
-            followMode=FollowMode.CENTERED
-            rideLocation.start()
-            return
-        }
-        followMode=when(followMode){
-            FollowMode.FREE -> FollowMode.CENTERED
-            FollowMode.CENTERED -> FollowMode.FOLLOW_NORTH
-            FollowMode.FOLLOW_NORTH -> FollowMode.FOLLOW_HEADING
-            FollowMode.FOLLOW_HEADING -> FollowMode.FREE
-        }
-        if(followMode==FollowMode.FREE){
-            message="已切换为自由浏览（再次点击恢复随行）"
-        }
-    }
-    fun onLocationPermissionResult(granted:Boolean){
-        if(granted){
-            rideTrackingActive=true
-            followMode=FollowMode.CENTERED
-            rideLocation.start()
-        }else{
-            rideTrackingActive=false
-            followMode=FollowMode.FREE
-            locationStatus="未授予定位权限，可长按路线标记进度"
-            message="未授予定位权限，可长按路线或海拔图「标记我在这里」"
-        }
-    }
-    fun stopRideLocation(){
-        rideTrackingActive=false
-        followMode=FollowMode.FREE
-        rideLocation.stop()
-        if(rideProgress.manualAnchor.not()){
-            riderFix=null
-            rideProgress=RideProgressState()
-            progressEngine.reset()
-        }
-    }
     fun onHostResume(){
         if(initialized){
-            network=available()
-            refreshMap()
+            offlinePreparer.onForeground()
+            updateConnection()
+            if(offlineState.kind==OfflineStateKind.NEEDS_WIFI || offlineState.kind==OfflineStateKind.INTERRUPTED)resumeOffline()
             if(onlineMap) mapStyleRevision++
         }
-        if(rideTrackingActive) rideLocation.resume()
     }
-    fun onHostPause(){
-        rideLocation.pause()
-    }
-    private fun lookupLabel(p:Place):String = places[bucket(p)]?.title.orEmpty()
-    fun updateRiderFix(fix:RiderFix){
-        riderFix=fix
-        val line=current ?: return
-        rideProgress=progressEngine.update(line, data.plan, fix, ::lookupLabel)
-    }
-    fun refreshRideProgressForCurrentTrack(){
-        val line=current ?: run {
-            if(rideProgress.status!=RideStatus.IDLE){
-                rideProgress=RideProgressState()
-                progressEngine.reset()
-            }
-            return
-        }
-        val fix=riderFix
-        if(fix!=null && !rideProgress.manualAnchor){
-            rideProgress=progressEngine.update(line, data.plan, fix, ::lookupLabel)
-        }else if(rideProgress.manualAnchor){
-            rideProgress=progressEngine.anchorAtAlong(line, data.plan, rideProgress.alongM, ::lookupLabel)
-        }
-    }
-    fun setManualProgressAt(point:Place){
-        val line=current ?: return
-        rideProgress=progressEngine.anchorAtPoint(line, data.plan, point, ::lookupLabel)
-        val snap=rideProgress.nearestRoutePoint ?: point
-        riderFix=RiderFix(snap.lon, snap.lat, accuracyM=10f, source=FixSource.MANUAL)
-        followMode=FollowMode.FREE
-    }
-    fun setManualProgressAlong(alongM:Double){
-        val line=current ?: return
-        rideProgress=progressEngine.anchorAtAlong(line, data.plan, alongM, ::lookupLabel)
-        val snap=rideProgress.nearestRoutePoint ?: RouteProgressEngine.interpolateAtAlong(line, alongM)
-        riderFix=RiderFix(snap.lon, snap.lat, accuracyM=10f, source=FixSource.MANUAL)
-        followMode=FollowMode.FREE
-    }
-    fun clearRideProgress(){
-        rideProgress=RideProgressState()
-        progressEngine.reset()
-        if(!rideTrackingActive) riderFix=null
-    }
-    fun rejoinFromCurrent(){
-        if(!canEdit || editing)return
-        val pos=riderFix?.let { Place(it.lonWgs84, it.latWgs84) } ?: rideProgress.nearestRoutePoint ?: return
-        val next=RidePlanMutations.rejoinFromCurrent(data.plan, rideProgress, pos) ?: return
-        compute(next, saveUndo=true, fit=false)
-        message="已从当前位置接回下一站"
-    }
-    fun skipNextWaypoint(){
-        if(!canEdit || editing)return
-        val next=RidePlanMutations.skipNextWaypoint(data.plan, rideProgress) ?: return
-        compute(next, saveUndo=true, fit=false)
-        message="已跳过下一途经点"
-    }
-    fun insertBeforeNextWaypoint(hit:SearchHit){
-        if(!canEdit || editing)return
-        val next=RidePlanMutations.insertBeforeNextWaypoint(data.plan, rideProgress, hit.point, hit.label) ?: return
-        pending=null
-        compute(next, saveUndo=true, fit=false)
-        message="已插到下一站前"
-    }
+    fun onHostPause(){}
     fun legStrategy(legIndex:Int, mode:Strategy) {
         if(!canEdit || editing) return
         val next=data.plan.withLegMode(legIndex, mode)
-        if(next!=data.plan) compute(next)
+        if(next!=data.plan) switchStrategy(next)
     }
     private fun keepLegModesOnInsert(plan:Plan, newPins:List<Pin>, insertedIndex:Int, action:Int):List<Strategy>? {
         if(!plan.isMixedStrategy) return null
@@ -1166,6 +1268,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
         invalidate();remember()
         data=data.choose(choice.copy(plan=choice.plan.copy(title=data.plan.title)))
         showPins=false;focusRequest++;refreshMap();snapshot()
+        resumeOffline()
         Log.i(TAG,"swap source="+current?.source)
         enrich()
     }
@@ -1178,7 +1281,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
         canRedo=redoStack.isNotEmpty()
         focusRequest++;refreshMap()
         snapshot()
-        if(current==null && data.plan.pins.size>=2)retry() else enrich()
+        if(current==null && data.plan.pins.size>=2)retry() else { resumeOffline();enrich() }
         Log.i(TAG,"undo")
     }
     fun redo(){
@@ -1190,7 +1293,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
         canRedo=redoStack.isNotEmpty()
         focusRequest++;refreshMap()
         snapshot()
-        if(current==null && data.plan.pins.size>=2)retry() else enrich()
+        if(current==null && data.plan.pins.size>=2)retry() else { resumeOffline();enrich() }
         Log.i(TAG,"redo")
     }
     fun labelPin(index:Int, label:String){
@@ -1249,7 +1352,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
     }
     fun move(point:Place){
         if(!editing || center?.distance(point)?.let{it<1}==true)return
-        center=point;working=true;message=null;missing=emptyList();refreshMap()
+        center=point;working=true;message=null;missing=emptyList();routeIssue="";refreshMap()
         if(!waiting) {
             waiting=true
             val delay=if(covered(data.plan.points+point)||privateMode||policy.strict)170L else 350L
@@ -1271,7 +1374,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
             edited to result
         }){(plan2,track)->
             if(editing && center==point){
-                preview=track;targetPlan=plan2
+                preview=track;targetPlan=plan2;routeIssue=""
                 Log.i(TAG,"preview ready "+track.km+" km")
             }else working=waiting
         }
@@ -1279,6 +1382,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
     fun cancel(){
         invalidate()
         refreshMap()
+        resumeOffline()
         Log.i(TAG,"edit cancel")
         enrich()
     }
@@ -1296,7 +1400,8 @@ class Planner(private val app:Application):AndroidViewModel(app){
     }
     fun openBook(uri:Uri)=readBook{
         require(uri.scheme=="content" && uri.authority!=app.packageName+".files"){"请选择文件管理器中的路线"}
-        app.contentResolver.openInputStream(uri)?.use(Portable::read)?:error("文件读取失败")
+        val raw=app.contentResolver.openInputStream(uri)?.use { PortableArchive.readLimited(it) } ?:error("文件读取失败")
+        Portable.read(raw.inputStream()).also { incomingRaw=raw }
     }
     fun refreshRides(){
         storage.execute {
@@ -1381,12 +1486,12 @@ class Planner(private val app:Application):AndroidViewModel(app){
                 when {
                     importedCount>0 -> {
                         message=formatRideToastSummary(importedCount, importedDistM)
-                        showRidesSheet=true
+                        navigate(AppTab.RECORDS)
                         if(linkState is LinkState.Online) syncPendingRidesNow()
                     }
                     dupCount>0 && routeFallbackUri==null && gpxRouteFallbackUri==null -> {
                         message="这条骑行已经导入过"
-                        showRidesSheet=true
+                        navigate(AppTab.RECORDS)
                     }
                     routeFallbackUri!=null -> openBook(routeFallbackUri!!)
                     gpxRouteFallbackUri!=null -> importGpx(gpxRouteFallbackUri!!)
@@ -1424,6 +1529,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
         showCopies=false;showPins=false;about=false;sharing=false;library.visible=false
         refreshMap()
         storage.execute{
+            incomingRaw=null
             val result=runCatching(load)
             ui.post{
                 if(!disposed && token==openId){
@@ -1441,21 +1547,38 @@ class Planner(private val app:Application):AndroidViewModel(app){
     var committing by mutableStateOf(false);private set
     fun dismissBook(){
         if(committing)return
-        openId++;opening=false;incoming=null;importFailure="";refreshMap()
+        openId++;incomingRaw=null;opening=false;incoming=null;importFailure="";refreshMap()
     }
     fun acceptBook(){
         if(committing)return
         val next=incoming?.copy(isolated=true)?:return
         val before=data
+        val raw=incomingRaw
         committing=true
         storage.execute{
-            val ok=runCatching{store.activate(before,next)}.isSuccess
+            val ok=runCatching {
+                val meta=next.plan.portable
+                var active=next
+                if(raw!=null && meta!=null && next.route!=null){
+                    val existing=store.findBook(meta.documentId)
+                    val key=if(existing==null || existing.syncState=="isolated" && existing.manifestSha256==meta.manifestHash)
+                        meta.documentId else "import_"+meta.manifestHash
+                    active=assignLibraryIdentity(next,key)
+                    val prior=if(key==meta.documentId)existing else store.findBook(key)
+                    require(prior==null || prior.syncState=="isolated" && prior.manifestSha256==meta.manifestHash)
+                    store.upsertBook(key,next.plan.title,meta.revision,meta.manifestHash,meta.parentManifestSha256,
+                        next.route.meters,next.plan.visible.size,raw,"isolated",board=active,expected=bookSnapshot(prior))
+                }
+                store.activate(before,active)
+                active
+            }.getOrNull()
             ui.post{
                 if(!disposed){
                     committing=false
-                    if(ok){
-                        remember();data=next;places=emptyMap();lastNamed=null
-                        focusRequest++;dismissBook()
+                    if(ok!=null){
+                        dismissBook();showLoaded(ok)
+                        routeSaved=raw!=null
+                        if(!routeSaved && next.plan.portable?.readOnly==null)saveCurrentRoute()
                         Log.i(TAG,"book opened local=true mode="+data.plan.mode+" elev="+current?.complete)
                     }else{
                         incoming=null;importFailure="保存空间不足或写入失败，当前规划未改变"
@@ -1467,7 +1590,8 @@ class Planner(private val app:Application):AndroidViewModel(app){
     fun enableBookNetwork(){
         if(readOnly!=null)return
         data=data.copy(isolated=false)
-        refreshMap();snapshot()
+        strategyHistory.clear()
+        refreshMap();snapshot();resumeOffline()
     }
     fun importTile(uri:Uri)=library.importFrom(uri)
     fun benchmark(){
@@ -1497,8 +1621,8 @@ class Planner(private val app:Application):AndroidViewModel(app){
                         review=r.summary
                         amapLive=r.candidate!=null || r.same+r.avoided>0
                         if(r.candidate!=null){
-                            data=data.copy(amap=Choice(plan,r.candidate))
-                            snapshot()
+                            data=data.copy(amap=Choice(data.plan,r.candidate))
+                            snapshot(false)
                         }
                         Log.i(TAG,"review same="+r.same+" other="+r.avoided+" alt="+(r.candidate!=null))
                     }
@@ -1554,7 +1678,6 @@ class Planner(private val app:Application):AndroidViewModel(app){
     }
     override fun onCleared() {
         disposed=true
-        rideLocation.stop()
         syncLink.close()
         invalidate()
         app.contentResolver.unregisterContentObserver(flightObserver)

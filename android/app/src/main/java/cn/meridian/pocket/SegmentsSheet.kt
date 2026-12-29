@@ -16,7 +16,7 @@ import kotlin.math.*
 @Composable internal fun SegmentsSheet(vm:Planner,native:NativeMap,importTile:()->Unit){
     val c=Skin.current
     val lib=vm.library
-    val idle=lib.active.isEmpty()
+    val idle=lib.active.isEmpty() && vm.offlineState.kind!=OfflineStateKind.PREPARING
     val view=remember{native.visibleTiles()}
     val route=remember(vm.data,vm.missing){
         (vm.missing+requiredTiles(vm.data.plan.points+vm.current?.nodes.orEmpty())).distinct()
@@ -72,30 +72,33 @@ import kotlin.math.*
             if(lib.sizes.isNotEmpty()) TextButton(onClick={confirmClear=true},enabled=idle){Text("清空缓存",color=c.muted)}
             TextButton(onClick=importTile,enabled=idle){Text("导入离线数据")}
         }
-        if(!vm.canDownload)Text(if(vm.data.isolated)"导入的路线保持本地，可在设置中允许联网。"
+        if(!vm.canDownload)Text(if(lib.canRelay()) "已连接电脑，可从电脑准备离线数据。"
+            else if(vm.data.isolated)"导入的路线保持本地，可在设置中允许联网。"
             else "当前仅允许本地文件导入。",color=c.muted,fontSize=13.sp)
-        if(!idle){
+        if(vm.offlineState.kind==OfflineStateKind.PREPARING){
+            LineAction("沿途离线数据",vm.offlineState.caption){vm.showOfflineDetails=true}
+        }else if(!idle){
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-                Text(lib.active,Modifier.weight(1f),color=c.ink,fontWeight=FontWeight.Bold)
-                if(lib.active.endsWith(".rd5"))TextButton(onClick=lib::stop){Text("暂停")}
+                Text(offlineAreaLabel(lib.active),Modifier.weight(1f),color=c.ink,fontWeight=FontWeight.Bold)
+                if(validTileName(lib.active))TextButton(onClick=lib::stop){Text("暂停")}
             }
             if(lib.total>0)LinearProgressIndicator(progress={(lib.received.toFloat()/lib.total).coerceIn(0f,1f)},modifier=Modifier.fillMaxWidth())
             else LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text(bytesLabel(lib.received)+" / "+bytesLabel(lib.total),color=c.muted,fontSize=12.sp)
+            Text(bytesLabel(lib.received)+" / "+bytesLabel(lib.total)+if(lib.bytesPerSec>0)" · "+volume(lib.bytesPerSec)+"/s" else "",color=c.muted,fontSize=12.sp)
         }
-        if(lib.feedback.isNotEmpty())Text(lib.feedback,color=c.muted,fontSize=13.sp)
+        if(lib.feedback.isNotEmpty())Text(publicNotice(lib.feedback),color=c.muted,fontSize=13.sp)
         if(all.isEmpty())Text(if(lib.tab==0)"请先添加路点，或切换到地图视野。" else "暂无离线数据",Modifier.padding(vertical=15.dp),color=c.muted)
         for(name in all.take(limit)){
             val size=lib.sizes[name]
             Row(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalAlignment=Alignment.CenterVertically){
                 Column(Modifier.weight(1f)){
-                    Text(name,color=c.ink,fontWeight=FontWeight.SemiBold)
+                    Text(offlineAreaLabel(name),color=c.ink,fontWeight=FontWeight.SemiBold)
                     Text(if(size==null)"缺失" else "已缓存 · "+bytesLabel(size),fontSize=12.sp,color=c.muted)
                 }
                 if(size==null){
-                    Button(enabled=idle && vm.canDownload,onClick={lib.download(name)},shape=shape){Text("下载")}
+                    Button(enabled=idle && (vm.canDownload || lib.canRelay()),onClick={lib.download(name)},shape=shape){Text("下载")}
                 }else{
-                    TextButton(enabled=idle && vm.canDownload,onClick={lib.download(name)}){Text("更新")}
+                    TextButton(enabled=idle && (vm.canDownload || lib.canRelay()),onClick={lib.download(name)}){Text("更新")}
                     TextButton(enabled=idle,onClick={remove=name}){Text("移除")}
                 }
             }
@@ -108,7 +111,7 @@ import kotlin.math.*
         }
     }
     remove?.let{file->
-        AlertDialog(onDismissRequest={remove=null},title={Text("移除 $file？")},text={Text("草稿保留，离线更新路线前需要重新下载或导入。")},
+        AlertDialog(onDismissRequest={remove=null},title={Text("移除 ${offlineAreaLabel(file)}？")},text={Text("草稿保留，离线更新路线前需要重新下载或导入。")},
             confirmButton={TextButton(onClick={lib.remove(file);remove=null}){Text("移除")}},
             dismissButton={TextButton(onClick={remove=null}){Text("取消")}})
     }

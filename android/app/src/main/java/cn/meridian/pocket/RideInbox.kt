@@ -41,7 +41,7 @@ interface RideLocalStore {
 }
 
 class RepositoryRideStore(private val repo: Repository) : RideLocalStore {
-    override fun listActive(): List<MeridianDb.RideRow> = repo.listActiveRides()
+    override fun listActive(): List<MeridianDb.RideRow> = repo.activeRideMetadata()
     override fun listAll(): List<MeridianDb.RideRow> = repo.listAllRides()
     override fun upsert(row: MeridianDb.RideRow) = repo.upsertRide(row)
     override fun setSyncState(id: String, state: String) = repo.setRideSyncState(id, state)
@@ -141,7 +141,9 @@ class RideInbox(
             this.sourceFormat = parsed.sourceFormat
             this.sourceApp = sourceApp
             this.rawPath = rawFile.absolutePath
-            this.previewPolyline = parsed.previewPolyline
+            this.mapPolyline = parsed.previewPolyline
+            this.previewPolyline = LibraryPreview.compact(parsed.previewPolyline)
+            this.title = File(fileName).nameWithoutExtension.trim().take(96)
             this.syncState = "pending"
             this.importedAtMs = nowMs
             this.deletedAtMs = null

@@ -65,6 +65,23 @@ class OfflinePreparerTest {
         assertTrue(buffered.contains("E115_N25.rd5"))
     }
 
+    @Test fun denseRoutesUseUniqueGridNamesInTraversalOrder() {
+        val dense = List(150_000) { i -> Place(114.5 + i * .00005, 24.0) }
+        assertEquals(listOf("E110_N20.rd5", "E115_N20.rd5", "E120_N20.rd5"), requiredTiles(dense))
+        assertEquals(listOf("E120_N20.rd5", "E115_N20.rd5", "E110_N20.rd5"), requiredTiles(dense.asReversed()))
+    }
+
+    @Test fun wrappedLongitudesKeepDateLineAndPolarNeighbors() {
+        val route = listOf(Place(179.99, 84.99), Place(-179.99, 85.01))
+        val names = requiredTiles(route)
+        assertEquals(setOf("E175_N80.rd5", "W180_N80.rd5", "E175_N85.rd5", "W180_N85.rd5"), names.toSet())
+        assertEquals(4, names.size)
+        assertEquals(listOf("W180_S90.rd5"), requiredTiles(listOf(Place(-180.0, -90.0)), 0.0))
+        assertEquals(listOf("E175_N85.rd5"), requiredTiles(listOf(Place(179.9, 90.0)), 0.0))
+        val world = (-18..17).flatMap { y -> (-36..35).map { x -> Place(x * 5.0 + 1, y * 5.0 + 1) } }
+        assertEquals(viewportTiles(-180.0, -90.0, 180.0, 90.0), requiredTiles(world, 0.0))
+    }
+
     @Test fun desktopRelayIsPreferredOverRemote() {
         val bytes = fixture()
         var relayHits = 0
@@ -86,6 +103,32 @@ class OfflinePreparerTest {
         assertEquals(1, relayHits)
         assertEquals(0, remoteHits)
         assertArrayEquals(bytes, File(tmp.root, "segments4/$name").readBytes())
+    }
+
+    @Test fun desktopTransferIsIndependentOfMeteringAndDoesNotLeakToRemote() {
+        assertEquals(OfflineSource.NONE, offlineSource(false, true, false))
+        assertEquals(OfflineSource.NONE, offlineSource(true, false, false))
+        assertEquals(OfflineSource.NETWORK, offlineSource(true, true, true))
+        assertEquals(OfflineSource.DESKTOP_ONLY, offlineSource(false, true, true))
+        assertEquals(OfflineSource.DESKTOP_ONLY, offlineSource(false, false, true))
+        assertEquals(OfflineSource.DESKTOP_ONLY, offlineSource(true, false, true))
+        val bytes = fixture()
+        var relayHits = 0
+        val relayClient = OkHttpClient.Builder().addInterceptor { chain ->
+            if (++relayHits == 1) throw IOException("disconnected")
+            okResponse(chain.request(), bytes)
+        }.build()
+        val remoteClient = OkHttpClient.Builder().addInterceptor { throw AssertionError("public request") }.build()
+        val store = SegmentStore(tmp.root, client = remoteClient, relayClientBuilder = { relayClient })
+        val relay = TileRelaySource("192.168.1.10", 48443, "secret-tok", "aa".repeat(32))
+        assertThrows(IllegalStateException::class.java) {
+            store.download(name, { true }, relay = { null }, relayOnly = true)
+        }
+        assertThrows(IllegalStateException::class.java) {
+            store.download(name, { true }, relay = { relay }, relayOnly = true)
+        }
+        assertEquals(bytes.size.toLong(), store.download(name, { true }, relay = { relay }, relayOnly = true))
+        assertEquals(2, relayHits)
     }
 
     @Test fun relayFailureFallsBackSilentlyToRemote() {
@@ -169,18 +212,14 @@ class OfflinePreparerTest {
     }
 
     @Test fun unifiedOfflineStateAndCopyAreConsistentAndJargonFree() {
-        val preparing = resolveUnifiedOfflineState(
-            routeKey = "rt_1", hasRoute = true, tilesReady = false, mapComplete = false,
-            preparing = true, tilePct = 50, mapPct = 20, unmeteredWifi = true
-        )
+        val roads=OfflinePart("路网", 500, 1000)
+        val map=OfflinePart("底图", count=2, expected=10)
+        val preparing=offlineSnapshot("rt_1", roads, map, OfflineStateKind.PREPARING)
         assertEquals(OfflineStateKind.PREPARING, preparing.kind)
-        assertEquals(36, preparing.progressPct)
-        assertEquals("正在准备离线… 36%", OfflineCopy.label(preparing))
-
-        val ready = resolveUnifiedOfflineState(
-            routeKey = "rt_1", hasRoute = true, tilesReady = true, mapComplete = true,
-            preparing = false, tilePct = 100, mapPct = 100, unmeteredWifi = false
-        )
+        assertEquals(50, preparing.progressPct)
+        assertEquals("准备离线 50%", OfflineCopy.label(preparing))
+        assertEquals("准备离线 20%", offlineSnapshot("rt_1",roads.copy(complete=true),map,OfflineStateKind.PREPARING).caption)
+        val ready=offlineSnapshot("rt_1",roads.copy(complete=true),map.copy(complete=true),OfflineStateKind.PREPARING)
         assertEquals(OfflineStateKind.READY, ready.kind)
         assertEquals("✓ 离线可用", OfflineCopy.label(ready))
 
@@ -211,9 +250,10 @@ class OfflinePreparerTest {
             "screens/SettingsSheet.kt",
             "screens/ExportSheet.kt",
             "screens/RidesSheet.kt",
-            "RideStatusCard.kt",
             "WaypointSheets.kt",
             "OfflinePreparer.kt",
+            "OfflineModels.kt",
+            "PortableReader.kt",
             "UI.kt"
         )
         val stringLiteral = Regex("\"((?:\\\\.|[^\"\\\\])*)\"")

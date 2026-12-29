@@ -57,7 +57,7 @@ object RouteFiles {
         while (true) {
             val n = input.read(buf)
             if (n < 0) break
-            require(out.size() + n <= maxBytes) { "GPX 文件超过 16 MiB 上限" }
+            require(out.size() + n <= maxBytes) { "GPX 文件超过 16 MB 上限" }
             out.write(buf, 0, n)
         }
         val factory = DocumentBuilderFactory.newInstance().apply {

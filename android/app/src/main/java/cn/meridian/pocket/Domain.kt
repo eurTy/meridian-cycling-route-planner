@@ -32,12 +32,16 @@ data class Plan(val pins:List<Pin>, val title:String="我的骑行路线", val m
         val revDirect=directLegs.filter { it in 0 until n }.map { n - 1 - it }.toSet()
         return copy(pins=revPins, legModes=revModes, directLegs=revDirect)
     }
+    private fun legAt(track:Track, target:Place):Int {
+        val stops=visible.map { it.point }
+        val distances=track.verifiedStopIndices(this)?.map { track.along[it] }
+            ?: match(track.nodes, stops, track.along).map { it.along }
+        val at=match(track.nodes, listOf(target), track.along).first().along
+        return (0 until stops.lastIndex).firstOrNull { at <= distances[it+1] } ?: (stops.lastIndex-1)
+    }
     fun clearLegBendsAt(track:Track, target:Place):Plan {
         if(visible.size<2) return this
-        val stops=visible.map { it.point }
-        val hits=match(track.nodes, stops)
-        val at=match(track.nodes, listOf(target)).first().along
-        val leg=(0 until stops.lastIndex).firstOrNull { at <= hits[it+1].along } ?: (stops.lastIndex-1)
+        val leg=legAt(track,target)
         val visIndices=pins.indices.filterNot { pins[it].shape }
         val lo=visIndices[leg]
         val hi=visIndices[leg+1]
@@ -46,15 +50,11 @@ data class Plan(val pins:List<Pin>, val title:String="我的骑行路线", val m
     }
     fun modeAt(track:Track, target:Place):Strategy {
         if(!isMixedStrategy || visible.size<2) return mode
-        val stops=visible.map { it.point }
-        val hits=match(track.nodes, stops)
-        val at=match(track.nodes, listOf(target)).first().along
-        val leg=(0 until stops.lastIndex).firstOrNull { at <= hits[it+1].along } ?: (stops.lastIndex-1)
-        return modeOf(leg)
+        return modeOf(legAt(track,target))
     }
     fun insertBend(track:Track, target:Place):Plan {
-        val hits=match(track.nodes,points)
-        val at=match(track.nodes,listOf(target)).first().along
+        val hits=track.pinHits(this)
+        val at=match(track.nodes,listOf(target),track.along).first().along
         val close=pins.indices.firstOrNull { pins[it].point.distance(target)<10 }
         if(close!=null) return this
         val i=hits.indexOfFirst{it.along>at}.let { if(it<0) pins.lastIndex else it.coerceIn(1,pins.lastIndex) }
@@ -137,10 +137,11 @@ fun chooseStrategy(mode:Strategy,base:Metric,candidates:List<Metric>):Int {
 data class Hit(val end:Int,val at:Place,val along:Double,val error:Double,val fraction:Double)
 private fun blend(a:Place,b:Place,t:Double)=Place(a.lon+(b.lon-a.lon)*t,a.lat+(b.lat-a.lat)*t,
     if(a.height==null || b.height==null)null else a.height+(b.height-a.height)*t)
-fun match(line:List<Place>,pins:List<Place>):List<Hit>{
+fun match(line:List<Place>,pins:List<Place>,knownAlong:DoubleArray?=null):List<Hit>{
     if(line.size<2 || pins.isEmpty())return emptyList()
-    val along=DoubleArray(line.size)
-    for(i in 1..line.lastIndex)along[i]=along[i-1]+line[i-1].distance(line[i])
+    val along = knownAlong ?: DoubleArray(line.size).also { d ->
+        for(i in 1..line.lastIndex)d[i]=d[i-1]+line[i-1].distance(line[i])
+    }
     var segment=1
     var fraction=0.0
     return pins.map { p->
@@ -205,25 +206,41 @@ fun tileName(p:Place):String {
 
 class LocalWindow(val original:Track,val left:Int,val right:Int,val points:List<Place>){
     fun splice(middle:Track,target:Place):Track {
-        if(left==0 && right==original.nodes.lastIndex)return Track(middle.nodes,target,middle.unknownEdges,middle.source,middle.spans,middle.roads)
+        if(left==0 && right==original.nodes.lastIndex)return Track(middle.nodes,target,middle.unknownEdges,middle.source,middle.spans,middle.roads,middle.verifiedBreaks)
         require(middle.nodes.first().distance(original.nodes[left])<2.0 && middle.nodes.last().distance(original.nodes[right])<2.0) {
             "预览接道偏移，请移动准星"
         }
         val offset=left+middle.nodes.lastIndex-right
         val unknown=original.unknownEdges.filter{it<=left}.toSet()+middle.unknownEdges.map{left+it}+
             original.unknownEdges.filter{it>right}.map{it+offset}
-        return Track(original.nodes.take(left)+middle.nodes+original.nodes.drop(right+1),target,unknown)
+        val cuts = buildList {
+            addAll(original.verifiedBreaks.orEmpty().filter { it <= left })
+            middle.verifiedBreaks.orEmpty().mapTo(this) { it + left }
+            original.verifiedBreaks.orEmpty().filter { it >= right }.mapTo(this) { it + offset }
+        }
+        val spans = buildList {
+            addAll(original.spans.filter { it.end <= left })
+            middle.spans.mapTo(this) { it.copy(start = it.start + left, end = it.end + left) }
+            original.spans.filter { it.start >= right }.mapTo(this) { it.copy(start = it.start + offset, end = it.end + offset) }
+        }
+        return Track(original.nodes.take(left)+middle.nodes+original.nodes.drop(right+1),target,unknown,
+            source = middle.source, spans = spans, verifiedBreaks = cuts.ifEmpty { null })
     }
     companion object {
         fun forTarget(track:Track,plan:Plan,target:Place):LocalWindow{
-            val pos=match(track.nodes,listOf(target)).first().along
+            val pos=match(track.nodes,listOf(target),track.along).first().along
             fun exposed(i:Int)=track.spans.any { i in it.start-1..it.end+1 } || track.nodes[i].height==null
             var lo=track.along.indexOfLast{it<=pos-6000}.coerceAtLeast(0)
             var hi=track.along.indexOfFirst{it>=pos+6000}.let{if(it<0)track.nodes.lastIndex else it}
             while(lo>0 && exposed(lo))lo--
             while(hi<track.nodes.lastIndex && exposed(hi))hi++
-            val hits=match(track.nodes,plan.points)
-            val inner=plan.points.filterIndexed{i,_ -> i!=0 && i!=plan.pins.lastIndex && (plan.points[i]==target ||
+            // Keep the edited window inside one solved leg, even if missing elevation expands it.
+            val cuts = track.verifiedBreaks.orEmpty()
+            lo = maxOf(lo, cuts.lastOrNull { track.along[it] < pos } ?: 0)
+            hi = minOf(hi, cuts.firstOrNull { track.along[it] >= pos } ?: track.nodes.lastIndex)
+            val points = plan.points
+            val hits=track.pinHits(plan)
+            val inner=points.filterIndexed{i,_ -> i!=0 && i!=plan.pins.lastIndex && (points[i]==target && plan.pins[i].shape ||
                 hits[i].along>track.along[lo]+1 && hits[i].along<track.along[hi]-1)}
             return LocalWindow(track,lo,hi,listOf(track.nodes[lo])+inner+track.nodes[hi])
         }

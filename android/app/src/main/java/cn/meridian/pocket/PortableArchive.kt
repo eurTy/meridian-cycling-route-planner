@@ -28,7 +28,7 @@ internal fun JsonElement.integer():Int {
     return asBigDecimal.intValueExact()
 }
 internal fun JsonElement.identifier():String=stringValue().also {
-    require(it.matches(Regex("[A-Za-z0-9_-]{1,96}"))){"路书 ID 无效"}
+    require(it.matches(Regex("[A-Za-z0-9_-]{1,96}"))){"路线编号无效"}
 }
 
 internal object PortableArchive {
@@ -48,13 +48,13 @@ internal object PortableArchive {
         input.strictness=Strictness.STRICT
         var remaining=500000
         fun value(depth:Int):JsonElement {
-            require(depth<=24 && --remaining>0){"路书数据结构过大"}
+            require(depth<=24 && --remaining>0){"路线数据结构过大"}
             return when(input.peek()){
                 JsonToken.BEGIN_OBJECT -> JsonObject().apply {
                     input.beginObject()
                     while(input.hasNext()){
                         val key=input.nextName()
-                        require(!has(key)){"路书包含重复字段"}
+                        require(!has(key)){"路线包含重复字段"}
                         add(key,value(depth+1))
                     }
                     input.endObject()
@@ -83,7 +83,7 @@ internal object PortableArchive {
         while(true){
             val n=input.read(buf)
             if(n<0)break
-            require(n>0 && out.size()+n<=max){"路书体积超过手机端限制"}
+            require(n>0 && out.size()+n<=max){"路线体积超过手机端限制"}
             out.write(buf,0,n)
         }
         return out.toByteArray()
@@ -95,7 +95,7 @@ internal object PortableArchive {
         fun word(i:Int)=b.getShort(i).toInt() and 65535
         val end=(raw.size-22 downTo maxOf(0,raw.size-22-65535)).firstOrNull{
             b.getInt(it)==0x06054b50 && it+22+word(it+20)==raw.size
-        }?:throw IllegalArgumentException("路书 ZIP 不完整")
+        }?:throw IllegalArgumentException("路线压缩包不完整")
         val count=word(end+10)
         require(count in 3..4096 && word(end+8)==count && b.getInt(end+4)==0)
         var at=b.getInt(end+16)
@@ -110,11 +110,11 @@ internal object PortableArchive {
             val path=String(raw,at+46,length,Charsets.UTF_8)
             val local=b.getInt(at+42)
             val size=b.getInt(at+24)
-            require(mode in setOf(0,0x8000) && flags and 0x41==0 && word(at+34)==0){"不支持加密、链接或分卷路书"}
-            require(member.matches(path) && names.put(path,size)==null){"路书条目无效或重名"}
-            require(size in 0..maxSize(path) && b.getInt(at+20)>=0){"路书条目过大"}
+            require(mode in setOf(0,0x8000) && flags and 0x41==0 && word(at+34)==0){"不支持加密、链接或分卷路线"}
+            require(member.matches(path) && names.put(path,size)==null){"路线条目无效或重名"}
+            require(size in 0..maxSize(path) && b.getInt(at+20)>=0){"路线条目过大"}
             expanded+=size
-            require(expanded<=EXPANDED_LIMIT){"路书解压总量过大"}
+            require(expanded<=EXPANDED_LIMIT){"路线解压总量过大"}
             require(local>=0 && local<end && b.getInt(local)==0x04034b50 && word(local+6)==flags &&
                 word(local+8)==word(at+10) && word(local+26)==length && String(raw,local+30,length,Charsets.UTF_8)==path)
             at+=46+length+word(at+30)+word(at+32)
@@ -125,6 +125,7 @@ internal object PortableArchive {
     private fun maxSize(path:String)=if(path=="manifest.json")2*MB else 8*MB
 
     data class Loaded(val entries:Map<String,ByteArray>,val documentId:String,val revision:Int,val hash:String,val parent:String?,val createdBy:String="")
+    fun readLimited(input:InputStream)=collect(input,ZIP_LIMIT)
     fun open(input:InputStream):Loaded {
         val raw=collect(input,ZIP_LIMIT)
         val names=inspect(raw)
@@ -142,7 +143,7 @@ internal object PortableArchive {
         require(data.keys==names.keys)
         val manifest=data.remove("manifest.json")?:throw IOException()
         val m=json(manifest)
-        require(m.str("format")=="meridian" && m["version"].integer()==1){"不支持的路书版本"}
+        require(m.str("format")=="meridian" && m["version"].integer()==1){"不支持的路线版本"}
         require(m.str("crs")=="EPSG:4326" && m.str("positionOrder")=="lon,lat,eleM"){"坐标系或顺序不兼容"}
         val id=m["documentId"].identifier()
         val revision=m["revision"].integer()
@@ -153,10 +154,10 @@ internal object PortableArchive {
         for(record in m.list("entries")){
             val row=record.asJsonObject
             val path=row.str("path")
-            val bytes=data[path]?:throw IllegalArgumentException("路书缺少声明的文件")
-            require(seen.add(path) && bytes.size==row["bytes"].integer() && sha256(bytes)==row.str("sha256")){"路书条目完整性校验失败"}
+            val bytes=data[path]?:throw IllegalArgumentException("路线缺少声明的文件")
+            require(seen.add(path) && bytes.size==row["bytes"].integer() && sha256(bytes)==row.str("sha256")){"路线条目完整性校验失败"}
         }
-        require(seen==data.keys && "route.json" in seen){"路书文件清单不完整"}
+        require(seen==data.keys && "route.json" in seen){"路线文件清单不完整"}
         return Loaded(data,id,revision,sha256(manifest),parent,m.opt("createdBy"))
     }
 
@@ -171,7 +172,7 @@ internal object PortableArchive {
         val out=ByteArrayOutputStream()
         ZipOutputStream(out).use { zip->
             fun add(path:String,bytes:ByteArray){
-                require(bytes.size<=maxSize(path) && member.matches(path)){"路书条目过大"}
+                require(bytes.size<=maxSize(path) && member.matches(path)){"路线条目过大"}
                 zip.putNextEntry(ZipEntry(path))
                 zip.write(bytes)
                 zip.closeEntry()
@@ -179,7 +180,7 @@ internal object PortableArchive {
             add("manifest.json",bytes(manifest))
             entries.forEach { (path,b)->add(path,b) }
         }
-        require(out.size()<=ZIP_LIMIT){"路书体积过大"}
+        require(out.size()<=ZIP_LIMIT){"路线体积过大"}
         return out.toByteArray()
     }
 

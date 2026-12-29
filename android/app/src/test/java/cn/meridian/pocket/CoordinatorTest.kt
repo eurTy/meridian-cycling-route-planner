@@ -22,8 +22,19 @@ class CoordinatorTest {
         ["115870000","28670000","21","120","0","0","0","0","0","highway=primary bridge=yes"],
         ["115898300","28685000","22","120","0","0","0","0","0","highway=primary"]]}}]}"""
     private fun coordinator(web:Sender,policy:()->Policy={Policy()},cached:Boolean=true,network:Boolean=true)=
-        RoutingCoordinator(web,{it.script},{cached},policy,{network})
+        RoutingCoordinator(web,{it.script},{cached},policy,{network}, preferLocal = false)
     private val allow={true}
+
+    @Test fun configuredPrivacyZonesKeepOnlineMapButStrictOrUnreadablePolicyDoesNot(){
+        assertTrue(allowOnlineMap(network=true,initialized=true,networkPause=false,strict=false,zones=emptyList()))
+        assertTrue(allowOnlineMap(network=true,initialized=true,networkPause=false,strict=false,
+            zones=listOf(Zone(a,500.0))))
+        assertFalse(allowOnlineMap(network=true,initialized=true,networkPause=false,strict=false,zones=null))
+        assertFalse(allowOnlineMap(network=true,initialized=true,networkPause=false,strict=true,zones=emptyList()))
+        assertFalse(allowOnlineMap(network=false,initialized=true,networkPause=false,strict=false,zones=emptyList()))
+        assertFalse(allowOnlineMap(network=true,initialized=false,networkPause=false,strict=false,zones=emptyList()))
+        assertFalse(allowOnlineMap(network=true,initialized=true,networkPause=true,strict=false,zones=emptyList()))
+    }
 
     @Test fun gateBlocksAllStages(){
         val web=Sender{_,_->error("unexpected external request")}
@@ -50,7 +61,35 @@ class CoordinatorTest {
             coordinator(Sender{_,_->error("leak")},{Policy(true)},false).route(p,local,allow)
         }
     }
-    @Test fun prefersOnlineAndCachesProfiles(){
+    @Test fun coveredRoutesPreferLocalAndNeverUpload() {
+        val c = RoutingCoordinator(Sender { _, _ -> error("Network request during local route") },
+            { it.script }, { true }, { Policy() }, allow)
+        c.prewarm(plan.points, allow)
+        for (mode in Strategy.entries) {
+            assertEquals(Provider.LOCAL, c.route(plan.copy(mode = mode), local, allow).primary.line.source)
+        }
+        c.clearLocalCache()
+        assertThrows(CancellationException::class.java) {
+            c.route(plan, { _, _ -> throw CancellationException() }, allow)
+        }
+        assertThrows(IllegalStateException::class.java) {
+            c.route(plan, { _, _ -> error("路段明确禁骑") }, allow)
+        }
+    }
+
+    @Test fun unavailableLocalRouteCanRetryOnlineOnlyWhenPermitted() {
+        for (strict in listOf(false, true)) {
+            val c = RoutingCoordinator(Sender { q, _ ->
+                assertFalse(strict)
+                if (q.body == null) route else profile
+            }, { it.script }, { true }, { Policy(strict = strict) }, allow)
+            val unavailable: LocalSolve = { _, _ -> throw LocalRouteUnavailable() }
+            if (strict) assertThrows(LocalRouteUnavailable::class.java) { c.route(plan, unavailable, allow) }
+            else assertEquals(Provider.ONLINE, c.route(plan, unavailable, allow).primary.line.source)
+        }
+    }
+
+    @Test fun prefersOnlineAndCachesVerifiedCandidatesAndProfiles(){
         val seen=CopyOnWriteArrayList<Query>()
         val c=coordinator(Sender{r,_->seen.add(r);if(r.body!=null)profile else route})
         repeat(2){
@@ -59,7 +98,7 @@ class CoordinatorTest {
             assertEquals("bridge",t.spans.single().kind)
         }
         assertEquals(2,seen.count{it.body!=null})
-        assertEquals(4,seen.count{it.body==null})
+        assertEquals(2,seen.count{it.body==null})
         assertTrue(seen.all{it.base.startsWith(PUBLIC_NODE)})
         assertEquals("115.840000,28.654000|115.898300,28.685000",seen.first{it.body==null}.params["lonlats"])
     }
@@ -150,7 +189,7 @@ class CoordinatorTest {
         assertNotEquals(bucket(a),bucket(b))
     }
     @Test fun realWindowKeepsGrades(){
-        val engine=Engine(File("src/main/assets"))
+        val engine=Engine(testEngineRoot)
         try{
             val line=engine.route(0,Strategy.MAIN)
             val target=Place(115.887082,28.682428)

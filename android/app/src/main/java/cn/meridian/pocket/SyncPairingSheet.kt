@@ -194,7 +194,7 @@ private fun Camera2QrPreview(
                                 }
                             }, handler)
                         }.onFailure {
-                            post { onError(it.message ?: "无法使用相机，请使用手动配对码") }
+                            post { onError("无法使用相机，请使用手动配对码") }
                         }
                     }
                     override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, width: Int, height: Int) {}
@@ -216,7 +216,6 @@ internal fun DeviceSyncSheet(vm: Planner) {
     var showScanner by remember { mutableStateOf(false) }
     var showAdvanced by remember { mutableStateOf(false) }
     var manualUri by remember { mutableStateOf("") }
-    var staticAddr by remember(paired?.staticHost) { mutableStateOf(paired?.staticHost.orEmpty()) }
     var localErr by remember { mutableStateOf("") }
 
     if (showScanner) {
@@ -286,41 +285,6 @@ internal fun DeviceSyncSheet(vm: Planner) {
 
                 HorizontalDivider(color = g.hairline, thickness = 1.dp)
 
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(6.dp))
-                        .clickable { showAdvanced = !showAdvanced }
-                        .padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "高级 › 手动指定电脑地址",
-                        color = c.muted,
-                        fontSize = 12.sp,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text(if (showAdvanced) "收起" else "展开", color = c.muted, fontSize = 11.5.sp)
-                }
-
-                if (showAdvanced) {
-                    OutlinedTextField(
-                        value = staticAddr,
-                        onValueChange = { staticAddr = it.trim() },
-                        label = { Text("电脑地址（可选）", fontSize = 12.sp) },
-                        placeholder = { Text("例如 192.168.1.10 或 192.168.1.10:48443", fontSize = 12.sp) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedButton(
-                        onClick = {
-                            vm.updateStaticSyncHost(staticAddr)
-                            localErr = ""
-                        },
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.fillMaxWidth().height(40.dp)
-                    ) { Text("保存地址", fontSize = 12.5.sp) }
-                }
 
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = { vm.unpairDesktop() }) {
@@ -379,146 +343,6 @@ internal fun DeviceSyncSheet(vm: Planner) {
                     ) {
                         Text(if (vm.syncBusy) "正在连接…" else "立即连接", fontSize = 13.sp)
                     }
-                }
-            }
-        }
-    }
-}
-
-/** Unified "我的路书" sheet showing synced/pending/conflict/local books + import external file. */
-@Composable
-internal fun MyBooksSheet(vm: Planner, openBookFile: () -> Unit, openGpxFile: () -> Unit) {
-    val c = Skin.current
-    val g = Glass.current
-    LaunchedEffect(Unit) { vm.refreshMyBooks() }
-
-    Sheet("我的路线", { vm.showMyBooks = false }, opaque = true) {
-        Row(
-            Modifier.fillMaxWidth().padding(bottom = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
-                Modifier
-                    .weight(1f)
-                    .height(34.dp)
-                    .background(g.slotBg, RoundedCornerShape(9.dp))
-                    .padding(3.dp),
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(7.dp))
-                        .background(g.emeraldFill),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("我的路线", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1)
-                }
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(7.dp))
-                        .clickable {
-                            vm.showMyBooks = false
-                            vm.showRidesSheet = true
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("骑行记录", fontSize = 12.sp, color = c.ink.copy(alpha = 0.78f), maxLines = 1)
-                }
-            }
-            Text(
-                "导入",
-                color = c.green,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier
-                    .heightIn(min = 40.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable { vm.showMyBooks = false; openBookFile() }
-                    .padding(horizontal = 10.dp, vertical = 8.dp)
-            )
-        }
-        Text(
-            vm.pairedDesktop?.let {
-                val dot = if (LinkCopy.isConnectedDot(vm.linkState)) "●" else "○"
-                "$dot ${LinkCopy.label(vm.linkState, it.name)}"
-            } ?: "未连接电脑",
-            color = if (LinkCopy.isConnectedDot(vm.linkState)) c.green else c.muted,
-            fontSize = 11.5.sp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(6.dp))
-                .clickable { vm.showMyBooks = false; vm.showSyncSheet = true }
-                .padding(bottom = 8.dp)
-        )
-        HorizontalDivider(color = g.hairline, thickness = 1.dp)
-
-        if (vm.myBooks.isEmpty()) {
-            Text(
-                "暂无已保存路线。连接电脑后自动同步，或点击右上角导入路线文件。",
-                color = c.muted,
-                fontSize = 12.5.sp,
-                modifier = Modifier.padding(vertical = 18.dp)
-            )
-        } else {
-            vm.myBooks.forEachIndexed { idx, row ->
-                if (idx > 0) HorizontalDivider(color = g.hairline, thickness = 1.dp)
-                val (badgeLabel, badgeColor) = when (row.syncState) {
-                    "synced" -> "已同步" to c.green
-                    "pending" -> "待同步" to Color(0xFFF59E0B)
-                    "conflict" -> "冲突分支" to Color(0xFFDC2626)
-                    else -> "仅本机" to c.muted
-                }
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            vm.showMyBooks = false
-                            vm.openMyBook(row)
-                        }
-                        .padding(vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(
-                                row.title.ifBlank { "未命名路线" },
-                                color = c.ink,
-                                fontSize = 13.5.sp,
-                                fontWeight = FontWeight.Medium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false)
-                            )
-                            Text(
-                                badgeLabel,
-                                color = badgeColor,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Medium,
-                                modifier = Modifier
-                                    .background(badgeColor.copy(alpha = 0.14f), RoundedCornerShape(4.dp))
-                                    .padding(horizontal = 4.dp, vertical = 1.dp)
-                            )
-                        }
-                        Text(
-                            String.format(Locale.US, "%.2f km · %d 路点 · r%d", row.distanceM / 1000.0, row.waypointCount, row.revision),
-                            color = c.muted,
-                            fontSize = 11.sp,
-                            style = TabularStyle
-                        )
-                    }
-                    Box(
-                        Modifier
-                            .size(30.dp)
-                            .clip(CircleShape)
-                            .clickable { vm.deleteMyBook(row.documentId) },
-                        contentAlignment = Alignment.Center
-                    ) { Mark("trash", c.muted, 14) }
                 }
             }
         }

@@ -212,15 +212,18 @@ internal fun ExportSheet(
 ) {
     val c = Skin.current
     val g = Glass.current
-    val track = vm.current ?: return
+    val board = vm.exportBoard ?: vm.data
+    val track = board.route ?: return
     val context = LocalContext.current
-    var selectedExt by remember { mutableStateOf("fit") }
+    var selectedExt by remember { mutableStateOf(vm.exportFormat) }
 
-    val installed = remember(context, selectedExt) {
-        queryInstalledCyclingApps(context.packageManager, context.packageName, selectedExt)
+    val installed by produceState<List<InstalledCyclingApp>>(emptyList(),context,selectedExt) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            queryInstalledCyclingApps(context.packageManager, context.packageName, selectedExt)
+        }
     }
 
-    Sheet(ExportCatalog.SHEET_TITLE, { vm.sharing = false }, opaque = true) {
+    Sheet(ExportCatalog.SHEET_TITLE, { vm.sharing = false; vm.exportBoard=null }, opaque = true) {
         Text(
             ExportCatalog.SHEET_SUBTITLE,
             color = c.muted,
@@ -234,7 +237,7 @@ internal fun ExportSheet(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                vm.data.plan.title,
+                board.plan.title,
                 color = c.ink,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -243,7 +246,7 @@ internal fun ExportSheet(
                 modifier = Modifier.weight(1f)
             )
             Text(
-                "${track.km} km" + if (track.complete) " · +${track.ascent} m" else "",
+                "${track.km} km" + if (track.hasElevation) " · "+track.riseText(true) else "",
                 color = c.muted,
                 fontSize = 12.sp,
                 style = TabularStyle

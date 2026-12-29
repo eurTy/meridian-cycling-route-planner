@@ -4,11 +4,11 @@ import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.util.Log
 import androidx.compose.runtime.*
 import java.util.Locale
-import java.util.concurrent.CancellationException
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
@@ -32,7 +32,8 @@ fun bytesLabel(n: Long): String = if (n < 0) "大小未知" else String.format(L
 class RoadLibrary(
     private val context: Context,
     private val allowed: () -> Boolean,
-    var relayProvider: () -> TileRelaySource? = { null }
+    var relayProvider: () -> TileRelaySource? = { null },
+    private val relayAllowed: () -> Boolean = { false }
 ) {
     val store = SegmentStore(OfflineAssets.root(context))
     private val ui = Handler(Looper.getMainLooper())
@@ -47,6 +48,7 @@ class RoadLibrary(
     var queueCount by mutableIntStateOf(0); private set
     var received by mutableLongStateOf(0L); private set
     var total by mutableLongStateOf(-1L); private set
+    var bytesPerSec by mutableLongStateOf(0L); private set
     var feedback by mutableStateOf(""); private set
     var visible by mutableStateOf(false)
     var tab by mutableIntStateOf(0)
@@ -74,26 +76,42 @@ class RoadLibrary(
         if (removed > 0) "已清理 $removed 份离线数据" else "没有可清理的离线数据"
     }
 
-    private fun job(label: String, task: () -> String) {
+    private fun postCurrent(seq: Int, update: () -> Unit) {
+        ui.post { if (queueSeq.get() == seq) update() }
+    }
+
+    private fun resetTransfer() {
+        received = 0L
+        total = -1L
+        bytesPerSec = 0L
+    }
+
+    private fun applyTransfer(snapshot: RoadTransferSnapshot) {
+        received = snapshot.received
+        total = snapshot.total
+        bytesPerSec = snapshot.bytesPerSec
+    }
+
+    private fun job(label: String, task: (Int) -> String) {
         if (active.isNotEmpty()) return
-        val started = android.os.SystemClock.elapsedRealtime()
-        active = label; autoMode = false; queueIndex = 0; queueCount = 0; feedback = ""; received = 0L; total = -1L
+        val seq = queueSeq.incrementAndGet()
+        val started = SystemClock.elapsedRealtime()
+        active = label; autoMode = false; queueIndex = 0; queueCount = 0; feedback = ""
+        resetTransfer()
         executor.execute {
+            if (queueSeq.get() != seq) return@execute
             val done = try {
-                task().also {
-                    Log.i(TAG, "offline data success bytes=${store.installed().values.sum()} elapsedMs=${android.os.SystemClock.elapsedRealtime() - started}")
+                task(seq).also {
+                    Log.i(TAG, "offline data success bytes=${store.usageBytes()} elapsedMs=${SystemClock.elapsedRealtime() - started}")
                 }
             } catch (e: Exception) {
-                Log.w(TAG, "offline data failed type=${e.javaClass.simpleName}")
-                when {
-                    e is CancellationException || !allowed() -> "已暂停准备，可稍后继续"
-                    e is LowStorageException -> "离线空间不足，请清理后重试"
-                    e is IllegalArgumentException || e is IllegalStateException ->
-                        e.message?.takeIf { it.length <= 85 && it.any { c -> c.code in 0x3400..0x9fff } } ?: "离线数据校验未通过"
-                    else -> "离线准备未完成，在线时仍可正常使用"
-                }
+                Log.w(TAG, "offline data failed reason=${roadFailureReason(e)}")
+                roadFailureMessage(e)
             }
-            ui.post { sync(); feedback = done; active = ""; autoMode = false; queueIndex = 0; queueCount = 0 }
+            postCurrent(seq) {
+                OfflineDownloadService.finish(this)
+                sync(); feedback = done; active = ""; bytesPerSec = 0L
+            }
         }
     }
 
@@ -108,22 +126,43 @@ class RoadLibrary(
     }
 
     fun download(name: String) {
-        if (!allowed()) {
+        val relayOnly = !allowed()
+        if (relayOnly && !canRelay()) {
             feedback = "离线或隐私保护开启，请从文件导入"
             return
         }
-        job(name) {
-            var last = 0L
-            val length = store.download(name, allowed, relay = relayProvider) { bytes, size ->
-                val now = android.os.SystemClock.elapsedRealtime()
-                if (now - last >= 180 || bytes == size) {
-                    last = now
-                    ui.post { received = bytes; total = size }
+        if (active.isNotEmpty()) return
+        val refresh = store.has(name)
+        fun status() = OfflineRouteState(OfflineStateKind.PREPARING,
+            roads = OfflinePart("路网", received, total, bytesPerSec, stage = offlineAreaLabel(name)))
+        job(name) { seq ->
+            val meter = RoadTransferProgress(1)
+            fun permit() = queueSeq.get() == seq && (if (relayOnly) canRelay() else allowed())
+            fun report(bytes: Long, size: Long, verified: Boolean = false) {
+                val snapshot = meter.update(0, bytes, size, SystemClock.elapsedRealtime(), verified) ?: return
+                postCurrent(seq) {
+                    applyTransfer(snapshot)
+                    OfflineDownloadService.progress(this, status())
                 }
             }
+            val length = store.download(name, ::permit, relay = ::authorizedRelay, relayOnly = relayOnly, refresh = refresh) { b, s ->
+                report(b, s)
+            }
+            report(length, length, true)
             "已准备离线数据 · ${bytesLabel(length)}"
         }
+        if (!OfflineDownloadService.begin(context, this, status(), ::stop)) feedback = "请在前台完成下载"
     }
+
+    private fun authorizedRelay() = if (relayAllowed()) relayProvider() else null
+
+    fun canRelay() = authorizedRelay() != null
+
+    // Preserve callers that supplied every callback positionally before byte telemetry was added.
+    fun ensureMissing(
+        tiles: List<String>, protectedTiles: Set<String>, silent: Boolean, relayOnly: Boolean,
+        onProgressPct: ((Int) -> Unit)?, onAllReady: () -> Unit, onFailed: (String) -> Unit
+    ) = ensureMissing(tiles, protectedTiles, silent, relayOnly, null, onProgressPct, onAllReady, onFailed)
 
     /**
      * Unified download queue:
@@ -134,107 +173,102 @@ class RoadLibrary(
         tiles: List<String>,
         protectedTiles: Set<String>,
         silent: Boolean = false,
+        relayOnly: Boolean = false,
+        onTransfer: ((Long, Long, Long) -> Unit)? = null,
         onProgressPct: ((Int) -> Unit)? = null,
         onAllReady: () -> Unit,
         onFailed: (String) -> Unit
     ) {
-        val pending = tiles.distinct().filter { validTileName(it) && !store.has(it) }
+        if (active == "prewarm") stop()
+        val requested = tiles.distinct()
+        val seq = if (active.isEmpty()) queueSeq.incrementAndGet() else queueSeq.get()
+        if (requested.any { !validTileName(it) }) {
+            postCurrent(seq) { onFailed("离线区域无效，请重新选择路线") }
+            return
+        }
+        val pending = requested.filterNot(store::has)
         if (pending.isEmpty()) {
-            ui.post {
+            postCurrent(seq) {
+                onTransfer?.invoke(0L, 0L, 0L)
                 onProgressPct?.invoke(100)
                 onAllReady()
             }
             return
         }
-        if (!allowed()) {
-            ui.post { onFailed("连上 Wi-Fi 后自动准备离线") }
+        val permitted = if (relayOnly) ::canRelay else allowed
+        if (!permitted()) {
+            postCurrent(seq) { onFailed(if (relayOnly) "请重新连接电脑后继续准备离线" else "当前无法联网，请检查网络和隐私设置") }
             return
         }
         if (active.isNotEmpty()) {
-            if (active == "prewarm") {
-                stop()
-            } else {
-                ui.post { onFailed("已在准备离线，请稍候") }
-                return
-            }
+            postCurrent(seq) { onFailed("已在准备离线，请稍候") }
+            return
         }
-        val mySeq = queueSeq.incrementAndGet()
-        val protect = protectedTiles + pending
-        val useLanParallel = relayProvider() != null && pending.size > 1
+
+        val mySeq = seq
+        val firstError = AtomicReference<String?>(null)
+        val permit = { queueSeq.get() == mySeq && firstError.get() == null && permitted() }
+        val protect = protectedTiles + requested
+        val useLanParallel = canRelay() && pending.size > 1
+        val meter = RoadTransferProgress(pending.size)
         autoMode = !silent; queueCount = pending.size; queueIndex = 1
         active = if (silent) "prewarm" else pending.first()
-        feedback = ""; received = 0L; total = -1L
+        feedback = ""
+        resetTransfer()
 
-        val completedCount = AtomicInteger(0)
-        val firstError = AtomicReference<String?>(null)
-        val lastReport = AtomicInteger(0)
-
-        fun reportTileProgress(tileIdx: Int, bytes: Long, size: Long) {
-            val done = completedCount.get()
-            val curFrac = if (size > 0L) (bytes.toFloat() / size.toFloat()).coerceIn(0f, 1f) else 0f
-            val overallPct = (((done + curFrac) / pending.size.toFloat()) * 100f).toInt().coerceIn(0, 99)
-            val now = (android.os.SystemClock.elapsedRealtime() / 200L).toInt()
-            if (now != lastReport.getAndSet(now) || bytes == size) {
-                ui.post {
-                    if (!silent) {
-                        received = bytes
-                        total = size
-                        queueIndex = (tileIdx + 1).coerceAtMost(pending.size)
-                    }
-                    onProgressPct?.invoke(overallPct)
+        fun report(index: Int, bytes: Long, size: Long, verified: Boolean = false) {
+            // Post under the same lock as the update so parallel callbacks cannot overtake one another.
+            synchronized(meter) {
+                if (queueSeq.get() != mySeq || firstError.get() != null) return
+                val snapshot = meter.update(index, bytes, size, SystemClock.elapsedRealtime(), verified) ?: return
+                postCurrent(mySeq) {
+                    applyTransfer(snapshot)
+                    queueIndex = (snapshot.completed + 1).coerceAtMost(pending.size)
+                    if (!silent) active = pending[snapshot.activeIndex]
+                    onTransfer?.invoke(snapshot.received, snapshot.total, snapshot.bytesPerSec)
+                    onProgressPct?.invoke(snapshot.percent)
                 }
+            }
+        }
+
+        fun fetch(index: Int) {
+            try {
+                val length = store.download(pending[index], permit, protect, ::authorizedRelay, relayOnly) { bytes, size ->
+                    report(index, bytes, size)
+                }
+                report(index, length, length, verified = true)
+            } catch (e: Exception) {
+                firstError.compareAndSet(null, roadFailureMessage(e))
+                Log.w(TAG, "offline download failed reason=${roadFailureReason(e)}")
             }
         }
 
         executor.execute {
-            if (useLanParallel) {
-                val workerPool = Executors.newFixedThreadPool(2)
-                try {
-                    val futures = pending.mapIndexed { idx, name ->
-                        workerPool.submit {
-                            if (firstError.get() != null) return@submit
-                            try {
-                                store.download(name, allowed, protect, relayProvider) { b, s ->
-                                    reportTileProgress(idx, b, s)
-                                }
-                                completedCount.incrementAndGet()
-                                Log.i(TAG, "lan relay tile ready=$name totalBytes=${store.usageBytes()}")
-                            } catch (e: Exception) {
-                                val msg = mapOfflineFailure(e)
-                                firstError.compareAndSet(null, msg)
-                                Log.w(TAG, "lan relay tile failed name=$name type=${e.javaClass.simpleName}")
-                            }
-                        }
-                    }
-                    futures.forEach { runCatching { it.get() } }
-                } finally {
-                    workerPool.shutdownNow()
-                }
-            } else {
-                for ((idx, name) in pending.withIndex()) {
-                    ui.post {
-                        queueIndex = idx + 1
-                        active = if (silent) "prewarm" else name
-                        received = 0L; total = -1L
-                    }
-                    try {
-                        store.download(name, allowed, protect, relayProvider) { b, s ->
-                            reportTileProgress(idx, b, s)
-                        }
-                        completedCount.incrementAndGet()
-                        Log.i(TAG, "${if (silent) "wifi prewarm" else "auto"} offline tile ready=$name totalBytes=${store.usageBytes()}")
-                    } catch (e: Exception) {
-                        firstError.compareAndSet(null, mapOfflineFailure(e))
-                        Log.w(TAG, "${if (silent) "wifi prewarm" else "auto"} offline tile failed name=$name type=${e.javaClass.simpleName}")
-                        break
-                    }
+            if (queueSeq.get() != mySeq) return@execute
+            val next = AtomicInteger()
+            fun consume() {
+                while (queueSeq.get() == mySeq && firstError.get() == null) {
+                    val index = next.getAndIncrement()
+                    if (index >= pending.size) break
+                    fetch(index)
                 }
             }
+            if (useLanParallel) {
+                val worker = Executors.newSingleThreadExecutor()
+                try {
+                    val other = worker.submit { consume() }
+                    consume()
+                    other.get()
+                } catch (e: Exception) {
+                    firstError.compareAndSet(null, roadFailureMessage(e))
+                } finally {
+                    worker.shutdownNow()
+                }
+            } else consume()
 
             val err = firstError.get()
-            ui.post {
-                if (queueSeq.get() != mySeq) return@post
-                sync(); active = ""; autoMode = false; queueIndex = 0; queueCount = 0
+            postCurrent(mySeq) {
+                sync(); active = ""; autoMode = false; queueIndex = 0; queueCount = 0; bytesPerSec = 0L
                 if (err == null) {
                     onProgressPct?.invoke(100)
                     onAllReady()
@@ -246,24 +280,16 @@ class RoadLibrary(
         }
     }
 
-    private fun mapOfflineFailure(e: Exception): String = when {
-        e is CancellationException -> "已暂停准备"
-        e is LowStorageException -> "离线空间不足，请清理后重试"
-        e is IllegalArgumentException || e is IllegalStateException ->
-            e.message?.takeIf { it.length <= 85 && it.any { c -> c.code in 0x3400..0x9fff } } ?: "离线准备未完成，在线时仍可正常使用"
-        else -> "离线准备未完成，在线时仍可正常使用"
-    }
-
     fun stop() {
-        queueSeq.incrementAndGet()
+        val stopped = queueSeq.incrementAndGet()
         store.cancel()
-        if (active == "prewarm") {
-            ui.post {
-                if (active == "prewarm") {
-                    active = ""; autoMode = false; queueIndex = 0; queueCount = 0
-                }
-            }
+        fun clear() {
+            OfflineDownloadService.finish(this)
+            sync()
+            active = ""; autoMode = false; queueIndex = 0; queueCount = 0
+            resetTransfer()
         }
+        if (Looper.myLooper() == Looper.getMainLooper()) clear() else postCurrent(stopped, ::clear)
     }
     fun close() { stop(); executor.shutdownNow(); ui.removeCallbacksAndMessages(null) }
 }

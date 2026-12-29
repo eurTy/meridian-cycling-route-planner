@@ -150,7 +150,7 @@ class LanDirectTransport(
             if (res.code == 401) throw SyncUnauthorizedException()
             if (!res.isSuccessful) throw IOException("Sync download status ${res.code}")
             val bytes = res.body?.bytes() ?: throw IOException("Empty book response")
-            require(bytes.size <= 16 * 1024 * 1024) { "路书超过上限" }
+            require(bytes.size <= 16 * 1024 * 1024) { "路线文件过大" }
             bytes
         }
     }
@@ -206,7 +206,7 @@ class LanDirectTransport(
                         val text = res.body?.string().orEmpty()
                         if (!res.isSuccessful) {
                             val err = runCatching { JsonParser.parseString(text).asJsonObject.get("error")?.asString }.getOrNull()
-                            throw IOException(err ?: "配对失败 (HTTP ${res.code})")
+                            throw IOException(err ?: "配对失败，请在电脑上重新生成配对码")
                         }
                         val obj = JsonParser.parseString(text).asJsonObject
                         val authToken = obj.get("authToken")?.asString?.takeIf { it.length >= 16 }

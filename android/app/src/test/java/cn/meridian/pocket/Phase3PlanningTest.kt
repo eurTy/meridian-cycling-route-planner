@@ -94,7 +94,7 @@ class Phase3PlanningTest {
     }
 
     @Test fun localEngineRoutesAroundNogoWithoutTouchingCore() {
-        val engine = Engine(File("src/main/assets"))
+        val engine = Engine(testEngineRoot)
         try {
             val base = engine.route(0, Strategy.MAIN)
             val mid = base.at(0.25)
@@ -138,7 +138,7 @@ class Phase3PlanningTest {
     }
 
     @Test fun fitExportEncodesAllCuePointTypesAndPassesFitCheck() {
-        val engine = Engine(File("src/main/assets"))
+        val engine = Engine(testEngineRoot)
         try {
             val route = engine.route(0, Strategy.MAIN)
             val cues = listOf(

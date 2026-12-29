@@ -7,11 +7,7 @@ import java.security.MessageDigest
 import java.time.Instant
 import java.time.OffsetDateTime
 import kotlin.math.abs
-import kotlin.math.atan2
-import kotlin.math.cos
 import kotlin.math.roundToLong
-import kotlin.math.sin
-import kotlin.math.sqrt
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
 
@@ -82,17 +78,18 @@ object TrackParser {
         require(bytes.size.toLong() <= MAX_RIDE_FILE_BYTES) { "文件超过 50 MB 上限" }
         val sha = sha256Hex(bytes)
         val decoded = FitCodec.decode(bytes)
-        val points = decoded.records.mapNotNull { r ->
-            if (r.lat == null || r.lon == null) null
-            else ParsedTrackPoint(r.lat, r.lon, r.altitudeM, r.timeMs)
+        val accumulator = RideAccumulator()
+        for (r in decoded.records) {
+            if (r.lat == null || r.lon == null) continue
+            accumulator.add(ParsedTrackPoint(r.lat, r.lon, r.altitudeM, r.timeMs))
         }
-        val summary = summarizePoints(points, sha, "fit")
+        val summary = accumulator.finish(sha, "fit")
         val ses = decoded.session
         return summary.copy(
             startTimeMs = if (summary.startTimeMs > 0L) summary.startTimeMs else (ses?.startTimeMs ?: 0L),
             durationS = if (summary.durationS > 0) summary.durationS else (ses?.elapsedS?.toInt() ?: 0),
             distanceM = if (summary.distanceM > 0.0) summary.distanceM else (ses?.distanceM ?: 0.0),
-            ascentM = summary.ascentM ?: ses?.ascentM
+            ascentM = summary.ascentM ?: ses?.ascentM?.takeIf { !accumulator.hasSamples }
         )
     }
 
@@ -101,7 +98,7 @@ object TrackParser {
         rawSha256: String,
         format: ExternalTrackFormat
     ): ParsedRideSummary {
-        val points = ArrayList<ParsedTrackPoint>()
+        val points = RideAccumulator()
         val parserOk = runCatching {
             val factory = XmlPullParserFactory.newInstance()
             factory.isNamespaceAware = false
@@ -117,7 +114,7 @@ object TrackParser {
             throw IllegalArgumentException("无法解析骑行记录文件", parserOk.exceptionOrNull())
         }
         val fmtStr = if (format == ExternalTrackFormat.TCX) "tcx" else "gpx"
-        return summarizePoints(points, rawSha256, fmtStr)
+        return points.finish(rawSha256, fmtStr)
     }
 
     fun parseXmlBytes(bytes: ByteArray, format: ExternalTrackFormat): ParsedRideSummary {
@@ -131,12 +128,12 @@ object TrackParser {
         if (msg.contains("not mocked", ignoreCase = true) || cause is NoClassDefFoundError) {
             val text = String(bytes, StandardCharsets.UTF_8)
             val pts = if (format == ExternalTrackFormat.GPX) scanGpxStreaming(text) else scanTcxStreaming(text)
-            return summarizePoints(pts, sha, if (format == ExternalTrackFormat.TCX) "tcx" else "gpx")
+            return pts.finish(sha, if (format == ExternalTrackFormat.TCX) "tcx" else "gpx")
         }
         throw pullResult.exceptionOrNull()!!
     }
 
-    private fun parseGpxPull(p: XmlPullParser, out: MutableList<ParsedTrackPoint>) {
+    private fun parseGpxPull(p: XmlPullParser, out: RideAccumulator) {
         var inPt = false
         var lat = Double.NaN
         var lon = Double.NaN
@@ -150,6 +147,7 @@ object TrackParser {
             when (event) {
                 XmlPullParser.START_TAG -> {
                     val name = p.name.substringAfter(':').lowercase()
+                    if (name == "trkseg" || name == "trk" || name == "rte") out.startSegment()
                     if (name == "trkpt" || name == "rtept") {
                         inPt = true
                         lat = p.getAttributeValue(null, "lat")?.toDoubleOrNull() ?: Double.NaN
@@ -181,7 +179,7 @@ object TrackParser {
         }
     }
 
-    private fun parseTcxPull(p: XmlPullParser, out: MutableList<ParsedTrackPoint>) {
+    private fun parseTcxPull(p: XmlPullParser, out: RideAccumulator) {
         var inPt = false
         var lat = Double.NaN
         var lon = Double.NaN
@@ -195,6 +193,7 @@ object TrackParser {
             when (event) {
                 XmlPullParser.START_TAG -> {
                     val name = p.name.substringAfter(':').lowercase()
+                    if (name == "track") out.startSegment()
                     if (name == "trackpoint") {
                         inPt = true
                         lat = Double.NaN
@@ -231,15 +230,16 @@ object TrackParser {
     }
 
     /** Minimal linear scanner used strictly on local JVM unit tests where Android's XmlPullParserFactory is stubbed. */
-    private fun scanGpxStreaming(xml: String): List<ParsedTrackPoint> {
-        val out = ArrayList<ParsedTrackPoint>()
-        val ptRe = Regex("""<(?:[\w-]+:)?(?:trkpt|rtept)\b([^>]*)>(.*?)</(?:[\w-]+:)?(?:trkpt|rtept)>|<(?:[\w-]+:)?(?:trkpt|rtept)\b([^>]*)/?>""", RegexOption.DOT_MATCHES_ALL)
+    private fun scanGpxStreaming(xml: String): RideAccumulator {
+        val out = RideAccumulator()
+        val ptRe = Regex("""<(?:[\w-]+:)?(?:trkseg|trk|rte)\b[^>]*>|<(?:[\w-]+:)?(?:trkpt|rtept)\b([^>]*?)(?:/\s*>|>(.*?)</(?:[\w-]+:)?(?:trkpt|rtept)>)""", RegexOption.DOT_MATCHES_ALL)
         val latRe = Regex("""\blat\s*=\s*["']([^"']+)["']""")
         val lonRe = Regex("""\blon\s*=\s*["']([^"']+)["']""")
         val eleRe = Regex("""<(?:[\w-]+:)?ele>([^<]+)</(?:[\w-]+:)?ele>""")
         val timeRe = Regex("""<(?:[\w-]+:)?time>([^<]+)</(?:[\w-]+:)?time>""")
         for (m in ptRe.findAll(xml)) {
-            val attrs = m.groupValues[1].ifEmpty { m.groupValues[3] }
+            if (m.groups[1] == null) { out.startSegment(); continue }
+            val attrs = m.groupValues[1]
             val body = m.groupValues[2]
             val lat = latRe.find(attrs)?.groupValues?.get(1)?.toDoubleOrNull() ?: continue
             val lon = lonRe.find(attrs)?.groupValues?.get(1)?.toDoubleOrNull() ?: continue
@@ -251,14 +251,15 @@ object TrackParser {
         return out
     }
 
-    private fun scanTcxStreaming(xml: String): List<ParsedTrackPoint> {
-        val out = ArrayList<ParsedTrackPoint>()
-        val ptRe = Regex("""<(?:[\w-]+:)?Trackpoint\b[^>]*>(.*?)</(?:[\w-]+:)?Trackpoint>""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+    private fun scanTcxStreaming(xml: String): RideAccumulator {
+        val out = RideAccumulator()
+        val ptRe = Regex("""<(?:[\w-]+:)?Track\b[^>]*>|<(?:[\w-]+:)?Trackpoint\b[^>]*>(.*?)</(?:[\w-]+:)?Trackpoint>""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
         val latRe = Regex("""<(?:[\w-]+:)?LatitudeDegrees>([^<]+)</(?:[\w-]+:)?LatitudeDegrees>""", RegexOption.IGNORE_CASE)
         val lonRe = Regex("""<(?:[\w-]+:)?LongitudeDegrees>([^<]+)</(?:[\w-]+:)?LongitudeDegrees>""", RegexOption.IGNORE_CASE)
         val eleRe = Regex("""<(?:[\w-]+:)?AltitudeMeters>([^<]+)</(?:[\w-]+:)?AltitudeMeters>""", RegexOption.IGNORE_CASE)
         val timeRe = Regex("""<(?:[\w-]+:)?Time>([^<]+)</(?:[\w-]+:)?Time>""", RegexOption.IGNORE_CASE)
         for (m in ptRe.findAll(xml)) {
+            if (m.groups[1] == null) { out.startSegment(); continue }
             val body = m.groupValues[1]
             val lat = latRe.find(body)?.groupValues?.get(1)?.trim()?.toDoubleOrNull() ?: continue
             val lon = lonRe.find(body)?.groupValues?.get(1)?.trim()?.toDoubleOrNull() ?: continue
@@ -277,59 +278,135 @@ object TrackParser {
     }.getOrNull()
 
     fun summarizePoints(points: List<ParsedTrackPoint>, rawSha256: String, sourceFormat: String): ParsedRideSummary {
-        var distM = 0.0
-        for (i in 1 until points.size) {
-            distM += haversineM(points[i - 1].lat, points[i - 1].lon, points[i].lat, points[i].lon)
-        }
-
-        val timed = points.mapNotNull { it.timeMs }
-        val isMonotonicRide = timed.size >= 2 && isMostlyMonotonic(timed)
-        val startTimeMs = if (isMonotonicRide) timed.first() else 0L
-        val durationS = if (isMonotonicRide) ((timed.last() - timed.first()) / 1000L).coerceAtLeast(0L).toInt() else 0
-        val ascentM = computeHysteresisAscent(points)
-        val preview = encodePolyline6(decimatePoints(points, MAX_PREVIEW_POINTS))
-
-        return ParsedRideSummary(
-            rawSha256 = rawSha256,
-            sourceFormat = sourceFormat,
-            startTimeMs = startTimeMs,
-            durationS = durationS,
-            distanceM = distM,
-            ascentM = ascentM,
-            previewPolyline = preview,
-            pointCount = points.size,
-            isRideHistory = isMonotonicRide
-        )
+        val accumulator = RideAccumulator()
+        for (point in points) accumulator.add(point)
+        return accumulator.finish(rawSha256, sourceFormat)
     }
 
-    private fun isMostlyMonotonic(times: List<Long>): Boolean {
-        if (times.size < 2 || times.last() <= times.first()) return false
-        var backward = 0
-        for (i in 1 until times.size) {
-            if (times[i] < times[i - 1]) backward++
-        }
-        return backward == 0
-    }
+    private class RideAccumulator {
+        private val preview = ArrayList<ParsedTrackPoint>()
+        private var stride = 1
+        private var count = 0
+        private var last: ParsedTrackPoint? = null
+        private var previous: Place? = null
+        private var distance = 0.0
+        private var firstTime: Long? = null
+        private var lastTime: Long? = null
+        private var monotone = true
+        var hasSamples = false
+            private set
+        private var measured = false
+        private val places = ArrayList<Place>()
+        private val along = DoubleArray(CHUNK + 2 * CONTEXT)
+        private var cursor = 0
+        private var gain = 0.0
+        private var low = Double.NaN
+        private var high = Double.NaN
+        private var rising = false
 
-    private fun computeHysteresisAscent(points: List<ParsedTrackPoint>): Double? {
-        val eles = points.mapNotNull { it.eleM }
-        if (eles.size < 2) return null
-        var gain = 0.0
-        var low = eles[0]
-        var high = eles[0]
-        for (i in 1 until eles.size) {
-            val e = eles[i]
-            if (e > high) {
-                high = e
-            } else if (high - e >= 1.5) {
-                if (high - low >= 1.5) gain += high - low
-                low = e
-                high = e
+        fun add(p: ParsedTrackPoint) {
+            val before = previous
+            val z = p.eleM?.takeIf { it in -450.0..9000.0 }
+            val here = Place(p.lon, p.lat, z)
+            val step = before?.distance(here) ?: 0.0
+            distance += step
+            previous = here
+            if (z == null) finishRun() else {
+                hasSamples = true
+                along[places.size] = distance
+                places.add(here)
+                if (places.size == along.size) {
+                    consume(places.size - CONTEXT)
+                    places.subList(0, CHUNK).clear()
+                    along.copyInto(along, 0, CHUNK, along.size)
+                    cursor -= CHUNK
+                }
             }
-            if (e < low) low = e
+            p.timeMs?.let { time ->
+                if (firstTime == null) firstTime = time
+                if (time < (lastTime ?: time)) monotone = false
+                lastTime = time
+            }
+            if (count % stride == 0) {
+                preview.add(p)
+                if (preview.size == MAX_PREVIEW_POINTS * 2) {
+                    for (i in 1 until MAX_PREVIEW_POINTS) preview[i] = preview[i * 2]
+                    preview.subList(MAX_PREVIEW_POINTS, preview.size).clear()
+                    stride *= 2
+                }
+            }
+            last = p
+            count++
         }
-        if (high - low >= 1.5) gain += high - low
-        return gain
+
+        fun startSegment() {
+            finishRun()
+            previous = null
+        }
+
+        private fun consume(until: Int) {
+            val cleaned = if (places.size < 3) places
+                else ElevationAnalysis(places, along, emptySet(), emptyList()).points
+            while (cursor < until) {
+                val i = cursor++
+                val z = cleaned[i].height
+                if (z == null) {
+                    peak()
+                    continue
+                }
+                if (low.isNaN()) {
+                    low = z
+                    high = z
+                    continue
+                }
+                if (along[i] > along[i - 1]) measured = true
+                if (rising) {
+                    if (z > high) high = z
+                    else if (high - z > BAND) {
+                        gain += high - low
+                        low = z
+                        rising = false
+                    }
+                } else {
+                    if (z < low) low = z
+                    if (z - low > BAND) {
+                        rising = true
+                        high = z
+                    }
+                }
+            }
+        }
+
+        private fun peak() {
+            if (rising) gain += high - low
+            rising = false
+            low = Double.NaN
+        }
+
+        private fun finishRun() {
+            if (places.isEmpty()) return
+            consume(places.size)
+            peak()
+            cursor = 0
+            places.clear()
+        }
+
+        fun finish(sha: String, format: String): ParsedRideSummary {
+            finishRun()
+            if (last != null && (count - 1) % stride != 0) preview.add(last!!)
+            val start = firstTime ?: 0L
+            val end = lastTime ?: start
+            val history = monotone && end > start
+            return ParsedRideSummary(sha, format, if (history) start else 0L,
+                if (history) ((end - start) / 1000L).toInt() else 0, distance, gain.takeIf { measured },
+                encodePolyline6(decimatePoints(preview, MAX_PREVIEW_POINTS)), count, history)
+        }
+
+        private companion object {
+            const val BAND = 1.5
+            const val CHUNK = 8192
+            const val CONTEXT = 2048
+        }
     }
 
     /** Two-layer dedup: exact raw SHA-256, OR startTime±5s + duration±5s + distance±1%. */
@@ -407,15 +484,5 @@ object TrackParser {
             }
         }
         return null
-    }
-
-    private fun haversineM(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
-        val r = 6_371_000.0
-        val dLat = Math.toRadians(lat2 - lat1)
-        val dLon = Math.toRadians(lon2 - lon1)
-        val a = sin(dLat / 2) * sin(dLat / 2) +
-            cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) *
-            sin(dLon / 2) * sin(dLon / 2)
-        return 2 * r * atan2(sqrt(a), sqrt((1 - a).coerceAtLeast(0.0)))
     }
 }

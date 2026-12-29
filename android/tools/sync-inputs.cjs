@@ -1,4 +1,4 @@
-// One-way refresh from a pinned desktop build. Android builds use only the resulting files.
+// Refresh pinned engine inputs. Gradle obtains BRF files directly from resources/profiles.
 const fs = require('node:fs'), path = require('node:path'), hash = x => require('node:crypto').createHash('sha256').update(x).digest('hex')
 const desktop = path.resolve(process.argv[2] || '..')
 const dep = require('node:module').createRequire(path.join(desktop,'package.json'))
@@ -29,7 +29,7 @@ async function run() {
  write('brouter-core/upstream.json',JSON.stringify({tag:'v1.7.10',desktop:'8f681a19bcab8a6463f8aefb1e23c0469323e75b',count,coreSha256:hash(binary),patches},null,2))
  write(out+'BRouter-LICENSE.txt',read(path.join(dir,'licenses/BRouter-LICENSE.txt')))
  const manifest = []
- for(const file of ['segments4/E115_N25.rd5', ...['cycling-main-road.brf','cycling-distance.brf','cycling-frontage-first.brf','lookups.dat'].map(f=>'profiles2/'+f)]){
+ for(const file of ['segments4/E115_N25.rd5', 'profiles2/lookups.dat']){
    const b = read(path.join(dir,file)); write(out+file,b)
    manifest.push(hash(b)+' '+b.length+' '+file)
  }

@@ -27,7 +27,7 @@ internal data class Palette(
 internal val day = Palette(
     ink = Color(0xff0f172a),
     muted = Color(0xff475569),
-    green = Color(0xff059669),
+    green = Color(0xff07835e),
     pale = Color(0xffecfdf5),
     paper = Color(0xffffffff),
     rule = Color(0xffe2e8f0),
@@ -50,6 +50,18 @@ internal val Skin = staticCompositionLocalOf { day }
 internal val shape = RoundedCornerShape(14.dp)
 
 private val paths = mapOf(
+    "layout" to "M3,4H21V20H3ZM3,10H21M10,10V20",
+    "summit" to "M2,19L8,9L11,13L16,4L22,19ZM13,9L16,11L18,9",
+    "bookmark" to "M5,3H19V21L12,16L5,21Z",
+    "bookmarkSaved" to "M5,3H19V21L12,16L5,21ZM8.5,9L11,11.5L15.5,7",
+    "home" to "M3,10L12,3L21,10V20Q21,21 20,21H15V14H9V21H4Q3,21 3,20Z",
+    "map" to "M2,5L9,2L15,5L22,2V19L15,22L9,19L2,22ZM9,2V19M15,5V22",
+    "ride" to "M12,2L21,21L12,16L3,21Z",
+    "activity" to "M2,13H6L10,4L14,20L18,10L20,13H22",
+    "settings" to "M3,6H8M12,6H21M3,18H12M16,18H21M10,3A3,3 0,1 1,9.99 3M14,15A3,3 0,1 1,13.99 15",
+    "desktop" to "M3,4H21V17H3ZM12,17V21M8,21H16",
+    "disk" to "M4,4H20L22,15V20H2V15ZM2,14H22M6,17H8",
+    "zoomMenu" to "M10,3A7,7 0,1 1,9.99 3M15,15L21,21M7,10H13M10,7V13",
     "search" to "M10,3A7,7 0,1 1,9.99 3M15,15L21,21",
     "sun" to "M12,7A5,5 0,1 1,11.99 7M12,1V3M12,21V23M1,12H3M21,12H23M4,4L6,6M18,18L20,20M4,20L6,18M18,6L20,4",
     "moon" to "M20,15A9,9 0,1 1,9 3A9,9 0,0 0,20 15Z",
@@ -69,6 +81,7 @@ private val paths = mapOf(
     "folder" to "M3,6H9L11,8H21V19H3V6Z",
     "close" to "M6,6L18,18M18,6L6,18",
     "minus" to "M5,12H19",
+    "fitRoute" to "M3,9V4H8M16,4H21V9M21,15V20H16M8,20H3V15M7,16C8,9 15,15 17,8M6,16L8,16M16,8L18,8",
     "fullscreen" to "M4,9V4H9M15,4H20V9M20,15V20H15M9,20H4V15",
     "exitFullscreen" to "M9,4V9H4M20,9H15V4M15,20V15H20M4,15H9V20",
     "compass" to "M12,2L15.5,12L12,22L8.5,12Z",

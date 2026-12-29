@@ -33,7 +33,15 @@ def verify(distribution):
         check(data, digest, name)
         if len(data) != int(size):
             raise ValueError(f'Unexpected file size for {name}')
-    if len(entries) != 5 or len(patches) != 14:
+    profiles = ROOT.parent / 'resources/profiles'
+    expected = {'cycling-distance.brf', 'cycling-main-road.brf', 'cycling-frontage-first.brf'}
+    if {p.name for p in profiles.glob('*.brf') if p.stat().st_size > 0} != expected:
+        raise ValueError('Expected three shared desktop profiles')
+    if list((ASSETS / 'profiles2').glob('*.brf')):
+        raise ValueError('Stale Android BRF copy')
+    if {row.split()[2] for row in entries} != {'profiles2/lookups.dat', 'segments4/E115_N25.rd5'}:
+        raise ValueError('Unexpected pinned routing inputs')
+    if len(entries) != 2 or len(patches) != 14:
         raise ValueError('Unexpected number of inputs or patched classes')
     core = CORE / 'libs/brouter-1.7.10-meridian.jar'
     check(core.read_bytes(), info['coreSha256'], core.name)

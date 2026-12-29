@@ -58,7 +58,6 @@ internal fun ElevationSheet(
     onFocusRisk: ((RouteRisk) -> Unit)? = null,
     onDismissRisk: ((RouteRisk) -> Unit)? = null,
     onClearFocusedRisk: (() -> Unit)? = null,
-    onMarkHere: ((Double) -> Unit)? = null,
     onHover: (Double?) -> Unit
 ) {
     val c = Skin.current
@@ -67,16 +66,16 @@ internal fun ElevationSheet(
     var scrubFraction by remember(track) { mutableStateOf<Double?>(null) }
     DisposableEffect(track) { onDispose { onHover(null) } }
 
-    val knownHeights = remember(track, oldTrack) {
-        (track.nodes + oldTrack?.nodes.orEmpty()).mapNotNull { it.height }
-    }
-    val hasElevation = knownHeights.isNotEmpty()
+    val profile = track.profile
+    val comparison = oldTrack?.profile?.takeIf { it.samples.isNotEmpty() }
+    val hasElevation = track.hasElevation
     val steepBands = remember(track, dismissedKeys) {
         track.risks.filter { it.kind == "steep" && it.dismissKey !in dismissedKeys }
     }
 
-    val low = knownHeights.minOrNull() ?: 0.0
-    val span = max(3.0, (knownHeights.maxOrNull() ?: 0.0) - low)
+    val low = min(profile.minHeight, comparison?.minHeight ?: profile.minHeight)
+    val high = max(profile.maxHeight, comparison?.maxHeight ?: profile.maxHeight)
+    val span = max(3.0, high - low)
     val unknownColor = c.muted.copy(alpha = 0.55f)
     val baseColor = if (oldTrack != null) c.green else c.orange
 
@@ -102,9 +101,9 @@ internal fun ElevationSheet(
                 fontSize = 11.5.sp,
                 fontWeight = FontWeight.SemiBold
             )
-            if (!track.complete) {
+            if (!hasElevation || track.partialElevation) {
                 Text(
-                    if (hasElevation) "部分缺测" else "无海拔数据",
+                    if (hasElevation) "部分估算" else "暂无海拔",
                     color = c.muted,
                     fontSize = 10.sp,
                     modifier = Modifier
@@ -136,7 +135,7 @@ internal fun ElevationSheet(
             Spacer(Modifier.weight(1f))
             if (hasElevation) {
                 Text(
-                    "${low.roundToInt()}–${(knownHeights.maxOrNull() ?: low).roundToInt()} m",
+                    "${low.roundToInt()}–${high.roundToInt()} m",
                     color = c.muted,
                     fontSize = 10.sp,
                     style = TabularStyle
@@ -194,7 +193,7 @@ internal fun ElevationSheet(
         ) {
             if (!hasElevation) {
                 Text(
-                    "此路线暂无测得高程（2D 轨迹不补零，累计爬升以 — 显示）",
+                    "暂时没有可用的海拔数据",
                     color = c.muted,
                     fontSize = 11.sp,
                     modifier = Modifier.padding(vertical = 8.dp)
@@ -261,28 +260,27 @@ internal fun ElevationSheet(
                         // Steep risk bands
                         for (band in steepBands) {
                             val x0 = (band.startDistM / totalM * w).toFloat().coerceIn(0f, w)
-                            val x1 = (band.endDistM / totalM * w).toFloat().coerceIn(x0 + 2f, w)
+                            val x1 = (band.endDistM / totalM * w).toFloat().coerceIn(min(w, x0 + 2f), w)
                             drawRect(Color(0x1FEA580C), Offset(x0, 0f), androidx.compose.ui.geometry.Size(x1 - x0, h))
                         }
                         // Focused risk span overlay
                         if (focusedRisk != null) {
                             val x0 = (focusedRisk.startDistM / totalM * w).toFloat().coerceIn(0f, w)
-                            val x1 = (focusedRisk.endDistM / totalM * w).toFloat().coerceIn(x0 + 3f, w)
+                            val x1 = (focusedRisk.endDistM / totalM * w).toFloat().coerceIn(min(w, x0 + 3f), w)
                             val fc = if (focusedRisk.kind == "contraflow" || focusedRisk.access == "prohibited") Color(0x38DC2626) else Color(0x38EA580C)
                             drawRect(fc, Offset(x0, 0f), androidx.compose.ui.geometry.Size(x1 - x0, h))
                         }
                         // Previous route comparison (during bend preview)
-                        if (oldTrack != null && oldTrack.meters > 0.0) {
+                        fun toOffset(sample: ElevationSample) = Offset(
+                            (sample.fraction * w).toFloat(),
+                            h * (0.86f - 0.72f * ((sample.height - low) / span).toFloat())
+                        )
+                        if (comparison != null) {
                             var prev: Offset? = null
-                            for ((i, n) in oldTrack.nodes.withIndex()) {
-                                val next = n.height?.let {
-                                    Offset(
-                                        (oldTrack.along[i] / oldTrack.meters * w).toFloat(),
-                                        h * (0.86f - 0.72f * ((it - low) / span).toFloat())
-                                    )
-                                }
-                                if (i !in oldTrack.unknownEdges && next != null) {
-                                    prev?.let { drawLine(c.orange.copy(alpha = 0.50f), it, next, 1.5.dp.toPx(), pathEffect = dashedEffect) }
+                            for (sample in comparison.samples) {
+                                val next = toOffset(sample)
+                                if (!sample.gap) prev?.let {
+                                    drawLine(c.orange.copy(alpha = 0.50f), it, next, 1.5.dp.toPx(), pathEffect = dashedEffect)
                                 }
                                 prev = next
                             }
@@ -301,39 +299,31 @@ internal fun ElevationSheet(
                             fillStartX = null
                             fillPath = Path()
                         }
-                        track.nodes.forEachIndexed { i, p ->
-                            if (i in track.unknownEdges || p.height == null) {
-                                flushFill()
-                            } else {
-                                val x = (w * track.along[i] / totalM).toFloat()
-                                val y = h * (0.86f - 0.72f * ((p.height - low) / span).toFloat())
-                                if (fillStartX == null) { fillStartX = x; fillPath.moveTo(x, y) }
-                                else fillPath.lineTo(x, y)
-                                fillLastX = x
-                            }
+                        for (sample in profile.samples) {
+                            if (sample.gap) flushFill()
+                            val p = toOffset(sample)
+                            if (fillStartX == null) { fillStartX = p.x; fillPath.moveTo(p.x, p.y) }
+                            else fillPath.lineTo(p.x, p.y)
+                            fillLastX = p.x
                         }
                         flushFill()
-                        // Grade-colored stroke edges (unknown edges dashed gray; null elevations leave clean gaps)
-                        for (i in 1 until track.nodes.size) {
-                            val a = track.nodes[i - 1]
-                            val b = track.nodes[i]
-                            val za = a.height ?: continue
-                            val zb = b.height ?: continue
-                            val x0 = (w * track.along[i - 1] / totalM).toFloat()
-                            val y0 = h * (0.86f - 0.72f * ((za - low) / span).toFloat())
-                            val x1 = (w * track.along[i] / totalM).toFloat()
-                            val y1 = h * (0.86f - 0.72f * ((zb - low) / span).toFloat())
-                            val isUnknown = i in track.unknownEdges
-                            val grade = computeEdgeGradePct(a, b, track.along[i] - track.along[i - 1], isUnknown)
-                            val strokeCol = gradeColor(grade, baseColor, unknownColor)
-                            drawLine(
-                                color = strokeCol,
-                                start = Offset(x0, y0),
-                                end = Offset(x1, y1),
-                                strokeWidth = if (isUnknown) 1.5.dp.toPx() else 2.0.dp.toPx(),
-                                cap = StrokeCap.Round,
-                                pathEffect = if (isUnknown) dashedEffect else null
-                            )
+                        var previous: Offset? = null
+                        for (sample in profile.samples) {
+                            val point = toOffset(sample)
+                            previous?.let { a ->
+                                if (sample.gap) {
+                                    val dx = (point.x - a.x) / 3f
+                                    val bridge = Path().apply {
+                                        moveTo(a.x, a.y)
+                                        cubicTo(a.x + dx, a.y, point.x - dx, point.y, point.x, point.y)
+                                    }
+                                    drawPath(bridge, unknownColor, style = Stroke(width = 1.5.dp.toPx()))
+                                } else {
+                                    drawLine(gradeColor(sample.gradePct, baseColor, unknownColor), a, point,
+                                        strokeWidth = 2.0.dp.toPx(), cap = StrokeCap.Round)
+                                }
+                            }
+                            previous = point
                         }
                         // Scrub cursor
                         scrubFraction?.let { frac ->
@@ -353,32 +343,13 @@ internal fun ElevationSheet(
                         val distKm = frac * track.meters / 1000.0
                         val pt = track.at(frac)
                         val eleText = pt.height?.let { "${it.roundToInt()} m" } ?: "—"
-                        val step = 0.004
-                        val pA = track.at((frac - step).coerceAtLeast(0.0))
-                        val pB = track.at((frac + step).coerceAtMost(1.0))
-                        val grade = computeEdgeGradePct(pA, pB, (min(1.0, frac + step) - max(0.0, frac - step)) * track.meters, false)
+                        val grade = profile.gradeAt(frac)
                         val gText = grade?.let { String.format(Locale.US, " · %+.1f%%", it) }.orEmpty()
                         String.format(Locale.US, "%.2f km · %s%s", distKm, eleText, gText)
                     } ?: String.format(Locale.US, "%.1f km", track.meters / 2000.0)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("0 km", fontSize = 10.sp, color = c.muted, style = TabularStyle)
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(readout, fontSize = 10.sp, color = if (scrubFraction != null) c.ink else c.muted, fontWeight = if (scrubFraction != null) FontWeight.SemiBold else FontWeight.Normal, style = TabularStyle)
-                            if (scrubFraction != null && onMarkHere != null) {
-                                val fracNow = scrubFraction!!
-                                Text(
-                                    "标在此处",
-                                    fontSize = 10.sp,
-                                    color = c.green,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(4.dp))
-                                        .background(c.green.copy(alpha = 0.12f))
-                                        .clickable { onMarkHere(fracNow) }
-                                        .padding(horizontal = 5.dp, vertical = 1.dp)
-                                )
-                            }
-                        }
+                        Text(readout, fontSize = 10.sp, color = if (scrubFraction != null) c.ink else c.muted, fontWeight = if (scrubFraction != null) FontWeight.SemiBold else FontWeight.Normal, style = TabularStyle)
                         Text("${track.km} km", fontSize = 10.sp, color = c.muted, style = TabularStyle)
                     }
                 }

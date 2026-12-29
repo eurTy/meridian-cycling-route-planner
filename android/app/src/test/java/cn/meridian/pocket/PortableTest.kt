@@ -74,7 +74,7 @@ class PortableTest {
     }
 
     @Test fun actualNanchangRoutesWithBend(){
-        val engine=Engine(File("src/main/assets"))
+        val engine=Engine(testEngineRoot)
         try{
             val full=engine.route(0,Strategy.MAIN,Demo.detour)
             val other=engine.route(0,Strategy.MAIN)
@@ -152,6 +152,47 @@ class PortableTest {
         reject(edit(bytes){it.list("legs")[0].asJsonObject.add("mergedBreaks",JsonArray())})
         reject(edit(bytes){it.list("legs")[0].asJsonObject.add("mergedBreaks",JsonArray().apply{add(2)})})
         reject(edit(bytes){it.list("cues")[0].asJsonObject.addProperty("index",3)})
+    }
+
+    private fun revisedCueRoute(offset:Double, withAlternative:Boolean=true):Board {
+        val cue=CuePoint("water-stop",CueKind.WATER,"补水",p,slot=0)
+        val original=Plan(listOf(Pin(a),Pin(b)),cues=listOf(cue))
+        val first=read(Portable.write(Board(original,Track(listOf(a,p,b)))))
+        val edited=Track(listOf(a,p.copy(lat=p.lat+offset),b))
+        val backup=if(withAlternative) Choice(first.plan,requireNotNull(first.route)) else null
+        return first.copy(route=edited,other=backup)
+    }
+
+    @Test fun editedCuePrefersOriginalSlotEvenWhenAnotherTrackIsCloser(){
+        val edited=revisedCueRoute(.00160)
+        val move=requireNotNull(edited.route).nodes[1]
+        assertTrue(move.distance(p) in 177.0..180.0)
+        assertEquals(0.0,requireNotNull(edited.other).line.nodes[1].distance(p),.001)
+        val saved=Portable.write(edited)
+        val wire=PortableArchive.json(file(saved).entries.getValue("route.json")).list("cues").single().asJsonObject
+        assertEquals("t0_0",wire.str("track"))
+        assertEquals(1,wire["index"].integer())
+        val reopened=read(saved)
+        assertEquals(edited.plan.cues.single().copy(point=move),reopened.plan.cues.single())
+        assertEquals(0,read(Portable.write(reopened)).plan.cues.single().slot)
+    }
+
+    @Test fun editedCueReattachesWhenOriginalTrackIsOutsideTolerance(){
+        val edited=revisedCueRoute(.00163)
+        assertTrue(requireNotNull(edited.route).nodes.all { it.distance(p)>180.0 })
+        val saved=Portable.write(edited)
+        val wire=PortableArchive.json(file(saved).entries.getValue("route.json")).list("cues").single().asJsonObject
+        assertEquals("t0_1",wire.str("track"))
+        assertEquals(1,wire["index"].integer())
+        val reopened=read(saved)
+        assertEquals(edited.plan.cues.single().copy(slot=1),reopened.plan.cues.single())
+    }
+
+    @Test fun editedCueOutsideAllTracksNeverBindsToRemoteVertex(){
+        val edited=revisedCueRoute(.00163,withAlternative=false)
+        val failure=assertThrows(IllegalArgumentException::class.java){Portable.write(edited)}
+        assertTrue(failure.message.orEmpty().contains("路点提示"))
+        assertEquals(p,edited.plan.cues.single().point)
     }
 
     @Test fun rejectBadHashLengthVersionAndUndeclaredFile(){
@@ -246,7 +287,7 @@ class PortableTest {
         val mixedAmap=edit(Portable.write(board),name="tracks/t1_0.json"){
             it.list("parts")[0].asJsonObject.addProperty("source","amap")
         }
-        assertNotNull(read(mixedAmap).plan.portable!!.readOnly)
+        assertEquals("部分路段请在电脑修改，可正常查看和发给码表", read(mixedAmap).plan.portable!!.readOnly)
     }
 
     @Test fun readsDesktopGeneratedMixedStrategyFixture(){

@@ -1,5 +1,7 @@
 package cn.meridian.pocket
 
+import androidx.compose.runtime.*
+import androidx.lifecycle.Lifecycle
 import android.content.ClipData
 import android.content.ContentValues
 import android.content.Intent
@@ -27,15 +29,12 @@ import java.io.File
 
 class MainActivity: ComponentActivity() {
     private val planner: Planner by viewModels()
-    private lateinit var canvas: NativeMap
+    private var canvas by mutableStateOf<NativeMap?>(null)
     private val openTile=registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let(planner::importTile)
     }
     private val openBook=registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if(uris.isNotEmpty()) planner.importExternalUris(uris)
-    }
-    private val openGpx=registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri->
-        uri?.let { planner.importExternalUris(listOf(it)) }
     }
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -69,23 +68,32 @@ class MainActivity: ComponentActivity() {
         org.maplibre.android.module.http.HttpRequestUtil.setOkHttpClient(planner.mapClient)
         org.maplibre.android.module.http.HttpRequestUtil.setPrintRequestUrlOnFailure(false)
         if(savedInstanceState==null)handleIncomingIntent(intent)
-        canvas=NativeMap(this,planner)
         setContent {
             MeridianUI(planner,canvas,onExport=::export,onImport={openTile.launch(arrayOf("*/*"))},
-                openBook={openBook.launch(arrayOf("*/*"))},openGpx={openGpx.launch(arrayOf("*/*"))})
+                openBook={openBook.launch(arrayOf("*/*"))})
+            LaunchedEffect(Unit) {
+                withFrameNanos {}
+                kotlinx.coroutines.yield()
+                if (!isFinishing && !isDestroyed && canvas==null) {
+                    canvas=NativeMap(this@MainActivity,planner).also {
+                        if(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))it.view.onStart()
+                        if(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))it.view.onResume()
+                    }
+                }
+            }
         }
     }
     override fun onSaveInstanceState(outState: Bundle) {
         pendingSave?.let {outState.putString("pending",it.name)}
         super.onSaveInstanceState(outState)
     }
-    override fun onStart() { super.onStart(); canvas.view.onStart(); planner.onSyncForeground() }
-    override fun onResume() { super.onResume(); canvas.view.onResume(); planner.onHostResume() }
-    override fun onPause() { planner.onHostPause(); canvas.view.onPause(); super.onPause() }
+    override fun onStart() { super.onStart(); canvas?.view?.onStart(); planner.onSyncForeground() }
+    override fun onResume() { super.onResume(); canvas?.view?.onResume(); planner.onHostResume() }
+    override fun onPause() { planner.onHostPause(); canvas?.view?.onPause(); super.onPause() }
     override fun onStop() {
         planner.onSyncBackground()
         planner.onHostTrimBackground()
-        canvas.view.onStop()
+        canvas?.view?.onStop()
         super.onStop()
     }
     override fun onTrimMemory(level: Int) {
@@ -94,8 +102,8 @@ class MainActivity: ComponentActivity() {
             planner.onHostTrimBackground()
         }
     }
-    override fun onLowMemory() { super.onLowMemory(); canvas.view.onLowMemory() }
-    override fun onDestroy() { canvas.destroy(); super.onDestroy() }
+    override fun onLowMemory() { super.onLowMemory(); canvas?.view?.onLowMemory() }
+    override fun onDestroy() { canvas?.destroy(); super.onDestroy() }
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         // Prevent mouse right-click from triggering Android system Back navigation.
         if (event.keyCode == KeyEvent.KEYCODE_BACK &&
@@ -104,7 +112,7 @@ class MainActivity: ComponentActivity() {
         ) {
             return true
         }
-        if (event.action == KeyEvent.ACTION_DOWN) {
+        if (planner.tab==AppTab.MAP && event.action == KeyEvent.ACTION_DOWN) {
             val shortcut = DesktopPointerMath.resolveShortcut(
                 keyCode = event.keyCode,
                 isCtrl = event.isCtrlPressed,
@@ -115,12 +123,11 @@ class MainActivity: ComponentActivity() {
                 val textFocused = planner.showSearch ||
                     planner.renamingTitle ||
                     planner.editingCue != null ||
-                    planner.about ||
                     planner.showLayersSheet ||
                     (currentFocus is android.widget.EditText)
                 if (isEsc || !textFocused) {
                     Log.i(TAG, "shortcut=$shortcut repeat=${event.repeatCount}")
-                    canvas.handleShortcut(shortcut)
+                    canvas?.handleShortcut(shortcut)
                     return true
                 }
             }
@@ -180,10 +187,11 @@ class MainActivity: ComponentActivity() {
         }
     }
     private fun export(req: ExportRequest) {
-        val route = planner.current ?: return
-        if (planner.editing || planner.working || planner.readOnly != null) return
+        val board = planner.exportBoard ?: planner.data
+        val route = board.route ?: return
         val ext = req.ext.lowercase()
-        val board = planner.data
+        if (planner.exportBoard == null && (planner.editing || planner.working)) return
+        if (board.plan.portable?.readOnly != null && ext !in setOf("gpx","fit")) return
         val plan = board.plan
         val primaryMime = when (ext) {
             "fit" -> "application/vnd.ant.fit"

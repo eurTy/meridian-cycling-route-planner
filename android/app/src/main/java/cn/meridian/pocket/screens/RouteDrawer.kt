@@ -1,508 +1,201 @@
 package cn.meridian.pocket
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.*
+import kotlin.math.*
+
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.spring
 
 @Composable
-internal fun ControlsBody(
-    vm: Planner,
-    native: NativeMap,
-    compact: Boolean,
-    detent: DrawerDetent,
-    openBook: () -> Unit,
-    openGpx: () -> Unit,
-    onExpandDetails: () -> Unit = {},
-    sideMode: Boolean = false,
-    hover: (Double?) -> Unit
-) {
-    val c = Skin.current
-    val g = Glass.current
-    val haptics = LocalHapticFeedback.current
-    val current = vm.current
-    val active = vm.preview ?: current
-    val ready = !vm.working && vm.initialized
-    val isPeek = !sideMode && detent == DrawerDetent.PEEK
-    val isExpanded = sideMode || detent == DrawerDetent.EXPANDED
-    var showMoreMenu by remember { mutableStateOf(false) }
-
-    Column(Modifier.fillMaxSize()) {
-        if (isPeek) {
-            if (!vm.editing && vm.rideProgress.status != RideStatus.IDLE) {
-                RidePeekBar(vm)
-                return@Column
-            }
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                if (vm.editing) {
-                    Text("移动准星对准道路", Modifier.weight(1f), color = c.muted, fontSize = 12.5.sp, maxLines = 1)
-                    PeekTextAction("取消", c.muted, vm::cancel)
-                    PeekPrimaryPill("采用", ready && vm.preview != null && vm.center == vm.preview?.via, vm::adopt)
-                } else if (active != null) {
-                    Box(
-                        Modifier
-                            .size(8.dp)
-                            .background(Color(android.graphics.Color.parseColor(RoutePalette.colorForStrategy(vm.data.plan.mode))), CircleShape)
-                    )
-                    Text(
-                        "${active.km} km",
-                        color = c.ink,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        style = TabularStyle
-                    )
-                    if (active.complete) {
-                        Text(
-                            "+${active.ascent} m",
-                            color = c.muted,
-                            fontSize = 12.5.sp,
-                            style = TabularStyle
-                        )
-                    }
-                    OfflineStatusBadge(
-                        state = resolveDrawerOfflineState(vm),
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                    Spacer(Modifier.weight(1f))
-                    PeekPrimaryPill(ExportCatalog.SHEET_TITLE, ready && vm.readOnly == null) { vm.sharing = true }
-                } else {
-                    val count = vm.data.plan.pins.size
-                    Text(
-                        when {
-                            !vm.initialized -> "准备中…"
-                            vm.working -> "更新路线中…"
-                            count == 0 -> if (vm.desktopInputMode) "双击地图设起点" else "长按地图设起点"
-                            count == 1 -> if (vm.desktopInputMode) "点击地图设终点" else "长按地图设终点"
-                            else -> "请调整路点"
-                        },
-                        Modifier.weight(1f),
-                        color = c.muted,
-                        fontSize = 12.5.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    if (count > 0 && vm.canUndo) {
-                        PeekTextAction("撤销", c.green, vm::undo)
-                    }
-                    if (count > 0 && vm.canEdit) {
-                        PeekTextAction("清空", MaterialTheme.colorScheme.error, vm::reset)
-                    } else {
-                        PeekTextAction("我的路线", c.green) { vm.showMyBooks = true }
-                        PeekTextAction("导入", c.muted, openGpx)
-                    }
-                }
-            }
-            return@Column
+internal fun MapRouteDrawer(vm:Planner,native:NativeMap,expanded:Boolean,onExpand:(Boolean)->Unit,
+    modifier:Modifier,maxHeight:Dp,small:Boolean) {
+    val c=Skin.current
+    val layout = LocalWorkspace.current
+    val classic = layout == WorkspaceLayout.CLASSIC
+    val atlas = layout == WorkspaceLayout.ATLAS
+    val roadbook = layout == WorkspaceLayout.ROADBOOK
+    val retained = vm.working || vm.hasRouteIssue()
+    val plan=vm.data.plan
+    val track=vm.current
+    val haptics=LocalHapticFeedback.current
+    val visible=remember(plan.pins){plan.visible}
+    val canManagePins=track==null && visible.isNotEmpty() && vm.canEdit
+    val needsRoute=canManagePins && visible.size>=2
+    var confirmClear by remember { mutableStateOf(false) }
+    fun flip(next:Boolean){
+        if(next!=expanded){
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onExpand(next)
         }
-
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            if (!vm.canEdit) {
-                Text(
-                    vm.readOnly ?: "长路线可查看和导出，编辑前请在原端拆分",
-                    color = c.muted,
-                    fontSize = 12.sp
-                )
-            }
-
-            if (!vm.editing) {
-                MinimalStrategyBar(vm)
-            }
-
-            if (vm.freehandMode && !vm.editing) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(34.dp)
-                        .border(1.dp, g.hairline, RoundedCornerShape(8.dp))
-                        .padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Box(Modifier.size(6.dp).background(c.green, CircleShape))
-                    Text(
-                        if (vm.freehandPoints.isEmpty()) "手动连线 · 点击地图选点"
-                        else "手动连线 · 已选 ${vm.freehandPoints.size} 点",
-                        color = c.ink,
-                        fontSize = 11.5.sp,
-                        style = TabularStyle,
-                        modifier = Modifier.weight(1f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        "取消",
-                        color = c.muted,
-                        fontSize = 11.5.sp,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
-                            .clickable { vm.cancelFreehand() }
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                    Text(
-                        "完成",
-                        color = if (vm.freehandPoints.size >= 2) c.green else c.muted.copy(alpha = 0.45f),
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
-                            .clickable(enabled = vm.freehandPoints.size >= 2) { vm.finishFreehand() }
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
-            }
-
-            if (active == null) {
-                val count = vm.data.plan.pins.size
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        when {
-                            !vm.initialized -> "正在初始化本地数据…"
-                            vm.offlineState.kind == OfflineStateKind.PREPARING -> OfflineCopy.label(vm.offlineState)
-                            vm.working -> "正在更新路线…"
-                            count == 0 -> if (vm.desktopInputMode) "双击地图设起点，单击添加途经点" else "长按地图或搜索设起点，点击路点可编辑或删除"
-                            count == 1 -> if (vm.desktopInputMode) "点击地图设终点" else "长按地图或搜索设终点，点击路点可编辑或删除"
-                            else -> vm.message ?: "未找到可行路线，可删除或移动下方路点"
-                        },
-                        Modifier.weight(1f),
-                        color = if (vm.dark) c.ink.copy(alpha = 0.86f) else c.muted,
-                        fontSize = 12.5.sp,
-                        maxLines = 2
-                    )
-                    if (count > 1) {
-                        Text(
-                            "重试",
-                            color = when {
-                                ready -> c.green
-                                vm.dark -> c.ink.copy(alpha = 0.48f)
-                                else -> c.muted.copy(alpha = 0.45f)
-                            },
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .clickable(enabled = ready, onClick = vm::retry)
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
+    }
+    if(confirmClear)AlertDialog(onDismissRequest={confirmClear=false}, title={Text("清空当前路线？")},
+        confirmButton={TextButton(onClick={confirmClear=false;vm.reset();onExpand(false)}){Text("清空")}},
+        dismissButton={TextButton(onClick={confirmClear=false}){Text("取消")}})
+    if(vm.drawingMap) {
+        DrawingToolbar(vm,native,modifier,expanded,::flip){confirmClear=true}
+        return
+    }
+    LaunchedEffect(visible.isEmpty()) { if(visible.isEmpty()) onExpand(false) }
+    val corners = when {
+        classic -> RoundedCornerShape(17.dp)
+        atlas -> RoundedCornerShape(14.dp)
+        else -> RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)
+    }
+    GlassSurface(modifier.heightIn(max=maxHeight), shape=corners, elevation=if (classic) 9.dp else 5.dp, strong=!classic) {
+        Column(Modifier.fillMaxWidth().animateContentSize(spring(.94f,790f))
+            .padding(horizontal=14.dp).padding(bottom=if (atlas) 3.dp else 9.dp)) {
+            val first=visible.firstOrNull()
+            val last=visible.lastOrNull()
+            fun name(pin:Pin?,fallback:String)=pin?.label?.ifBlank {
+                vm.places[bucket(pin.point)]?.title?.takeIf{it.isNotBlank()} ?: fallback
+            } ?: fallback
+            val join=if(plan.legCount>0)"${name(first,"起点")} → ${name(last,"终点")}  ·  共 ${plan.legCount} 段" else ""
+            Column(Modifier.fillMaxWidth().pointerInput(expanded){
+                var dy=0f
+                detectVerticalDragGestures(onDragStart={dy=0f},onDragEnd={
+                    if(abs(dy)>18.dp.toPx())flip(dy<0)
+                }){change,delta->dy+=delta;change.consume()}
+            }.clickable(enabled=visible.isNotEmpty()){flip(!expanded)}
+                .padding(vertical=if(small)3.dp else 5.dp)) {
+                Box(Modifier.align(Alignment.CenterHorizontally).width(30.dp).height(4.dp).background(Glass.current.handle,CircleShape))
+                Spacer(Modifier.height(4.dp))
+                if(track!=null) {
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        val prefix = if (retained) "原路线 · " else ""
+                        Text(prefix + plan.title.ifBlank{"骑行路线"},
+                            Modifier.weight(1f),fontWeight=FontWeight.Bold,color=c.ink,
+                            fontSize=if (classic) 16.sp else 17.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                        if (!classic && !expanded && (layout != WorkspaceLayout.SUMMIT || retained)) {
+                            Text("${track.km} km", Modifier.padding(start=8.dp), color=c.ink, fontSize=15.sp,
+                                fontWeight=FontWeight.SemiBold, style=TabularStyle, maxLines=1)
+                        }
+                        if(vm.working)CircularProgressIndicator(modifier=Modifier.padding(start=8.dp).size(14.dp),strokeWidth=2.dp)
+                        if (expanded || !classic) Mark(if (expanded) "chevronDown" else "chevronUp", c.muted, 18)
                     }
-                }
-                // Show waypoints immediately in Half mode when unrouted so there is no dead blank gap.
-                if (count > 0 && !isExpanded && !vm.editing) {
-                    HorizontalDivider(color = g.hairline, thickness = 1.dp)
-                    WorkbenchWaypoints(vm, native)
-                }
-            } else {
-                val dismissed = vm.data.plan.dismissedRisks
-                val activeRiskCount = remember(active, dismissed) {
-                    active.risks.count { it.dismissKey !in dismissed }
-                }
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Metric(active.km, "km", "总里程", compact)
-                    Metric(if (active.complete) active.ascent.toString() else "—", "m", "累计爬升", compact)
-                    Metric(if (active.complete) active.descent.toString() else "—", "m", "累计下降", compact)
-                }
-
-                // Single merged status line: calm offline indicator + merged risk pill
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OfflineStatusBadge(state = resolveDrawerOfflineState(vm))
-                    Spacer(Modifier.weight(1f))
-                    if (activeRiskCount > 0 && !vm.editing) {
-                        Text(
-                            "注意 $activeRiskCount 处",
-                            color = Color(0xFFEA580C),
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            style = TabularStyle,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(Color(0xFFEA580C).copy(alpha = 0.12f))
-                                .clickable(onClick = onExpandDetails)
-                                .padding(horizontal = 8.dp, vertical = 3.dp)
-                        )
+                    val status = when {
+                        vm.working -> vm.routeStage.ifEmpty { "正在规划路线" }
+                        vm.hasRouteIssue() -> "修改未完成，点此查看原因"
+                        !expanded && (atlas || roadbook) -> ""
+                        else -> join
                     }
+                    if (status.isNotBlank()) Text(status,
+                        color=if (vm.hasRouteIssue() && !vm.working) c.orange else c.muted, fontSize=12.sp,
+                        maxLines=1,overflow=TextOverflow.Ellipsis)
+                }else if(needsRoute && vm.initialized && !vm.working) {
+                    RouteIssueText(vm,expanded)
+                }else {
+                    Text(when{
+                        !vm.initialized -> "正在准备地图"
+                        vm.working -> vm.routeStage.ifEmpty { "正在规划路线" }
+                        visible.isEmpty() && vm.desktopInputMode -> "双击设起点，单击添加途经点"
+                        visible.isEmpty() -> "长按地图或搜索地点开始规划"
+                        visible.size==1 && vm.desktopInputMode -> "点击地图设置终点"
+                        visible.size==1 -> "长按地图或搜索设置终点"
+                        else -> "当前路线仅支持查看"
+                    },fontSize=14.sp,color=c.ink,maxLines=2)
+                    if(visible.size==1)Text("起点 · "+name(first,"已选位置"),fontSize=12.sp,color=c.muted,maxLines=1,overflow=TextOverflow.Ellipsis)
                 }
-
-                HorizontalDivider(color = g.hairline, thickness = 1.dp)
-
-                ElevationSheet(
-                    track = active,
-                    compact = compact || !isExpanded,
-                    oldTrack = if (vm.preview != null) current else null,
-                    focusedRisk = vm.focusedRisk,
-                    dismissedKeys = vm.data.plan.dismissedRisks,
-                    onFocusRisk = { r ->
-                        vm.focusRisk(r)
-                        native.center(r.midPoint, zoomLevel = 15.0)
-                    },
-                    onDismissRisk = vm::dismissRisk,
-                    onClearFocusedRisk = { vm.focusRisk(null) },
-                    onMarkHere = { frac -> vm.setManualProgressAlong(frac * active.meters) },
-                    onHover = hover
-                )
+                if(vm.working)LinearProgressIndicator(Modifier.padding(top=4.dp).fillMaxWidth().height(2.dp),color=c.green)
             }
-
-            if (isExpanded && !vm.editing) {
-                if (vm.data.plan.pins.any { it.shape } && vm.canEdit) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        Text(
-                            "清除全部改道点 (${vm.data.plan.pins.count { it.shape }})",
-                            color = c.green,
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.Medium,
-                            style = TabularStyle,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .clickable { vm.clearBends() }
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
-                    }
-                }
-                if (vm.data.plan.pins.isNotEmpty()) {
-                    WorkbenchWaypoints(vm, native)
-                }
-                if (vm.current != null || vm.data.plan.cues.isNotEmpty()) {
-                    HorizontalDivider(color = g.hairline, thickness = 1.dp)
-                    CuePointsSection(vm, native)
-                }
-                val hasRisks = vm.current?.risks?.isNotEmpty() == true
-                val hasAvoid = vm.data.plan.avoid.isNotEmpty()
-                if (hasRisks || hasAvoid) {
-                    HorizontalDivider(color = g.hairline, thickness = 1.dp)
-                    if (hasRisks) RiskReviewSection(vm, native)
-                    if (hasAvoid) AvoidPointsSection(vm, native)
+            if(track!=null && (classic || expanded)) {
+                RouteFigures(track,small)
+                if(!expanded) Box(Modifier.clickable{flip(true)}.padding(vertical=if(small)2.dp else 5.dp)) {
+                    ElevationRibbon(track,if(small)28.dp else 40.dp)
                 }
             }
-        }
-
-        // Fixed single-row action footer: Half has only [发给码表] [撤销] [⋯ 更多]
-        HorizontalDivider(color = g.hairline, thickness = 1.dp)
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            if (vm.editing) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
-                        onClick = vm::cancel,
-                        modifier = Modifier.weight(1f).height(42.dp),
-                        shape = RoundedCornerShape(10.dp)
-                    ) { Text("取消") }
-                    val adoptInteraction = remember { MutableInteractionSource() }
-                    Button(
-                        enabled = ready && vm.preview != null && vm.center == vm.preview?.via,
-                        onClick = vm::adopt,
-                        interactionSource = adoptInteraction,
-                        modifier = Modifier.weight(1.3f).height(42.dp).pressScale(adoptInteraction),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Mark("check", MaterialTheme.colorScheme.onPrimary, 17)
-                        Text(" 采用改道", fontWeight = FontWeight.SemiBold)
+            if (track != null && !expanded && !classic && !retained) {
+                RouteOverview(vm, native, track, small) { flip(true) }
+            }
+            if(expanded){
+                Column(Modifier.fillMaxWidth().weight(1f,fill=false).verticalScroll(rememberScrollState()).padding(vertical=6.dp),
+                    verticalArrangement=Arrangement.spacedBy(8.dp)){
+                    if(track!=null && vm.hasRouteIssue()){
+                        RouteIssueText(vm,expanded=true)
+                        Row { RouteRecoveryActions(vm){flip(false)} }
                     }
-                }
-            } else if (active != null) {
-                val editable = vm.initialized && vm.canEdit && !vm.editing
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    val exportInteraction = remember { MutableInteractionSource() }
-                    Box(
-                        Modifier
-                            .weight(1.6f)
-                            .height(42.dp)
-                            .pressScale(exportInteraction, ready && vm.readOnly == null)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (ready && vm.readOnly == null) c.green else c.green.copy(alpha = 0.45f))
-                            .clickable(
-                                interactionSource = exportInteraction,
-                                indication = null,
-                                enabled = ready && vm.readOnly == null
-                            ) {
-                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                vm.sharing = true
+                    if (roadbook && track != null && vm.canEdit && !vm.working) {
+                        EditableWaypoints(vm, native) { flip(false) }
+                    }
+                    if(track!=null)ElevationSheet(
+                        track=track,compact=false,focusedRisk=vm.focusedRisk,dismissedKeys=plan.dismissedRisks,
+                        onFocusRisk={risk->vm.focusRisk(risk); native.center(risk.midPoint,15.0)},
+                        onDismissRisk=vm::dismissRisk,onClearFocusedRisk={vm.focusRisk(null)},
+                        onHover={vm.profileCursor=it}
+                    )
+                    if(canManagePins){
+                        EditableWaypoints(vm,native) {
+                            flip(false)
+                            vm.mapEditing=true
+                        }
+                    }else if (!roadbook || !vm.canEdit || vm.working) {
+                        Text("途经点",color=c.ink,fontWeight=FontWeight.Bold,fontSize=14.sp)
+                        visible.forEachIndexed{index,pin->
+                            val marker=when(index){0->"起";visible.lastIndex->"终";else->index.toString()}
+                            Row(Modifier.fillMaxWidth().heightIn(min=44.dp).clickable{
+                                flip(false)
+                                native.focusStop(pin.point)
+                            },verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                                Box(Modifier.size(23.dp).background(c.pale,CircleShape),contentAlignment=Alignment.Center){
+                                    Text(marker,color=c.green,fontWeight=FontWeight.Bold,fontSize=12.sp)
+                                }
+                                Text(name(pin,"途经点 ${index+1}"),Modifier.weight(1f),fontSize=14.sp,color=c.ink,
+                                    maxLines=1,overflow=TextOverflow.Ellipsis)
+                                Mark("locate",c.muted,15)
                             }
-                            .semantics(mergeDescendants = true) { role = Role.Button },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Mark("send", MaterialTheme.colorScheme.onPrimary, 15)
-                            Text(
-                                " ${ExportCatalog.SHEET_TITLE}",
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                fontSize = 13.5.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1
-                            )
+                        }
+                        for((i,cue)in plan.cues.withIndex()){
+                            Text("${i+1} · "+cue.text.ifBlank{cue.kind.label},Modifier.fillMaxWidth().clickable {
+                                flip(false)
+                                native.focusStop(cue.point)
+                            }.padding(vertical=9.dp),color=c.muted,fontSize=13.sp)
                         }
                     }
-
-                    OutlinedButton(
-                        enabled = vm.canUndo,
-                        onClick = vm::undo,
-                        shape = RoundedCornerShape(10.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp),
-                        modifier = Modifier.height(42.dp)
-                    ) {
-                        Mark("undo", if (vm.canUndo) c.ink else c.muted.copy(alpha = 0.4f), 15)
-                        Spacer(Modifier.width(4.dp))
-                        Text("撤销", fontSize = 12.5.sp)
-                    }
-
-                    Box {
-                        val moreInteraction = remember { MutableInteractionSource() }
-                        Box(
-                            Modifier
-                                .size(42.dp)
-                                .pressScale(moreInteraction)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(g.slotBg)
-                                .clickable(interactionSource = moreInteraction, indication = null) { showMoreMenu = true }
-                                .semantics { contentDescription = "更多操作" },
-                            contentAlignment = Alignment.Center
-                        ) { Mark("more", c.ink, 18) }
-
-                        DropdownMenu(
-                            expanded = showMoreMenu,
-                            onDismissRequest = { showMoreMenu = false },
-                            containerColor = g.glassStrongBg.copy(alpha = 1f)
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text("重做") },
-                                enabled = vm.canRedo,
-                                onClick = { showMoreMenu = false; vm.redo() }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("返程（反转起终点）") },
-                                enabled = editable && vm.data.plan.pins.size >= 2,
-                                onClick = { showMoreMenu = false; vm.reverseRoute() }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(if (vm.freehandMode) "结束手动连线" else "手动连线") },
-                                enabled = editable,
-                                onClick = { showMoreMenu = false; vm.toggleFreehand() }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("拖动改道") },
-                                enabled = ready && vm.canEdit,
-                                onClick = { showMoreMenu = false; native.target()?.let(vm::edit) }
-                            )
-                            if (vm.data.other != null || vm.data.amap != null) {
-                                DropdownMenuItem(
-                                    text = { Text("切换备选线") },
-                                    enabled = ready && vm.readOnly == null,
-                                    onClick = { showMoreMenu = false; vm.swap() }
-                                )
-                            }
-                            DropdownMenuItem(
-                                text = { Text("全屏看图") },
-                                onClick = { showMoreMenu = false; vm.immersiveMap = true }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("我的路线") },
-                                onClick = { showMoreMenu = false; vm.showMyBooks = true }
-                            )
-                            HorizontalDivider(color = g.hairline)
-                            DropdownMenuItem(
-                                text = { Text("清空路线", color = MaterialTheme.colorScheme.error) },
-                                enabled = editable && vm.data.plan.pins.isNotEmpty(),
-                                onClick = { showMoreMenu = false; vm.reset() }
-                            )
+                    if(!track?.risks.isNullOrEmpty())RiskReviewSection(vm,native)
+                }
+            }
+            when {
+                track!=null && !classic && !expanded -> OverviewActions(vm, native, track, ::flip) { confirmClear=true }
+                track!=null -> Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp),
+                    verticalAlignment=Alignment.CenterVertically) {
+                    BoxWithConstraints(Modifier.weight(1f)) {
+                        val compact=maxWidth<228.dp
+                        val ready=!vm.working && vm.initialized
+                        Button(onClick={
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            vm.sharing=true
+                        },enabled=ready,modifier=Modifier.fillMaxWidth().heightIn(min=44.dp),contentPadding=PaddingValues(horizontal=4.dp)){
+                            Mark("send",LocalContentColor.current,15)
+                            Text(" 发给码表",
+                                fontSize=if(compact)14.sp else 12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,
+                                overflow=TextOverflow.Ellipsis)
                         }
                     }
+                    if(vm.hasRouteIssue()) DrawingTool("查看未完成的修改","warning",tint=MaterialTheme.colorScheme.error) {
+                        flip(!expanded)
+                    }
+                    MapMore(vm,native,expanded,::flip){confirmClear=true}
                 }
-            } else if (vm.data.plan.pins.isNotEmpty()) {
-                val editable = vm.initialized && vm.canEdit && !vm.editing
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                canManagePins -> Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement=Arrangement.spacedBy(4.dp),
+                    verticalAlignment=Alignment.CenterVertically
                 ) {
-                    OutlinedButton(
-                        enabled = vm.canUndo,
-                        onClick = vm::undo,
-                        shape = RoundedCornerShape(10.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp),
-                        modifier = Modifier.weight(1f).height(42.dp)
-                    ) {
-                        Mark("undo", if (vm.canUndo) c.ink else c.muted.copy(alpha = 0.4f), 15)
-                        Spacer(Modifier.width(4.dp))
-                        Text("撤销", fontSize = 12.5.sp)
-                    }
-                    OutlinedButton(
-                        enabled = editable,
-                        onClick = { vm.showSearch = true },
-                        shape = RoundedCornerShape(10.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp),
-                        modifier = Modifier.weight(1.2f).height(42.dp)
-                    ) {
-                        Mark("plus", if (editable) c.green else c.muted.copy(alpha = 0.4f), 15)
-                        Spacer(Modifier.width(4.dp))
-                        Text("加点", color = if (editable) c.ink else c.muted.copy(alpha = 0.4f), fontSize = 12.5.sp)
-                    }
-                    TextButton(
-                        enabled = editable,
-                        onClick = vm::reset,
-                        modifier = Modifier.height(42.dp)
-                    ) {
-                        Text(
-                            "清空",
-                            color = if (editable) MaterialTheme.colorScheme.error else c.muted.copy(alpha = 0.4f),
-                            fontSize = 12.5.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
-            } else {
-                Row(
-                    Modifier.fillMaxWidth().height(36.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    FlatLink("我的路线") { vm.showMyBooks = true }
-                    FlatLink("导入", openBook)
+                    TextButton(onClick={flip(!expanded)}){Text(if(expanded)"收起路点" else "管理路点")}
+                    if(needsRoute)RouteRecoveryActions(vm){flip(false)}
+                    if(vm.canUndo) TextButton(onClick=vm::undo){Text("撤销")}
+                    TextButton(onClick={confirmClear=true}){Text("清空")}
                 }
             }
         }

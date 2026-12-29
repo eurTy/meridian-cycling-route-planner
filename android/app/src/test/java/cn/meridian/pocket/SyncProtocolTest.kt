@@ -71,6 +71,7 @@ class SyncProtocolTest {
             summary("pull_me", 1, "4".repeat(64)),
             summary("conflict", 2, "5".repeat(64), parent = "0".repeat(64))
         )
+        val confirmed = mutableListOf<String>()
         val pulledIds = mutableListOf<String>()
         val pushedIds = mutableListOf<String>()
         val conflictIds = mutableListOf<String>()
@@ -85,6 +86,7 @@ class SyncProtocolTest {
             override fun listLocalSummaries() = localItems.values.toList()
             override fun readLocalBookBytes(documentId: String) = byteArrayOf(4, 5, 6)
             override fun applyPulledBook(summary: SyncBookSummary, bytes: ByteArray) { pulledIds.add(summary.documentId) }
+            override fun confirmExisting(remoteSummary: SyncBookSummary) { confirmed.add(remoteSummary.documentId) }
             override fun markLocalSynced(documentId: String, remoteSummary: SyncBookSummary) { pushedIds.add(documentId) }
             override fun applyRemoteDelete(documentId: String) {}
             override fun preserveConflictBranch(local: SyncBookSummary, remote: SyncBookSummary, remoteBytes: ByteArray) {
@@ -92,6 +94,7 @@ class SyncProtocolTest {
             }
         }
         val res = SyncEngine(transport).reconcile(store)
+        assertEquals(listOf("same"), confirmed)
         assertEquals(1, res.skipped)
         assertEquals(1, res.pulled)
         assertEquals(1, res.pushed)

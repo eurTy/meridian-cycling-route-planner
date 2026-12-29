@@ -47,6 +47,7 @@ data class ScaleBarSpec(
 
 object MapViewport {
     private val STEPS = doubleArrayOf(
+        0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0,
         10.0, 20.0, 50.0,
         100.0, 200.0, 500.0,
         1000.0, 2000.0, 5000.0,
@@ -114,17 +115,15 @@ object MapViewport {
     }
 
     /**
-     * Computes a crisp metric scale bar using MapLibre's ground resolution.
-     * In MapLibre Native, `getMetersPerPixelAtLatitude(lat)` returns meters per physical pixel;
-     * when unavailable (e.g. unit tests), falls back to the 512-dp world Web Mercator formula.
+     * Uses the measured ground distance per screen pixel. Native map zoom is
+     * based on a 512-dp world, so the fallback already returns metres per dp.
      */
     fun computeScaleBar(
         lat: Double,
         zoom: Double,
         density: Float,
         metersPerPixel: Double? = null,
-        maxWidthDp: Float = 96f,
-        minWidthDp: Float = 38f
+        maxWidthDp: Float = 96f
     ): ScaleBarSpec {
         val safeDensity = density.coerceAtLeast(0.5f)
         val mPerDp = if (metersPerPixel != null && metersPerPixel.isFinite() && metersPerPixel > 0.0) {
@@ -134,16 +133,35 @@ object MapViewport {
         }
         val maxMeters = mPerDp * maxWidthDp
         val chosen = STEPS.lastOrNull { it <= maxMeters } ?: STEPS.first()
-        val rawDp = (chosen / mPerDp).toFloat()
-        val widthDp = rawDp.coerceIn(minWidthDp, maxWidthDp)
+        val widthDp = (chosen / mPerDp).toFloat()
         val label = if (chosen >= 1000.0) {
             val km = chosen / 1000.0
             if (km % 1.0 == 0.0) "${km.toInt()} km" else "${"%.1f".format(java.util.Locale.US, km)} km"
+        } else if (chosen < 1.0) {
+            "${(chosen * 100).roundToInt()} cm"
         } else {
             "${chosen.toInt()} m"
         }
         return ScaleBarSpec(label = label, widthDp = widthDp, meters = chosen)
     }
+}
+
+/** Project a known physical span along the scale bar itself. This also accounts for tilt.
+ *  Zero delegates to the zoom/latitude fallback before the first layout pass. */
+internal fun NativeMap.scaleResolution(): Double {
+    val bar = labelObstacles["scale"] ?: return 0.0
+    val left = bar.left + density * 7f
+    val y = bar.bottom - density * 16f
+    val width = min(view.width - left, density * 96f)
+    if (width < 1f || y !in 0f..view.height.toFloat()) return 0.0
+    val start = screenToWgs84(left, y) ?: return 0.0
+    val end = screenToWgs84(left + width, y) ?: return 0.0
+    return start.distance(end) / width
+}
+
+internal fun NativeMap.focusStop(point: Place) {
+    userMovedCamera = true
+    center(point)
 }
 
 @Composable

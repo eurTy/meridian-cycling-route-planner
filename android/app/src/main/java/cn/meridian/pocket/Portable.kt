@@ -21,7 +21,7 @@ object Portable {
         PortableReader(PortableArchive.open(input)).restore()
     }catch(e:Exception){
         val reason=e.message?.takeIf { e is IllegalArgumentException && it.length<=60 && it.any{ch->ch.code in 0x4e00..0x9fff} }
-        throw IllegalArgumentException(reason?:"路书损坏或格式不兼容，已保留当前规划")
+        throw IllegalArgumentException(reason?:"路线损坏或格式不兼容，已保留当前规划")
     }
 
     fun bounds(board:Board):String {
@@ -39,7 +39,7 @@ object Portable {
     fun write(board:Board):ByteArray {
         val route=requireNotNull(board.route){"请等待路线计算完成"}
         val meta=board.plan.portable
-        require(meta?.readOnly==null){"当前路书仅支持查看"}
+        require(meta?.readOnly==null){"当前路线仅支持查看"}
         val variants=listOfNotNull(Choice(board.plan,route),board.other,board.amap).map { Split(it) }
         val waypoints=variants.first().stops
         require(variants.all{v->v.stops.map{it.point}==waypoints.map{it.point}}){"备选线与当前途经点不一致"}
@@ -67,8 +67,8 @@ object Portable {
                 val nodes=v.line.nodes
                 val idx=nodes.indices.minBy{nodes[it].distance(c.point)}
                 Triple(slot,idx,nodes[idx].distance(c.point))
-            }.minWith(compareBy<Triple<Int,Int,Double>>{it.third}.thenBy{it.first!=c.slot}).also{
-                require(it.third<=180){"修改后无法重新定位路点提示，请保留原路书"}
+            }.minWith(compareBy<Triple<Int,Int,Double>>{it.third>180}.thenBy{it.first!=c.slot}.thenBy{it.third}).also{
+                require(it.third<=180){"修改后无法重新定位路点提示，请保留原路线"}
             }
             val cuts=variants[slot].cuts
             val leg=(0 until cuts.lastIndex).first{idx<=cuts[it+1]}
@@ -103,7 +103,7 @@ object Portable {
         private val merged=plan.portable?.merged.orEmpty().toSet()
         private val places=pins.indices.filter{!pins[it].shape && (it==0 || it==pins.lastIndex || pins[it].point !in merged)}
         val stops=places.map{pins[it]}
-        private val projected=match(line.nodes,plan.points)
+        private val projected=line.pinHits(plan)
         private val snap=projected.mapIndexed { i,h->
             val idx=when(i){
                 0->0
@@ -117,7 +117,7 @@ object Portable {
         init {
             require(places.size>=2 && places.first()==0 && places.last()==pins.lastIndex && pins.size<=4096)
             val breaks=pins.indices.filter{!pins[it].shape}.map{snap[it]}
-            require(breaks.zipWithNext().all{(a,b)->a<b && line.along[b]-line.along[a] in 1.0..250000.0}){
+            require(breaks.zipWithNext().all{(a,b)->a<b && line.along[b]-line.along[a] in 1.0..MAX_LEG_METERS}){
                 "途经点顺序异常或分段超过 250 km"
             }
         }

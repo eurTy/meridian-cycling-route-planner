@@ -76,10 +76,6 @@ import kotlin.math.*
     val hit=vm.pending?:return
     Sheet(hit.label.ifBlank{"所选位置"},{vm.pending=null}){
         if(hit.label.isNotBlank())Text(hit.point.pair(),color=Skin.current.muted,fontSize=13.sp)
-        if(vm.rideProgress.status!=RideStatus.IDLE && vm.rideProgress.nextWaypoint!=null && vm.canEdit){
-            val nextLabel=vm.rideProgress.nextWaypoint!!.label
-            LineAction("插到下一站前（当前段）","＋","位于「$nextLabel」之前"){vm.insertBeforeNextWaypoint(hit)}
-        }
         LineAction("设为起点","起"){vm.place(0)}
         if(vm.data.plan.pins.isNotEmpty()){
             if(vm.data.plan.pins.size>1)LineAction("插入途经点","＋"){vm.place(1)}

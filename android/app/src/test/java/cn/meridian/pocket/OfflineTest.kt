@@ -9,7 +9,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class OfflineTest {
-    private val assets=File("src/main/assets")
+    private val assets=testEngineRoot
     private val sample=listOf(Place(115.84,28.654,10.0),Place(115.86,28.66,18.0),Place(115.88,28.672,11.0))
     @Test fun desktopPortalFixtures() {
         val data = JsonParser.parseString(File("../golden/windows-v1.1.0.json").readText()).asJsonObject

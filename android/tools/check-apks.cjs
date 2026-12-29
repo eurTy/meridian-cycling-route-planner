@@ -33,7 +33,10 @@ async function run() {
   assert(libraries.every((p) => p.startsWith('lib/arm64-v8a/')))
 
   const brf = d.filter((p) => p.endsWith('.brf'))
-  assert.equal(brf.length, 3)
+  const profiles = path.join(root, '../resources/profiles')
+  const expected = ['cycling-distance.brf', 'cycling-frontage-first.brf', 'cycling-main-road.brf']
+  assert.deepEqual(brf.sort(), expected.map((name) => 'assets/profiles2/' + name))
+  const rows = []
   assert.equal(d.filter((p) => p.endsWith('.rd5')).length, 0)
 
   for (const name of [
@@ -47,12 +50,14 @@ async function run() {
     'assets/BRouter-LICENSE.txt'
   ]) {
     const data = await file(name)
+    if (name.endsWith('.brf') || name.endsWith('lookups.dat')) {
+      rows.push(`${sha(data)} ${data.length} ${name.slice(7)}`)
+    }
     if (name.endsWith('engine.txt')) {
       const normalized = (buf) => buf.toString().trim().split(/\r?\n/).filter(Boolean)
-      assert.deepEqual(
-        normalized(data),
-        normalized(read(path.join(root, 'app/src/main', name))).filter((s) => !s.endsWith('.rd5'))
-      )
+      assert.deepEqual(normalized(data).sort(), rows.sort(), 'Unexpected APK engine hashes or lengths')
+    } else if (name.endsWith('.brf')) {
+      assert(data.equals(read(path.join(profiles, path.basename(name)))), `Desktop mismatch: ${name}`)
     } else {
       assert(data.equals(read(path.join(root, 'app/src/main', name))), `Mismatch: ${name}`)
     }

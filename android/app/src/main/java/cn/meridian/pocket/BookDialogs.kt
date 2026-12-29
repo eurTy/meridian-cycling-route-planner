@@ -49,8 +49,8 @@ import kotlin.math.*
                     val detail=book.plan.effectiveLegModes().mapIndexed { idx, s -> "第${idx+1}段${s.title}" }.joinToString(" / ")
                     Text(detail,fontSize=12.sp,color=Skin.current.muted)
                 }
-                book.plan.portable?.readOnly?.let{Text("仅供查看 · $it",color=Skin.current.muted)}
-            }else if(vm.importFailure.isNotBlank())Text(vm.importFailure)
+                book.plan.portable?.readOnly?.let{Text(publicNotice(it),color=Skin.current.muted)}
+            }else if(vm.importFailure.isNotBlank())Text(publicNotice(vm.importFailure))
             if(book==null && vm.importFailure.isBlank() || vm.committing)LinearProgressIndicator()
         }},
         confirmButton={

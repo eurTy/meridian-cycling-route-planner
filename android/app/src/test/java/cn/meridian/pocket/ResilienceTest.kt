@@ -27,11 +27,11 @@ class ResilienceTest {
             val service = RoutingCoordinator(Sender { q, _ ->
                 seen += q
                 if (q.body != null) profile else geo
-            }, { it.script }, { covered }, { Policy() }, live)
+            }, { it.script }, { covered }, { Policy() }, live, preferLocal = false)
             assertEquals(Provider.ONLINE, service.route(plan, noLocal, live).primary.line.source)
             assertEquals(4, seen.size)
-            assertTrue(seen.take(2).all { it.body != null && it.timeoutMs == (if (covered) 4500L else 10000L) })
-            assertTrue(seen.takeLast(2).all { it.body == null && it.timeoutMs == (if (covered) 3000L else 10000L) })
+            assertEquals(2, seen.count { it.body != null && it.timeoutMs == (if (covered) 4500L else 10000L) })
+            assertEquals(2, seen.count { it.body == null && it.timeoutMs == (if (covered) 3000L else 10000L) })
         }
     }
 
@@ -52,7 +52,7 @@ class ResilienceTest {
                 assertTrue("Baseline and strategy must overlap", parallel.await(5, TimeUnit.SECONDS))
                 geo
             }
-        }, { it.script }, { true }, { Policy() }, live)
+        }, { it.script }, { false }, { Policy() }, live)
         val io = Executors.newFixedThreadPool(2)
         try {
             val warming = io.submit { service.prewarm(plan.points, live) }
@@ -162,7 +162,7 @@ class ResilienceTest {
         val c = RoutingCoordinator(Sender { q, _ ->
             if (q.timeoutMs < 8000) throw SocketTimeoutException()
             if (q.body != null) profile else geo
-        }, { it.script }, { covered }, { Policy() }, live)
+        }, { it.script }, { covered }, { Policy() }, live, preferLocal = false)
         assertEquals(Provider.LOCAL, c.route(plan, local, live).primary.line.source)
         covered = false
         assertEquals(Provider.ONLINE, c.route(plan, noLocal, live).primary.line.source)
@@ -195,7 +195,7 @@ class ResilienceTest {
         var now = 1000L
         val calls = AtomicInteger()
         val c = RoutingCoordinator(Sender { _, _ -> calls.incrementAndGet();throw WebError(429,2) },
-            { it.script }, { covered }, { Policy() }, live, now = { now })
+            { it.script }, { covered }, { Policy() }, live, now = { now }, preferLocal = false)
         c.route(plan, local, live)
         val firstBatch = calls.get()
         covered = false
