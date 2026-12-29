@@ -1,0 +1,47 @@
+name: Desktop CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        id: node
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install locked dependencies
+        id: install
+        run: npm ci --no-audit --no-fund
+
+      # Keep later checks running after a failure without suppressing the job failure.
+      - name: Typecheck Node and Web
+        run: npm run typecheck
+
+      - name: Run Vitest
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm test
+
+      - name: Verify desktop inputs for Android without rewriting them
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node node_modules/vite-node/vite-node.mjs --config vitest.config.ts --mode test android/tools/desktop-interop-fixtures.ts
+
+      - name: Test Windows source checks
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node --test scripts/windows-release-source.test.mjs
+
+      - name: Check the event commit and its public template
+        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
+        run: node scripts/check-windows-source.mjs
