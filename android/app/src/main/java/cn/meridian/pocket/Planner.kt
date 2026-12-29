@@ -317,6 +317,16 @@ class Planner(private val app:Application):AndroidViewModel(app){
     var syncNotice by mutableStateOf("");private set
     var myBooks by mutableStateOf<List<MeridianDb.BookRow>>(emptyList());private set
     var rides by mutableStateOf<List<MeridianDb.RideRow>>(emptyList());private set
+    internal val strava = StravaModel(app)
+    internal var stravaOffer by mutableStateOf<Pair<String, String>?>(null)
+    internal fun receiveStravaOffer() {
+        val offer = stravaOffer ?: return
+        stravaOffer = null
+        val desktop = pairedDesktop?.takeIf { it.deviceId == offer.first && it.authToken.isNotBlank() }
+        if (desktop == null) { message = "请先连接已配对电脑"; return }
+        navigate(AppTab.SETTINGS)
+        strava.receive(LanDirectTransport(desktop) { syncLink.activeEndpoint }, offer.second)
+    }
     var showSyncSheet by mutableStateOf(false)
     var previewingRide by mutableStateOf<MeridianDb.RideRow?>(null)
     var incomingHandoff by mutableStateOf<SyncHandoffEvent?>(null)
@@ -360,6 +370,13 @@ class Planner(private val app:Application):AndroidViewModel(app){
                     storage.execute { prefs.writePairedDesktop(null) }
                     syncNotice=""
                     Log.w(TAG, "sync unauthorized; cleared authToken and entered NeedsRepair")
+                }
+            },
+            onStravaApp={ id, key ->
+                if (!disposed && pairedDesktop?.deviceId == id) {
+                    val offer = id to key
+                    stravaOffer = offer
+                    ui.postDelayed({ if (stravaOffer == offer) stravaOffer = null }, 90_000L)
                 }
             },
             onHandoff={ ev -> if(!disposed) receiveHandoff(ev) },
@@ -457,7 +474,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
             val cachedCity=if(!p.strict && p.zones?.isEmpty()==true && available()) prefs.readCachedStartupCity() else null
             val problem=runCatching{key=prefs.readKey()}.isFailure
             val booksList=runCatching { store.listBooks() }.getOrDefault(emptyList())
-            ui.post{ if(!disposed){myBooks=booksList;refreshRides()} }
+            ui.post{ if(!disposed){myBooks=booksList;refreshRides(resumeUploads = true)} }
             val draft=runCatching { store.read() }
             ui.post {
                 if(disposed)return@post
@@ -1446,10 +1463,15 @@ class Planner(private val app:Application):AndroidViewModel(app){
         val raw=app.contentResolver.openInputStream(uri)?.use { PortableArchive.readLimited(it) } ?:error("文件读取失败")
         Portable.read(raw.inputStream()).also { incomingRaw=raw } to ""
     }
-    fun refreshRides(){
+    fun refreshRides(resumeUploads: Boolean = false){
         storage.execute {
             val list=runCatching { store.listActiveRides() }.getOrDefault(emptyList())
-            ui.post { if(!disposed) rides=list }
+            ui.post {
+                if (!disposed) {
+                    rides = list
+                    if (resumeUploads) strava.sync(list, UploadMode.RESUME)
+                }
+            }
         }
     }
     fun deleteRide(row:MeridianDb.RideRow){
@@ -1481,6 +1503,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
     fun importExternalUris(uris:List<Uri>, sourceApp:String?=null){
         if(uris.isEmpty()) return
         storage.execute {
+            val added = mutableListOf<MeridianDb.RideRow>()
             var importedCount=0
             var importedDistM=0.0
             var dupCount=0
@@ -1511,6 +1534,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
 
                 when(val out=rideInbox.ingestBytes(bytes, name, sourceApp)){
                     is RideImportOutcome.Imported -> {
+                        added += out.row
                         importedCount++
                         importedDistM+=out.row.distanceM
                     }
@@ -1528,6 +1552,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
                 rides=updatedList
                 when {
                     importedCount>0 -> {
+                        strava.sync(added, UploadMode.AUTO)
                         message=formatRideToastSummary(importedCount, importedDistM)
                         navigate(AppTab.RECORDS)
                         if(linkState is LinkState.Online) syncPendingRidesNow()
@@ -1711,6 +1736,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
     override fun onCleared() {
         disposed=true
         syncLink.close()
+        strava.close()
         invalidate()
         app.contentResolver.unregisterContentObserver(flightObserver)
         cm.unregisterNetworkCallback(listener)

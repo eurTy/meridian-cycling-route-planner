@@ -234,6 +234,7 @@ internal fun SettingsTabScreen(vm: Planner, native: NativeMap, selectLayout: (Wo
                 MapSettings()
             }
         }
+        ConfigGroup("Strava", "activity") { StravaSettings(vm.strava) }
         ConfigGroup("码表与高级","settings"){
             Row(Modifier.fillMaxWidth().padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically){
                 Text("默认导出",Modifier.weight(1f),fontSize=14.sp)

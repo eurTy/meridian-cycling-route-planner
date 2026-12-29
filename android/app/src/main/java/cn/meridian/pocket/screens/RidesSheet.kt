@@ -67,6 +67,7 @@ internal fun RidesTabScreen(vm: Planner, openImport: () -> Unit, onPreviewRide: 
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(if (classic) 11.dp else 4.dp)
             ) {
+                item("strava") { StravaRideControls(vm) }
                 if (layout == WorkspaceLayout.RELAY) item("relay") { DeviceLine(vm) }
                 if (!classic && rows.isNotEmpty()) item("order") {
                     var opened by remember { mutableStateOf(false) }
@@ -128,7 +129,10 @@ internal fun RidesTabScreen(vm: Planner, openImport: () -> Unit, onPreviewRide: 
                     }
                 }
                 items(rows, key = { "ride-" + it.id }, contentType = { "ride" }) { row ->
-                    RideListRow(row, { onPreviewRide(row) }, { pendingDelete = row })
+                    Column {
+                        RideListRow(row, { onPreviewRide(row) }, { pendingDelete = row })
+                        StravaRideAction(vm.strava, row)
+                    }
                 }
             }
         }

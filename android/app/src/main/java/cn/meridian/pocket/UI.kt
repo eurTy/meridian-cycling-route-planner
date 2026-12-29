@@ -182,6 +182,14 @@ fun MeridianUI(
                     confirmButton={TextButton(onClick={confirmNew=false;vm.preserveDraft(newRoute)}){Text("新建")}},
                     dismissButton={TextButton(onClick={confirmNew=false}){Text("取消")}})
                 if(map != null) PlannerDialogs(vm,map,onExport,onImport)
+                if (vm.stravaOffer != null) AlertDialog(
+                    onDismissRequest = { vm.stravaOffer = null },
+                    title = { Text("接收 Strava 应用配置？") },
+                    text = { Text("来自已配对电脑「" + vm.pairedDesktop?.name.orEmpty() +
+                        "」。仅接收个人应用编号和密钥，随后在手机浏览器中独立授权。") },
+                    confirmButton = { TextButton(onClick = vm::receiveStravaOffer, enabled = !vm.strava.busy) { Text("接收并授权") } },
+                    dismissButton = { TextButton(onClick = { vm.stravaOffer = null }) { Text("取消") } }
+                )
                 vm.incomingHandoff?.let { event ->
                     val row = vm.receivedRow
                     val busy = vm.working || vm.editing || vm.freehandMode || vm.opening
