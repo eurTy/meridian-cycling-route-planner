@@ -16,11 +16,13 @@ export const workspaces = [
 
 export type WorkspaceLayout = typeof workspaces[number]['id']
 
+/** The experimental entry is hidden and the classic layout is locked. The stored
+ *  preference is never read into the UI, never rewritten and never cleared, so a
+ *  later re-enable still sees the user's original choice. */
+export const workspaceEntryEnabled = false
+
 export function readLayout(): WorkspaceLayout {
-  try {
-    const value = localStorage.getItem(workspaceKey)
-    return workspaces.find(item => item.id === value)?.id ?? 'classic'
-  } catch { return 'classic' }
+  return 'classic'
 }
 
 /** A gap makes every subsequent total ambiguous. Keep the segment's real status instead. */

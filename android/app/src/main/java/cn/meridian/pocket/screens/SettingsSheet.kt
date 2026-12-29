@@ -69,7 +69,7 @@ internal fun SettingsTabScreen(vm: Planner, native: NativeMap, selectLayout: (Wo
     }
     Column(Modifier.fillMaxSize().background(c.panel).verticalScroll(scroll).padding(16.dp,8.dp,16.dp,42.dp)){
         Text("设置",fontSize=25.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(bottom=10.dp))
-        LayoutPicker(selectLayout)
+        if (workspaceEntryEnabled) LayoutPicker(selectLayout)
         @Composable fun ComputerSettings() {
             ConfigGroup("连接电脑","desktop"){
                 LineAction(vm.pairedDesktop?.name ?: "扫码连接电脑",

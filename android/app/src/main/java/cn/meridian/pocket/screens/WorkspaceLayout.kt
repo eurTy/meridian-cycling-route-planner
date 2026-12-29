@@ -39,6 +39,14 @@ internal enum class WorkspaceLayout(
 }
 
 internal val LocalWorkspace = staticCompositionLocalOf { WorkspaceLayout.CLASSIC }
+
+/** The experimental entry is hidden and the classic layout is locked. The stored
+ *  preference is never rewritten or cleared, so a later re-enable still sees it. */
+internal val workspaceEntryEnabled = false
+
+/** Always resolves to the locked classic layout, whatever the stored preference is. */
+@Suppress("UNUSED_PARAMETER")
+internal fun resolveLayout(stored: String?): WorkspaceLayout = WorkspaceLayout.CLASSIC
 internal val Palette.isDark get() = paper.luminance() < .35f
 internal val Palette.onAccent get() = if (isDark) Color(0xff06191d) else Color.White
 

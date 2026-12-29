@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cumulativeStops, readLayout, ridingGrid, workspaceKey, workspaces } from '../renderer/src/components/workspace-layout'
+import { cumulativeStops, readLayout, ridingGrid, workspaceEntryEnabled, workspaceKey, workspaces } from '../renderer/src/components/workspace-layout'
 import { showFullPlan } from '../renderer/src/components/map-viewport'
 import { elevationDomain } from '../renderer/src/components/elevation-profile'
 import type { RouteLeg } from '../shared/types'
@@ -23,16 +23,24 @@ vi.mock('../renderer/src/store/useAppStore', async (original) => {
 afterEach(() => { vi.unstubAllGlobals(); state.legs = [] })
 
 describe('desktop workspace preferences', () => {
-  it('restores only a supported layout from its own key', () => {
+  it('locks the classic layout and never rewrites or clears the stored preference', () => {
     const getItem = vi.fn()
-    vi.stubGlobal('localStorage', { getItem })
+    const setItem = vi.fn()
+    const removeItem = vi.fn()
+    vi.stubGlobal('localStorage', { getItem, setItem, removeItem })
+    expect(workspaceEntryEnabled).toBe(false)
+    // No preference at all.
+    getItem.mockReturnValue(null)
+    expect(readLayout()).toBe('classic')
+    // Every saved experimental preference, and the old classic preference.
     for (const { id } of workspaces) {
       getItem.mockReturnValue(id)
-      expect(readLayout()).toBe(id)
-      expect(getItem).toHaveBeenCalledWith(workspaceKey)
+      expect(readLayout()).toBe('classic')
     }
     getItem.mockReturnValue('cycle-low-climb')
     expect(readLayout()).toBe('classic')
+    expect(setItem).not.toHaveBeenCalledWith(workspaceKey, expect.anything())
+    expect(removeItem).not.toHaveBeenCalled()
   })
 
   it('keeps the original workspace when preferences are unavailable', () => {
@@ -105,6 +113,9 @@ describe('desktop workspace preferences', () => {
   it('keeps the handoff and export actions in every layout and uses real book metadata', async () => {
     const module = '../renderer/src/components/PlannerSidebar.tsx'
     const { PlannerSidebar } = await import(module)
+    const details = '../renderer/src/components/WorkspaceDetails.tsx'
+    const { exportCurrentBook } = await import(details)
+    expect(typeof exportCurrentBook).toBe('function')
     for (const { id: layout } of workspaces) {
       const html = renderToStaticMarkup(createElement(PlannerSidebar, { layout }))
       expect(html).toContain('更多导出格式')

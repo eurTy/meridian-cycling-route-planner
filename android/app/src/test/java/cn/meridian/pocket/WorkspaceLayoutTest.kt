@@ -14,6 +14,13 @@ class WorkspaceLayoutTest {
         assertEquals(0f, storageFraction(16 * mib, 0L))
     }
 
+    @Test fun entryIsHiddenAndClassicIsLockedWithoutTouchingTheStoredPreference() {
+        assertFalse(workspaceEntryEnabled)
+        assertEquals(WorkspaceLayout.CLASSIC, resolveLayout(null))
+        for (layout in WorkspaceLayout.entries) assertEquals(WorkspaceLayout.CLASSIC, resolveLayout(layout.id))
+        assertEquals(WorkspaceLayout.CLASSIC, resolveLayout("future"))
+    }
+
     @Test fun absentOrUnknownLayoutPreservesOriginalWorkspace() {
         assertEquals(WorkspaceLayout.CLASSIC, WorkspaceLayout.fromId(null))
         assertEquals(WorkspaceLayout.CLASSIC, WorkspaceLayout.fromId("future"))

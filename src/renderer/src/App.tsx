@@ -10,7 +10,7 @@ import { MapCanvas } from './components/MapCanvas'
 import { MapFullscreen } from './components/MapFullscreen'
 import { WorkspacePicker } from './components/WorkspacePicker'
 import { ExpeditionStatus, FitRouteButton, MapSummary, RelayDock } from './components/WorkspaceDetails'
-import { readLayout, workspaceKey, type WorkspaceLayout } from './components/workspace-layout'
+import { readLayout, workspaceEntryEnabled, workspaceKey, type WorkspaceLayout } from './components/workspace-layout'
 import { WindowControls } from './components/WindowControls'
 import { PlannerSidebar } from './components/PlannerSidebar'
 import { SearchBox } from './components/SearchBox'
@@ -88,6 +88,7 @@ export const App: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
   const docked = (layout === 'relay' || layout === 'expedition') && !compact && !short && !collapsed && mode === 'planner'
   const setCollapsed = (value: boolean) => compact ? setDrawer(!value) : setFolded(s => ({ ...s, [layout]: value }))
   const chooseLayout = (next: WorkspaceLayout) => {
+    if (!workspaceEntryEnabled) return
     setLayout(next)
     try { localStorage.setItem(workspaceKey, next) } catch { /* Session-only on read-only storage. */ }
   }
@@ -388,7 +389,7 @@ export const App: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
           <button onClick={() => setActiveModal('local-routing')} title="算路与缓存" data-routing="" className="ui-glass project-action">
             <SlidersHorizontal size={16} /><span className="routing-label">算路与缓存</span>
           </button>
-          {!mapFullscreen && <WorkspacePicker value={layout} onChange={chooseLayout} />}
+          {!mapFullscreen && workspaceEntryEnabled && <WorkspacePicker value={layout} onChange={chooseLayout} />}
           <button onClick={toggleTheme} title="切换深/浅灰界面亮度" data-testid="theme-toggle"
             aria-label={isDark ? '切换日间模式' : '切换深色模式'} className="ui-glass ui-map-tool theme-toggle">
             {isDark ? <Sun size={19} /> : <Moon size={19} />}

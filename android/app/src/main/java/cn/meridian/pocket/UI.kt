@@ -47,7 +47,7 @@ fun MeridianUI(
         activity.getSharedPreferences("meridian-appearance", android.content.Context.MODE_PRIVATE)
     }
     var workspace by remember(appearance) {
-        mutableStateOf(WorkspaceLayout.fromId(appearance.getString(WorkspaceLayout.PREFERENCE_KEY, null)))
+        mutableStateOf(resolveLayout(appearance.getString(WorkspaceLayout.PREFERENCE_KEY, null)))
     }
     val c = remember(workspace, vm.dark) { workspace.palette(vm.dark) }
     val g = remember(c, workspace) { workspace.surfaces(vm.dark, c) }
@@ -146,8 +146,10 @@ fun MeridianUI(
                                         AppTab.MAP -> if(map != null) MapTabScreen(vm,map)
                                         AppTab.RECORDS -> RidesTabScreen(vm,openBook,onPreview)
                                         AppTab.SETTINGS -> if(map != null) SettingsTabScreen(vm,map) { next ->
-                                            workspace = next
-                                            appearance.edit().putString(WorkspaceLayout.PREFERENCE_KEY, next.id).apply()
+                                            if (workspaceEntryEnabled) {
+                                                workspace = next
+                                                appearance.edit().putString(WorkspaceLayout.PREFERENCE_KEY, next.id).apply()
+                                            }
                                         }
                                     }
                                 }
