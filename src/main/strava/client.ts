@@ -18,6 +18,7 @@ export interface Vault {
 }
 
 export class StravaError extends Error {}
+export class StravaRateLimit extends StravaError {}
 export const message = (e: unknown) => e instanceof StravaError ? e.message : '无法连接 Strava，请稍后重试'
 export const endpoint = 'https://www.strava.com'
 export const callbackPath = '/oauth/strava/callback'
@@ -38,7 +39,7 @@ export function decode(text: string) {
 }
 
 export function checkHttp(status: number) {
-  if (status === 429) throw new StravaError('Strava 请求过于频繁，请稍后重试')
+  if (status === 429) throw new StravaRateLimit('Strava 请求过于频繁，请稍后重试')
   if ([401, 403].includes(status)) throw new StravaError('Strava 授权不足或已失效，请重新授权')
   if (status < 200 || status >= 300) throw new StravaError('Strava 请求失败（' + status + '），请稍后重试')
 }
@@ -117,6 +118,7 @@ export class StravaClient {
     }
   }
   get account() { return this.vault.read()?.grant?.athlete }
+  get session() { return this.disconnecting ? undefined : this.epoch }
   config(): AppConfig {
     const cfg = this.vault.read()
     if (!cfg) throw new StravaError('请先设置 Strava 应用')
@@ -181,14 +183,26 @@ export class StravaClient {
     }).finally(() => { this.refreshing = undefined })
     return this.refreshing
   }
-  async api(athlete: string, path: string, body?: FormData) {
-    const request = (g: Grant) => fetch(this.base + '/api/v3' + path, {
-      method: body ? 'POST' : 'GET', body, redirect: 'error',
-      headers: { Authorization: 'Bearer ' + g.access }, signal: AbortSignal.timeout(60_000)
-    })
+  async api(athlete: string, path: string, body?: FormData, posting?: (sending: boolean) => void) {
+    const session = this.session
+    const checkSession = () => {
+      if (session === undefined || session !== this.session) throw new StravaError('授权已变更')
+    }
+    const request = (g: Grant) => {
+      // A refresh may finish during unlink. Its rotated token is only for revocation.
+      checkSession()
+      posting?.(true)
+      return fetch(this.base + '/api/v3' + path, {
+        method: body ? 'POST' : 'GET', body, redirect: 'error',
+        headers: { Authorization: 'Bearer ' + g.access }, signal: AbortSignal.timeout(60_000)
+      })
+    }
     const g = await this.access(athlete)
     const res = await request(g)
-    return res.status === 401 ? request(await this.access(athlete, g.access)) : res
+    if (res.status !== 401) return res
+    posting?.(false)
+    checkSession()
+    return request(await this.access(athlete, g.access))
   }
   async disconnect() {
     if (this.auth || this.disconnecting) throw new StravaError('请先完成当前授权操作')

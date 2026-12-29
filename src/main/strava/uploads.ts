@@ -1,7 +1,7 @@
 import { setTimeout as wait } from 'node:timers/promises'
 import type { ActivityRecord } from '../../shared/types'
 import type { StravaRideStatus } from '../../shared/strava'
-import { checkHttp, decode, message, StravaClient, StravaError, validId } from './client'
+import { checkHttp, decode, message, StravaClient, StravaError, StravaRateLimit, validId } from './client'
 import { isRide, type RideFile } from './rides'
 
 export interface UploadEntry {
@@ -44,6 +44,7 @@ class Rejected extends StravaError {}
 
 export class Uploads {
   private active = new Map<string, Promise<void>>()
+  private rateLimitVersion = 0
   constructor(private client: StravaClient, private ledger: Ledger, private save: (ledger: Ledger) => void,
     private file: (ride: ActivityRecord) => Promise<RideFile>) {}
 
@@ -65,6 +66,9 @@ export class Uploads {
 
   async run(rows: ActivityRecord[], mode: 'auto' | 'batch' | 'single' | 'resume') {
     const owner = this.client.account
+    const session = this.client.session
+    const version = this.rateLimitVersion
+    const current = () => session !== undefined && this.client.session === session && this.rateLimitVersion === version
     const state = this.client.status()
     if (mode === 'auto' && !state.automatic) return
     if (!owner || !state.canUpload) {
@@ -72,22 +76,22 @@ export class Uploads {
       throw new StravaError('请先授权上传骑行记录')
     }
     for (const row of rows) {
-      if (this.client.account !== owner || (mode === 'auto' && !this.client.status().automatic)) return
+      if (!current() || (mode === 'auto' && !this.client.status().automatic)) return
       const key = owner + '/' + row.fileSha256
       const item = this.ledger[key]
-      if (item?.activity || (item?.sending && mode !== 'single') || (mode === 'resume' && !item?.upload)) continue
+      if (item?.activity || (mode === 'resume' && !item?.upload)) continue
       if (!isRide(row) && mode !== 'single') continue
       let job = this.active.get(key)
       if (!job) {
-        job = this.upload(row, key, owner).finally(() => this.active.delete(key))
+        if (item?.sending && mode !== 'single') continue
+        job = this.upload(row, key, owner, current).finally(() => this.active.delete(key))
         this.active.set(key, job)
       }
       await job
-      if (this.ledger[key]?.error?.includes('请求过于频繁')) break
     }
   }
 
-  private async upload(row: ActivityRecord, key: string, owner: string) {
+  private async upload(row: ActivityRecord, key: string, owner: string, current: () => boolean) {
     let upload = this.ledger[key]?.upload
     let sending = false
     const persist = (entry: UploadEntry) => {
@@ -97,14 +101,16 @@ export class Uploads {
     try {
       if (!upload) {
         const { format, bytes } = await this.file(row)
-        if (this.client.account !== owner) return
+        if (!current()) return
         const body = new FormData()
         body.set('data_type', format)
         body.set('external_id', row.fileSha256)
         body.set('file', new Blob([new Uint8Array(bytes)], { type: format === 'fit' ? 'application/octet-stream' : 'application/gpx+xml' }), 'ride.' + format)
-        persist({ sending: true })
-        sending = true
-        const response = await this.client.api(owner, '/uploads', body)
+        const response = await this.client.api(owner, '/uploads', body, posting => {
+          if (posting && !current()) throw new StravaError('授权已变更')
+          persist({ sending: posting })
+          sending = posting
+        })
         if (response.status >= 400 && response.status < 500) sending = false
         const reply = await result(response)
         sending = false
@@ -114,12 +120,15 @@ export class Uploads {
       }
       for (let n = 0; n < 15; n++) {
         await wait(n < 4 ? 1200 : 3000)
-        if (this.client.account !== owner) return
+        if (!current()) return
         const reply = await result(await this.client.api(owner, '/uploads/' + upload))
         if (reply.activity) return persist(reply)
       }
       persist({ upload, error: 'Strava 仍在处理，请稍后查询' })
     } catch (e) {
+      // Stop all overlapping batches, but let a later explicit retry start afresh.
+      if (!current() && !this.ledger[key]?.sending && !upload) return
+      if (e instanceof StravaRateLimit && current()) this.rateLimitVersion++
       if (e instanceof Rejected) persist({ error: e.message })
       else persist({ upload, sending, error: message(e) })
     }
