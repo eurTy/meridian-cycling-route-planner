@@ -11,6 +11,7 @@ out/
 *.gpkg-shm
 .env
 .env.*
+!/.env.example
 .DS_Store
 Thumbs.db
 
@@ -24,3 +25,6 @@ local.properties
 __pycache__/
 *.tmp
 *.swp
+
+# Local planning notes (never commit)
+*.miora
