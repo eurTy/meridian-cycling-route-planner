@@ -3,6 +3,8 @@
  * @description Windows 桌面端常驻加密联动服务（固定端口池 + HTTPS + RFC 6455 WebSocket + UDP 48450 + mDNS）。
  */
 import crypto from 'node:crypto'
+import { AppHandoffs } from '../../strava/handoff'
+import type { AppConfig } from '../../strava/client'
 import https from 'node:https'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Socket } from 'node:net'
@@ -182,6 +184,16 @@ export class DeviceSyncManager {
   private mdnsHandle: DiscoveryHandle | null = null
   private udpHandle: DiscoveryHandle | null = null
   private readonly receipts = new HandoffReceipts()
+  private readonly stravaOffers = new AppHandoffs()
+
+  offerStravaApp(deviceId: string, app: AppConfig) {
+    const client = [...this.wsClients].find(c => c.deviceId === deviceId && !c.socket.destroyed)
+    if (!client || !this.store.state.pairedDevices.some(d => d.deviceId === deviceId)) return false
+    const key = this.stravaOffers.offer(deviceId, app)
+    client.send({ type: 'strava-app', key })
+    return true
+  }
+  clearStravaOffers() { this.stravaOffers.clear() }
   private readonly wsClients = new Set<ActiveWsClient>()
 
   constructor(opts: DeviceSyncOptions) {
@@ -285,6 +297,7 @@ export class DeviceSyncManager {
   }
 
   async stop(): Promise<void> {
+    this.clearStravaOffers()
     this.pairing.clearPending()
     for (const c of this.wsClients) c.close()
     this.wsClients.clear()
@@ -330,6 +343,7 @@ export class DeviceSyncManager {
   }
 
   unpairDevice(deviceId: string): boolean {
+    this.stravaOffers.revoke(deviceId)
     const before = this.store.state.pairedDevices.length
     this.store.state.pairedDevices = this.store.state.pairedDevices.filter((d) => d.deviceId !== deviceId)
     if (this.store.state.pairedDevices.length === before) return false
@@ -445,6 +459,13 @@ export class DeviceSyncManager {
       if (!device) {
         sendJson(res, 401, { error: 'Unauthorized' })
         return
+      }
+
+      if (method === 'POST' && pathname === '/api/v1/strava/app') {
+        res.setHeader('Cache-Control', 'no-store')
+        const app = this.stravaOffers.claim(device.deviceId, (await readJsonBody(req)).key)
+        if (!app) return sendJson(res, 404, { error: 'Expired' })
+        return sendJson(res, 200, app)
       }
 
       if (method === 'POST' && pathname === '/api/v1/handoff/received') {

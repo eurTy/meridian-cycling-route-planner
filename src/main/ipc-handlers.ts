@@ -9,6 +9,7 @@
  */
 import crypto from 'crypto'
 import path from 'path'
+import { stravaController } from './strava/controller'
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { computeGeodesicLengthMeters, navigationExportIssue } from '../shared/geo'
 import { transferSections } from '../shared/transfer-sections'
@@ -375,6 +376,9 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
   if (deviceSync.getStatus().devices.length > 0) {
     void deviceSync.start().catch(() => undefined)
   }
+
+  const strava = stravaController(deviceSync)
+  ipcMain.handle(IPC.STRAVA, (_event, command) => strava.request(command))
 
   ipcMain.handle(IPC.SYNC_GET_STATUS, async () => {
     if (!deviceSync.isRunning) {

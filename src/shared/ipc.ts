@@ -50,7 +50,10 @@ import type {
   SegmentKind
 } from './types'
 
+import type { StravaCommand, StravaResult } from './strava'
+
 export const IPC = {
+  STRAVA: 'strava:request',
   WINDOW_ACTION: 'window:action',
   WINDOW_STATE: 'window:state',
   MAP_FULLSCREEN: 'window:map-fullscreen',
@@ -123,6 +126,7 @@ export const IPC = {
 } as const
 
 export interface RoadPlanAPI {
+  strava: (command: StravaCommand) => Promise<StravaResult>
   readonly offlineRouting?: boolean
   windowAction?: (action: 'minimize' | 'toggle-maximize' | 'close') => void
   onWindowState?: (listener: (maximized: boolean) => void) => () => void

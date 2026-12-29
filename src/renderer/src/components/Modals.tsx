@@ -4,6 +4,7 @@
  * 本地 BRouter 瓦片状态，以及脱敏审计交付报告弹窗。
  */
 import React, { useEffect, useState } from 'react'
+import { StravaPanel } from './StravaPanel'
 import { CheckCircle2, Cpu, Download, History, Shield, Smartphone, Trash2, X } from 'lucide-react'
 import { canPrepareRoutingCoverage } from '@shared/route-choices'
 import type { LocalRoutingStatus, PrivacyZone, RoutingCacheLimitMiB } from '@shared/types'
@@ -352,6 +353,7 @@ export const Modals: React.FC = () => {
               <CheckCircle2 className="w-4 h-4 text-ink" /> 脱敏交付与校验报告
             </>
           )}
+          {activeModal === 'strava' && 'Strava · 路线与授权'}
           {phoneOpen && (
             <>
               <Smartphone className="w-4 h-4 text-ink" /> {transferMode === 'share' ? '分享路线' : sendEntry ? '发送至手机' : '连接手机'}
@@ -374,6 +376,7 @@ export const Modals: React.FC = () => {
       </div>
 
       <div className="p-4 max-h-[74vh] overflow-y-auto overscroll-contain space-y-3">
+        {activeModal === 'strava' && <StravaPanel />}
         {activeModal === 'privacy' && (
           <>
             <div className="p-2.5 rounded-md bg-panel border border-line space-y-2">
