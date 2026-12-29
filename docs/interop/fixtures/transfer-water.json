@@ -1,0 +1,27 @@
+{
+  "name": "Transfer with Water",
+  "waypoints": [[0, 0], [0.00899320363724538, 0], [0.05395922182347227, 0], [0.06295242546071765, 0]],
+  "legs": [
+    {
+      "mode": "cycle-main",
+      "coordinates": [[0, 0], [0.00449660181862269, 0], [0.00899320363724538, 0]],
+      "distanceM": 1000
+    },
+    { "mode": "transfer", "coordinates": [], "distanceM": 0 },
+    {
+      "mode": "cycle-main",
+      "coordinates": [[0.05395922182347227, 0], [0.06295242546071765, 0]],
+      "distanceM": 1000
+    }
+  ],
+  "cuePoints": [
+    { "id": "c1", "name": "Water", "type": "water", "lon": 0.00449660181862269, "lat": 0, "distanceM": 500 }
+  ],
+  "expected": {
+    "ridingM": 2000,
+    "sections": [
+      { "startM": 0, "distanceM": 1000, "waterM": 500 },
+      { "startM": 6000, "distanceM": 1000, "waterM": null }
+    ]
+  }
+}

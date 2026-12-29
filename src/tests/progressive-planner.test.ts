@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { buildRouteFitBytes, buildRouteGpxXml } from '../main/io/route-exporter'
 import { navigationExportIssue } from '../shared/geo'
 import { DEFAULT_PASSAGE_PREFERENCES } from '../shared/types'
 import type { Coord, CorridorRequest, CorridorResult, ProjectStatePayload, RouteComputeOptions, RouteResult, RouteReviewUpdate, RoutingMode } from '../shared/types'
 import { useAppStore, clearLegCacheForTests, interruptLegReview } from '../renderer/src/store/useAppStore'
+import { decodeFit, decodeGpx, metresPerDegree, readFixture } from './route-interop'
 
 const state = useAppStore.getState
 const ferryAndPass = { river: 'ferry', mountain: 'pass' } as const
@@ -148,7 +150,7 @@ describe('progressive planner', () => {
     expect(text).not.toMatch(/114\.2|30\.5|secret-test-key|example\.org/)
   })
 
-  it('reconciles nearby 2D provider snaps at shared pins without assigning heights, then restores on a second click', async () => {
+  it('keeps the original 2D provider trace, restores on a second click and enforces the segment cap', async () => {
     await plan(3)
     const original = state().legs[0]
     const pins = state().waypoints
@@ -159,19 +161,107 @@ describe('progressive planner', () => {
     useAppStore.setState(s => ({ legs: [{ ...original, review: { ...original.review!, alternatives: [option] } }, s.legs[1]] }))
     state().selectRouteAlternative(original.id, choice.id)
     const selected = state().legs[0]
-    expect(selected.coordinates).toEqual([...coordinates, state().legs[1].coordinates[0].slice(0,2)])
-    expect(selected.parts?.at(-1)?.gradeUnknown).toBe(true)
-    expect(navigationExportIssue(state().legs)).toBeUndefined()
-    expect(selected.distanceM).toBeGreaterThan(option.path.distanceM)
-    expect(coordinates).toHaveLength(2)
+    expect(selected.selectedAlternativeId).toBe(choice.id)
+    expect(selected.coordinates.every(p => p.length === 2)).toBe(true)
+    expect(option.path.coordinates).toEqual([[114.2,30.5], [114.2099,30.5]])
     state().selectRouteAlternative(original.id, choice.id)
     expect(state().legs[0].coordinates).toEqual(original.coordinates)
     expect(state().waypoints).toEqual(pins)
-    const nearCap = { ...option, path: { ...option.path, distanceM: 249999 } }
+    const nearCap = { ...option, path: { ...option.path, distanceM: 250001 } }
     useAppStore.setState(s => ({ legs: [{ ...s.legs[0], review: { ...original.review!, alternatives: [nearCap] } }, s.legs[1]] }))
     state().selectRouteAlternative(original.id, choice.id)
     expect(state().legs[0].selectedAlternativeId).toBeUndefined()
     expect(state().legs[0].coordinates).toEqual(original.coordinates)
+  })
+
+  describe('manually selected 2D AMap alternatives', () => {
+    type Point = [number, number]
+    const fixture = readFixture<{
+      legSpanM: number
+      gapM: number
+      waypoints: Point[]
+      legStartsWithGap: Point[]
+      cases: { legs: number; expectedM: number; continuousM: number }[]
+    }>('g06-two-metre-joins.json')
+
+    async function selectProvider(legCount: number, traces: { start: Point; end: Point; distanceM: number }[]) {
+      for (const pin of fixture.waypoints.slice(0, legCount + 1)) await state().addWaypoint(...pin)
+      expect(state().legs).toHaveLength(legCount)
+      const legs = state().legs.map((leg, i) => {
+        if (!traces[i]) return leg
+        const { start, end, distanceM } = traces[i]
+        const choice = leg.review!.alternatives![0]
+        expect((end[0] - start[0]) * metresPerDegree).toBeCloseTo(distanceM, 6)
+        const option = {
+          ...choice, id: 'amap-' + i, source: 'amap' as const, reviewOnly: true,
+          path: {
+            coordinates: [start, end], distanceM, ascentM: 0, descentM: 0, auditIncomplete: true,
+            parts: [{ source: 'amap-cycling' as const, startIndex: 0, endIndex: 1 }]
+          }
+        }
+        return { ...leg, review: { ...leg.review!, alternatives: [option] } }
+      })
+      useAppStore.setState({ legs })
+      for (const i of traces.keys()) state().selectRouteAlternative(legs[i].id, 'amap-' + i)
+      const route = state().getRoutePlan()
+      expect(route.legs).toHaveLength(legCount)
+      for (const i of traces.keys()) {
+        const leg = route.legs[i]
+        expect(leg).toMatchObject({ selectedAlternativeId: 'amap-' + i, auditIncomplete: true })
+        expect(leg.coordinates.every(point => point.length === 2)).toBe(true)
+      }
+      return route
+    }
+
+    // Leave the second leg on the local graph, as when the rider changes only the first leg.
+    async function selectFirstLeg(gapM: number) {
+      const [start, pin] = fixture.waypoints
+      // Round down at 14 decimal places so the inclusive 250 m boundary cannot become 250 + epsilon.
+      const offset = Math.floor(gapM / metresPerDegree * 1e14) / 1e14
+      const end: Point = [pin[0] - offset, 0]
+      expect((pin[0] - end[0]) * metresPerDegree).toBeCloseTo(gapM, 6)
+      return selectProvider(2, [{ start, end, distanceM: fixture.legSpanM - gapM }])
+    }
+
+    it('allows a 0 m join to the local graph in the plan, GPX and FIT', async () => {
+      const route = await selectFirstLeg(0)
+      expect(navigationExportIssue(route.legs)).toBeUndefined()
+      expect(route.totalDistanceM).toBe(2000)
+      expect(decodeGpx(route).segments).toMatchObject([{ distanceM: expect.closeTo(2000, 1) }])
+      expect(decodeFit(route).distanceM).toBe(2000)
+    })
+
+    it.each([30, 250, 251])('blocks an unverified %i m join at the navigation gate and in both builders', async gapM => {
+      const route = await selectFirstLeg(gapM)
+      const reason = /未接通|骑行直连|未经核实的连接/
+      expect.soft(navigationExportIssue(route.legs), 'navigation gate').toEqual(expect.stringMatching(reason))
+      expect.soft(() => buildRouteGpxXml(route), 'GPX').toThrow(reason)
+      expect.soft(() => buildRouteFitBytes(route), 'FIT').toThrow(reason)
+    })
+
+    describe.each([0, fixture.gapM])('RT-07 / G06 with %i m gaps', gapM => {
+      it.each(fixture.cases)('$legs legs count only ridden edges in the plan, GPX and FIT', async row => {
+        const traces = fixture.waypoints.slice(0, row.legs).map((pin, i) => {
+          const start = gapM ? fixture.legStartsWithGap[i] : pin
+          const gap = i ? gapM : 0
+          expect((start[0] - pin[0]) * metresPerDegree).toBeCloseTo(gap, 6)
+          return { start, end: fixture.waypoints[i + 1], distanceM: fixture.legSpanM - gap }
+        })
+        const route = await selectProvider(row.legs, traces)
+        const expectedM = gapM ? row.expectedM : row.continuousM
+        expect(navigationExportIssue(route.legs)).toBeUndefined()
+        const gpx = decodeGpx(route)
+        const fit = decodeFit(route)
+        expect(gpx.hasElevation).toBe(false)
+        expect(fit.records.every(p => p.altitude == null && p.enhancedAltitude == null)).toBe(true)
+        if (!gapM) expect(gpx.segments).toHaveLength(1)
+        const gpxM = gpx.segments.reduce((sum, segment) => sum + segment.distanceM, 0)
+        expect.soft(route.totalDistanceM, 'plan').toBe(expectedM)
+        expect.soft(fit.distanceM, 'last FIT record').toBe(expectedM)
+        // GPX uses seven decimals. Keep a fixed 5 cm bound for the entire route.
+        expect.soft(gpxM, 'sum inside GPX trkseg elements').toBeCloseTo(expectedM, 1)
+      })
+    })
   })
 
   it('unblocks editing immediately, checks all five fields and caches only the reviewed route', async () => {

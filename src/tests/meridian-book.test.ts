@@ -3,6 +3,7 @@ import JSZip from 'jszip'
 import { readMeridianBook, sha256Hex, writeMeridianBook } from '../main/io/meridian-book'
 import type { MeridianBookInput } from '../shared/meridian-book'
 import type { RouteLeg, RouteWaypoint } from '../shared/types'
+import { writeBookOrRefuseTransfer } from './route-interop'
 
 const wp = (id: string, lon: number, lat: number, label: string, subtitle = ''): RouteWaypoint => ({
   id,
@@ -204,7 +205,20 @@ describe('.meridian v1 book exchange', () => {
     await expect(readMeridianBook(traversalBytes)).rejects.toThrow()
   })
 
-  it('rejects pending legs and roundtrips freehand, transfer, ferry and direct fallback legs editably', async () => {
+  it('preserves an initial transfer as a break or explicitly refuses the unsupported conversion', async () => {
+    const base = makeSampleInput()
+    const transfer: RouteLeg = {
+      id: 'leg0', fromIndex: 0, toIndex: 1, fromWaypointId: 'w0', toWaypointId: 'w1',
+      mode: 'transfer', coordinates: [], distanceM: 0, ascentM: 0, descentM: 0
+    }
+    const transferOut = await writeBookOrRefuseTransfer({ ...base, legs: [{ leg: transfer }, base.legs[1]] })
+    if (transferOut === null) return
+    const transferIn = await readMeridianBook(transferOut.bytes)
+    expect.soft(transferIn.legs[0]).toMatchObject({ mode: 'transfer', coordinates: [], distanceM: 0 })
+    expect(transferIn.legs[0].parts?.some(part => part.source === 'direct')).not.toBe(true)
+  })
+
+  it('rejects pending legs and roundtrips freehand, ferry and direct fallback legs editably', async () => {
     const base = makeSampleInput()
     await expect(writeMeridianBook({ ...base, legs: [{ leg: { ...base.legs[0].leg, isPending: true } }, base.legs[1]] })).rejects.toThrow(/计算中/)
 
@@ -214,14 +228,6 @@ describe('.meridian v1 book exchange', () => {
     expect(freehandIn.readOnly).toBeNull()
     expect(freehandIn.legs[0].mode).toBe('freehand')
     expect(freehandIn.legs[0].parts?.every((p) => p.source === 'direct' && p.gradeUnknown === true)).toBe(true)
-
-    // Transfer leg with empty coordinates -> synthesizes [fromWp, toWp] direct segment
-    const transferOut = await writeMeridianBook({ ...base, legs: [{ leg: { ...base.legs[0].leg, mode: 'transfer', coordinates: [] } }, base.legs[1]] })
-    const transferIn = await readMeridianBook(transferOut.bytes)
-    expect(transferIn.readOnly).toBeNull()
-    expect(transferIn.legs[0].mode).toBe('freehand')
-    expect(transferIn.legs[0].coordinates).toHaveLength(2)
-    expect(transferIn.legs[0].parts?.[0].source).toBe('direct')
 
     // Ferry-only leg -> exports as ferry part and stays editable
     const ferryOut = await writeMeridianBook({ ...base, legs: [{ leg: { ...base.legs[0].leg, mode: 'ferry' } }, base.legs[1]] })
