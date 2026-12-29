@@ -149,31 +149,63 @@ export const Modals: React.FC = () => {
     }
   }
 
-  const pushHandoff = async (deviceConnected = true) => {
+  const phoneOpen = activeModal === 'phone-transfer' || activeModal === 'phone-send'
+  const sendEntry = activeModal === 'phone-send'
+  const armed = React.useRef(false)
+  const target = React.useRef<string | undefined>(undefined)
+  const [delivery, setDelivery] = useState<{ id: string; deviceId: string; phase: 'sending' | 'waiting' | 'received' | 'failed' }>()
+  const pushHandoff = async (deviceId: string) => {
+    armed.current = false
+    const id = crypto.randomUUID()
     setSyncError(null)
-    setSyncBusy(true)
+    setDelivery({ id, deviceId, phase: 'sending' })
     try {
       const input = buildMeridianBookInput()
       const map = (window as Window & { __roadplanMap?: { getCenter(): { lng: number; lat: number }; getZoom(): number } }).__roadplanMap
       const center = map?.getCenter()
-      const zoom = map?.getZoom()
-      const res = await window.roadplan.pushSyncHandoff(
-        input,
-        bookOrigin,
-        center ? { centerLon: center.lng, centerLat: center.lat, zoom } : undefined
-      )
-      pushToast(
-        res.delivered > 0
-          ? `已发送到 ${res.delivered} 台手机`
-          : (deviceConnected ? '已保存，手机连上后自动接收' : '已暂存，手机连上后自动接收'),
-        'success'
-      )
-    } catch (err) {
-      setSyncError(formatSyncError(err))
-    } finally {
-      setSyncBusy(false)
+      const res = await window.roadplan.pushSyncHandoff(input, bookOrigin, {
+        targetDeviceId: deviceId, transferId: id, centerLon: center?.lng, centerLat: center?.lat, zoom: map?.getZoom()
+      })
+      setDelivery(d => d?.id === id && d.phase === 'sending' ?
+        { ...d, phase: res.delivered ? 'waiting' : 'failed' } : d)
+    } catch {
+      setDelivery(d => d?.id === id ? { ...d, phase: 'failed' } : d)
     }
   }
+  useEffect(() => {
+    armed.current = sendEntry
+    target.current = undefined
+    setDelivery(undefined)
+    setSyncStatus(null)
+    if (!phoneOpen) return
+    return window.roadplan.onSyncEvent(event => {
+      if (event.type === 'devices-changed') {
+        setSyncStatus(old => old && { ...old, devices: event.devices })
+        if (event.pairedDeviceId) {
+          target.current = event.pairedDeviceId
+          setShowAddDeviceQr(false)
+          setShowManualLink(false)
+          setPairSession(null)
+        }
+      } else if (event.type === 'handoff-received') {
+        setDelivery(d => d?.id === event.transferId && d.deviceId === event.deviceId ?
+          { ...d, phase: 'received' } : d)
+      }
+    })
+  }, [phoneOpen, sendEntry])
+  useEffect(() => {
+    if (transferMode !== 'connect' || !phoneOpen || !sendEntry || !armed.current || !syncStatus || routingActive || !legs.length || hasTransfer) return
+    const devices = syncStatus.devices
+    if (!target.current && devices.length === 1) target.current = devices[0].deviceId
+    const dev = devices.find(d => d.deviceId === target.current)
+    if (dev?.connected) void pushHandoff(dev.deviceId)
+  }, [phoneOpen, sendEntry, syncStatus, routingActive, legs, hasTransfer, transferMode])
+  useEffect(() => {
+    if (delivery?.phase !== 'waiting') return
+    const timer = setTimeout(() => setDelivery(d => d?.id === delivery.id && d.phase === 'waiting' ?
+      { ...d, phase: 'failed' } : d), 45_000)
+    return () => clearTimeout(timer)
+  }, [delivery])
 
   const startLan = async (preferredAddress?: string) => {
     setLanError(null)
@@ -204,7 +236,7 @@ export const Modals: React.FC = () => {
   }, [activeModal, pushToast])
 
   useEffect(() => {
-    if (activeModal !== 'phone-transfer') {
+    if (!phoneOpen) {
       if (lanInfo) {
         setLanInfo(null)
         void window.roadplan.stopLanTransfer().catch(() => undefined)
@@ -319,9 +351,9 @@ export const Modals: React.FC = () => {
               <CheckCircle2 className="w-4 h-4 text-ink" /> 脱敏交付与校验报告
             </>
           )}
-          {activeModal === 'phone-transfer' && (
+          {phoneOpen && (
             <>
-              <Smartphone className="w-4 h-4 text-ink" /> {transferMode === 'share' ? '发给其他人' : '连接手机'}
+              <Smartphone className="w-4 h-4 text-ink" /> {transferMode === 'share' ? '发给其他人' : sendEntry ? '发到手机' : '连接手机'}
             </>
           )}
           {activeModal === 'incoming-book' && (
@@ -592,7 +624,7 @@ export const Modals: React.FC = () => {
           </div>
         )}
 
-        {activeModal === 'phone-transfer' && (() => {
+        {phoneOpen && (() => {
           const pairedDevices = syncStatus?.devices ?? []
           const formatLastSeen = (ms: number) => {
             if (!ms) return '尚未同步'
@@ -654,6 +686,8 @@ export const Modals: React.FC = () => {
                   </div>
                 ) : (
                   <div className="space-y-2.5">
+                    {sendEntry && !delivery && <p className="text-muted">{pairedDevices.length === 1
+                      ? '等待手机上线后发送本次路线' : '请选择接收路线的手机'}</p>}
                     {pairedDevices.map((dev) => (
                       <div key={dev.deviceId} className="space-y-2.5 rounded-lg border border-line bg-panel p-3">
                         <div className="flex items-center justify-between gap-2">
@@ -667,10 +701,15 @@ export const Modals: React.FC = () => {
                           </span>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <button type="button" disabled={syncBusy || legs.length === 0 || hasTransfer}
-                            onClick={() => void pushHandoff(dev.connected)}
+                          {delivery?.deviceId === dev.deviceId && <p role="status" className="w-full text-ink">
+                            {{ sending: '正在发送路线…', waiting: '已发出，等待手机存入路线库', received: '手机已收到并存入路线库',
+                              failed: '未收到手机回执，请确认连接后重试' }[delivery.phase]}
+                          </p>}
+                          <button type="button" disabled={!dev.connected || syncBusy || routingActive || legs.length === 0 || hasTransfer ||
+                            delivery?.phase === 'sending' || delivery?.phase === 'waiting'}
+                            onClick={() => void pushHandoff(dev.deviceId)}
                             className={`${dev.connected ? 'ui-primary' : 'ui-key bg-workspace text-muted hover:bg-hover'} rounded-md px-3 py-1.5 text-[12px] font-medium disabled:opacity-45`}>
-                            {dev.connected ? '发送当前路线' : '待连上后发送'}
+                            {!dev.connected ? '等待手机上线' : delivery?.deviceId === dev.deviceId && delivery.phase === 'failed' ? '重试发送' : '发送当前路线'}
                           </button>
                           <button type="button" disabled={syncBusy}
                             onClick={() => void startPairing()}

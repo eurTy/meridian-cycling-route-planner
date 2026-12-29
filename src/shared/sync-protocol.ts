@@ -22,6 +22,8 @@ export interface SyncBookSummary {
 }
 
 export interface SyncHandoffEvent {
+  transferId: string
+  targetDeviceId: string
   documentId: string
   title: string
   revision: number
@@ -88,7 +90,8 @@ export interface SyncRideIndexEntry {
 export type SyncEventPayload =
   | { type: 'book-updated'; summary: SyncBookSummary; sourceDeviceId?: string }
   | { type: 'book-deleted'; documentId: string }
-  | { type: 'devices-changed'; devices: PairedDeviceInfo[] }
+  | { type: 'devices-changed'; devices: PairedDeviceInfo[]; pairedDeviceId?: string }
+  | { type: 'handoff-received'; deviceId: string; transferId: string }
   | { type: 'handoff'; payload: SyncHandoffEvent }
   | {
       type: 'ride-received'

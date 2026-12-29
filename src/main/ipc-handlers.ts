@@ -396,13 +396,15 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
       _event,
       input: MeridianBookInput,
       origin?: MeridianProvenance | null,
-      view?: { centerLon?: number; centerLat?: number; zoom?: number }
+      view?: { centerLon?: number; centerLat?: number; zoom?: number; targetDeviceId?: string; transferId?: string }
     ) => {
       const built = await writeMeridianBook(input, origin)
       const parsed = await readMeridianBook(built.bytes)
       const saved = bookCopies.save(built.bytes, parsed)
       if (!deviceSync.isRunning) await deviceSync.start()
       const delivered = deviceSync.pushHandoff({
+        targetDeviceId: view?.targetDeviceId ?? '',
+        transferId: view?.transferId ?? '',
         documentId: saved.documentId,
         title: saved.name,
         revision: saved.revision,

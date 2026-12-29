@@ -175,7 +175,7 @@ export interface RoadPlanAPI {
   getSyncStatus: () => Promise<SyncStatusSnapshot>
   startSyncPairing: () => Promise<SyncPairingSession>
   unpairSyncDevice: (deviceId: string) => Promise<boolean>
-  pushSyncHandoff: (input: MeridianBookInput, origin?: MeridianProvenance | null, view?: { centerLon?: number; centerLat?: number; zoom?: number }) => Promise<{ delivered: number; documentId: string; revision: number }>
+  pushSyncHandoff: (input: MeridianBookInput, origin?: MeridianProvenance | null, view?: { centerLon?: number; centerLat?: number; zoom?: number; targetDeviceId?: string; transferId?: string }) => Promise<{ delivered: number; documentId: string; revision: number }>
   getSyncFirewallStatus: () => Promise<{ supported: boolean; allowed: boolean }>
   fixSyncFirewall: () => Promise<{ supported: boolean; allowed: boolean }>
   onSyncEvent: (listener: (event: SyncEventPayload) => void) => () => void

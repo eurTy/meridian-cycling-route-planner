@@ -1164,6 +1164,8 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
             {relayDocked ? '路书与副本' : '路书'}
           </button>
 
+          {!relayDocked && legs.length > 0 && <button type="button" className="ui-primary shrink-0 px-2"
+            onClick={() => useAppStore.getState().setActiveModal('phone-send')}>发到手机</button>}
           {!relayDocked && <button
             type="button"
             onClick={() => useAppStore.getState().setActiveModal('phone-transfer')}

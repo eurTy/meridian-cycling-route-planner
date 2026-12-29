@@ -274,7 +274,7 @@ interface AppState {
   pendingInsertLegIndex: number | null
 
   // Modals & Engine
-  activeModal: 'none' | 'privacy' | 'snapshots' | 'local-routing' | 'audit' | 'phone-transfer' | 'incoming-book' | 'book-copies'
+  activeModal: 'none' | 'privacy' | 'snapshots' | 'local-routing' | 'audit' | 'phone-transfer' | 'phone-send' | 'incoming-book' | 'book-copies'
   coverageLegId?: string
   bookOrigin: MeridianProvenance | null
   bookReadOnly: string | null

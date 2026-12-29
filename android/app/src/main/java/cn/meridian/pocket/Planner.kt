@@ -352,7 +352,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
                     Log.w(TAG, "sync unauthorized; cleared authToken and entered NeedsRepair")
                 }
             },
-            onHandoff={ ev -> if(!disposed) incomingHandoff=ev },
+            onHandoff={ ev -> if(!disposed) receiveHandoff(ev) },
             onIndexChanged={ if(!disposed) syncNow() }
         )
     }
@@ -544,8 +544,9 @@ class Planner(private val app:Application):AndroidViewModel(app){
             if(!mapEditing && b.route!=null && b.plan.portable==null && !b.recording)ui.postDelayed(saveLater,350L)
         }
     }
-    fun onSyncForeground(){ syncLink.onForeground() }
-    fun onSyncBackground(){ syncLink.onBackground() }
+    private var foreground=false
+    fun onSyncForeground(){ foreground=true;syncLink.onForeground() }
+    fun onSyncBackground(){ foreground=false;syncLink.onBackground() }
     private fun startSyncRuntime(desktop:PairedDesktop){
         syncLink.start(desktop)
     }
@@ -641,38 +642,50 @@ class Planner(private val app:Application):AndroidViewModel(app){
             }
         }
     }
-    fun acceptHandoff(){
-        val ev=incomingHandoff ?: return
-        incomingHandoff=null
+    private val inbox=HandoffInbox()
+    var receiptIssue by mutableStateOf("");private set
+    var receivedRow by mutableStateOf<MeridianDb.BookRow?>(null);private set
+    fun retryReceipt(){ incomingHandoff?.let { receiveHandoff(it,true) } }
+    private fun receiveHandoff(ev:SyncHandoffEvent,retry:Boolean=false){
         val desktop=pairedDesktop ?: return
-        val token=++openId
-        val generation=epoch
+        if(!retry && !inbox.begin(ev,prefs.readOrCreateDeviceId()))return
+        val present=foreground && (retry || incomingHandoff==null)
+        if(present){
+            showSyncSheet=false
+            incomingHandoff=ev
+            receiptIssue=""
+            receivedRow=null
+        }
         stages.submit {
-            val result=runCatching {
-                val local=store.findBook(ev.documentId)
-                if(local?.canSync()==false || local?.deleted==1)throw BookChanged()
-                if(local!=null && local.manifestSha256==ev.manifestSha256) local
-                else {
-                    val raw=LanDirectTransport(desktop) { syncLink.activeEndpoint }.downloadBook(ev.documentId, ev.manifestSha256)
-                    val board=Portable.read(raw.inputStream())
-                    val meta=requireMatchingBook(board,ev.documentId,ev.revision,ev.manifestSha256)
-                    if(local!=null && (meta.parentManifestSha256!=local.manifestSha256 || ev.revision<=local.revision))throw BookChanged()
-                    if(disposed || token!=openId || epoch!=generation)throw CancellationException()
-                    store.upsertBook(meta.documentId,board.plan.title,meta.revision,meta.manifestHash,meta.parentManifestSha256,
-                        board.route?.meters ?: 0.0,board.plan.visible.size,raw,"synced",ev.updatedAtMs,
-                        board=board,expected=bookSnapshot(local))
+            val transport=LanDirectTransport(desktop) { syncLink.activeEndpoint }
+            val active={ !disposed && pairedDesktop?.authToken==desktop.authToken }
+            val saved=runCatching { store.receiveHandoff(ev,transport,active) }
+            if(!active())return@submit
+            ui.post {
+                if(!active())return@post
+                refreshMyBooks()
+                if(incomingHandoff==ev){
+                    receivedRow=saved.getOrNull()
+                    if(saved.isFailure)receiptIssue="未能存入路线库，请检查连接后重试"
                 }
             }
-            ui.post {
-                if(disposed || token!=openId || generation!=epoch || pairedDesktop?.authToken!=desktop.authToken)return@post
-                result.onSuccess { openLibraryRow(it) }.onFailure { e ->
-                    if(e is BookChanged){
-                        refreshMyBooks();syncNow()
-                        message="版本已变化，已保留当前路线，请从主页选择最新版本"
-                    }else message="打开路线失败，请稍后重试"
+            if(saved.isSuccess && ev.transferId.isNotBlank()){
+                runCatching { transport.received(ev.transferId,listOf(ev.manifestSha256)) }.onFailure {
+                    ui.post { if(active() && incomingHandoff==ev)receiptIssue="已存入路线库，回执未送达" }
                 }
             }
         }
+    }
+    fun acceptHandoff(){
+        val row=receivedRow ?: return
+        if(working || editing || freehandMode || opening){message="请先完成当前操作";return}
+        incomingHandoff=null
+        openLibraryRow(row)
+    }
+    fun shareHandoff(){
+        val row=receivedRow ?: return
+        incomingHandoff=null
+        exportLibraryRow(row)
     }
     fun deleteMyBook(documentId:String){
         storage.execute {

@@ -42,7 +42,9 @@ data class SyncHandoffEvent(
     val centerLon: Double? = null,
     val centerLat: Double? = null,
     val zoom: Double? = null,
-    val sourceDeviceName: String = "Meridian Desktop"
+    val sourceDeviceName: String = "Meridian Desktop",
+    val transferId: String = "",
+    val targetDeviceId: String = ""
 )
 
 data class PairingPayload(

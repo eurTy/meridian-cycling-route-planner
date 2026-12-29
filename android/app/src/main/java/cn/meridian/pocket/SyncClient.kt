@@ -132,6 +132,15 @@ class LanDirectTransport(
     private fun authReq(url: String): Request.Builder =
         Request.Builder().url(url).header("Authorization", "Bearer ${desktop.authToken}")
 
+    fun received(transferId:String, hashes:List<String>) = withHostFallback { host, port ->
+        val payload=PortableArchive.bytes(mapOf("transferId" to transferId,"hashes" to hashes))
+        val req=authReq("https://$host:$port/api/v1/handoff/received")
+            .post(payload.toRequestBody("application/json".toMediaType())).build()
+        client.newCall(req).execute().use { res ->
+            if(!res.isSuccessful)throw IOException("Receipt status ${res.code}")
+        }
+    }
+
     override fun fetchIndex(): List<SyncBookSummary> = withHostFallback { host, port ->
         val req = authReq("https://$host:$port/api/v1/books").get().build()
         client.newCall(req).execute().use { res ->
@@ -279,7 +288,9 @@ class SyncWebSocketClient(
                                     centerLon = p.get("centerLon")?.takeUnless { it.isJsonNull }?.asDouble,
                                     centerLat = p.get("centerLat")?.takeUnless { it.isJsonNull }?.asDouble,
                                     zoom = p.get("zoom")?.takeUnless { it.isJsonNull }?.asDouble,
-                                    sourceDeviceName = p.get("sourceDeviceName")?.asString ?: desktop.name
+                                    sourceDeviceName = p.get("sourceDeviceName")?.asString ?: desktop.name,
+                                    transferId = p.opt("transferId"),
+                                    targetDeviceId = p.opt("targetDeviceId")
                                 )
                             )
                         }

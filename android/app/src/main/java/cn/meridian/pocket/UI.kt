@@ -182,6 +182,34 @@ fun MeridianUI(
                     confirmButton={TextButton(onClick={confirmNew=false;vm.preserveDraft(newRoute)}){Text("新建")}},
                     dismissButton={TextButton(onClick={confirmNew=false}){Text("取消")}})
                 if(map != null) PlannerDialogs(vm,map,onExport,onImport)
+                vm.incomingHandoff?.let { event ->
+                    val ready=vm.receivedRow!=null
+                    AlertDialog(
+                        onDismissRequest={ vm.incomingHandoff=null },
+                        title={Text("电脑发来路线")},
+                        text={
+                            Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+                                Text(event.title,fontWeight=FontWeight.SemiBold)
+                                if(vm.receiptIssue.isNotEmpty()){
+                                    Text(vm.receiptIssue)
+                                    TextButton(onClick=vm::retryReceipt){Text("重试")}
+                                }else if(!ready)LinearProgressIndicator(Modifier.fillMaxWidth())
+                                else Text("已存入路线库。打开时会保留当前草稿。")
+                                if(vm.working || vm.editing || vm.freehandMode)Text("当前规划中，可稍后从路线库打开。")
+                            }
+                        },
+                        confirmButton={
+                            Column(Modifier.fillMaxWidth()){
+                                Button(onClick=vm::acceptHandoff,enabled=ready && !vm.working && !vm.editing &&
+                                    !vm.freehandMode && !vm.opening,modifier=Modifier.fillMaxWidth()){Text("立即打开")}
+                                OutlinedButton(onClick=vm::shareHandoff,enabled=ready,modifier=Modifier.fillMaxWidth()){Text("直接发码表")}
+                                TextButton(onClick={vm.incomingHandoff=null},modifier=Modifier.fillMaxWidth()){
+                                    Text(if(ready)"仅存入路线库" else "关闭")
+                                }
+                            }
+                        }
+                    )
+                }
             }
         }
     }

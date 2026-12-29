@@ -126,6 +126,27 @@ export class SyncPortsExhaustedError extends Error {
   }
 }
 
+export class HandoffReceipts {
+  private pending = new Map<string, { deviceId: string; hashes: string[]; expires: number }>()
+
+  expect(event: SyncHandoffEvent) {
+    const now = Date.now()
+    for (const [id, item] of this.pending) if (item.expires < now) this.pending.delete(id)
+    this.pending.set(event.transferId, { deviceId: event.targetDeviceId,
+      hashes: [event.manifestSha256], expires: now + 120_000 })
+  }
+
+  accept(deviceId: string, body: Record<string, unknown>) {
+    const { transferId, hashes } = body
+    if (typeof transferId !== 'string' || !Array.isArray(hashes)) return
+    const item = this.pending.get(transferId)
+    if (!item || item.deviceId !== deviceId || Date.now() > item.expires ||
+        hashes.length !== item.hashes.length || hashes.some((v, i) => v !== item.hashes[i])) return
+    this.pending.delete(transferId)
+    return { type: 'handoff-received' as const, deviceId, transferId }
+  }
+}
+
 export class DeviceSyncManager {
   private readonly store: SyncStateStore
   private readonly pairing: SyncPairingManager
@@ -144,6 +165,7 @@ export class DeviceSyncManager {
   private actualPort: number | null = null
   private mdnsHandle: DiscoveryHandle | null = null
   private udpHandle: DiscoveryHandle | null = null
+  private readonly receipts = new HandoffReceipts()
   private readonly wsClients = new Set<ActiveWsClient>()
 
   constructor(opts: DeviceSyncOptions) {
@@ -321,7 +343,12 @@ export class DeviceSyncManager {
   }
 
   pushHandoff(event: SyncHandoffEvent): number {
-    return this.broadcast({ type: 'handoff', payload: event })
+    const client = [...this.wsClients].reverse().find(c =>
+      c.deviceId === event.targetDeviceId && !c.socket.destroyed)
+    if (!client || !event.transferId) return 0
+    this.receipts.expect(event)
+    client.send({ type: 'handoff', payload: event })
+    return 1
   }
 
   buildBookIndex(): SyncBookSummary[] {
@@ -388,7 +415,8 @@ export class DeviceSyncManager {
           sendJson(res, result.status, { error: result.error })
           return
         }
-        this.onEvent?.({ type: 'devices-changed', devices: this.getStatus().devices })
+        this.onEvent?.({ type: 'devices-changed', devices: this.getStatus().devices,
+          pairedDeviceId: String(body.deviceId) })
         sendJson(res, 200, {
           deviceId: this.store.state.deviceId,
           deviceName: this.store.state.deviceName,
@@ -401,6 +429,13 @@ export class DeviceSyncManager {
       if (!device) {
         sendJson(res, 401, { error: 'Unauthorized' })
         return
+      }
+
+      if (method === 'POST' && pathname === '/api/v1/handoff/received') {
+        const receipt = this.receipts.accept(device.deviceId, await readJsonBody(req))
+        if (!receipt) return sendJson(res, 409, { error: 'Stale or incomplete receipt' })
+        this.onEvent?.(receipt)
+        return sendJson(res, 200, { ok: true })
       }
 
       if (method === 'GET' && pathname === '/api/v1/status') {
