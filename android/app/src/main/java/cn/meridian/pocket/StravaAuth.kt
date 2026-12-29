@@ -159,16 +159,18 @@ internal class StravaAuth(
         return exchange(account, FormBody.Builder().add("grant_type", field).add(field, grant.refresh), null).access
     }
 
-    fun api(athlete: String, path: String, body: RequestBody? = null): Response {
+    fun api(athlete: String, path: String, body: RequestBody? = null, posting: (Boolean) -> Unit = {}): Response {
         fun call(access: String): Response {
             val request = Request.Builder().url("$base/api/v3$path")
                 .header("Authorization", "Bearer $access").apply { if (body != null) post(body) }.build()
+            if (body != null) posting(true)
             return http.newCall(request).execute()
         }
         val first = access(athlete)
         val response = call(first)
         if (response.code != 401) return response
         response.close()
+        if (body != null) posting(false)
         return call(access(athlete, first))
     }
 

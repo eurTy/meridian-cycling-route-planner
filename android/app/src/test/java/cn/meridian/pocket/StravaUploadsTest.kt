@@ -10,6 +10,29 @@ class StravaUploadsTest {
     private fun ride(key: String) = MeridianDb.RideRow().apply { id = key; rawSha256 = key; startTimeMs = 100L }
     private val file: (MeridianDb.RideRow) -> StravaRideFile = { StravaRideFile("fit", "original".toByteArray()) }
 
+    @Test fun throttleBeforePostLeavesBothSameNameRidesRetryable() {
+        val requests = mutableListOf<String>()
+        withStub({ path, _, _ ->
+            requests += path
+            when {
+                requests.size == 1 -> 429 to ""
+                path == "/oauth/token" -> 200 to """{"access_token":"new","refresh_token":"later","expires_at":9999999999}"""
+                else -> 201 to """{"activity_id":${requests.size}}"""
+            }
+        }) { base ->
+            val vault = FakeVault(StravaAccount(app, account("a").grant!!.copy(expires = 1)))
+            val ledger = mutableMapOf<String, UploadEntry>()
+            val queue = StravaUploads(StravaAuth(vault, base), ledger, {}, file)
+            val rows = listOf(ride("one"), ride("two")).onEach { it.title = "Saturday" }
+            queue.run(rows, UploadMode.BATCH)
+            assertEquals(listOf("/oauth/token"), requests)
+            queue.run(rows, UploadMode.BATCH)
+            assertEquals("3", ledger["a/one"]?.activity)
+            assertEquals("4", ledger["a/two"]?.activity)
+            assertEquals(4, requests.size)
+        }
+    }
+
     @Test fun resumeAfterThrottleAndDeduplicate() {
         val times = mutableListOf<Long>()
         val posts = mutableListOf<String>()

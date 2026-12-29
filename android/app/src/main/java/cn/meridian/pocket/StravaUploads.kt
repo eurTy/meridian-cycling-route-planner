@@ -102,9 +102,11 @@ internal class StravaUploads(
                     .addFormDataPart("data_type", ride.format)
                     .addFormDataPart("external_id", row.rawSha256)
                     .addFormDataPart("file", "ride." + ride.format, ride.bytes.toRequestBody(mime.toMediaType())).build()
-                persist(UploadEntry(sending = true))
-                sending = true
-                val response = auth.api(owner, "/uploads", form)
+                // A token exchange can fail before any ride data leaves the device.
+                val response = auth.api(owner, "/uploads", form) { posting ->
+                    persist(UploadEntry(sending = posting))
+                    sending = posting
+                }
                 if (response.code in 400..499) sending = false
                 val item = parseUpload(response)
                 sending = false
