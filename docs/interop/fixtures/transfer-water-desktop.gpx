@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Meridian" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Transfer with Water</name>
+    <time>2026-01-01T00:00:00.000Z</time>
+  </metadata>
+  <wpt lat="0.0000000" lon="0.0044966">
+    <name>Water</name>
+    <type>water</type>
+  </wpt>
+  <trk>
+    <name>Transfer with Water</name>
+    <trkseg>
+      <trkpt lat="0.0000000" lon="0.0000000"></trkpt>
+      <trkpt lat="0.0000000" lon="0.0044966"></trkpt>
+      <trkpt lat="0.0000000" lon="0.0089932"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="0.0000000" lon="0.0539592"></trkpt>
+      <trkpt lat="0.0000000" lon="0.0629524"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

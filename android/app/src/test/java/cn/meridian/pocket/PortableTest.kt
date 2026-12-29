@@ -291,8 +291,7 @@ class PortableTest {
     }
 
     @Test fun readsDesktopGeneratedMixedStrategyFixture(){
-        val fixture=File("../../docs/interop/fixtures/river-mixed-desktop.meridian")
-        if(!fixture.exists())return
+        val fixture=interopFixture("river-mixed-desktop.meridian")
         val loaded=read(fixture.readBytes())
         assertNull(loaded.plan.portable!!.readOnly)
         assertEquals(2,loaded.plan.portable!!.revision)
