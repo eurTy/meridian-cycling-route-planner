@@ -2,17 +2,33 @@ name: Android CI
 
 on:
   push:
-    paths:
-      - 'android/**'
-      - 'docs/interop/**'
-      - '.github/workflows/android.yml'
+    branches: ['**']
     tags:
       - 'android-v*'
+    paths:
+      - 'android/**'
+      - 'resources/profiles/**'
+      - 'src/shared/**'
+      - 'src/main/io/**'
+      - 'src/main/routing/**'
+      - 'src/renderer/src/store/**'
+      - 'src/tests/**'
+      - 'docs/interop/**'
+      - '.github/workflows/**'
   pull_request:
     paths:
       - 'android/**'
+      - 'resources/profiles/**'
+      - 'src/shared/**'
+      - 'src/main/io/**'
+      - 'src/main/routing/**'
+      - 'src/renderer/src/store/**'
+      - 'src/tests/**'
       - 'docs/interop/**'
-      - '.github/workflows/android.yml'
+      - '.github/workflows/**'
+
+permissions:
+  contents: read
 
 jobs:
   build-and-test:
@@ -22,6 +38,8 @@ jobs:
         working-directory: android
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -33,16 +51,45 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Verify core, run unit tests and build release APK
+      - name: Install compile SDK
+        run: sdkmanager "platforms;android-36"
+
+      - name: Verify core and execute all JVM tests
+        id: jvm
         run: |
           chmod +x gradlew
-          ./gradlew :brouter-core:verifyCore :app:testDebugUnitTest :app:assembleRelease --no-daemon
+          ./gradlew :brouter-core:verifyCore :app:testDebugUnitTest --rerun --continue --no-daemon
+
+      - name: Verify interop tests actually ran, including on a red build
+        if: ${{ !cancelled() && (steps.jvm.outcome == 'success' || steps.jvm.outcome == 'failure') }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          reports = Path('app/build/test-results/testDebugUnitTest')
+          for suite, minimum in {'RouteInteropTest': 9, 'InteropJoinTest': 8,
+                                 'RouteContractTest': 3, 'ContractJoinTest': 6, 'PortableTest': 1}.items():
+              xml = ElementTree.parse(reports / f'TEST-cn.meridian.pocket.{suite}.xml')
+              names = [t.attrib['name'] for t in xml.findall('testcase') if t.find('skipped') is None]
+              if suite == 'PortableTest':
+                  names = [n for n in names if n == 'readsDesktopGeneratedMixedStrategyFixture']
+              print(suite, len(names), 'executed')
+              if len(names) < minimum:
+                  raise SystemExit(f'Missing required tests in {suite}')
+          PY
+
+      - name: Build release APK for Android tags
+        if: success() && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/android-v')
+        run: ./gradlew :app:assembleRelease --no-daemon
 
       - name: Generate SHA-256 checksum
+        if: success() && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/android-v')
         run: |
           sha256sum app/build/outputs/apk/release/app-release.apk > app/build/outputs/apk/release/SHA256SUMS.txt
 
       - name: Upload APK artifact
+        if: success() && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/android-v')
         uses: actions/upload-artifact@v4
         with:
           name: meridian-android-release
