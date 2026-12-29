@@ -1,4 +1,4 @@
-# Meridian · 子午线　Android 0.4.0 开发版
+# Meridian · 子午线　Android 0.5.0-beta.1
 
 [跨端互通](../docs/interop/semantics.md) · [开发与验证历史](../docs/interop/android-changelog.md) · [迁移和试验资料](../process/meridian-migration/README.md)
 
@@ -7,7 +7,7 @@ Android Studio 可单独打开本目录。构建时需保留同一仓库的 `res
 ## 安装与首次使用
 
 1. 选择支持 `arm64-v8a` 的 Android 8.0（API 26）及以上测试设备。按下文构建后安装 `app/build/outputs/apk/release/app-release.apk`，第一次可在独立模拟器测试。源码仓库没有附带已签名的正式安装包。
-2. 包名为 `cn.meridian.pocket`，versionCode 为 4。未提供 `MERIDIAN_KEYSTORE_PATH` 时 release 构建回落到调试签名。换机后默认签名可能不同，先从原手机导出路书并核对签名兼容性，不要直接卸载旧应用。
+2. 包名为 `cn.meridian.pocket`，versionCode 为 5。未提供 `MERIDIAN_KEYSTORE_PATH` 时 release 构建回落到调试签名。签名变更后无法覆盖安装。请先导出路书并确认备份可用，再卸载旧版、安装新版，最后导入备份恢复。
 3. 新安装从空白规划开始，覆盖安装会尝试恢复本机草稿。旧内置示例按标题及点列识别并清空，同标题同点列的改动应先导出。空白规划允许联网时尝试从 `ipwho.is` 获取大致位置，失败时回落上海。左上角状态胶囊打开「算路与隐私」。需要从首次启动就禁止联网时，请先开启飞行模式并关闭 Wi-Fi，再启用「严格离线」并保存。
 4. 使用高德时，手动填入自己的高德 Web 服务 Key，点「保存设置」。留空可保留已有配置，点「移除已存 Key」并保存可清除。备用节点填写自有 HTTPS BRouter 根地址，需支持自定义脚本。面板会给出高德服务最近的成功时间或错误类别，日志不记录 Key。
 
