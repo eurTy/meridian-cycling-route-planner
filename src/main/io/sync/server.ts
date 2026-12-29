@@ -127,13 +127,28 @@ export class SyncPortsExhaustedError extends Error {
 }
 
 export class HandoffReceipts {
-  private pending = new Map<string, { deviceId: string; hashes: string[]; expires: number }>()
+  private pending = new Map<string, { deviceId: string; hashes: string[]; expires: number; files: Map<string, Uint8Array> }>()
 
-  expect(event: SyncHandoffEvent) {
-    const now = Date.now()
-    for (const [id, item] of this.pending) if (item.expires < now) this.pending.delete(id)
-    this.pending.set(event.transferId, { deviceId: event.targetDeviceId,
-      hashes: [event.manifestSha256], expires: now + 120_000 })
+  expect(event: SyncHandoffEvent, parts: Uint8Array[] = []) {
+    const files = new Map<string, Uint8Array>()
+    if (event.sections) {
+      if (!event.sections.length || event.sections.length !== parts.length) throw new Error('换乘分段不完整')
+      event.sections.forEach((s, i) => files.set(s.documentId + '/' + s.manifestSha256, parts[i]))
+    }
+    const item = { deviceId: event.targetDeviceId, files, expires: Date.now() + 120_000,
+      hashes: event.sections?.map(s => s.manifestSha256) ?? [event.manifestSha256] }
+    this.pending.set(event.transferId, item)
+    setTimeout(() => {
+      if (this.pending.get(event.transferId) === item) this.pending.delete(event.transferId)
+    }, 120_000).unref()
+  }
+
+  part(deviceId: string, documentId: string, hash: string) {
+    for (const item of this.pending.values()) {
+      if (item.deviceId !== deviceId || item.expires < Date.now()) continue
+      const bytes = item.files.get(documentId + '/' + hash)
+      if (bytes) return bytes
+    }
   }
 
   accept(deviceId: string, body: Record<string, unknown>) {
@@ -142,6 +157,7 @@ export class HandoffReceipts {
     const item = this.pending.get(transferId)
     if (!item || item.deviceId !== deviceId || Date.now() > item.expires ||
         hashes.length !== item.hashes.length || hashes.some((v, i) => v !== item.hashes[i])) return
+    item.files.clear()
     this.pending.delete(transferId)
     return { type: 'handoff-received' as const, deviceId, transferId }
   }
@@ -342,12 +358,12 @@ export class DeviceSyncManager {
     return sent
   }
 
-  pushHandoff(event: SyncHandoffEvent): number {
+  pushHandoff(event: SyncHandoffEvent, parts?: Uint8Array[]): number {
     const client = [...this.wsClients].reverse().find(c =>
       c.deviceId === event.targetDeviceId && !c.socket.destroyed)
     if (!client || !event.transferId) return 0
-    this.receipts.expect(event)
-    client.send({ type: 'handoff', payload: event })
+    this.receipts.expect(event, parts)
+    client.send({ type: event.sections ? 'handoff-group' : 'handoff', payload: event })
     return 1
   }
 
@@ -493,7 +509,7 @@ export class DeviceSyncManager {
         const copy = this.bookCopies.list().find(
           (c) => c.documentId === docId && ((c.manifestHash ?? '').toLowerCase() === manifestSha || c.id.toLowerCase() === manifestSha)
         )
-        const raw = copy ? this.bookCopies.getRawBytes(copy.id) : null
+        const raw = copy ? this.bookCopies.getRawBytes(copy.id) : this.receipts.part(device.deviceId, docId, manifestSha)
         if (!raw) {
           sendJson(res, 404, { error: 'Not found' })
           return

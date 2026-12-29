@@ -344,6 +344,7 @@ class Repository(context:Context){
     fun backfillBookSummaries(): Boolean {
         var changed = false
         for (old in db.books().missingSummaries()) {
+            if(old.filePath.endsWith(".relay"))continue
             val raw = readBookBytes(old.filePath) ?: continue
             val board = runCatching { Portable.read(raw.inputStream()) }.getOrNull() ?: continue
             val summary = describeLibraryRoute(board, ::find) ?: continue
@@ -388,10 +389,12 @@ class Repository(context:Context){
         updatedAtMs:Long=System.currentTimeMillis(),
         conflictOf:String?=null,
         board:Board?=null,
-        expected:BookSnapshot?=null
+        expected:BookSnapshot?=null,
+        relay:List<Board> = emptyList()
     ):MeridianDb.BookRow {
-        val details = describeLibraryRoute(board ?: Portable.read(bytes.inputStream()), ::find)
-        val path=persistBookFile(booksFolder,bytes)
+        val details = if(relay.isEmpty())describeLibraryRoute(board ?: Portable.read(bytes.inputStream()), ::find)
+            else relaySummary(relay)
+        val path=persistBookFile(booksFolder,bytes,relay.isNotEmpty())
         return MeridianDb.BookRow().apply {
             this.documentId=documentId
             this.manifestSha256=manifestSha256
@@ -463,10 +466,10 @@ class Repository(context:Context){
     fun close()=db.close()
 }
 
-internal fun persistBookFile(booksFolder:File,bytes:ByteArray):String {
+internal fun persistBookFile(booksFolder:File,bytes:ByteArray,relay:Boolean=false):String {
         booksFolder.mkdirs()
         val id=java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it)}
-        val target=File(booksFolder,"$id.meridian")
+        val target=File(booksFolder,if(relay)"$id.relay" else "$id.meridian")
         if(!target.exists()){
             val tmp=File.createTempFile("book-",".tmp",booksFolder)
             try {

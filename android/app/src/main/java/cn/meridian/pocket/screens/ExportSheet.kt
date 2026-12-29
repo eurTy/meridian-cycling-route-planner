@@ -97,8 +97,8 @@ object ExportCatalog {
     const val SAVE_TO_PHONE_LABEL = "保存到手机"
 
     val KNOWN_APPS: List<CyclingAppSpec> = listOf(
-        CyclingAppSpec("com.igpsport.globalapp", "iGPSPORT"),
-        CyclingAppSpec("com.igpsport.igpsportandroid", "iGPSPORT"),
+        CyclingAppSpec("com.igpsport.globalapp", "迹驰 iGPSPORT"),
+        CyclingAppSpec("com.igpsport.igpsportandroid", "迹驰 iGPSPORT"),
         CyclingAppSpec("com.garmin.android.apps.connectmobile", "Garmin"),
         CyclingAppSpec("com.magene.utility", "迈金"),
         CyclingAppSpec("com.magene.onelap", "顽鹿"),
@@ -108,6 +108,7 @@ object ExportCatalog {
         CyclingAppSpec("com.blackbirdsport.app", "黑鸟"),
         CyclingAppSpec("com.blackbird.android", "黑鸟"),
         CyclingAppSpec("com.wahoofitness.fitness", "Wahoo"),
+        CyclingAppSpec("com.wahoofitness.boltcompanion", "ELEMNT"),
         CyclingAppSpec("com.wahoofitness.bolt", "ELEMNT"),
         CyclingAppSpec("com.brytonsport.active", "Bryton"),
         CyclingAppSpec("com.strava", "Strava", isStravaWebOnly = true)
@@ -123,7 +124,8 @@ data class ExportRequest(
     val targetPackage: String? = null,
     val targetLabel: String? = null,
     val saveToDownloads: Boolean = false,
-    val isStravaGuide: Boolean = false
+    val isStravaGuide: Boolean = false,
+    val part:Int = 0
 )
 
 private data class InstalledCyclingApp(
@@ -212,10 +214,26 @@ internal fun ExportSheet(
 ) {
     val c = Skin.current
     val g = Glass.current
-    val board = vm.exportBoard ?: vm.data
+    val session=vm.relay
+    val board = vm.exportBoard ?: session?.parts?.firstOrNull() ?: vm.data
     val track = board.route ?: return
     val context = LocalContext.current
-    var selectedExt by remember { mutableStateOf(vm.exportFormat) }
+    var selectedExt by remember { mutableStateOf(session?.last?.ext ?: vm.exportFormat) }
+    val forced=vm.exportGroup
+    val stops=remember(board){ if(forced.isEmpty())board.splitStops() else null }
+    var selectCuts by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf(emptySet<Int>()) }
+    val parts=remember(board,selected,forced,session) {
+        session?.parts ?: forced.ifEmpty {
+            if(stops!=null && selected.isNotEmpty())board.relayParts(stops,selected) else emptyList()
+        }
+    }
+    var part by remember(session,parts) { mutableIntStateOf(minOf(session?.next ?: 0,parts.lastIndex.coerceAtLeast(0))) }
+    fun send(request:ExportRequest){
+        if(parts.isNotEmpty() && vm.relay==null)vm.relay=RelaySession(parts)
+        vm.sharing=false
+        onExport(request.copy(part=part))
+    }
 
     val installed by produceState<List<InstalledCyclingApp>>(emptyList(),context,selectedExt) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -223,7 +241,7 @@ internal fun ExportSheet(
         }
     }
 
-    Sheet(ExportCatalog.SHEET_TITLE, { vm.sharing = false; vm.exportBoard=null }, opaque = true) {
+    Sheet(ExportCatalog.SHEET_TITLE, vm::closeShare, opaque = true) {
         Text(
             ExportCatalog.SHEET_SUBTITLE,
             color = c.muted,
@@ -246,7 +264,7 @@ internal fun ExportSheet(
                 modifier = Modifier.weight(1f)
             )
             Text(
-                "${track.km} km" + if (track.hasElevation) " · "+track.riseText(true) else "",
+                if(forced.isNotEmpty())"共 ${forced.size} 段" else "${track.km} km" + if (track.hasElevation) " · "+track.riseText(true) else "",
                 color = c.muted,
                 fontSize = 12.sp,
                 style = TabularStyle
@@ -286,6 +304,48 @@ internal fun ExportSheet(
         }
         Spacer(Modifier.height(16.dp))
 
+        if(session==null && stops!=null){
+            TextButton(onClick={selectCuts=!selectCuts;if(!selectCuts)selected=emptySet()}){
+                Text(if(selectCuts)"恢复整条发送" else "按途经点分段")
+            }
+            if(selectCuts){
+                val visible=board.plan.visible
+                for(i in 1 until stops.lastIndex){
+                    Row(Modifier.fillMaxWidth().clickable {
+                        selected=if(i in selected)selected-i else selected+i
+                    },verticalAlignment=Alignment.CenterVertically){
+                        Checkbox(i in selected,onCheckedChange=null,modifier=Modifier.padding(10.dp))
+                        Text(visible[i].label.ifBlank { "途经点 $i" },Modifier.weight(1f))
+                        Text("%.2f km".format(track.along[stops[i]]/1000),style=TabularStyle)
+                    }
+                }
+            }
+        }
+        if(parts.isNotEmpty()){
+            Text(if(forced.isNotEmpty())"换乘处已分段 · 选择要发送的骑行段" else "共 ${parts.size} 段 · 仅用于本次导出",
+                fontWeight=FontWeight.SemiBold)
+            for((i,b) in parts.withIndex()){
+                Row(Modifier.fillMaxWidth().clickable { part=i }.heightIn(min=44.dp),verticalAlignment=Alignment.CenterVertically){
+                    RadioButton(part==i,onClick=null,modifier=Modifier.padding(8.dp))
+                    Text("第 ${i+1} 段",Modifier.weight(1f))
+                    Text("${b.plan.cues.size} 条提示 · ${b.route!!.km} km",style=TabularStyle)
+                }
+            }
+            session?.last?.let { last ->
+                Text("已发起第 ${last.part+1} 段分享，请在目标应用查看导入情况。",color=c.muted,fontSize=12.sp)
+                Button(onClick={send(last.copy(ext=selectedExt))},enabled=parts[part].navigationBlock==null,modifier=Modifier.fillMaxWidth()){
+                    val action=when {
+                        part in session.attempted -> "重发第 ${part+1} 段"
+                        part==session.next -> "发下一段（${part+1}/${parts.size}）"
+                        else -> "发第 ${part+1} 段"
+                    }
+                    Text(action+" · "+(last.targetLabel ?: "其他 App"))
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+        val blocked=(parts.getOrNull(part) ?: board).navigationBlock ?: board.navigationBlock?.takeIf { forced.isEmpty() && board.plan.portable?.readOnly!=null }
+        if(blocked!=null){ Text(blocked,color=c.orange);return@Sheet }
         if (installed.isNotEmpty()) {
             val rows = installed.chunked(4)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -298,9 +358,8 @@ internal fun ExportSheet(
                                 fallbackMark = "send",
                                 modifier = Modifier.weight(1f)
                             ) {
-                                vm.sharing = false
                                 if (app.spec.isStravaWebOnly) {
-                                    onExport(
+                                    send(
                                         ExportRequest(
                                             ext = "gpx",
                                             targetPackage = app.spec.packageName,
@@ -310,7 +369,7 @@ internal fun ExportSheet(
                                         )
                                     )
                                 } else {
-                                    onExport(
+                                    send(
                                         ExportRequest(
                                             ext = selectedExt,
                                             targetPackage = app.spec.packageName,
@@ -334,8 +393,7 @@ internal fun ExportSheet(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(
                 onClick = {
-                    vm.sharing = false
-                    onExport(ExportRequest(ext = selectedExt, targetPackage = null, saveToDownloads = false))
+                    send(ExportRequest(ext = selectedExt, targetPackage = null, saveToDownloads = false))
                 },
                 shape = RoundedCornerShape(10.dp),
                 modifier = Modifier.weight(1f).height(44.dp)
@@ -344,8 +402,7 @@ internal fun ExportSheet(
             }
             Button(
                 onClick = {
-                    vm.sharing = false
-                    onExport(ExportRequest(ext = selectedExt, targetPackage = null, saveToDownloads = true))
+                    send(ExportRequest(ext = selectedExt, targetPackage = null, saveToDownloads = true))
                 },
                 shape = RoundedCornerShape(10.dp),
                 modifier = Modifier.weight(1f).height(44.dp)

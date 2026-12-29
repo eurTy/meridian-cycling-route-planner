@@ -123,7 +123,7 @@ it('explains the sharing restriction and the undo-only fallback before replacing
     const { Modals } = await import(component)
     const render = () => renderToStaticMarkup(createElement(Modals))
     state().setActiveModal('phone-transfer')
-    expect(render()).toMatch(refusalMessage)
+    expect(render()).toContain('将按换乘位置分开发送')
     state().setIncomingBook({ source: 'file', book: continuous })
     expect(render()).toMatch(/无法自动保存为路书副本.*撤销.*仅存为副本/)
     useAppStore.setState({ legs: continuous.legs, activeModal: 'phone-transfer' })
@@ -214,4 +214,21 @@ it('reads historical direct as freehand and still blocks unverified cycling dire
   expect(legacy.legs[1]).toMatchObject({ mode: 'freehand', parts: [{ source: 'direct' }] })
   const unverified: RouteLeg = { ...legacy.legs[1], mode: 'cycle-main' }
   expect(navigationExportIssue([unverified])).toContain('未经算路确认的骑行直连')
+})
+
+it('sends an explicit transfer as ordered independent books without saving children or rewriting the parent', async () => {
+  const input = state().buildMeridianBookInput()
+  const result = await api.pushSyncHandoff(input, legacy.origin,
+    { targetDeviceId: 'phone', transferId: 'attempt', splitTransfers: true })
+  expect(result.documentId).toMatch(/^relay_/)
+  expect(io.save).not.toHaveBeenCalled()
+  const [event, files] = io.push.mock.calls[0] as unknown as [import('../shared/sync-protocol').SyncHandoffEvent, Uint8Array[]]
+  expect(event.sections).toHaveLength(2)
+  const books = await Promise.all(files.map(file => readMeridianBook(file)))
+  expect(books.map(book => book.origin.manifestHash)).toEqual(event.sections?.map(s => s.manifestSha256))
+  expect(new Set(books.map(book => book.origin.documentId)).size).toBe(2)
+  expect(books.every(book => !book.origin.parentManifestSha256 && book.origin.documentId !== legacy.origin.documentId)).toBe(true)
+  expect(books.map(book => book.legs.length)).toEqual([1, 1])
+  expect(books[0].cuePoints).toMatchObject([{ name: 'Water', distanceM: 500 }])
+  expect(books[1].cuePoints).toHaveLength(0)
 })

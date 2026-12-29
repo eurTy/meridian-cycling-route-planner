@@ -276,7 +276,7 @@ class SyncWebSocketClient(
                 runCatching {
                     val obj = JsonParser.parseString(text).asJsonObject
                     when (obj.get("type")?.asString) {
-                        "handoff" -> {
+                        "handoff", "handoff-group" -> {
                             val p = obj.getAsJsonObject("payload") ?: return@runCatching
                             onHandoff(
                                 SyncHandoffEvent(
@@ -290,7 +290,11 @@ class SyncWebSocketClient(
                                     zoom = p.get("zoom")?.takeUnless { it.isJsonNull }?.asDouble,
                                     sourceDeviceName = p.get("sourceDeviceName")?.asString ?: desktop.name,
                                     transferId = p.opt("transferId"),
-                                    targetDeviceId = p.opt("targetDeviceId")
+                                    targetDeviceId = p.opt("targetDeviceId"),
+                                    sections = if(obj.str("type")=="handoff-group")p.list("sections").map {
+                                        val s=it.asJsonObject
+                                        RelayReference(s["documentId"].identifier(),s["revision"].integer(),s.str("manifestSha256"))
+                                    }.also { require(it.isNotEmpty()) } else emptyList()
                                 )
                             )
                         }

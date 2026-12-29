@@ -23,6 +23,7 @@
         <package android:name="com.blackbird.android" />
         <package android:name="com.garmin.android.apps.connectmobile" />
         <package android:name="com.wahoofitness.fitness" />
+        <package android:name="com.wahoofitness.boltcompanion" />
         <package android:name="com.wahoofitness.bolt" />
         <package android:name="com.brytonsport.active" />
         <package android:name="com.strava" />

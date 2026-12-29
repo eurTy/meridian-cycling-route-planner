@@ -182,7 +182,7 @@ internal fun libraryIndex(
         book.deleted == 0 && (search.isEmpty() || book.title.contains(search, true) || book.regions.contains(search, true) ||
             book.startLabel.contains(search, true) || book.endLabel.contains(search, true))
     }
-    val transfers = match.filter { it.syncState == "synced" || it.syncState == "conflict" }
+    val transfers = match.filter { it.syncState == "synced" || it.syncState == "conflict" || it.filePath.orEmpty().endsWith(".relay") }
     val ready = match.filter { it.offlineAvailable(installed, offline) }
     val history = if (search.isEmpty()) rides else rides.filter {
         it.title.contains(search, true) || it.sourceFormat.contains(search, true) ||

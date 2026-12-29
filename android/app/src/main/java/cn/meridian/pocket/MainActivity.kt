@@ -187,14 +187,15 @@ class MainActivity: ComponentActivity() {
         }
     }
     private fun export(req: ExportRequest) {
-        val board = planner.exportBoard ?: planner.data
+        val relay=planner.relay
+        val board = relay?.parts?.getOrNull(req.part) ?: planner.exportBoard ?: planner.data
         val route = board.route ?: return
         val ext = req.ext.lowercase()
         if(ext=="fit" || ext=="gpx")board.navigationBlock?.let {
             Toast.makeText(this,it,Toast.LENGTH_LONG).show()
             return
         }
-        if (planner.exportBoard == null && (planner.editing || planner.working)) return
+        if (planner.exportBoard == null && relay==null && (planner.editing || planner.working)) return
         if (board.plan.portable?.readOnly != null && ext !in setOf("gpx","fit")) return
         val plan = board.plan
         val primaryMime = when (ext) {
@@ -204,15 +205,17 @@ class MainActivity: ComponentActivity() {
         }
         lifecycleScope.launch {
             try {
-                val safeName = RouteFiles.safeExportFileName(ext)
+                val safeName = relay?.fileName(req.part,ext) ?: RouteFiles.safeExportFileName(ext)
+                val title=relay?.courseName(req.part) ?: plan.title
                 val file = withContext(Dispatchers.IO) {
                     val dir = File(cacheDir, "share").apply { mkdirs() }
                     dir.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - 86400000 }?.forEach { it.delete() }
                     File(dir, safeName).apply {
                         writeBytes(
                             when (ext) {
-                                "fit" -> RouteFiles.fit(route, title = plan.title, points = plan.visible, cuePoints = plan.cues)
-                                "gpx" -> RouteFiles.gpx(route, plan.title, plan.cues)
+                                "fit" -> RouteFiles.fit(route, title = title, points = plan.visible, cuePoints = plan.cues,
+                                    serial = relay?.let { it.serialBase+req.part } ?: 1L)
+                                "gpx" -> RouteFiles.gpx(route, title, plan.cues)
                                 else -> Portable.write(board)
                             }
                         )
@@ -242,6 +245,7 @@ class MainActivity: ComponentActivity() {
                             openUrlInBrowserExcluding(ExportCatalog.STRAVA_IMPORT_URL, req.targetPackage ?: "com.strava")
                         }
                     }
+                    if(relay!=null)planner.sharing=true
                     return@launch
                 }
 
@@ -271,11 +275,17 @@ class MainActivity: ComponentActivity() {
                         val intent = buildCandidateIntent(chosen, pkg)
                         Log.i(TAG, "export dispatch pkg=$pkg action=${chosen.action} mime=${chosen.mime}")
                         startActivity(intent)
+                        if(relay!=null)planner.relay=relay.launched(req)
                     } else {
                         // Graceful fallback: save to Downloads root and launch the target app.
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                            withContext(Dispatchers.IO) { saveToDownloads(file, primaryMime) }
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                            startActivity(Intent.createChooser(buildCandidateIntent(
+                                ExportIntentCandidate(ExportAction.SEND, primaryMime),null), ExportCatalog.SHEET_TITLE))
+                            if(relay!=null)planner.sharing=true
+                            return@launch
                         }
+                        withContext(Dispatchers.IO) { saveToDownloads(file, primaryMime) }
+                        if(relay!=null)planner.sharing=true
                         val appLabel = req.targetLabel?.takeIf { it.isNotBlank() } ?: "目标应用"
                         Toast.makeText(
                             this@MainActivity,
@@ -310,8 +320,12 @@ class MainActivity: ComponentActivity() {
                         )
                     }
                     startActivity(Intent.createChooser(chooserBase, ExportCatalog.SHEET_TITLE))
+                    if(relay!=null)planner.relay=relay.launched(req)
                 }
-            } catch (e: Exception) { reportError(e) }
+            } catch (e: Exception) {
+                if(relay!=null)planner.sharing=true
+                reportError(e)
+            }
         }
     }
 }

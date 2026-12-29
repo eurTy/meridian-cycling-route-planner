@@ -33,6 +33,8 @@ data class SyncBookSummary(
     val deleted: Boolean = false
 )
 
+data class RelayReference(val documentId:String,val revision:Int,val manifestSha256:String)
+
 data class SyncHandoffEvent(
     val documentId: String,
     val title: String,
@@ -44,7 +46,8 @@ data class SyncHandoffEvent(
     val zoom: Double? = null,
     val sourceDeviceName: String = "Meridian Desktop",
     val transferId: String = "",
-    val targetDeviceId: String = ""
+    val targetDeviceId: String = "",
+    val sections: List<RelayReference> = emptyList()
 )
 
 data class PairingPayload(

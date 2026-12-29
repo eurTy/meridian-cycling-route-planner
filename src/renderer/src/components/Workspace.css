@@ -546,6 +546,7 @@ html[data-theme] .atlas[data-layout=relay] {
     background: var(--color-workspace);
     color: var(--color-ink);
   }
+  & .relay-dock:has(.phone-send) { grid-template-columns: minmax(0, 1fr) auto auto auto; }
   & .relay-dock button {
     display: inline-flex;
     align-items: center;

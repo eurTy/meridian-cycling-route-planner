@@ -5,7 +5,6 @@
  */
 import React, { useEffect, useState } from 'react'
 import { CheckCircle2, Cpu, Download, History, Shield, Smartphone, Trash2, X } from 'lucide-react'
-import { MERIDIAN_TRANSFER_MESSAGE } from '@shared/meridian-book'
 import { canPrepareRoutingCoverage } from '@shared/route-choices'
 import type { LocalRoutingStatus, PrivacyZone, RoutingCacheLimitMiB } from '@shared/types'
 import { OnlineProbe, PassageSettings, RoutingLogs, RoutingPreference } from './RoutingDetails'
@@ -135,6 +134,7 @@ export const Modals: React.FC = () => {
   }
 
   const startPairing = async () => {
+    if (armed.current) target.current = 'awaiting-new-pair'
     setSyncError(null)
     setSyncBusy(true)
     try {
@@ -164,11 +164,12 @@ export const Modals: React.FC = () => {
       const map = (window as Window & { __roadplanMap?: { getCenter(): { lng: number; lat: number }; getZoom(): number } }).__roadplanMap
       const center = map?.getCenter()
       const res = await window.roadplan.pushSyncHandoff(input, bookOrigin, {
-        targetDeviceId: deviceId, transferId: id, centerLon: center?.lng, centerLat: center?.lat, zoom: map?.getZoom()
+        targetDeviceId: deviceId, transferId: id, splitTransfers: hasTransfer, centerLon: center?.lng, centerLat: center?.lat, zoom: map?.getZoom()
       })
       setDelivery(d => d?.id === id && d.phase === 'sending' ?
         { ...d, phase: res.delivered ? 'waiting' : 'failed' } : d)
-    } catch {
+    } catch (error) {
+      if (hasTransfer) setSyncError((error as Error).message)
       setDelivery(d => d?.id === id ? { ...d, phase: 'failed' } : d)
     }
   }
@@ -194,9 +195,9 @@ export const Modals: React.FC = () => {
     })
   }, [phoneOpen, sendEntry])
   useEffect(() => {
-    if (transferMode !== 'connect' || !phoneOpen || !sendEntry || !armed.current || !syncStatus || routingActive || !legs.length || hasTransfer) return
+    if (transferMode !== 'connect' || !phoneOpen || !sendEntry || !armed.current || !syncStatus || routingActive || !legs.length) return
     const devices = syncStatus.devices
-    if (!target.current && devices.length === 1) target.current = devices[0].deviceId
+    if (target.current === undefined && devices.length === 1) target.current = devices[0].deviceId
     const dev = devices.find(d => d.deviceId === target.current)
     if (dev?.connected) void pushHandoff(dev.deviceId)
   }, [phoneOpen, sendEntry, syncStatus, routingActive, legs, hasTransfer, transferMode])
@@ -634,7 +635,7 @@ export const Modals: React.FC = () => {
           }
           return (
           <div className="space-y-3 text-[12px]">
-            {hasTransfer && <p role="alert" className="rounded-md border border-line bg-panel p-3 text-ink">{MERIDIAN_TRANSFER_MESSAGE}</p>}
+            {hasTransfer && <p role="alert" className="rounded-md border border-line bg-panel p-3 text-ink">将按换乘位置分开发送。手机收到全部骑行段后可按顺序发给码表。单个 .meridian 文件和临时分享仍不支持换乘。</p>}
             {transferMode === 'connect' && (
               <div className="space-y-3">
                 {!firewallAllowed && (
@@ -705,7 +706,7 @@ export const Modals: React.FC = () => {
                             {{ sending: '正在发送路线…', waiting: '已发出，等待手机存入路线库', received: '手机已收到并存入路线库',
                               failed: '未收到手机回执，请确认连接后重试' }[delivery.phase]}
                           </p>}
-                          <button type="button" disabled={!dev.connected || syncBusy || routingActive || legs.length === 0 || hasTransfer ||
+                          <button type="button" disabled={!dev.connected || syncBusy || routingActive || legs.length === 0 ||
                             delivery?.phase === 'sending' || delivery?.phase === 'waiting'}
                             onClick={() => void pushHandoff(dev.deviceId)}
                             className={`${dev.connected ? 'ui-primary' : 'ui-key bg-workspace text-muted hover:bg-hover'} rounded-md px-3 py-1.5 text-[12px] font-medium disabled:opacity-45`}>

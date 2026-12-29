@@ -11,6 +11,7 @@ import crypto from 'crypto'
 import path from 'path'
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { computeGeodesicLengthMeters, navigationExportIssue } from '../shared/geo'
+import { transferSections } from '../shared/transfer-sections'
 import { IPC } from '../shared/ipc'
 import { resolveAmapKey } from './routing/amap-key'
 import { createStartupLocation } from './routing/startup-location'
@@ -396,8 +397,32 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
       _event,
       input: MeridianBookInput,
       origin?: MeridianProvenance | null,
-      view?: { centerLon?: number; centerLat?: number; zoom?: number; targetDeviceId?: string; transferId?: string }
+      view?: { centerLon?: number; centerLat?: number; zoom?: number; targetDeviceId?: string; transferId?: string; splitTransfers?: boolean }
     ) => {
+      if (view?.splitTransfers && view.transferId && view.targetDeviceId && input.legs.some(({ leg }) => leg.mode === 'transfer')) {
+        const legs = input.legs.map(item => item.leg)
+        const issue = navigationExportIssue(legs)
+        if (issue) throw new Error(issue)
+        const routes = transferSections({ ...input, legs, id: view.transferId,
+          totalDistanceM: 0, totalAscentM: 0, totalDescentM: 0 })
+        const original = new Map(input.legs.map(item => [item.leg.id, item]))
+        const books = []
+        for (const route of routes) {
+          const part = await writeMeridianBook({ ...route,
+            legs: route.legs.map(leg => ({ leg, mergedStops: original.get(leg.id)?.mergedStops })) })
+          books.push(part)
+        }
+        const sections = books.map(({ origin }) => ({ documentId: origin.documentId,
+          manifestSha256: origin.manifestHash, revision: origin.revision }))
+        const manifestSha256 = crypto.createHash('sha256').update(sections.map(s => s.manifestSha256).join('\n')).digest('hex')
+        const documentId = 'relay_' + manifestSha256
+        if (!deviceSync.isRunning) await deviceSync.start()
+        const delivered = deviceSync.pushHandoff({ documentId, manifestSha256, sections, title: input.name,
+          targetDeviceId: view.targetDeviceId, transferId: view.transferId,
+          revision: 1, updatedAtMs: Date.now(), sourceDeviceName: deviceSync.getStatus().deviceName
+        }, books.map(b => b.bytes))
+        return { delivered, documentId, revision: 1 }
+      }
       const built = await writeMeridianBook(input, origin)
       const parsed = await readMeridianBook(built.bytes)
       const saved = bookCopies.save(built.bytes, parsed)

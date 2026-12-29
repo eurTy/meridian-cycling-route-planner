@@ -1164,15 +1164,16 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
             {relayDocked ? '路书与副本' : '路书'}
           </button>
 
-          {!relayDocked && legs.length > 0 && <button type="button" className="ui-primary shrink-0 px-2"
+          {!relayDocked && legs.length > 0 && <button type="button" className="ui-primary h-[36px] shrink-0 rounded-[8px] px-2 text-[12.5px] font-medium"
             onClick={() => useAppStore.getState().setActiveModal('phone-send')}>发到手机</button>}
           {!relayDocked && <button
             type="button"
             onClick={() => useAppStore.getState().setActiveModal('phone-transfer')}
+            title="连接手机" aria-label="连接手机"
             className="phone-handoff ui-key flex h-[36px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] bg-panel px-2.5 text-[12.5px] font-medium text-ink hover:bg-hover"
           >
             <Smartphone aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
-            连接手机
+            {legs.length === 0 && '连接手机'}
           </button>}
         </div>
       </div>

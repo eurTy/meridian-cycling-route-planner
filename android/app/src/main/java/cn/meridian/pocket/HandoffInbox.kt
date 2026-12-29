@@ -14,6 +14,27 @@ internal class HandoffInbox {
 /** Read back the library file and validate the exact revision, also when ordinary sync won the race. */
 internal fun Repository.receiveHandoff(ev:SyncHandoffEvent, transport:LanDirectTransport,
                                       active:()->Boolean):MeridianDb.BookRow {
+    if(ev.sections.isNotEmpty()){
+        val hash=relayHash(ev.sections.map { it.manifestSha256 })
+        require(hash==ev.manifestSha256 && ev.documentId=="relay_"+hash)
+        val existing=findBook(ev.documentId)
+        if(existing!=null){
+            require(existing.deleted==0 && existing.manifestSha256==hash)
+            existing.readRelay()
+            return existing
+        }
+        val bytes=packRelay(ev.sections){ ref ->
+            check(active())
+            transport.downloadBook(ref.documentId,ref.manifestSha256)
+        }
+        val group=readRelay(bytes,hash)
+        check(active())
+        val row=upsertBook(ev.documentId,ev.title+" · ${group.size} 段",1,hash,null,
+            group.sumOf { it.route!!.meters },group.sumOf { it.plan.visible.size },bytes,"isolated",ev.updatedAtMs,
+            expected=bookSnapshot(null),relay=group)
+        requireNotNull(findBook(row.documentId)).readRelay()
+        return row
+    }
     fun verify(row:MeridianDb.BookRow):MeridianDb.BookRow {
         val current=requireNotNull(findBook(row.documentId))
         require(current.deleted==0 && current.manifestSha256==ev.manifestSha256)

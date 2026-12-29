@@ -4,7 +4,8 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 internal data class CoursePoint(val name: String, val type: Int, val distanceM: Double)
-internal data class CourseSummary(val recordsM: List<Double>, val lapsM: List<Double>, val cues: List<CoursePoint>)
+internal data class CourseSummary(val recordsM: List<Double>, val lapsM: List<Double>, val cues: List<CoursePoint>,
+                                  val title:String,val serial:Long)
 
 // The activity decoder skips course points, laps and records at (0, 0). Read those
 // from the actual Course messages as well, including the first point of these fixtures.
@@ -21,6 +22,8 @@ internal fun readCourse(bytes: ByteArray): CourseSummary {
     val records = mutableListOf<Double>()
     val laps = mutableListOf<Double>()
     val cues = mutableListOf<CoursePoint>()
+    var title=""
+    var serial=0L
     while (data.position() < end) {
         val header = byte()
         check(header and 0xb0 == 0) { "Unexpected FIT message header $header" }
@@ -45,6 +48,8 @@ internal fun readCourse(bytes: ByteArray): CourseSummary {
             return Integer.toUnsignedLong(raw) / 100.0
         }
         when (definition.global) {
+            0 -> serial=Integer.toUnsignedLong(ByteBuffer.wrap(fields.getValue(3)).order(ByteOrder.LITTLE_ENDIAN).int)
+            31 -> title=fields.getValue(5).decodeToString().substringBefore('\u0000')
             19 -> laps.add(metres(9))
             20 -> records.add(metres(5))
             32 -> cues.add(CoursePoint(fields.getValue(6).decodeToString().substringBefore('\u0000'),
@@ -53,5 +58,5 @@ internal fun readCourse(bytes: ByteArray): CourseSummary {
     }
     check(data.position() == end && records.size >= 2 && laps.isNotEmpty())
     check(decoded.records.last().distanceM == records.last()) { "FIT record decoders disagree" }
-    return CourseSummary(records, laps, cues)
+    return CourseSummary(records, laps, cues,title,serial)
 }

@@ -58,6 +58,11 @@ class Planner(private val app:Application):AndroidViewModel(app){
     var storageRequested by mutableStateOf(false)
     var exportFormat by mutableStateOf(prefs.exportFormat);private set
     var exportBoard by mutableStateOf<Board?>(null)
+    var exportGroup by mutableStateOf(emptyList<Board>())
+    var relay by mutableStateOf<RelaySession?>(null)
+    fun closeShare(){
+        sharing=false;exportBoard=null;exportGroup=emptyList();relay=null
+    }
     var hillshade by mutableStateOf(prefs.hillshade);private set
     var defaultShading by mutableStateOf(prefs.hillshade);private set
     var defaultBasemap by mutableStateOf(prefs.basemapId);private set
@@ -150,13 +155,18 @@ class Planner(private val app:Application):AndroidViewModel(app){
     fun exportLibraryRow(row:MeridianDb.BookRow){
         val token=++openId
         storage.execute {
-            val result=runCatching { loadRow(row) }
+            val result=runCatching {
+                if(row.filePath.endsWith(".relay"))row.readRelay() else listOf(loadRow(row))
+            }
             ui.post { if(!disposed && token==openId)result.onSuccess {
-                exportBoard=it;sharing=true
+                exportBoard=it.first()
+                exportGroup=if(row.filePath.endsWith(".relay"))it else emptyList()
+                relay=null;sharing=true
             }.onFailure { message="暂时无法读取这条路线" } }
         }
     }
     fun openLibraryRow(row:MeridianDb.BookRow,prepareOffline:Boolean=false){
+        if(row.filePath.endsWith(".relay")){exportLibraryRow(row);return}
         val token=++openId
         val started=SystemClock.elapsedRealtime()
         val before=data
@@ -670,7 +680,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
                 }
             }
             if(saved.isSuccess && ev.transferId.isNotBlank()){
-                runCatching { transport.received(ev.transferId,listOf(ev.manifestSha256)) }.onFailure {
+                runCatching { transport.received(ev.transferId,ev.sections.map { it.manifestSha256 }.ifEmpty { listOf(ev.manifestSha256) }) }.onFailure {
                     ui.post { if(active() && incomingHandoff==ev)receiptIssue="已存入路线库，回执未送达" }
                 }
             }
@@ -1197,6 +1207,10 @@ class Planner(private val app:Application):AndroidViewModel(app){
         if(next!=data.plan) compute(next, saveUndo=true, fit=false)
     }
     fun onHostResume(){
+        relay?.takeIf { it.awaitingReturn }?.let {
+            relay=it.returned()
+            sharing=true
+        }
         if(initialized){
             offlinePreparer.onForeground()
             updateConnection()

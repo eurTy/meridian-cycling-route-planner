@@ -189,7 +189,8 @@ object RouteFiles {
         unix: Long=System.currentTimeMillis()/1000,
         title:String="Meridian",
         points:List<Pin> = emptyList(),
-        cuePoints:List<CuePoint> = emptyList()
+        cuePoints:List<CuePoint> = emptyList(),
+        serial:Long=1
     ): ByteArray {
         fun label(name:String):ByteArray{
             var s=name.filter{it.code>=32}.take(31)
@@ -204,7 +205,7 @@ object RouteFiles {
         fun ts(i: Int) = t+(route.along[i]/5.0).roundToLong()
         with(data) {
             definition(0,0, 0,1,enum, 1,2,u16, 2,2,u16, 3,4,0x8c, 4,4,u32)
-            write(0); write(6); le(255,2); le(1,2); le(1,4); le(t,4)
+            write(0); write(6); le(255,2); le(1,2); le(serial,4); le(t,4)
             definition(1,31, 4,1,enum, 5,32,7)
             write(1); write(2); write(label(title))
             definition(2,19, 253,4,u32, 2,4,u32, 3,4,i32, 4,4,i32, 5,4,i32, 6,4,i32,

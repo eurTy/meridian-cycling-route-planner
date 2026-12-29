@@ -146,7 +146,7 @@ export function RelayDock() {
       onClick={() => void exportCurrentBook()}>
       <FileDown size={16} aria-hidden="true" />导出路书
     </button>
-    {hasLegs && <button type="button" className="ui-primary" onClick={() => open('phone-send')}>发到手机</button>}
+    {hasLegs && <button type="button" className="phone-send ui-primary" onClick={() => open('phone-send')}>发到手机</button>}
     <button type="button" className="ui-key" onClick={() => open('phone-transfer')}>
       <Smartphone size={17} aria-hidden="true" />连接手机
     </button>

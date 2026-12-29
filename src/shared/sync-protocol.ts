@@ -22,6 +22,7 @@ export interface SyncBookSummary {
 }
 
 export interface SyncHandoffEvent {
+  sections?: { documentId: string; manifestSha256: string; revision: number }[]
   transferId: string
   targetDeviceId: string
   documentId: string

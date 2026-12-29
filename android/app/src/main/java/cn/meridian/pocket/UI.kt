@@ -190,6 +190,7 @@ fun MeridianUI(
                         text={
                             Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
                                 Text(event.title,fontWeight=FontWeight.SemiBold)
+                                if(event.sections.isNotEmpty())Text("按换乘分为 ${event.sections.size} 段")
                                 if(vm.receiptIssue.isNotEmpty()){
                                     Text(vm.receiptIssue)
                                     TextButton(onClick=vm::retryReceipt){Text("重试")}
@@ -226,7 +227,7 @@ private fun PlannerDialogs(vm:Planner,native:NativeMap,onExport:(ExportRequest)-
         vm.showLayersSheet -> MapLayersSheet(vm)
         vm.showSyncSheet -> DeviceSyncSheet(vm)
         vm.showCopies -> CopiesSheet(vm)
-        vm.sharing -> ExportSheet(vm){ haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove);onExport(it);vm.exportBoard=null }
+        vm.sharing -> ExportSheet(vm){ haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove);onExport(it);if(vm.relay==null)vm.closeShare() }
     }
     if (vm.pending != null) PlaceSheet(vm)
     if (vm.selectedPin >= 0) GuideSheet(vm)
