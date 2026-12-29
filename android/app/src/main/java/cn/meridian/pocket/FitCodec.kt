@@ -45,7 +45,9 @@ object FitCodec {
 
     data class FitDecodeResult(
         val records: List<FitRecord>,
-        val session: FitSession?
+        val session: FitSession?,
+        val fileType: Int? = null,
+        val sport: Int? = null
     )
 
     fun isFitBytes(bytes: ByteArray): Boolean {
@@ -68,6 +70,8 @@ object FitCodec {
         val defs = HashMap<Int, MesgDef>()
         val records = ArrayList<FitRecord>()
         var session: FitSession? = null
+        var fileType: Int? = null
+        var sport: Int? = null
         var lastTimestampS: Long? = null
 
         var pos = headerSize
@@ -136,6 +140,17 @@ object FitCodec {
                 defs[localMesg] = MesgDef(globalMesgNum, bigEndian, fields, devBytes)
             } else {
                 val def = defs[localMesg] ?: break
+                if (def.globalMesgNum == 0 || def.globalMesgNum == MESG_SESSION) {
+                    var at = pos
+                    for (f in def.fields) {
+                        if (f.size == 1 && at < endPos) {
+                            val value = bytes[at].toInt() and 255
+                            if (def.globalMesgNum == 0 && f.num == 0) fileType = value
+                            if (def.globalMesgNum == MESG_SESSION && f.num == 5) sport = value
+                        }
+                        at += f.size
+                    }
+                }
                 val (parsedRec, parsedSes, nextPos) = readDataMessage(bytes, pos, endPos, def, lastTimestampS)
                 pos = nextPos
                 if (parsedRec != null) {
@@ -148,7 +163,7 @@ object FitCodec {
             }
         }
 
-        return FitDecodeResult(records, session)
+        return FitDecodeResult(records, session, fileType, sport)
     }
 
     private fun readDataMessage(
