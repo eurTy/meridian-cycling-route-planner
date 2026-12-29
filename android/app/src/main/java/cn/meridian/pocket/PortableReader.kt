@@ -154,6 +154,7 @@ internal class PortableReader(private val file:PortableArchive.Loaded) {
         val unknown=mutableSetOf<Int>()
         val spans=mutableListOf<Span>()
         val providers=linkedSetOf<Provider>()
+        val parts=mutableListOf<OriginalPart>()
         var cursor=0
         for(item in t.list("parts")){
             val part=item.asJsonObject
@@ -167,6 +168,8 @@ internal class PortableReader(private val file:PortableArchive.Loaded) {
                 if(badGrade.asBoolean)unknown.addAll(start+1..end)
             }
             val origin=part.str("source")
+            parts += OriginalPart(start,end,origin,part.opt("profile").ifEmpty { null },
+                part.opt("structure").ifEmpty { null },badGrade?.asBoolean)
             val kind=when(origin){
                 "ferry","direct"->origin
                 else->part.opt("structure")
@@ -194,8 +197,8 @@ internal class PortableReader(private val file:PortableArchive.Loaded) {
             val risk=riskItem.asJsonObject
             val access=risk.opt("access")
             val kind=risk.opt("kind")
-            if(access=="prohibited" || access=="unverified" || kind !in setOf("contraflow","tunnel","bridge","steep","road-access","direct","ferry"))
-                protect("路线包含禁行或待核实通行风险，请在电脑核实")
+            if(access !in setOf("", "prohibited", "unverified", "caution") || kind !in setOf("contraflow","tunnel","bridge","steep","road-access","direct","ferry"))
+                protect("路线包含未知通行风险，请在电脑核实")
             val distM=runCatching { risk["distanceM"].number() }.getOrDefault(0.0)
             val label=risk.opt("label").ifBlank { kind }
             parsedRisks.add(
@@ -209,27 +212,21 @@ internal class PortableReader(private val file:PortableArchive.Loaded) {
                     endDistM=distM,
                     midPoint=nodes[nodes.size/2],
                     distanceM=distM,
-                    access=access
+                    access=access, imported=true
                 )
             )
         }
-        if(providers.contains(Provider.AMAP) && (Provider.LOCAL in providers || Provider.ONLINE in providers))
-            protect("部分路段请在电脑修改，可正常查看和发给码表")
-        val extra = parsedRisks.filter { r ->
-            r.kind == "contraflow" || r.kind == "road-access" || r.access == "prohibited" || r.access == "unverified"
-        }
+        val original = OriginalLeg(0,nodes,parts,t.str("audit"),parsedRisks)
         val line = Track(nodes, unknownEdges = unknown, source = providers.firstOrNull() ?: Provider.LOCAL,
-            spans = spans, verifiedBreaks = cuts, extraRisks = extra)
+            spans = spans, verifiedBreaks = cuts, extraRisks = parsedRisks, originals = listOf(original))
         return Choice(Plan(pins,mode=mode), line)
     }
 
     private fun combine(legs:List<Choice>,title:String):Choice {
-        val legModes=legs.map { it.plan.mode }
+        val legModes=legs.flatMap { it.plan.effectiveLegModes() }
         val mode=legModes.first()
         val mixedModes=legModes.distinct().size>1
         val providers=legs.map { it.line.source }.distinct()
-        if(Provider.AMAP in providers && (Provider.LOCAL in providers || Provider.ONLINE in providers))
-            protect("部分路段请在电脑修改，可正常查看和发给码表")
         val provider=if(Provider.AMAP in providers) Provider.AMAP else providers.first()
         val pins = mutableListOf<Pin>()
         for (leg in legs) pins.addAll(if (pins.isEmpty()) leg.plan.pins else leg.plan.pins.drop(1))

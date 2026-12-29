@@ -87,7 +87,8 @@ data class RouteRisk(
     val distanceM: Double,
     val gradePct: Double? = null,
     val elevationChangeM: Double? = null,
-    val access: String = ""
+    val access: String = "",
+    val imported: Boolean = false
 ) {
     val dismissKey: String
         get() = "$kind:${(startDistM / 25.0).roundToInt()}:${(endDistM / 25.0).roundToInt()}"
@@ -242,7 +243,7 @@ object RiskAudit {
 
         out.addAll(steepIntervals(nodes, along, unknownEdges))
         if (extra.isEmpty()) return out.sortedBy { it.startDistM }
-        return (extra + out).distinctBy { it.dismissKey }.sortedBy { it.startDistM }
+        return (extra + out).distinctBy { listOf(it.dismissKey, it.access, it.label) }.sortedBy { it.startDistM }
     }
 
     private fun formatMeters(m: Double): String =

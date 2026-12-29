@@ -264,7 +264,7 @@ class PortableTest {
         // Re-exporting keeps per-leg strategies intact
         val again=read(Portable.write(loaded))
         assertEquals(listOf(Strategy.MAIN,Strategy.CLIMB),again.plan.effectiveLegModes())
-        // Informational risk does not lock editing; prohibited risk does
+        // Known risks stay attached independently of edit permission.
         val infoRisk=edit(bytes,name="tracks/t0_0.json"){it.list("risks").add(JsonObject().apply{
             addProperty("kind","bridge");addProperty("label","大桥");addProperty("distanceM",120)
         })}
@@ -272,14 +272,16 @@ class PortableTest {
         val prohibited=edit(bytes,name="tracks/t0_0.json"){it.list("risks").add(JsonObject().apply{
             addProperty("kind","bridge");addProperty("access","prohibited")
         })}
-        assertNotNull(read(prohibited).plan.portable!!.readOnly)
+        val blocked=read(prohibited)
+        assertNull(blocked.plan.portable!!.readOnly)
+        assertNotNull(read(Portable.write(blocked)).navigationBlock)
         // Old draft with null legModes remains backward compatible
         val legacy=Plan(listOf(Pin(a),Pin(b)),"旧草稿",Strategy.SHORT,legModes=null)
         assertEquals(Strategy.SHORT,legacy.modeOf(0))
         assertFalse(legacy.isMixedStrategy)
     }
 
-    @Test fun mixedLocalAndOnlineEditableWhileAmapMixedReadOnly(){
+    @Test fun mixedSourcesRemainEditable(){
         val mixedEngines=edit(Portable.write(board),name="tracks/t1_0.json"){
             it.list("parts")[0].asJsonObject.addProperty("source","online-brouter")
         }
@@ -287,7 +289,7 @@ class PortableTest {
         val mixedAmap=edit(Portable.write(board),name="tracks/t1_0.json"){
             it.list("parts")[0].asJsonObject.addProperty("source","amap")
         }
-        assertEquals("部分路段请在电脑修改，可正常查看和发给码表", read(mixedAmap).plan.portable!!.readOnly)
+        assertNull(read(mixedAmap).plan.portable!!.readOnly)
     }
 
     @Test fun readsDesktopGeneratedMixedStrategyFixture(){

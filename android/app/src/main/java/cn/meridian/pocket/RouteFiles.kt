@@ -38,7 +38,7 @@ data class ImportedGpx(
         }
         val track = Track(nodes, verifiedBreaks = breaks.ifEmpty { null })
         val pins = listOf(Pin(nodes.first(), label = "起点"), Pin(nodes.last(), label = "终点"))
-        return Board(Plan(pins, title, mode, cues = cues), track, isolated = true)
+        return Board(Plan(pins, title, mode, cues = cues), track, isolated = true, recording = true)
     }
 }
 

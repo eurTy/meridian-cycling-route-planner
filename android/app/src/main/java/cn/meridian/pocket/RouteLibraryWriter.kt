@@ -40,7 +40,7 @@ internal class RouteLibraryWriter(private val store:Repository) {
         val meta=PortableMeta(loaded.documentId,loaded.revision,loaded.hash,loaded.parent,null,
             base.plan.portable?.merged.orEmpty(),base.plan.portable?.regions.orEmpty(),
             base.plan.portable?.cues.orEmpty(),loaded.createdBy)
-        val updated=base.atLibraryRevision(meta)
+        val updated=base.atLibraryRevision(meta).copy(dirty=false)
         val row=store.findBook(meta.documentId)
         require(row==null || row.deleted==0 && row.manifestSha256==meta.parentManifestSha256) { "该路线有更新，请先打开最新版本" }
         store.upsertBook(meta.documentId,base.plan.title,meta.revision,meta.manifestHash,meta.parentManifestSha256,

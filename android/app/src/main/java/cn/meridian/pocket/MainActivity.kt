@@ -190,6 +190,10 @@ class MainActivity: ComponentActivity() {
         val board = planner.exportBoard ?: planner.data
         val route = board.route ?: return
         val ext = req.ext.lowercase()
+        if(ext=="fit" || ext=="gpx")board.navigationBlock?.let {
+            Toast.makeText(this,it,Toast.LENGTH_LONG).show()
+            return
+        }
         if (planner.exportBoard == null && (planner.editing || planner.working)) return
         if (board.plan.portable?.readOnly != null && ext !in setOf("gpx","fit")) return
         val plan = board.plan

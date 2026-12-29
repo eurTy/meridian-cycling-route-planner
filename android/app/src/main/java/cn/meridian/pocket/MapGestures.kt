@@ -156,7 +156,7 @@ internal fun NativeMap.bindGestures(vm:Planner,m:MapLibreMap) {
                     hitPinIdx != null -> vm.pinMenuIndex = hitPinIdx
                     m.queryRenderedFeatures(RectF(pos.x - d, pos.y - d, pos.x + d, pos.y + d), "route-halo").isNotEmpty() ->
                         vm.routeMenuPoint = wgs
-                    else -> vm.pending = SearchHit(wgs, "")
+                    else -> if(vm.beginMapEdit())vm.pending = SearchHit(wgs, "")
                 }
             } else {
                 val pos = m.projection.toScreenLocation(p)
@@ -172,7 +172,7 @@ internal fun NativeMap.bindGestures(vm:Planner,m:MapLibreMap) {
                 when {
                     hitPinIdx != null -> vm.pinMenuIndex = hitPinIdx
                     vm.data.plan.pins.isEmpty() -> { vm.mapEditing=true; vm.addPoint(wgs) }
-                    else -> vm.pending = SearchHit(wgs, "")
+                    else -> if(vm.beginMapEdit())vm.pending = SearchHit(wgs, "")
                 }
             }
         }

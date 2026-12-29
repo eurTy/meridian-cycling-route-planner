@@ -195,8 +195,8 @@ internal object DraftCodec{
             val src=(track.source as Provider?) ?: Provider.LOCAL
             val rawRisks=(track.risks as List<RouteRisk>?).orEmpty()
             fun restore(cuts: List<Int>?) = Track(nodes,track.via,unknown,src,spans,roads,cuts,
-                extraRisks = rawRisks.filter {
-                    it.kind == "contraflow" || it.kind == "road-access" ||
+                originals = track.originals, extraRisks = rawRisks.filter {
+                    it.imported || it.kind == "contraflow" || it.kind == "road-access" ||
                         it.access == "unverified" || it.access == "prohibited"
                 })
             return try {
@@ -333,19 +333,6 @@ class Repository(context:Context){
         save(next)
     }
     fun copies()=folder.listFiles()?.filter{it.extension=="branch"}?.sortedByDescending{it.lastModified()}.orEmpty()
-    private fun persistBookFile(bytes:ByteArray):String {
-        booksFolder.mkdirs()
-        val id=java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it)}
-        val target=File(booksFolder,"$id.meridian")
-        if(!target.exists()){
-            val tmp=File.createTempFile("book-",".tmp",booksFolder)
-            try {
-                tmp.outputStream().use { it.write(bytes); it.fd.sync() }
-                check(tmp.renameTo(target))
-            } finally { tmp.delete() }
-        }
-        return target.absolutePath
-    }
     fun listBooks():List<MeridianDb.BookRow> = db.books().listActive().onEach {
         it.miniature = LibraryPreview.project(it.previewPolyline)
     }
@@ -404,7 +391,7 @@ class Repository(context:Context){
         expected:BookSnapshot?=null
     ):MeridianDb.BookRow {
         val details = describeLibraryRoute(board ?: Portable.read(bytes.inputStream()), ::find)
-        val path=persistBookFile(bytes)
+        val path=persistBookFile(booksFolder,bytes)
         return MeridianDb.BookRow().apply {
             this.documentId=documentId
             this.manifestSha256=manifestSha256
@@ -475,3 +462,17 @@ class Repository(context:Context){
     }
     fun close()=db.close()
 }
+
+internal fun persistBookFile(booksFolder:File,bytes:ByteArray):String {
+        booksFolder.mkdirs()
+        val id=java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it)}
+        val target=File(booksFolder,"$id.meridian")
+        if(!target.exists()){
+            val tmp=File.createTempFile("book-",".tmp",booksFolder)
+            try {
+                tmp.outputStream().use { it.write(bytes); it.fd.sync() }
+                check(tmp.renameTo(target))
+            } finally { tmp.delete() }
+        }
+        return target.absolutePath
+    }

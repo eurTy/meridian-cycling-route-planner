@@ -53,7 +53,7 @@ object Portable {
                 id
             }
             val selected=variants.first()
-            mapOf("id" to "l$i","from" to ids[i],"to" to ids[i+1],"mode" to mode(selected.plan.modeOf(i)),
+            mapOf("id" to "l$i","from" to ids[i],"to" to ids[i+1],"mode" to mode(selected.legMode(i)),
                 "via" to selected.via(i),"selected" to tracks.first(),"alternatives" to tracks.drop(1),
                 "mergedBreaks" to selected.mergedCuts(i))
         }
@@ -103,6 +103,8 @@ object Portable {
         private val merged=plan.portable?.merged.orEmpty().toSet()
         private val places=pins.indices.filter{!pins[it].shape && (it==0 || it==pins.lastIndex || pins[it].point !in merged)}
         val stops=places.map{pins[it]}
+        private val visibleIndices=pins.indices.filterNot { pins[it].shape }
+        fun legMode(i:Int)=plan.modeOf(visibleIndices.binarySearch(places[i]))
         private val projected=line.pinHits(plan)
         private val snap=projected.mapIndexed { i,h->
             val idx=when(i){
@@ -143,15 +145,26 @@ object Portable {
                 var next=pos+1
                 while(next<end && (next+1 in line.unknownEdges)==unknown && structures[next-start]==kind)next++
                 val origin=if(kind=="ferry" || kind=="direct")kind else source(line.source)
-                val legMode=plan.modeOf(i)
+                val legMode=legMode(i)
                 val part=mutableMapOf<String,Any>("first" to pos-start,"last" to next-start,"source" to origin,
                     "profile" to if(line.source==Provider.AMAP)"amap-bike" else "cycling-"+legMode.script,"gradeUnknown" to unknown)
                 if(kind!=null)part["structure"]=kind
                 parts.add(part)
                 pos=next
             }
-            return mapOf("id" to id,"positions" to (start..end).map{j->line.nodes[j].run{listOf(lon,lat,height)}},
-                "parts" to parts,"audit" to "partial","risks" to emptyList<Any>(),"mode" to mode(plan.modeOf(i)),
+            val original=line.originals?.firstOrNull { it.start==start && it.end==end }
+            val risks=original?.risks ?: line.risks.filter { it.startIdx<end && it.endIdx>start }
+            val positions=original?.nodes ?: line.nodes.subList(start,end+1)
+            return mapOf("id" to id,"positions" to positions.map { listOf(it.lon,it.lat,it.height) },
+                "parts" to (original?.parts?.map { p -> buildMap<String,Any> {
+                    put("first",p.first);put("last",p.last);put("source",p.source)
+                    p.profile?.let { put("profile",it) };p.structure?.let { put("structure",it) }
+                    p.gradeUnknown?.let { put("gradeUnknown",it) }
+                } } ?: parts),"audit" to (original?.audit ?: "partial"),
+                "risks" to risks.map { risk -> buildMap<String,Any> {
+                    put("kind",risk.kind); put("label",risk.label); put("distanceM",risk.distanceM)
+                    if(risk.access=="prohibited" || risk.access=="unverified")put("access",risk.access)
+                } },"mode" to mode(legMode(i)),
                 "via" to via(i),"mergedBreaks" to mergedCuts(i))
         }
     }

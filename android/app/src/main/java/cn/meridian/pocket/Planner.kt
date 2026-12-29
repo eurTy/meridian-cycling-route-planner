@@ -88,7 +88,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
         if(editing)cancel()
         if(freehandMode)cancelFreehand()
         mapEditing=false;selectedPin=-1
-        if(!working && current!=null && !routeSaved)saveCurrentRoute()
+        if(!working && current!=null && !routeSaved && data.plan.portable==null && !data.recording)saveCurrentRoute()
     }
     private val writer=RouteLibraryWriter(store)
     private var session=0L
@@ -97,7 +97,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
     private val saveLater=Runnable { if(!disposed && !mapEditing && !routeSaved && !working)saveCurrentRoute() }
     fun saveCurrentRoute(){
         val b=data
-        if(disposed || b.route==null || b===saving || routeSaved || b.plan.portable?.readOnly!=null)return
+        if(disposed || b.recording || b.route==null || b===saving || routeSaved || b.plan.portable?.readOnly!=null)return
         ui.removeCallbacks(saveLater)
         val localOnly=b.isolated || policy.privateAt(b.route.nodes) || policy.privateAt(b.plan.points)
         val id=session
@@ -115,7 +115,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
                 if(saving===b)saving=null
                 result.onSuccess { updated ->
                     if(session==id && data.plan===b.plan && current===b.route){
-                        data=data.atLibraryRevision(requireNotNull(updated.plan.portable))
+                        data=data.atLibraryRevision(requireNotNull(updated.plan.portable)).copy(dirty=false)
                         routeSaved=true
                     }
                     refreshMyBooks()
@@ -383,8 +383,15 @@ class Planner(private val app:Application):AndroidViewModel(app){
     private var autoFetchedEpoch=-1L
     private val privateLine by derivedStateOf { current?.let{ policy.privateAt(it.nodes) }==true }
     val privateMode get()=privateSolve || policy.privateAt(data.plan.points+listOfNotNull(center)) || privateLine
-    val readOnly get()=data.plan.portable?.readOnly
-    val canEdit get()=readOnly==null && current?.hasVerifiedLegs(data.plan)!=false
+    val readOnly get()=data.editBlock
+    val canEdit get()=readOnly==null
+    fun beginMapEdit():Boolean {
+        readOnly?.let { message=it; return false }
+        if(working){message="正在规划，请稍后再修改";return false}
+        mapEditing=true
+        immersiveMap=false
+        return true
+    }
     val canDownload get()=network && !policy.strict && !privateMode && !opening && !data.isolated
     val status get()=when{
         !initialized -> "准备中"
@@ -458,7 +465,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
                 val saved=draft.getOrNull()
                 val droppedDemo=saved!=null && saved.plan.isBuiltInDemo()
                 data=if(saved!=null && !droppedDemo) saved else Board(Plan(emptyList()))
-                routeSaved=current!=null && myBooks.any{it.manifestSha256==data.plan.portable?.manifestHash}
+                routeSaved=!data.dirty && current!=null && myBooks.any{it.manifestSha256==data.plan.portable?.manifestHash}
                 if(droppedDemo){
                     snapshot()
                     Log.i(TAG,"dropped built-in demo draft on startup")
@@ -526,6 +533,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
     private fun alive(v:Long)=v==epoch&&!disposed
     private fun after(v:Long,action:()->Unit){ui.post{if(alive(v))action()}}
     private fun snapshot(changed:Boolean=true){
+        if(changed && !data.dirty)data=data.copy(dirty=true)
         val b=data
         if(!disposed)storage.execute{
             runCatching{store.save(b)}.onFailure { ui.post {message="草稿保存失败，请先导出"} }
@@ -533,7 +541,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
         if(changed && !disposed){
             routeSaved=false
             ui.removeCallbacks(saveLater)
-            if(!mapEditing && b.route!=null && b.plan.portable?.readOnly==null)ui.postDelayed(saveLater,350L)
+            if(!mapEditing && b.route!=null && b.plan.portable==null && !b.recording)ui.postDelayed(saveLater,350L)
         }
     }
     fun onSyncForeground(){ syncLink.onForeground() }
@@ -745,7 +753,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
                 else message="设置保存失败，已强制本地"
                 working=false;refreshMap()
                 Log.i(TAG,"policy saved=$ok strict="+policy.strict+" zones="+policy.zones?.size)
-                if(ok && !data.isolated && data.plan.pins.size>=2 && (needsRestart || current==null || current?.source!=Provider.LOCAL && (privateMode||policy.strict))) compute(data.plan,false)
+                if(ok && !data.isolated && data.plan.portable==null && !data.recording && data.plan.pins.size>=2 && (needsRestart || current==null || current?.source!=Provider.LOCAL && (privateMode||policy.strict))) compute(data.plan,false)
                 else {resumeOffline();enrich()}
             }
         }
@@ -828,6 +836,9 @@ class Planner(private val app:Application):AndroidViewModel(app){
     private fun compute(plan:Plan,saveUndo:Boolean=true,keepOld:Boolean=false,fit:Boolean=true,afterDownload:Boolean=false){
         val before=data
         val valid=if(before.route!=null)before else lastGood
+        val partial=valid!=null && valid.plan.pins!=plan.pins && plan.pins.size>=2 &&
+            valid.plan.avoid==plan.avoid && valid.plan.portable?.documentId==plan.portable?.documentId &&
+            (plan.portable!=null || valid.route?.verifiedStopIndices(valid.plan)!=null)
         val isolated=before.isolated && plan.pins.isNotEmpty() && plan!==Plan.demo
         val hidden=policy.privateAt(plan.points)
         invalidate(!isolated && !hidden && !policy.strict)
@@ -838,7 +849,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
             pendingPlan=plan
             lastGood=valid
         }
-        if(!keepOld){
+        if(!keepOld && !partial){
             data=Board(plan,isolated=isolated)
             if(valid==null || plan.pins.size<2)snapshot()
         }
@@ -854,7 +865,11 @@ class Planner(private val app:Application):AndroidViewModel(app){
         routeStartedAt=SystemClock.elapsedRealtime()
         if(afterDownload)autoFetchedEpoch=version
         run("route",{ id->
-            val solved=coordinator.routeWithNogos(plan,localWithNogos(id),onLeg={index,count ->
+            val solved=if(partial)requireNotNull(valid).editLegs(plan){ leg ->
+                coordinator.routeWithNogos(leg,localWithNogos(id),onlyRequested=true) {
+                    alive(version)&&engine.valid(id)
+                }.primary.line
+            } else coordinator.routeWithNogos(plan,localWithNogos(id),onLeg={index,count ->
                 after(version){ if(engine.valid(id))routeStage="正在规划第 $index/$count 段" }
             },onlyRequested=true,onPrefix={_,line->
                 after(version){
@@ -869,7 +884,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
         }){ (result,snapMax)->
             val c=result.primary
             pendingPlan=null;lastGood=null
-            val prior=if(keepOld)before.route?.let{Choice(before.plan,it)} else null
+            val prior=if(keepOld && !partial)before.route?.let{Choice(before.plan,it)} else null
             data=Board(c.plan,c.line,prior ?: result.alternate,isolated=isolated)
             strategyHistory.remember(data,policy,result.ranked,provisional=result.needsCompletion)
             network=available()
@@ -1211,7 +1226,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
         compute(plan.copy(pins=pins,title=title,legModes=nextModes), fit=false)
     }
     fun place(action:Int){
-        if(!canEdit){pending=null;message="请先新建可编辑路线";return}
+        if(!beginMapEdit()){pending=null;return}
         val hit=pending?:return
         val pin=Pin(hit.point,label=hit.label)
         val plan=data.plan
@@ -1224,7 +1239,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
                 val line=current
                 val index=if(line!=null){
                     val pos=match(line.nodes,listOf(pin.point)).first().along
-                    match(line.nodes,plan.points).indexOfFirst{it.along>pos}.let{if(it<0)pins.lastIndex else it.coerceIn(1,pins.lastIndex)}
+                    line.pinHits(plan).indexOfFirst{it.along>pos}.let{if(it<0)pins.lastIndex else it.coerceIn(1,pins.lastIndex)}
                 }else pins.lastIndex
                 pins.add(index,pin)
                 insertedAt=index
@@ -1238,7 +1253,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
         showPins=false;compute(plan.copy(pins=pins,title=title,legModes=nextModes))
     }
     fun changePin(i:Int,promote:Boolean){
-        if(!canEdit)return
+        if(!beginMapEdit())return
         val oldPlan=data.plan
         val pins=oldPlan.pins.toMutableList()
         if(i !in pins.indices)return
@@ -1247,6 +1262,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
         if(promote)pins[i]=pins[i].copy(shape=false) else pins.removeAt(i)
         while(pins.firstOrNull()?.shape==true)pins.removeAt(0)
         while(pins.lastOrNull()?.shape==true)pins.removeAt(pins.lastIndex)
+        if(oldPlan.portable!=null && pins.count { !it.shape }<2){message="请至少保留起点和终点";return}
         var nextModes:List<Strategy>?=null
         if(oldPlan.isMixedStrategy){
             val modes=oldPlan.effectiveLegModes().toMutableList()
@@ -1313,7 +1329,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
         if(index!=target) reorderPin(index, target)
     }
     fun movePin(index:Int, point:Place){
-        if(!canEdit || editing)return
+        if(editing || !beginMapEdit())return
         val pins=data.plan.pins.toMutableList()
         if(index !in pins.indices)return
         if(pins[index].point.distance(point)<1.0)return
@@ -1567,7 +1583,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
                     if(ok!=null){
                         dismissBook();showLoaded(ok)
                         routeSaved=raw!=null
-                        if(!routeSaved && next.plan.portable?.readOnly==null)saveCurrentRoute()
+                        if(!routeSaved && next.plan.portable==null && !next.recording)saveCurrentRoute()
                         Log.i(TAG,"book opened local=true mode="+data.plan.mode+" elev="+current?.complete)
                     }else{
                         incoming=null;importNotice="保存空间不足或写入失败，当前规划未改变"
@@ -1600,7 +1616,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
         val active={alive(v) && !Thread.currentThread().isInterrupted}
         val sensitive=privateSolve
         val allow={active() && !sensitive && coordinator.online(all)}
-        if(allow() && key.isNotEmpty() && line.source!=Provider.AMAP){
+        if(plan.portable==null && allow() && key.isNotEmpty() && line.source!=Provider.AMAP){
             extra=stages.submit {
                 try{
                     val r=provider.review(plan,line){allow() && effective.allows(it)}?:return@submit

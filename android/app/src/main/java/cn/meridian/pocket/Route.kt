@@ -35,7 +35,8 @@ internal class LegTooLong : IllegalArgumentException("相邻途经点之间的�
 class Track(nodes: List<Place>, val via: Place? = null, val unknownEdges: Set<Int> = emptySet(),
             val source:Provider=Provider.LOCAL, val spans:List<Span> = emptyList(), val roads:Roads=Roads(),
             val verifiedBreaks:List<Int>?=null, risks:List<RouteRisk>? = null,
-            contraflowEdges:Set<Int> = emptySet(), extraRisks: List<RouteRisk> = emptyList()) {
+            contraflowEdges:Set<Int> = emptySet(), extraRisks: List<RouteRisk> = emptyList(),
+            val originals: List<OriginalLeg>? = null) {
     val nodes: List<Place>
     @Transient val gradeGaps: Set<Int>
     val risks: List<RouteRisk>
@@ -228,6 +229,7 @@ internal fun joinTracks(parts: List<Track>, source: Provider): Track {
     val spans = mutableListOf<Span>()
     val cuts = mutableListOf<Int>()
     val extras = mutableListOf<RouteRisk>()
+    val originals = mutableListOf<OriginalLeg>()
     var offset = 0.0
     for (part in parts) {
         val shift = nodes.lastIndex.coerceAtLeast(0)
@@ -257,8 +259,9 @@ internal fun joinTracks(parts: List<Track>, source: Provider): Track {
                 spans[spans.lastIndex] = prev.copy(end = span.end + shift)
             else spans.add(span.copy(start = span.start + shift, end = span.end + shift))
         }
+        part.originals?.mapTo(originals) { it.copy(start = it.start + shift) }
         for (risk in part.risks) {
-            if (risk.kind != "contraflow" && risk.kind != "road-access" &&
+            if (!risk.imported && risk.kind != "contraflow" && risk.kind != "road-access" &&
                 risk.access != "prohibited" && risk.access != "unverified") continue
             extras += risk.copy(id = risk.kind + "_" + extras.size,
                 startIdx = risk.startIdx + shift, endIdx = risk.endIdx + shift,
@@ -270,5 +273,5 @@ internal fun joinTracks(parts: List<Track>, source: Provider): Track {
         known = parts.sumOf { it.roads.known }, continuity = parts.maxOf { it.roads.continuity },
         adjustment = parts.sumOf { it.roads.adjustment }, unknownBoarding = parts.any { it.roads.unknownBoarding })
     return Track(nodes, unknownEdges = gaps, source = source, spans = spans, roads = roads,
-        verifiedBreaks = cuts.ifEmpty { null }, extraRisks = extras)
+        verifiedBreaks = cuts.ifEmpty { null }, extraRisks = extras, originals = originals.ifEmpty { null })
 }

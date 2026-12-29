@@ -76,7 +76,7 @@ enum class Provider { LOCAL, ONLINE, AMAP }
 data class Span(val start:Int,val end:Int,val kind:String)
 data class Choice(val plan:Plan,val line:Track)
 data class Board(val plan:Plan,val route:Track?=null,val other:Choice?=null,val amap:Choice?=null,
-                 val isolated:Boolean=false) {
+                 val isolated:Boolean=false, val dirty:Boolean=false, val recording:Boolean=false) {
     fun choose(c:Choice):Board {
         val old=route?.let{ Choice(plan,it) }
         return Board(c.plan,c.line,old,if(c.line.source==Provider.AMAP) null else amap,isolated)

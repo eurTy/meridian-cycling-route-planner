@@ -76,6 +76,10 @@ import kotlin.math.*
     val hit=vm.pending?:return
     Sheet(hit.label.ifBlank{"所选位置"},{vm.pending=null}){
         if(hit.label.isNotBlank())Text(hit.point.pair(),color=Skin.current.muted,fontSize=13.sp)
+        if(!vm.canEdit){
+            Text(vm.readOnly.orEmpty(),color=Skin.current.muted)
+            return@Sheet
+        }
         LineAction("设为起点","起"){vm.place(0)}
         if(vm.data.plan.pins.isNotEmpty()){
             if(vm.data.plan.pins.size>1)LineAction("插入途经点","＋"){vm.place(1)}

@@ -229,8 +229,9 @@ private fun EditHeading(vm:Planner,placing:Boolean){
             }
             DrawingTool("搜索","search"){vm.showSearch=true}
             DrawingTool("撤销","undo",vm.canUndo,onClick=vm::undo)
-            DrawingTool("完成","check",tint=c.green){
+            DrawingTool(if(vm.data.plan.portable!=null && !vm.routeSaved)"保存" else "完成","check",!vm.working,tint=c.green){
                 feedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                if(vm.data.plan.portable!=null && !vm.routeSaved)vm.saveCurrentRoute()
                 vm.finishMapEdit()
             }
         }
@@ -290,10 +291,7 @@ private fun MapActionRail(vm:Planner,native:NativeMap,modifier:Modifier,space:Dp
         }
         Tool("全线","fitRoute"){native.fit()}
         if(!vm.drawingMap)Tool("修改","pencil"){
-            if(vm.canEdit){
-                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                vm.mapEditing=true
-            }else vm.message="当前路线仅支持查看"
+            if(vm.beginMapEdit())haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         }
         if(vm.desktopInputMode && !vm.drawingMap){
             if (classic) {
@@ -372,7 +370,7 @@ private fun WorkspaceBar(vm: Planner, showDevice: Boolean) {
     val layout = LocalWorkspace.current
     val c = Skin.current
     val saved = vm.routeSaved
-    val enabled = vm.current != null && !vm.working && !saved
+    val enabled = vm.canEdit && vm.current != null && !vm.working && !saved
     val shape = if (layout == WorkspaceLayout.ATLAS) CircleShape else RoundedCornerShape(12.dp)
     GlassSurface(Modifier.fillMaxWidth(), shape = shape, strong = true, elevation = 5.dp) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 3.dp), verticalAlignment = Alignment.CenterVertically) {
