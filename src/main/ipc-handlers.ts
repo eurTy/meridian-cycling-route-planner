@@ -103,6 +103,7 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
   let startupScheduled = false
   ipcMain.handle(IPC.PROJECT_OPEN_DEFAULT, async (event) => {
     await store.openOrCreate(getDefaultGpkgPath())
+    if (!hiddenFixture) void strava.background('resume')
     if (!startupScheduled) {
       startupScheduled = true
       setImmediate(() => {
@@ -123,6 +124,7 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
     if (res.canceled || res.filePaths.length === 0) return null
     cancelRouting()
     await store.openOrCreate(res.filePaths[0])
+    if (!hiddenFixture) void strava.background('resume')
     return store.getStatePayload()
   })
 
@@ -157,6 +159,7 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
     const { parsedTracks, errors } = await parseTrackFileEntries(res.filePaths)
     const report = ingestTracksIntoStore(store, parsedTracks, res.filePaths, errors)
     await store.save()
+    if (report.importedRecords.length) void strava.background('auto', report.importedRecords)
     return report
   })
 
@@ -170,6 +173,7 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
     const { parsedTracks, errors } = await parseTrackFileEntries(validPaths)
     const report = ingestTracksIntoStore(store, parsedTracks, validPaths, errors)
     await store.save()
+    if (report.importedRecords.length) void strava.background('auto', report.importedRecords)
     return report
   })
 
@@ -366,6 +370,9 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
     },
     rideSync: createGeoPackageRideSyncProvider(store, path.join(app.getPath('userData'), 'meridian-sync', 'rides')),
     onEvent: (payload) => {
+      if (payload.type === 'ride-received' && !payload.duplicate) {
+        void strava.background('auto', store.listRecords().filter(r => r.recordId === payload.recordId))
+      }
       for (const win of BrowserWindow.getAllWindows()) {
         if (!win.isDestroyed()) win.webContents.send(IPC.SYNC_EVENT, payload)
       }
@@ -377,7 +384,7 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
     void deviceSync.start().catch(() => undefined)
   }
 
-  const strava = stravaController(deviceSync)
+  const strava = stravaController(deviceSync, store)
   ipcMain.handle(IPC.STRAVA, (_event, command) => strava.request(command))
 
   ipcMain.handle(IPC.SYNC_GET_STATUS, async () => {

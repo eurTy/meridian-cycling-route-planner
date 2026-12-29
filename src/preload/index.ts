@@ -90,6 +90,11 @@ const api: RoadPlanAPI = {
     ipcRenderer.on(IPC.LAN_TRANSFER_RECEIVED, handler)
     return () => { ipcRenderer.removeListener(IPC.LAN_TRANSFER_RECEIVED, handler) }
   },
+  onStravaChanged: listener => {
+    const handler = (_event: Electron.IpcRendererEvent, error?: string) => listener(error)
+    ipcRenderer.on(IPC.STRAVA_CHANGED, handler)
+    return () => { ipcRenderer.removeListener(IPC.STRAVA_CHANGED, handler) }
+  },
   strava: command => ipcRenderer.invoke(IPC.STRAVA, command),
   getSyncStatus: () => ipcRenderer.invoke(IPC.SYNC_GET_STATUS),
   startSyncPairing: () => ipcRenderer.invoke(IPC.SYNC_START_PAIRING),

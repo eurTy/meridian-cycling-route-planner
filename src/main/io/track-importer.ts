@@ -21,7 +21,7 @@ function toDegrees(val: number): number {
   return Math.abs(val) > 180 ? val * SEMICIRCLE_TO_DEG : val
 }
 
-export function parseFitBuffer(buffer: Buffer, fileName: string, fileSha256: string): ParsedTrack {
+export function parseFitBuffer(buffer: Buffer, fileName: string, fileSha256: string, requireActivity = false): ParsedTrack {
   const stream = Stream.fromBuffer(buffer)
   const decoder = new Decoder(stream)
   if (!decoder.isFIT()) {
@@ -36,6 +36,12 @@ export function parseFitBuffer(buffer: Buffer, fileName: string, fileSha256: str
   const eventMesgs = (messages.eventMesgs ?? []) as Record<string, unknown>[]
   const sessionMesgs = (messages.sessionMesgs ?? []) as Record<string, unknown>[]
 
+  if (requireActivity) {
+    const type = messages.fileIdMesgs?.[0]?.type
+    if (type !== 'activity' || !sessionMesgs.length || !/^(cycling|eBiking)$/i.test(String(sessionMesgs[0].sport))) {
+      throw new Error('仅支持骑行活动文件')
+    }
+  }
   const points: TrackPoint[] = []
   const pauseTimestamps: number[] = []
 

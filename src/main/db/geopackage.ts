@@ -233,6 +233,12 @@ export class GeoPackageStore {
     )
   }
 
+  rideSource(record: ActivityRecord) {
+    return this.queryAll<{ local_ref: string }>(
+      'SELECT local_ref FROM sources WHERE source_id = ? AND file_sha256 = ? AND source_type = ?',
+      [record.sourceId, record.fileSha256, 'device_' + record.fileFormat])[0]?.local_ref
+  }
+
   listRecords(): ActivityRecord[] {
     return this.queryAll<Record<string, unknown>>('SELECT * FROM records ORDER BY started_at DESC, file_name ASC').map((r) => ({
       recordId: String(r.record_id),

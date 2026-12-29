@@ -4,6 +4,7 @@
  * 支撑 FIT/GPX/TCX/ZIP 轨迹导入与异常查看、待核草线生成、采纳/挂起/撤回核验队列操作、
  * 平行路网检索与隐私裁切脱敏交付包导出。
  */
+import { StravaRides } from './StravaRides'
 import React, { useState } from 'react'
 import {
   AlertTriangle,
@@ -179,6 +180,7 @@ export const FootprintSidebar: React.FC = () => {
           </button>
         </div>
 
+        <StravaRides records={project?.records ?? []} />
         {roadCandidates.length > 0 && (
           <div className="flex items-center justify-between bg-panel border border-line rounded-md px-2 py-1 text-[11px] text-ink">
             <span>已显示 {roadCandidates.length} 条 OSM 道路候选</span>

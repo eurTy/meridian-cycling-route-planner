@@ -54,6 +54,7 @@ import type { StravaCommand, StravaResult } from './strava'
 
 export const IPC = {
   STRAVA: 'strava:request',
+  STRAVA_CHANGED: 'strava:changed',
   WINDOW_ACTION: 'window:action',
   WINDOW_STATE: 'window:state',
   MAP_FULLSCREEN: 'window:map-fullscreen',
@@ -126,6 +127,7 @@ export const IPC = {
 } as const
 
 export interface RoadPlanAPI {
+  onStravaChanged: (listener: (error?: string) => void) => () => void
   strava: (command: StravaCommand) => Promise<StravaResult>
   readonly offlineRouting?: boolean
   windowAction?: (action: 'minimize' | 'toggle-maximize' | 'close') => void
