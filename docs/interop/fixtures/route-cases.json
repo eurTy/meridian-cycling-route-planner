@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "routes": {
+    "G01": { "rt": "RT-01", "plan": "transfer-water.json" },
+    "G02": { "rt": "RT-02", "gpx": "transfer-water-desktop.gpx", "reference": "G01", "pointTimes": 0 },
+    "G03": { "rt": "RT-03", "legacyBook": "transfer-water-desktop.meridian", "reference": "G01" },
+    "G04": {
+      "rt": "RT-05", "plan": "continuous-water.json",
+      "gpx": "continuous-water-desktop.gpx", "book": "continuous-water-desktop.meridian"
+    },
+    "G05": {
+      "rt": "RT-04", "gpx": "g05-history.gpx",
+      "expected": {
+        "points": 6, "start": "2026-01-01T00:00:00Z", "durationS": 840,
+        "sectionsM": [1000, 1000], "cyclingDistance": 2000
+      }
+    },
+    "G06": { "rt": "RT-07", "matrix": "g06-two-metre-joins.json" }
+  },
+  "joins": {
+    "rt": "RT-06", "base": "G04", "source": "amap",
+    "cases": [
+      {
+        "id": "G07", "gapM": 0, "providerLeg": 0, "reviewOnly": true, "auditIncomplete": true,
+        "coordinates": [[0, 0], [0.00899320363724538, 0]],
+        "expected": { "cyclingDistance": 2000, "navigationEligible": true }
+      },
+      {
+        "id": "G08", "gapM": 2, "providerLeg": 0, "reviewOnly": true, "auditIncomplete": true,
+        "coordinates": [[0, 0], [0.00897521722997538, 0]],
+        "expected": { "cyclingDistance": 1998, "navigationEligible": true }
+      },
+      {
+        "id": "G09", "gapM": 30, "providerLeg": 0, "reviewOnly": true, "auditIncomplete": false,
+        "coordinates": [[0, 0], [0.00872340752813538, 0]],
+        "expected": { "cyclingDistance": 1970, "navigationEligible": false }
+      },
+      {
+        "id": "G10", "gapM": 250, "providerLeg": 0, "reviewOnly": true, "auditIncomplete": true,
+        "coordinates": [[0, 0], [0.006744902727935379, 0]],
+        "expected": { "cyclingDistance": 1750, "navigationEligible": false }
+      },
+      {
+        "id": "G11", "gapM": 251, "providerLeg": 0, "reviewOnly": true, "auditIncomplete": true,
+        "coordinates": [[0, 0], [0.0067359095243053795, 0]],
+        "expected": { "cyclingDistance": 1749, "navigationEligible": false }
+      },
+      {
+        "id": "G12", "gapM": 30, "providerLeg": 1, "reviewOnly": false, "auditIncomplete": true,
+        "coordinates": [[0.00926299974635538, 0], [0.01798640727449076, 0]],
+        "expected": { "cyclingDistance": 1970, "navigationEligible": false }
+      }
+    ]
+  }
+}
