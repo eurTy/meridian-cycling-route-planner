@@ -445,6 +445,7 @@ export class DeviceSyncManager {
           sendJson(res, result.status, { error: result.error })
           return
         }
+        this.stravaOffers.revoke(result.device.deviceId)
         this.onEvent?.({ type: 'devices-changed', devices: this.getStatus().devices,
           pairedDeviceId: String(body.deviceId) })
         sendJson(res, 200, {

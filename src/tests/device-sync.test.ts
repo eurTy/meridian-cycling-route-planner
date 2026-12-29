@@ -263,3 +263,62 @@ describe('DeviceSyncManager', () => {
     }
   })
 })
+
+it('delivers a Strava app only to the explicitly selected paired phone and only once', async () => {
+  const base = makeTempDir()
+  const sync = new DeviceSyncManager({
+    dataDir: path.join(base, 'sync'), bookCopies: new BookCopiesStore(path.join(base, 'copies')),
+    bindAddress: '127.0.0.1', port: 0, enableMdns: false, enableUdp: false
+  })
+  await sync.start()
+  try {
+    const port = sync.port!
+    async function pair(deviceId: string) {
+      const session = await sync.startPairingSession()
+      const pairToken = parsePairingUri(session.pairingUri)!.pairToken
+      const response = await httpsRequest(port, 'POST', '/api/v1/pair', {},
+        JSON.stringify({ pairToken, deviceId, deviceName: deviceId }), sync.fingerprint)
+      return { Authorization: 'Bearer ' + JSON.parse(response.text).authToken }
+    }
+    const first = await pair('phone-a')
+    const other = await pair('phone-b')
+    const app = { clientId: '77', secret: 'fixture-only' }
+    expect(sync.offerStravaApp('phone-b', app)).toBe(false)
+    const offer = new Promise<string>((resolve, reject) => {
+      const req = https.request({
+        hostname: '127.0.0.1', port, path: '/api/v1/ws', rejectUnauthorized: false,
+        headers: { ...first, Upgrade: 'websocket', Connection: 'Upgrade',
+          'Sec-WebSocket-Key': crypto.randomBytes(16).toString('base64') }
+      })
+      req.on('error', reject)
+      req.on('upgrade', (res, socket) => {
+        const cert = (res.socket as import('node:tls').TLSSocket).getPeerCertificate()
+        if (crypto.createHash('sha256').update(cert.raw).digest('hex') !== sync.fingerprint) {
+          socket.destroy()
+          reject(new Error('Test certificate pin mismatch'))
+          return
+        }
+        let bytes = ''
+        socket.on('data', chunk => {
+          bytes += chunk.toString()
+          const key = bytes.match(/"type":"strava-app","key":"([a-f0-9]+)"/)?.[1]
+          if (key) {
+            socket.destroy()
+            if (bytes.includes(app.secret)) reject(new Error('Secret in notification'))
+            else resolve(key)
+          }
+        })
+        if (!sync.offerStravaApp('phone-a', app)) reject(new Error('Device unavailable'))
+      })
+      req.end()
+    })
+    const body = JSON.stringify({ key: await offer })
+    const take = (headers: Record<string, string>) =>
+      httpsRequest(port, 'POST', '/api/v1/strava/app', headers, body, sync.fingerprint)
+    expect((await take({})).status).toBe(401)
+    expect((await take(other)).status).toBe(404)
+    expect(JSON.parse((await take(first)).text)).toEqual(app)
+    expect((await take(first)).status).toBe(404)
+    expect(JSON.stringify(sync.getStatus())).not.toContain(app.secret)
+  } finally { await sync.stop() }
+})

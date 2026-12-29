@@ -22,7 +22,7 @@ export function duplicateId(error: string) {
 }
 
 async function result(response: Response) {
-  if (response.status === 429 || response.status >= 500) checkHttp(response.status)
+  if ([401, 403, 429].includes(response.status) || response.status >= 500) checkHttp(response.status)
   const raw = await response.text()
   let data
   try { data = decode(raw) } catch {

@@ -139,7 +139,7 @@ function StopTitle({ stop, pin }: { stop: RouteWaypoint; pin: RouteWaypoint }) {
 function LegStrategy({ leg, index }: { leg: RouteLeg; index: number }) {
   const changeMode = useAppStore((s) => s.setLegMode)
   const busy = useAppStore((s) => s.isLegRouting(leg.id))
-  if (!isCyclingMode(leg.mode)) {
+  if (!isCyclingMode(leg.mode) && leg.mode !== 'freehand') {
     return <span data-leg-mode={leg.mode} className="truncate text-[11px] text-ink">{LEG_LABELS[leg.mode]}</span>
   }
   const current = plannerMode(leg.mode)
@@ -148,13 +148,14 @@ function LegStrategy({ leg, index }: { leg: RouteLeg; index: number }) {
   return <>
     <div className="leg-selector relative -ml-1 w-[126px] shrink-0">
       <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center pl-1 text-[11px] text-muted">
-        {STRATEGIES.find(item => item.mode === intended)?.label}
+        {STRATEGIES.find(item => item.mode === intended)?.label ?? LEG_LABELS[current]}
       </span>
       <select aria-label={`第 ${index + 1} 段骑行策略`} data-leg-mode={leg.mode} data-leg-status={leg.isPending ? 'pending' :
         leg.routingIssue?.code ?? (leg.isDirectFallback ? 'unresolved' : leg.strategyIssue ? 'unchanged' : 'ready')} value={intended}
         title={changeStatus} aria-description={changeStatus}
         onChange={(event) => void changeMode(index, event.target.value as CyclingStrategy)}
         className="h-6 w-full cursor-pointer appearance-none rounded bg-transparent pl-1 pr-4 text-xs font-medium text-ink hover:bg-hover focus-visible:bg-hover [&>option]:bg-panel">
+        {current === 'freehand' && <option value="freehand">手动模式</option>}
         {STRATEGIES.map(({ mode }) => <option key={mode} value={mode}>{LEG_LABELS[mode]}</option>)}
       </select>
       <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-0 text-muted top-1/2 h-3 w-3 -translate-y-1/2" />
@@ -303,7 +304,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
     const stop = window.roadplan.onSyncEvent(event => {
       if (event.type === 'devices-changed') setOnline(event.devices.some(d => d.connected))
     })
-    void window.roadplan.getSyncStatus().then(status => {
+    void window.roadplan.getSyncStatus(true).then(status => {
       if (live) setOnline(status.devices.some(d => d.connected))
     }).catch(() => { if (live) setOnline(false) })
     return () => { live = false; stop() }
@@ -634,7 +635,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
             title={freehandLabel} aria-label={freehandLabel} aria-pressed={isDrawingFreehand}><Pencil className="size-4" />手动模式</button>
         </div>
 
-        <div className="plan-itinerary flex min-h-[140px] flex-1 flex-col py-3">
+        <div className="plan-itinerary flex min-h-[min(160px,40vh)] flex-1 flex-col py-3">
           <span className="sr-only">途经点 ({waypoints.length})</span>
           {(layout === 'roadbook' || layout === 'relay') && waypoints.length > 0 &&
             <div className="itinerary-columns">

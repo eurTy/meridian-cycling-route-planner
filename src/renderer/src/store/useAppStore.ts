@@ -3222,7 +3222,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     void stopEngineRoute()
     set({
       undoStack: pushHistory(s.undoStack, createSnapshot(s, false, true)), redoStack: [],
-      routeName: plan?.name || '新建骑行路线', mode: 'planner',
+      isDrawingFreehand: false, routeName: plan?.name || '新建骑行路线', mode: 'planner',
       waypoints: plan?.waypoints ?? [], legs: plan?.legs ?? [], cuePoints: [],
       bookOrigin: null, bookReadOnly: null, activeModal: 'none',
       activeBendLegId: undefined, pendingInsertLegIndex: null, focusedRisk: null,

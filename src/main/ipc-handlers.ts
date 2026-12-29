@@ -387,8 +387,8 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
   const strava = stravaController(deviceSync, store)
   ipcMain.handle(IPC.STRAVA, (_event, command) => strava.request(command))
 
-  ipcMain.handle(IPC.SYNC_GET_STATUS, async () => {
-    if (!deviceSync.isRunning) {
+  ipcMain.handle(IPC.SYNC_GET_STATUS, async (_event, passive?: boolean) => {
+    if (!passive && !deviceSync.isRunning) {
       await deviceSync.start().catch(() => undefined)
     }
     return deviceSync.getStatus()

@@ -96,7 +96,7 @@ const api: RoadPlanAPI = {
     return () => { ipcRenderer.removeListener(IPC.STRAVA_CHANGED, handler) }
   },
   strava: command => ipcRenderer.invoke(IPC.STRAVA, command),
-  getSyncStatus: () => ipcRenderer.invoke(IPC.SYNC_GET_STATUS),
+  getSyncStatus: passive => ipcRenderer.invoke(IPC.SYNC_GET_STATUS, passive),
   startSyncPairing: () => ipcRenderer.invoke(IPC.SYNC_START_PAIRING),
   unpairSyncDevice: (deviceId) => ipcRenderer.invoke(IPC.SYNC_UNPAIR_DEVICE, deviceId),
   pushSyncHandoff: (input, origin, view) => ipcRenderer.invoke(IPC.SYNC_PUSH_HANDOFF, input, origin, view),

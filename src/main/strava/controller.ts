@@ -6,11 +6,10 @@ import type { GeoPackageStore } from '../db/geopackage'
 import type { ActivityRecord } from '../../shared/types'
 import { originalRide } from './rides'
 import { Uploads } from './uploads'
-import { atomicWrite } from './storage'
 import type { StravaCommand, StravaResult } from '../../shared/strava'
 import type { DeviceSyncManager } from '../io/device-sync'
 import { message, StravaClient, StravaError } from './client'
-import { localConfig, localVault } from './storage'
+import { atomicWrite, localConfig, localVault } from './storage'
 import { importRoute, listRoutes } from './routes'
 
 export function stravaController(sync: DeviceSyncManager, store: GeoPackageStore) {

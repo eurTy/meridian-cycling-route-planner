@@ -178,7 +178,7 @@ export interface RoadPlanAPI {
   startLanTransfer: (request: LanTransferStartRequest) => Promise<LanTransferStartResult>
   stopLanTransfer: () => Promise<void>
   onLanTransferReceived: (listener: (event: LanTransferIncomingEvent) => void) => () => void
-  getSyncStatus: () => Promise<SyncStatusSnapshot>
+  getSyncStatus: (passive?: boolean) => Promise<SyncStatusSnapshot>
   startSyncPairing: () => Promise<SyncPairingSession>
   unpairSyncDevice: (deviceId: string) => Promise<boolean>
   pushSyncHandoff: (input: MeridianBookInput, origin?: MeridianProvenance | null, view?: { centerLon?: number; centerLat?: number; zoom?: number; targetDeviceId?: string; transferId?: string; splitTransfers?: boolean }) => Promise<{ delivered: number; documentId: string; revision: number }>

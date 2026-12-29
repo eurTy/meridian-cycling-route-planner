@@ -50,7 +50,7 @@ export function StravaPanel() {
   useEffect(() => {
     live.current = true
     void run({ action: 'status' })
-    void window.roadplan.getSyncStatus().then(status => setDevices(status.devices)).catch(() => setDevices([]))
+    void window.roadplan.getSyncStatus(true).then(status => setDevices(status.devices)).catch(() => setDevices([]))
     const stop = window.roadplan.onSyncEvent(e => {
       if (e.type === 'devices-changed') setDevices(e.devices)
     })
@@ -91,6 +91,7 @@ export function StravaPanel() {
             {state.connected ? '解除本机授权' : '移除配置'}
           </button>
         </div>
+        {state.connected && !state.canRead && <p>尚未获得路线读取权限，请重新授权以导入路线。</p>}
         {state.connected && !state.canUpload && <p>尚未获得上传权限，请重新授权后同步骑行记录。</p>}
         {!state.privateRoutes && <div className="flex flex-wrap items-center gap-2 text-muted">
           <span>读取私有路线需额外授予 read_all 权限。</span>
