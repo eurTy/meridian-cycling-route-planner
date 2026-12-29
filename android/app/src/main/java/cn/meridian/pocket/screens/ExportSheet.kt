@@ -229,6 +229,8 @@ internal fun ExportSheet(
         }
     }
     var part by remember(session,parts) { mutableIntStateOf(minOf(session?.next ?: 0,parts.lastIndex.coerceAtLeast(0))) }
+    val preview = parts.getOrNull(part) ?: board
+    val previewTrack = preview.route ?: return
     fun send(request:ExportRequest){
         if(parts.isNotEmpty() && vm.relay==null)vm.relay=RelaySession(parts)
         vm.sharing=false
@@ -255,7 +257,7 @@ internal fun ExportSheet(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                board.plan.title,
+                preview.plan.title,
                 color = c.ink,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -264,7 +266,11 @@ internal fun ExportSheet(
                 modifier = Modifier.weight(1f)
             )
             Text(
-                if(forced.isNotEmpty())"共 ${forced.size} 段" else "${track.km} km" + if (track.hasElevation) " · "+track.riseText(true) else "",
+                buildString {
+                    if (parts.isNotEmpty()) append("第 ${part + 1}/${parts.size} 段 · ")
+                    append("${previewTrack.km} km")
+                    if (previewTrack.hasElevation) append(" · " + previewTrack.riseText(true))
+                },
                 color = c.muted,
                 fontSize = 12.sp,
                 style = TabularStyle
@@ -344,7 +350,7 @@ internal fun ExportSheet(
             }
             Spacer(Modifier.height(12.dp))
         }
-        val blocked=(parts.getOrNull(part) ?: board).navigationBlock ?: board.navigationBlock?.takeIf { forced.isEmpty() && board.plan.portable?.readOnly!=null }
+        val blocked=preview.navigationBlock ?: board.navigationBlock?.takeIf { forced.isEmpty() && board.plan.portable?.readOnly!=null }
         if(blocked!=null){ Text(blocked,color=c.orange);return@Sheet }
         if (installed.isNotEmpty()) {
             val rows = installed.chunked(4)
