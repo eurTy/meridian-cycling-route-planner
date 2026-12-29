@@ -115,9 +115,11 @@ class RoadLibrary(
         }
     }
 
-    fun importFrom(uri: Uri) = job("校验文件") {
+    fun importFrom(uri: Uri) = job("校验文件") { seq ->
         val name = fileLabel(context, uri)
-        val length = context.contentResolver.openInputStream(uri)?.use { store.importTile(name, it) } ?: error("文件读取失败")
+        val length = context.contentResolver.openInputStream(uri)?.use { input ->
+            store.importTile(name, input) { queueSeq.get() == seq }
+        } ?: error("文件读取失败")
         "已导入离线数据 · ${bytesLabel(length)}"
     }
 
@@ -278,6 +280,10 @@ class RoadLibrary(
                 }
             }
         }
+    }
+
+    fun stopDownloads() {
+        if (queueCount > 0 || validTileName(active)) stop()
     }
 
     fun stop() {

@@ -400,7 +400,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
         if(allow) notifiedOfflineMapFallback=false
         canWarm=initialized && canDownload
         canTransfer=canWarm
-        if(!canTransfer && !library.canRelay())library.stop()
+        if(!canTransfer && !library.canRelay())library.stopDownloads()
         webMaps=allow
         if(!allow)mapClient.dispatcher.cancelAll()
         onlineMap=allow

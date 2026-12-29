@@ -283,11 +283,11 @@ class SegmentStore(
         return length
     }
 
-    fun importTile(name: String, input: InputStream): Long = input.use { data ->
+    fun importTile(name: String, input: InputStream, allow: () -> Boolean = { true }): Long = input.use { data ->
         val dest = target(name)
         val id = epoch.get()
         fun guard() {
-            if (id != epoch.get() || Thread.currentThread().isInterrupted) throw CancellationException()
+            if (id != epoch.get() || Thread.currentThread().isInterrupted || !allow()) throw CancellationException()
         }
         synchronized(tileLocks.computeIfAbsent(name) { Any() }) {
             guard()
