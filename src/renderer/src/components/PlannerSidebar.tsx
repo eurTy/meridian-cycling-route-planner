@@ -270,10 +270,28 @@ function LegRisks({ risks, index }: { risks: RouteRiskSegment[]; index: number }
       风险明细{maxSteepPct > 0 && ` · 最大窗口坡度 ${maxSteepPct.toFixed(1)}%`}
       <ChevronDown aria-hidden="true" className={'size-3 ' + (open ? 'rotate-180' : '')} />
     </button>
-    {open && <div className="max-h-40 overflow-y-auto"><RiskRows risks={risks} index={index} /></div>}
+    {open && <RiskRows risks={risks} index={index} />}
   </div>
 }
 
+
+// Keep variable-length details accessible without adding scroll areas beside the stop list.
+function FixedRows({ label, children }: { label: string; children: React.ReactNode[] }) {
+  const [page, setPage] = useState(0)
+  const pages = Math.ceil(children.length / 2)
+  if (pages <= 1) return <>{children}</>
+  const current = Math.min(page, pages - 1)
+  return <>
+    {children.slice(current * 2, current * 2 + 2)}
+    <div className="flex shrink-0 items-center justify-end gap-1 text-[11px] text-muted">
+      <button type="button" className="ui-icon-btn size-6" aria-label={label + '上一页'}
+        disabled={!current} onClick={() => setPage(current - 1)}><ChevronUp size={14} /></button>
+      {current + 1} / {pages}
+      <button type="button" className="ui-icon-btn size-6" aria-label={label + '下一页'}
+        disabled={current === pages - 1} onClick={() => setPage(current + 1)}><ChevronDown size={14} /></button>
+    </div>
+  </>
+}
 
 export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boolean }> = ({ layout = 'classic', docked }) => {
   const relayDocked = docked && layout === 'relay'
@@ -536,8 +554,8 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
   const freehandLabel = isDrawingFreehand ? '手动模式已开启，双击结束' : '手动模式，逐点连线，不吸附道路'
 
   return (
-    <div className="plan-editor flex h-full min-h-0 flex-col text-xs text-ink">
-      <div className="plan-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 pb-3 pt-4">
+    <div className="plan-editor flex h-full min-h-0 flex-col overflow-clip text-xs text-ink">
+      <div className="plan-scroll flex min-h-0 flex-1 flex-col px-3.5 pb-3 pt-4">
         {layout === 'expedition' && !docked && <ExpeditionStatus />}
         {layout === 'roadbook' && !manageOpen && <label className="roadbook-title">
           <input aria-label="编辑行程名称" placeholder="输入路线名称" value={routeName}
@@ -598,7 +616,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
             title={freehandLabel} aria-label={freehandLabel} aria-pressed={isDrawingFreehand}><Pencil className="size-4" />手动模式</button>
         </div>
 
-        <div className="plan-itinerary py-3">
+        <div className="plan-itinerary flex min-h-0 flex-1 flex-col py-3">
           <span className="sr-only">途经点 ({waypoints.length})</span>
           {(layout === 'roadbook' || layout === 'relay') && waypoints.length > 0 &&
             <div className="itinerary-columns">
@@ -678,7 +696,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
               双击地图设起点，单击添加途经点
             </div>
           ) : (
-            <div className="plan-stops">
+            <div className="plan-stops -mx-3 min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-3">
               {waypoints.map((wp, idx) => {
                 const pin = routedWaypoint(legs, wp, idx)
                 const legIndex = idx - 1
@@ -855,11 +873,11 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
                 )}
               </div>
               {expandedRisk && riskKinds.includes(expandedRisk) && (
-                <div className="max-h-[min(8rem,16vh)] overflow-y-auto rounded-lg bg-panel px-1.5 py-0.5">
-                  {displayedRisks.map((items, index) => {
-                    const risks = items.filter((risk) => risk.kind === expandedRisk)
-                    return risks.length ? <RiskRows key={legs[index].id} risks={risks} index={index} showLeg /> : null
-                  })}
+                <div className="rounded-lg bg-panel px-1.5 py-0.5">
+                  <FixedRows key={expandedRisk} label="风险明细">
+                    {displayedRisks.flatMap((items, index) => items.filter(risk => risk.kind === expandedRisk)
+                      .map((risk, i) => <RiskRows key={legs[index].id + ':' + i} risks={[risk]} index={index} showLeg />))}
+                  </FixedRows>
                 </div>
               )}
             </div>
@@ -878,7 +896,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
                 清空全部
               </button>
             </div>
-            {nogoPoints.map((np) => (
+            <FixedRows label="禁行绕开点">{nogoPoints.map((np) => (
               <div key={np.id} className="flex items-center gap-1 rounded text-[11px] hover:bg-panel">
                 <button type="button" onClick={() => flyToWaypoint(np)} title="点击定位至禁行绕开区"
                   className="min-w-0 flex-1 truncate px-1 py-1.5 text-left tabular-nums text-muted hover:text-ink">
@@ -889,7 +907,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
                   <Trash2 className="size-3" />
                 </button>
               </div>
-            ))}
+            ))}</FixedRows>
           </div>
         )}
 
@@ -994,7 +1012,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
               title="在最后一个途经点添加路点提示"
               className="rounded-md bg-panel px-2.5 font-medium text-ink hover:bg-hover">添加</button>
           </div>}
-          {cuePoints.map((cp) => {
+          <FixedRows label="码表路点提示">{cuePoints.map((cp) => {
             const meta = CUE_TYPE_META[cp.type] ?? CUE_TYPE_META.generic
             if (editingCueId === cp.id) {
               return (
@@ -1072,7 +1090,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
                 </div>
               </div>
             )
-          })}
+          })}</FixedRows>
         </div>
       </div>
 

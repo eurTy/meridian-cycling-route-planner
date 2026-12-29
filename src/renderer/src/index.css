@@ -194,6 +194,7 @@ select option { color: var(--color-ink); background: var(--color-workspace); }
   .ui-dot.is-danger { background: var(--danger); }
 
   .workbench {
+    min-height: 0;
     box-shadow: var(--tool-glass-shadow), var(--lift);
     transform-origin: right center;
     position: absolute;
@@ -231,6 +232,7 @@ select option { color: var(--color-ink); background: var(--color-workspace); }
     white-space: nowrap;
   }
   .workbench-head {
+    flex-shrink: 0;
     min-height: 70px;
     padding: 0 15px;
     justify-content: space-between;
@@ -316,6 +318,7 @@ select option { color: var(--color-ink); background: var(--color-workspace); }
   }
   .ui-edit-tools svg { width: 18px; height: 18px; }
   .ui-edit-tools > button[aria-pressed=true] { @apply text-accent; }
+  .plan-scroll > :not(.plan-itinerary), .plan-itinerary > :not(.plan-stops) { flex-shrink: 0; }
   .stop { position: relative; padding-block: 9px; }
   .stop:not(:last-child)::before {
     content: ""; position: absolute; left: 9.5px; width: 1px;
