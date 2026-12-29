@@ -9,10 +9,30 @@ const tilePath = assets + sample
 const tileBytes = 25454122
 const tileSha256 = '9d3a93d25cd90f0b24ffab24d5159637ac5a54ddf1482dafa1beab2673341929'
 
-export function checkSourcePaths(files) {
+/** The single public template. Only this exact repo-relative path is allowed. */
+export const publicEnvTemplate = '.env.example'
+
+/** A public template may only declare variable names with empty values.
+ *  Failures report a fixed reason and a line number, never the line itself. */
+export function assertPublicEnvTemplate(text) {
+  assert(typeof text === 'string', `Public env template text is required for ${publicEnvTemplate}`)
+  const lines = text.split(/\r?\n/)
+  for (let index = 0; index < lines.length; index++) {
+    const trimmed = lines[index].trim()
+    if (!trimmed || trimmed.startsWith('#')) continue
+    assert(/^[A-Za-z_][A-Za-z0-9_]*=$/.test(trimmed),
+      `Public env template must only declare empty values (line ${index + 1})`)
+  }
+}
+
+export function checkSourcePaths(files, options = {}) {
   for (const file of files) {
     if (file === tilePath) continue
-    assert(!/(^|\/)\.env($|[./])|\.(gpkg|rd5|lnk|key|pem)$/i.test(file),
+    if (file === publicEnvTemplate) {
+      assertPublicEnvTemplate(options.envTemplateText)
+      continue
+    }
+    assert(!/(^|[\\/])\.env($|[./\\])|\.(gpkg|rd5|lnk|key|pem)$/i.test(file),
       `Do not package private or local data: ${file}`)
   }
   assert(files.includes(tilePath), `Missing Android sample: ${tilePath}`)

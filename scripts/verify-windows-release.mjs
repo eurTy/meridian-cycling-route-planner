@@ -7,7 +7,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { extractFile, listPackage, statFile } from '@electron/asar'
 import JSZip from 'jszip'
-import { checkSourcePaths, verifyAndroidSample } from './windows-release-source.mjs'
+import { checkSourcePaths, publicEnvTemplate, verifyAndroidSample } from './windows-release-source.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 process.chdir(root)
@@ -71,7 +71,11 @@ const target = path.resolve(process.argv[3] || 'dist/release-' + version)
 assert(!fs.existsSync(target), 'Use a new, empty output path')
 const report = { version, commit, homepage, platform: 'win32', arch: 'x64', executables: {} }
 const repoFiles = git('ls-tree', '-r', '-z', '--name-only', commit).toString().split('\0').filter(Boolean).sort()
-checkSourcePaths(repoFiles)
+// The template text must come from the same fixed commit as the archive, never the working tree.
+const envTemplateText = repoFiles.includes(publicEnvTemplate)
+  ? git('show', `${commit}:${publicEnvTemplate}`).toString()
+  : undefined
+checkSourcePaths(repoFiles, { envTemplateText })
 const zip = git('archive', '--format=zip', '--prefix=' + prefix + '/', commit)
 const archive = await JSZip.loadAsync(zip, { checkCRC32: true })
 assert.deepEqual(Object.values(archive.files).filter(f => !f.dir).map(f => f.name).sort(), repoFiles.map(f => prefix + '/' + f))
