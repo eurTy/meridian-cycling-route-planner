@@ -739,8 +739,9 @@ async function testRandomRoutes(app, win, test) {
         })
       })
       try {
-        for (const label of ['FIT 路书', 'GPX']) {
-          await win.getByRole('button', { name: label, exact: true }).click()
+        for (const format of ['FIT', 'GPX']) {
+          if (format === 'GPX') await win.getByRole('button', { name: '更多导出格式', exact: true }).click()
+          await win.getByRole(format === 'FIT' ? 'button' : 'menuitem', { name: '导出 ' + format, exact: true }).click()
           await win.getByText('单段超过 250 km，建议设置更密集的途经点', { exact: true }).last().waitFor()
         }
         assert.deepEqual(await app.evaluate(() => globalThis.limitExportCalls), [], 'Navigation export received an over-limit route')

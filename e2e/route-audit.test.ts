@@ -1388,7 +1388,7 @@ describe('routing preference and fault matrix', () => {
     const { engine } = recordOnline((_, points) => geoJson(points, tags))
     const result = await engine.route([point(0), point(10)], 'cycle-main')
     expect(result.source).toBe(source)
-    if (source === 'direct') expect(result.warning).toContain('草稿')
+    if (source === 'direct') expect(result.warning).toContain('保存当前规划')
     if (tags && source === 'direct') {
       expect(result.coordinates).toEqual([])
       expect(result.routingIssue?.code).toBe('blocked-crossing')

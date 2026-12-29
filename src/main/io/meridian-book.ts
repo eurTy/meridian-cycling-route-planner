@@ -93,10 +93,10 @@ function assertNoDuplicateJsonKeys(text: string): void {
       }
       i++
     }
-    throw new Error('路书 JSON 字符串未闭合')
+    throw new Error('路线文件 JSON 字符串未闭合')
   }
   const parseValue = (depth: number): void => {
-    assert(depth <= 24, '路书数据结构嵌套过深')
+    assert(depth <= 24, '路线数据结构嵌套过深')
     skipWs()
     const ch = text[i]
     if (ch === '{') {
@@ -107,17 +107,17 @@ function assertNoDuplicateJsonKeys(text: string): void {
       if (text[i] === '}') { i++; stack.pop(); return }
       while (true) {
         skipWs()
-        assert(text[i] === '"', '路书 JSON 字段名无效')
+        assert(text[i] === '"', '路线文件 JSON 字段名无效')
         const key = readString()
-        assert(!keys.has(key), '路书包含重复字段')
+        assert(!keys.has(key), '路线包含重复字段')
         keys.add(key)
         skipWs()
-        assert(text[i] === ':', '路书 JSON 格式错误')
+        assert(text[i] === ':', '路线文件 JSON 格式错误')
         i++
         parseValue(depth + 1)
         skipWs()
         if (text[i] === ',') { i++; continue }
-        assert(text[i] === '}', '路书 JSON 对象未闭合')
+        assert(text[i] === '}', '路线文件 JSON 对象未闭合')
         i++
         stack.pop()
         return
@@ -130,7 +130,7 @@ function assertNoDuplicateJsonKeys(text: string): void {
         parseValue(depth + 1)
         skipWs()
         if (text[i] === ',') { i++; continue }
-        assert(text[i] === ']', '路书 JSON 数组未闭合')
+        assert(text[i] === ']', '路线文件 JSON 数组未闭合')
         i++
         return
       }
@@ -144,25 +144,25 @@ function assertNoDuplicateJsonKeys(text: string): void {
 }
 
 function decodeStrictJson(bytes: Uint8Array): Record<string, unknown> {
-  assert(!(bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf), '路书 JSON 不得包含 BOM')
+  assert(!(bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf), '路线文件 JSON 不得包含 BOM')
   let text: string
   try {
     text = utf8Strict.decode(bytes)
   } catch {
-    throw new Error('路书文件不是有效的 UTF-8 编码')
+    throw new Error('路线文件不是有效的 UTF-8 编码')
   }
   assertNoDuplicateJsonKeys(text)
   let parsed: unknown
   try {
     parsed = JSON.parse(text)
   } catch {
-    throw new Error('路书 JSON 解析失败')
+    throw new Error('路线文件 JSON 解析失败')
   }
-  assert(isObject(parsed), '路书 JSON 根节点必须为对象')
+  assert(isObject(parsed), '路线文件 JSON 根节点必须为对象')
   return parsed
 }
 
-function readIdentifier(value: unknown, seen?: Set<string>, label = '路书 ID'): string {
+function readIdentifier(value: unknown, seen?: Set<string>, label = '路线标识'): string {
   assert(typeof value === 'string' && ID_PATTERN.test(value), `${label} 无效`)
   if (seen) {
     assert(!seen.has(value), `${label} 重复: ${value}`)
@@ -177,15 +177,15 @@ function readFinite(value: unknown, label: string): number {
 }
 
 function readPoint(value: unknown, withEle: boolean): [number, number] | [number, number, number | null] {
-  assert(Array.isArray(value) && value.length === (withEle ? 3 : 2), '路书坐标格式无效')
+  assert(Array.isArray(value) && value.length === (withEle ? 3 : 2), '路线坐标格式无效')
   const lon = readFinite(value[0], '经度')
   const lat = readFinite(value[1], '纬度')
-  assert(lon >= -180 && lon <= 180 && lat >= -90 && lat <= 90, '路书坐标超出范围')
+  assert(lon >= -180 && lon <= 180 && lat >= -90 && lat <= 90, '路线坐标超出范围')
   if (!withEle) return [lon, lat]
   const rawEle = value[2]
   if (rawEle === null) return [lon, lat, null]
   const ele = readFinite(rawEle, '高程')
-  assert(ele >= -1000 && ele <= 12000, '路书高程超出范围')
+  assert(ele >= -1000 && ele <= 12000, '路线高程超出范围')
   return [lon, lat, ele]
 }
 
@@ -199,7 +199,7 @@ function distanceMeters(a: readonly [number, number, ...unknown[]], b: readonly 
 
 function assertTrackJoin(previous: Coord[], current: Coord[], index: number) {
   assert(distanceMeters(previous[previous.length - 1], current[0]) <= ROAD_JOIN_M,
-    `第 ${index} 段与第 ${index + 1} 段之间存在断点，请调整路点后重算或用 GeoJSON 保存草稿`)
+    `第 ${index} 段与第 ${index + 1} 段之间存在断点，请调整路点后重算或用 GeoJSON 保存当前规划`)
 }
 
 /**
@@ -207,8 +207,8 @@ function assertTrackJoin(previous: Coord[], current: Coord[], index: number) {
  * symlinks, ZIP64, path traversal and oversized archives are rejected upfront.
  */
 function inspectZipCentralDirectory(raw: Uint8Array): Map<string, number> {
-  assert(raw.length <= MERIDIAN_LIMITS.zipBytes, '路书压缩包超过 16 MiB 上限')
-  assert(raw.length >= 22, '路书 ZIP 不完整')
+  assert(raw.length <= MERIDIAN_LIMITS.zipBytes, '路线压缩包超过 16 MiB 上限')
+  assert(raw.length >= 22, '路线 ZIP 不完整')
   const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength)
   let eocd = -1
   const minEnd = Math.max(0, raw.length - 22 - 65535)
@@ -218,23 +218,23 @@ function inspectZipCentralDirectory(raw: Uint8Array): Map<string, number> {
       break
     }
   }
-  assert(eocd >= 0, '路书 ZIP 不完整')
+  assert(eocd >= 0, '路线 ZIP 不完整')
   const diskNo = view.getUint16(eocd + 4, true)
   const cdDisk = view.getUint16(eocd + 6, true)
   const entriesOnDisk = view.getUint16(eocd + 8, true)
   const totalEntries = view.getUint16(eocd + 10, true)
   const cdSize = view.getUint32(eocd + 12, true)
   const cdOffset = view.getUint32(eocd + 16, true)
-  assert(diskNo === 0 && cdDisk === 0 && entriesOnDisk === totalEntries, '不支持分卷路书 ZIP')
-  assert(totalEntries !== 0xffff && cdSize !== 0xffffffff && cdOffset !== 0xffffffff, '不支持 ZIP64 路书')
-  assert(totalEntries >= 3 && totalEntries <= MERIDIAN_LIMITS.maxEntries, '路书条目数量超出限制')
-  assert(cdOffset > 0 && cdOffset < eocd && cdOffset + cdSize === eocd, '路书 ZIP 目录索引损坏')
+  assert(diskNo === 0 && cdDisk === 0 && entriesOnDisk === totalEntries, '不支持分卷路线 ZIP')
+  assert(totalEntries !== 0xffff && cdSize !== 0xffffffff && cdOffset !== 0xffffffff, '不支持 ZIP64 路线')
+  assert(totalEntries >= 3 && totalEntries <= MERIDIAN_LIMITS.maxEntries, '路线条目数量超出限制')
+  assert(cdOffset > 0 && cdOffset < eocd && cdOffset + cdSize === eocd, '路线 ZIP 目录索引损坏')
 
   const names = new Map<string, number>()
   let expanded = 0
   let at = cdOffset
   for (let n = 0; n < totalEntries; n++) {
-    assert(at + 46 <= eocd && view.getUint32(at, true) === 0x02014b50, '路书 ZIP 条目头损坏')
+    assert(at + 46 <= eocd && view.getUint32(at, true) === 0x02014b50, '路线 ZIP 条目头损坏')
     const flags = view.getUint16(at + 8, true)
     const method = view.getUint16(at + 10, true)
     const compSize = view.getUint32(at + 20, true)
@@ -247,28 +247,28 @@ function inspectZipCentralDirectory(raw: Uint8Array): Map<string, number> {
     const mode = (externalAttrs >>> 16) & 0xf000
     const localOffset = view.getUint32(at + 42, true)
 
-    assert(entryDisk === 0 && (flags & 0x41) === 0, '不支持加密或分卷路书')
-    assert(mode === 0 || mode === 0x8000, '不支持包含链接或特殊文件的路书')
-    assert(at + 46 + nameLen + extraLen + commentLen <= eocd, '路书 ZIP 条目越界')
+    assert(entryDisk === 0 && (flags & 0x41) === 0, '不支持加密或分卷路线')
+    assert(mode === 0 || mode === 0x8000, '不支持包含链接或特殊文件的路线')
+    assert(at + 46 + nameLen + extraLen + commentLen <= eocd, '路线 ZIP 条目越界')
     const path = utf8Strict.decode(raw.subarray(at + 46, at + 46 + nameLen))
-    assert(MEMBER_PATTERN.test(path) && !names.has(path), `路书条目无效或重名: ${path}`)
-    assert(compSize !== 0xffffffff && uncompSize !== 0xffffffff, '不支持 ZIP64 路书条目')
-    assert(uncompSize <= maxEntrySize(path), `路书条目过大: ${path}`)
+    assert(MEMBER_PATTERN.test(path) && !names.has(path), `路线条目无效或重名: ${path}`)
+    assert(compSize !== 0xffffffff && uncompSize !== 0xffffffff, '不支持 ZIP64 路线条目')
+    assert(uncompSize <= maxEntrySize(path), `路线条目过大: ${path}`)
     expanded += uncompSize
-    assert(expanded <= MERIDIAN_LIMITS.expandedBytes, '路书解压总量超过 32 MiB 上限')
+    assert(expanded <= MERIDIAN_LIMITS.expandedBytes, '路线解压总量超过 32 MiB 上限')
 
-    assert(localOffset >= 0 && localOffset + 30 < eocd && view.getUint32(localOffset, true) === 0x04034b50, '路书本地文件头损坏')
-    assert(view.getUint16(localOffset + 6, true) === flags, '路书 ZIP 标志位不一致')
-    assert(view.getUint16(localOffset + 8, true) === method, '路书 ZIP 压缩方式不一致')
+    assert(localOffset >= 0 && localOffset + 30 < eocd && view.getUint32(localOffset, true) === 0x04034b50, '路线本地文件头损坏')
+    assert(view.getUint16(localOffset + 6, true) === flags, '路线 ZIP 标志位不一致')
+    assert(view.getUint16(localOffset + 8, true) === method, '路线 ZIP 压缩方式不一致')
     const localNameLen = view.getUint16(localOffset + 26, true)
-    assert(localNameLen === nameLen, '路书 ZIP 文件名长度不一致')
+    assert(localNameLen === nameLen, '路线 ZIP 文件名长度不一致')
     const localName = utf8Strict.decode(raw.subarray(localOffset + 30, localOffset + 30 + localNameLen))
-    assert(localName === path, '路书 ZIP 文件名不一致')
+    assert(localName === path, '路线 ZIP 文件名不一致')
 
     names.set(path, uncompSize)
     at += 46 + nameLen + extraLen + commentLen
   }
-  assert(at === eocd, '路书 ZIP 目录结尾不匹配')
+  assert(at === eocd, '路线 ZIP 目录结尾不匹配')
   return names
 }
 
@@ -474,7 +474,7 @@ export async function writeMeridianBook(
   // v1 requires a track for every leg. Never fabricate an edge across a transfer,
   // even when a restored leg still carries old geometry or a direct fallback.
   if (input.legs.some(({ leg }) => leg.mode === 'transfer')) throw new MeridianTransferUnsupportedError()
-  assert(input.waypoints.length >= 2 && input.waypoints.length <= MERIDIAN_LIMITS.maxWaypoints, '路书至少需要 2 个路点')
+  assert(input.waypoints.length >= 2 && input.waypoints.length <= MERIDIAN_LIMITS.maxWaypoints, '路线至少需要 2 个路点')
   assert(input.legs.length === input.waypoints.length - 1, '分段数量与路点数量不匹配')
 
   const waypointIds = input.waypoints.map((_, i) => `w${i}`)
@@ -495,7 +495,7 @@ export async function writeMeridianBook(
     const fromWp = input.waypoints[i]
     const toWp = input.waypoints[i + 1]
     assert(fromWp && toWp, `第 ${i + 1} 段缺少起终点`)
-    assert(!leg.isPending, `第 ${i + 1} 段仍在计算中，请等待完成后再导出路书`)
+    assert(!leg.isPending, `第 ${i + 1} 段仍在计算中，请等待完成后再导出路线`)
 
     const isDirectLike = leg.mode === 'freehand' || !!leg.isDirectFallback
     const isFerryOnly = leg.mode === 'ferry'
@@ -591,7 +591,7 @@ export async function writeMeridianBook(
     })
   }
 
-  assert(totalPoints <= MERIDIAN_LIMITS.maxPoints, '路书轨迹点总数超过 150,000 上限')
+  assert(totalPoints <= MERIDIAN_LIMITS.maxPoints, '路线轨迹点总数超过 150,000 上限')
 
   // Map cues to nearest vertex on selected tracks
   const cues: MeridianV1Route['cues'] = []
@@ -640,7 +640,7 @@ export async function writeMeridianBook(
   const parentManifestSha256 = origin ? origin.manifestHash : null
 
   const manifestEntries = [...entries.entries()].map(([path, buf]) => {
-    assert(buf.byteLength <= maxEntrySize(path), `路书条目过大: ${path}`)
+    assert(buf.byteLength <= maxEntrySize(path), `路线条目过大: ${path}`)
     return { path, bytes: buf.byteLength, sha256: sha256Hex(buf) }
   })
   const manifestObj: MeridianV1Manifest = {
@@ -655,7 +655,7 @@ export async function writeMeridianBook(
     entries: manifestEntries
   }
   const manifestBytes = Buffer.from(JSON.stringify(manifestObj), 'utf8')
-  assert(manifestBytes.byteLength <= MERIDIAN_LIMITS.manifestBytes, '路书清单过大')
+  assert(manifestBytes.byteLength <= MERIDIAN_LIMITS.manifestBytes, '路线清单过大')
 
   const zip = new JSZip()
   zip.file('manifest.json', manifestBytes, { compression: 'DEFLATE', binary: true, createFolders: false })
@@ -669,7 +669,7 @@ export async function writeMeridianBook(
     streamFiles: false,
     platform: 'DOS'
   })
-  assert(zipBuf.byteLength <= MERIDIAN_LIMITS.zipBytes, '路书压缩包超过 16 MiB 上限')
+  assert(zipBuf.byteLength <= MERIDIAN_LIMITS.zipBytes, '路线压缩包超过 16 MiB 上限')
 
   const nextOrigin: MeridianProvenance = {
     documentId,
@@ -703,56 +703,56 @@ export async function readMeridianBook(rawBytes: Uint8Array): Promise<MeridianBo
   const names = inspectZipCentralDirectory(rawBytes)
   const archive = await JSZip.loadAsync(rawBytes, { checkCRC32: true })
   const zipKeys = Object.keys(archive.files)
-  assert(zipKeys.length === names.size && zipKeys.every((k) => names.has(k) && !archive.files[k].dir), '路书 ZIP 成员不一致')
+  assert(zipKeys.length === names.size && zipKeys.every((k) => names.has(k) && !archive.files[k].dir), '路线 ZIP 成员不一致')
 
   const entryBytes = new Map<string, Uint8Array>()
   for (const [path, expectedSize] of names) {
     const file = archive.file(path)
-    assert(file, `路书缺少成员: ${path}`)
+    assert(file, `路线缺少成员: ${path}`)
     const buf = await file.async('uint8array')
-    assert(buf.byteLength === expectedSize, `路书条目解压长度异常: ${path}`)
+    assert(buf.byteLength === expectedSize, `路线条目解压长度异常: ${path}`)
     entryBytes.set(path, buf)
   }
 
   const manifestRaw = entryBytes.get('manifest.json')
-  assert(manifestRaw, '路书缺少 manifest.json')
+  assert(manifestRaw, '路线缺少 manifest.json')
   const manifest = decodeStrictJson(manifestRaw)
-  assert(manifest.format === MERIDIAN_BOOK_FORMAT && manifest.version === MERIDIAN_BOOK_VERSION, '不支持的路书版本')
-  assert(manifest.crs === 'EPSG:4326' && manifest.positionOrder === 'lon,lat,eleM', '路书坐标系或顺序不兼容')
+  assert(manifest.format === MERIDIAN_BOOK_FORMAT && manifest.version === MERIDIAN_BOOK_VERSION, '不支持的路线版本')
+  assert(manifest.crs === 'EPSG:4326' && manifest.positionOrder === 'lon,lat,eleM', '路线坐标系或顺序不兼容')
   const documentId = readIdentifier(manifest.documentId, undefined, '文档 ID')
   const revision = manifest.revision
-  assert(typeof revision === 'number' && Number.isInteger(revision) && revision >= 1 && revision < 0x7fffffff, '路书版本号无效')
+  assert(typeof revision === 'number' && Number.isInteger(revision) && revision >= 1 && revision < 0x7fffffff, '路线版本号无效')
   const rawParent = manifest.parentManifestSha256
-  assert(rawParent === null || (typeof rawParent === 'string' && DIGEST_PATTERN.test(rawParent)), '路书父版本摘要无效')
+  assert(rawParent === null || (typeof rawParent === 'string' && DIGEST_PATTERN.test(rawParent)), '路线父版本摘要无效')
   const manifestHash = sha256Hex(manifestRaw)
 
-  assert(Array.isArray(manifest.entries), '路书清单条目缺失')
+  assert(Array.isArray(manifest.entries), '路线清单条目缺失')
   const seenEntries = new Set<string>()
   for (const item of manifest.entries) {
-    assert(isObject(item), '路书清单项无效')
+    assert(isObject(item), '路线清单项无效')
     const p = item.path
-    assert(typeof p === 'string' && p !== 'manifest.json' && MEMBER_PATTERN.test(p), '路书清单路径无效')
-    assert(!seenEntries.has(p), '路书清单路径重复')
+    assert(typeof p === 'string' && p !== 'manifest.json' && MEMBER_PATTERN.test(p), '路线清单路径无效')
+    assert(!seenEntries.has(p), '路线清单路径重复')
     seenEntries.add(p)
     const buf = entryBytes.get(p)
-    assert(buf, `路书缺少声明文件: ${p}`)
-    assert(typeof item.bytes === 'number' && item.bytes === buf.byteLength, `路书条目字节数不符: ${p}`)
-    assert(typeof item.sha256 === 'string' && DIGEST_PATTERN.test(item.sha256) && sha256Hex(buf) === item.sha256, `路书条目校验失败: ${p}`)
+    assert(buf, `路线缺少声明文件: ${p}`)
+    assert(typeof item.bytes === 'number' && item.bytes === buf.byteLength, `路线条目字节数不符: ${p}`)
+    assert(typeof item.sha256 === 'string' && DIGEST_PATTERN.test(item.sha256) && sha256Hex(buf) === item.sha256, `路线条目校验失败: ${p}`)
   }
   const nonManifestKeys = [...entryBytes.keys()].filter((k) => k !== 'manifest.json')
-  assert(seenEntries.size === nonManifestKeys.length && seenEntries.has('route.json'), '路书文件清单不完整')
+  assert(seenEntries.size === nonManifestKeys.length && seenEntries.has('route.json'), '路线文件清单不完整')
 
   const routeObj = decodeStrictJson(entryBytes.get('route.json')!)
   let readOnlyReason: string | null = null
   const protect = (reason: string) => { if (!readOnlyReason) readOnlyReason = reason }
-  if (hasSafetyKey(routeObj)) protect('路书包含当前版本无法核验的通行条件')
+  if (hasSafetyKey(routeObj)) protect('路线包含当前版本无法核验的通行条件')
 
-  const name = typeof routeObj.name === 'string' ? routeObj.name.slice(0, 120) : '导入的路书'
-  assert(Array.isArray(routeObj.waypoints) && routeObj.waypoints.length >= 2 && routeObj.waypoints.length <= MERIDIAN_LIMITS.maxWaypoints, '路书路点数量无效')
+  const name = typeof routeObj.name === 'string' ? routeObj.name.slice(0, 120) : '导入的路线'
+  assert(Array.isArray(routeObj.waypoints) && routeObj.waypoints.length >= 2 && routeObj.waypoints.length <= MERIDIAN_LIMITS.maxWaypoints, '路线路点数量无效')
   const wpIds = new Set<string>()
   const wpIdList: string[] = []
   const waypoints: RouteWaypoint[] = routeObj.waypoints.map((item) => {
-    assert(isObject(item), '路书路点项无效')
+    assert(isObject(item), '路线路点项无效')
     const id = readIdentifier(item.id, wpIds, '路点 ID')
     wpIdList.push(id)
     const [lon, lat] = readPoint(item.ll, false)
@@ -770,15 +770,15 @@ export async function readMeridianBook(rawBytes: Uint8Array): Promise<MeridianBo
   if (Array.isArray(routeObj.avoid) && routeObj.avoid.length > 0) {
     const avoidIds = new Set<string>()
     for (const item of routeObj.avoid) {
-      assert(isObject(item), '路书避让区无效')
+      assert(isObject(item), '路线避让区无效')
       readIdentifier(item.id, avoidIds, '避让区 ID')
       readPoint(item.ll, false)
       assert(readFinite(item.radiusM, '避让半径') > 0, '避让半径必须大于 0')
     }
-    protect('路书包含避让区，当前仅支持只读预览')
+    protect('路线包含避让区，当前仅支持只读预览')
   }
 
-  assert(Array.isArray(routeObj.legs) && routeObj.legs.length === waypoints.length - 1, '路书分段数量不匹配')
+  assert(Array.isArray(routeObj.legs) && routeObj.legs.length === waypoints.length - 1, '路线分段数量不匹配')
   const legIdSet = new Set<string>()
   const usedTrackIds = new Map<string, { legIndex: number; slot: number; coords: Coord[] }>()
   const legs: RouteLeg[] = []
@@ -801,19 +801,19 @@ export async function readMeridianBook(rawBytes: Uint8Array): Promise<MeridianBo
     fallbackBreaks: number[] | null
   ) => {
     const raw = entryBytes.get(`tracks/${trackId}.json`)
-    assert(raw, `路书缺少分段轨迹: ${trackId}`)
+    assert(raw, `路线缺少分段轨迹: ${trackId}`)
     const t = decodeStrictJson(raw)
     assert(t.id === trackId, `轨迹 ID 不一致: ${trackId}`)
-    if (hasSafetyKey(t)) protect('路书包含无法核验的通行字段')
+    if (hasSafetyKey(t)) protect('路线包含无法核验的通行字段')
 
     const rawMode = typeof t.mode === 'string' ? t.mode : fallbackMode
     let mode: CyclingStrategy = fallbackMode
     if (VALID_MODES.has(rawMode)) mode = rawMode as CyclingStrategy
-    else protect('路书包含未知骑行策略')
+    else protect('路线包含未知骑行策略')
 
     assert(Array.isArray(t.positions) && t.positions.length >= 2, `轨迹 ${trackId} 点数不足`)
     totalPoints += t.positions.length
-    assert(totalPoints <= MERIDIAN_LIMITS.maxPoints, '路书轨迹点总数超过 150,000 上限')
+    assert(totalPoints <= MERIDIAN_LIMITS.maxPoints, '路线轨迹点总数超过 150,000 上限')
     const positions = t.positions.map((p) => readPoint(p, true) as [number, number, number | null])
     const coords = positions.map(pointToCoord)
     if (positions.some((p) => p[2] === null)) hasMissingElevation = true
@@ -827,11 +827,11 @@ export async function readMeridianBook(rawBytes: Uint8Array): Promise<MeridianBo
     const mergedStopIndices: number[] = []
     for (let j = 0; j < rawVia.length; j++) {
       const v = rawVia[j]
-      assert(isObject(v), '路书 via 项无效')
+      assert(isObject(v), '路线改道点无效')
       readIdentifier(v.id, viaIds, 'via ID')
       const [lon, lat] = readPoint(v.ll, false)
       if (v.role === 'merged-stop') mergedStopIndices.push(j)
-      else if (v.role !== 'bend') protect('路书包含未知途经点类型')
+      else if (v.role !== 'bend') protect('路线包含未知途经点类型')
       viaCoords.push([lon, lat])
     }
 
@@ -853,14 +853,14 @@ export async function readMeridianBook(rawBytes: Uint8Array): Promise<MeridianBo
     const providers = new Set<string>()
     for (const item of t.parts) {
       assert(isObject(item), '轨迹分段项无效')
-      if (hasSafetyKey(item)) protect('路书包含无法核验的分段通行字段')
+      if (hasSafetyKey(item)) protect('路线包含无法核验的分段通行字段')
       const first = item.first
       const last = item.last
       assert(typeof first === 'number' && Number.isInteger(first) && typeof last === 'number' && Number.isInteger(last), '分段范围必须为整数')
       assert(first === cursor && last > first && last < coords.length, '轨迹来源范围不连续')
       const srcStr = typeof item.source === 'string' ? item.source : ''
       if (srcStr !== 'direct' && srcStr !== 'ferry' && !['local-brouter', 'online-brouter', 'amap', 'amap-bike'].includes(srcStr)) {
-        protect('路书包含未知路网来源')
+        protect('路线包含未知路网来源')
       }
       if (srcStr === 'local-brouter' || srcStr === 'online-brouter') providers.add('brouter')
       if (srcStr === 'amap' || srcStr === 'amap-bike') providers.add('amap')
@@ -878,17 +878,17 @@ export async function readMeridianBook(rawBytes: Uint8Array): Promise<MeridianBo
       cursor = last
     }
     assert(cursor === coords.length - 1, '轨迹来源未覆盖完整路线')
-    if (providers.size > 1) protect('路书混合了不同算路引擎，当前仅支持只读预览')
+    if (providers.size > 1) protect('路线混合了不同算路引擎，当前仅支持只读预览')
 
     // Parse risks
     const risks: RouteRiskSegment[] = []
     assert(Array.isArray(t.risks), `轨迹 ${trackId} risks 字段无效`)
     for (const item of t.risks) {
-      assert(isObject(item), '路书风险项无效')
+      assert(isObject(item), '路线风险项无效')
       const kind = typeof item.kind === 'string' && VALID_RISK_KINDS.has(item.kind) ? (item.kind as RouteRiskSegment['kind']) : 'road-access'
       const access = item.access === 'prohibited' || item.access === 'unverified' ? item.access : undefined
       if (access === 'prohibited' || access === 'unverified') {
-        protect('路书包含禁行或待核实通行风险，请在原端确认')
+        protect('路线包含禁行或待核实通行风险，请在原端确认')
       }
       risks.push({
         kind,
@@ -901,7 +901,7 @@ export async function readMeridianBook(rawBytes: Uint8Array): Promise<MeridianBo
 
     const audit = t.audit
     if (audit !== 'complete' && audit !== 'partial' && audit !== 'unknown') {
-      protect('路书包含未知审核状态')
+      protect('路线包含未知审核状态')
     }
 
     const stats = computeStats(coords, parts)
@@ -920,26 +920,26 @@ export async function readMeridianBook(rawBytes: Uint8Array): Promise<MeridianBo
 
   for (let i = 0; i < routeObj.legs.length; i++) {
     const legObj = routeObj.legs[i]
-    assert(isObject(legObj), '路书分段项无效')
-    if (hasSafetyKey(legObj)) protect('路书包含无法核验的分段通行条件')
+    assert(isObject(legObj), '路线分段项无效')
+    if (hasSafetyKey(legObj)) protect('路线包含无法核验的分段通行条件')
     const legId = readIdentifier(legObj.id, legIdSet, '分段 ID')
-    assert(legObj.from === wpIdList[i] && legObj.to === wpIdList[i + 1], '路书分段起终点不连续')
+    assert(legObj.from === wpIdList[i] && legObj.to === wpIdList[i + 1], '路线分段起终点不连续')
 
     const rawMode = legObj.mode
     let legMode: CyclingStrategy = 'cycle-main'
     if (typeof rawMode === 'string' && VALID_MODES.has(rawMode)) legMode = rawMode as CyclingStrategy
-    else protect('路书使用了未知骑行策略')
+    else protect('路线使用了未知骑行策略')
 
-    assert(Array.isArray(legObj.via), '路书分段 via 字段无效')
+    assert(Array.isArray(legObj.via), '路线分段的改道点列表无效')
     const legVia: MeridianV1Via[] = legObj.via.map((v) => {
-      assert(isObject(v), '路书 via 项无效')
+      assert(isObject(v), '路线改道点无效')
       return {
         id: readIdentifier(v.id, undefined, 'via ID'),
         role: v.role === 'merged-stop' ? 'merged-stop' : 'bend',
         ll: readPoint(v.ll, false) as [number, number]
       }
     })
-    assert(Array.isArray(legObj.mergedBreaks), '路书分段 mergedBreaks 字段无效')
+    assert(Array.isArray(legObj.mergedBreaks), '路线分段的合并位置无效')
     const legBreaks = legObj.mergedBreaks.map((x) => {
       assert(typeof x === 'number' && Number.isInteger(x), '合并切点必须为整数')
       return x
@@ -950,7 +950,7 @@ export async function readMeridianBook(rawBytes: Uint8Array): Promise<MeridianBo
     const selected = parseTrackEntry(selectedId, waypoints[i], waypoints[i + 1], legMode, legVia, legBreaks)
     usedTrackIds.set(selectedId, { legIndex: i, slot: 0, coords: selected.coords })
 
-    assert(Array.isArray(legObj.alternatives), '路书备选列表无效')
+    assert(Array.isArray(legObj.alternatives), '路线备选列表无效')
     const altTracks: ReturnType<typeof parseTrackEntry>[] = []
     for (let s = 0; s < legObj.alternatives.length; s++) {
       const altId = readIdentifier(legObj.alternatives[s], undefined, '备选轨迹 ID')
@@ -1001,7 +1001,7 @@ export async function readMeridianBook(rawBytes: Uint8Array): Promise<MeridianBo
   }
 
   const totalTrackFiles = [...entryBytes.keys()].filter((k) => k.startsWith('tracks/')).length
-  assert(totalTrackFiles === usedTrackIds.size, '路书包含未引用的轨迹文件')
+  assert(totalTrackFiles === usedTrackIds.size, '路线包含未引用的轨迹文件')
 
   // Check leg continuity
   for (let i = 1; i < legs.length; i++) {
@@ -1010,10 +1010,10 @@ export async function readMeridianBook(rawBytes: Uint8Array): Promise<MeridianBo
 
   // Restore cues
   const cuePoints: CuePoint[] = []
-  assert(Array.isArray(routeObj.cues), '路书 cues 字段无效')
+  assert(Array.isArray(routeObj.cues), '路线提示点列表无效')
   const cueIds = new Set<string>()
   for (const item of routeObj.cues) {
-    assert(isObject(item), '路书提示项无效')
+    assert(isObject(item), '路线提示项无效')
     const id = readIdentifier(item.id, cueIds, '提示 ID')
     const trackId = readIdentifier(item.track, undefined, '提示关联轨迹')
     const trackInfo = usedTrackIds.get(trackId)

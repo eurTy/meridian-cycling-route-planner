@@ -1048,7 +1048,7 @@ async function main() {
       const initial = await distance.innerText()
       assert(parseFloat(initial) > 450, initial)
       const before = graphRequests
-      await win.getByRole('button', { name: '管理路书与分段' }).click()
+      await win.getByRole('button', { name: '管理路线与分段' }).click()
       await win.getByTitle('合并两段及以上连续路线').click()
       await win.locator('button:has-text("全部合并")').click()
       await win.waitForSelector('text=途经点 (2)', { timeout: 5000 })
@@ -1288,7 +1288,7 @@ async function main() {
     console.log('E2E: Meridian themes, full-screen map and collapsible glass islands passed')
     const visibilityToggle = win.getByTestId('toggle-route-alternatives')
     const toDraft = win.getByRole('button', { name: '转为历史足迹“待核草线”' })
-    const manage = win.getByRole('button', { name: '管理路书与分段' })
+    const manage = win.getByRole('button', { name: '管理路线与分段' })
     const editLeg = async (index) => {
       const details = win.getByTestId('leg-routing-details-' + index).locator('details')
       if (await details.count()) await openDetails(details)

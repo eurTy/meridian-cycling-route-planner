@@ -63,7 +63,7 @@ async function read(path: string): Promise<Draft | undefined> {
 let pending: ReturnType<typeof setTimeout> | undefined
 let warned = false
 function failed() {
-  if (!warned) useAppStore.getState().pushToast('本机路书副本不可用，请及时导出', 'warning')
+  if (!warned) useAppStore.getState().pushToast('本机路线副本不可用，请及时导出', 'warning')
   warned = true
 }
 

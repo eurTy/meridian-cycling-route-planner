@@ -123,9 +123,9 @@ it('explains the sharing restriction and the undo-only fallback before replacing
     const { Modals } = await import(component)
     const render = () => renderToStaticMarkup(createElement(Modals))
     state().setActiveModal('phone-transfer')
-    expect(render()).toContain('将按换乘位置分开发送')
+    expect(render()).toContain('路线将在换乘处分段。手机收齐骑行段后，可按顺序发送至码表。')
     state().setIncomingBook({ source: 'file', book: continuous })
-    expect(render()).toMatch(/无法自动保存为路书副本.*撤销.*仅存为副本/)
+    expect(render()).toMatch(/无法自动保存为路线副本.*撤销.*仅存为副本/)
     useAppStore.setState({ legs: continuous.legs, activeModal: 'phone-transfer' })
     expect(render()).not.toContain('不支持无损导出含换乘')
   } finally {

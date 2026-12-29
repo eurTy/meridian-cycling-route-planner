@@ -86,7 +86,7 @@ internal fun MapRouteDrawer(vm:Planner,native:NativeMap,expanded:Boolean,onExpan
                     }
                     val status = when {
                         vm.working -> vm.routeStage.ifEmpty { "正在规划路线" }
-                        vm.hasRouteIssue() -> "修改未完成，点此查看原因"
+                        vm.hasRouteIssue() -> "修改未完成，查看原因"
                         !expanded && (atlas || roadbook) -> ""
                         else -> join
                     }
@@ -177,7 +177,7 @@ internal fun MapRouteDrawer(vm:Planner,native:NativeMap,expanded:Boolean,onExpan
                             vm.sharing=true
                         },enabled=ready,modifier=Modifier.fillMaxWidth().heightIn(min=44.dp),contentPadding=PaddingValues(horizontal=4.dp)){
                             Mark("send",LocalContentColor.current,15)
-                            Text(" 发给码表",
+                            Text(" 发送至码表",
                                 fontSize=if(compact)14.sp else 12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,
                                 overflow=TextOverflow.Ellipsis)
                         }

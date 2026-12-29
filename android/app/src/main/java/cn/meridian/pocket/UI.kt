@@ -183,29 +183,38 @@ fun MeridianUI(
                     dismissButton={TextButton(onClick={confirmNew=false}){Text("取消")}})
                 if(map != null) PlannerDialogs(vm,map,onExport,onImport)
                 vm.incomingHandoff?.let { event ->
-                    val ready=vm.receivedRow!=null
+                    val row = vm.receivedRow
+                    val busy = vm.working || vm.editing || vm.freehandMode || vm.opening
                     AlertDialog(
-                        onDismissRequest={ vm.incomingHandoff=null },
-                        title={Text("电脑发来路线")},
-                        text={
-                            Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
-                                Text(event.title,fontWeight=FontWeight.SemiBold)
-                                if(event.sections.isNotEmpty())Text("按换乘分为 ${event.sections.size} 段")
-                                if(vm.receiptIssue.isNotEmpty()){
+                        onDismissRequest = { vm.incomingHandoff = null },
+                        title = { Text("收到新路线") },
+                        text = {
+                            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(event.title.ifBlank { "未命名路线" }, fontWeight = FontWeight.SemiBold,
+                                    maxLines = 3, overflow = TextOverflow.Ellipsis)
+                                if (row != null) {
+                                    Text(row.incomingSummary(event.sections.size))
+                                    if (vm.data.hasUnsavedPlanning(vm.mapEditing, vm.routeSaved)) {
+                                        Text("打开后当前未保存规划将自动保留")
+                                    }
+                                    if (busy) Text("请完成当前操作后再打开路线")
+                                } else if (vm.receiptIssue.isEmpty()) {
+                                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                                }
+                                if (vm.receiptIssue.isNotEmpty()) {
                                     Text(vm.receiptIssue)
-                                    TextButton(onClick=vm::retryReceipt){Text("重试")}
-                                }else if(!ready)LinearProgressIndicator(Modifier.fillMaxWidth())
-                                else Text("已存入路线库。打开时会保留当前草稿。")
-                                if(vm.working || vm.editing || vm.freehandMode)Text("当前规划中，可稍后从路线库打开。")
+                                    TextButton(onClick = vm::retryReceipt) { Text("重试") }
+                                }
                             }
                         },
-                        confirmButton={
-                            Column(Modifier.fillMaxWidth()){
-                                Button(onClick=vm::acceptHandoff,enabled=ready && !vm.working && !vm.editing &&
-                                    !vm.freehandMode && !vm.opening,modifier=Modifier.fillMaxWidth()){Text("立即打开")}
-                                OutlinedButton(onClick=vm::shareHandoff,enabled=ready,modifier=Modifier.fillMaxWidth()){Text("直接发码表")}
-                                TextButton(onClick={vm.incomingHandoff=null},modifier=Modifier.fillMaxWidth()){
-                                    Text(if(ready)"仅存入路线库" else "关闭")
+                        confirmButton = {
+                            Column(Modifier.fillMaxWidth()) {
+                                Button(onClick = vm::acceptHandoff, enabled = row != null && !busy,
+                                    modifier = Modifier.fillMaxWidth()) { Text("打开路线") }
+                                OutlinedButton(onClick = vm::shareHandoff, enabled = row != null,
+                                    modifier = Modifier.fillMaxWidth()) { Text(ExportCatalog.SHEET_TITLE) }
+                                TextButton(onClick = { vm.incomingHandoff = null }, modifier = Modifier.fillMaxWidth()) {
+                                    Text("稍后查看")
                                 }
                             }
                         }

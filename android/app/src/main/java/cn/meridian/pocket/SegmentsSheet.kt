@@ -111,7 +111,7 @@ import kotlin.math.*
         }
     }
     remove?.let{file->
-        AlertDialog(onDismissRequest={remove=null},title={Text("移除 ${offlineAreaLabel(file)}？")},text={Text("草稿保留，离线更新路线前需要重新下载或导入。")},
+        AlertDialog(onDismissRequest={remove=null},title={Text("移除 ${offlineAreaLabel(file)}？")},text={Text("当前规划将保留。离线更新路线前需重新下载或导入路网。")},
             confirmButton={TextButton(onClick={lib.remove(file);remove=null}){Text("移除")}},
             dismissButton={TextButton(onClick={remove=null}){Text("取消")}})
     }

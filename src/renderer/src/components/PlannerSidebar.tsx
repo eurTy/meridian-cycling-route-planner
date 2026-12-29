@@ -246,7 +246,7 @@ function RiskRows({ risks, index, showLeg }: { risks: RouteRiskSegment[]; index:
       </button>
       {kind !== 'steep' && <button type="button" data-avoid-risk={kind}
         onClick={(e) => avoidRiskSegment(e, risk)}
-        title={`一键在该${crossing ? RISK_LABELS[kind] : '路段'}设避让点并自动绕行`}
+        title={`在该${crossing ? RISK_LABELS[kind] : '路段'}设避让点并自动绕行`}
         className="shrink-0 px-1.5 py-1 hover:text-ink">绕开</button>}
       {(!crossing || !risk.access) && <button type="button" data-dismiss-risk={kind}
         onClick={(e) => { e.stopPropagation(); dismissLegRisk(index, risk) }}
@@ -307,6 +307,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
   const restoreDismissedRisks = useAppStore((s) => s.restoreDismissedRisks)
   const waypoints = useAppStore((s) => s.waypoints)
   const legs = useAppStore(s => s.legs)
+  const showPhoneSend = !relayDocked && legs.length > 0
   const measuredLegs = useAppStore(selectMeasuredLegs)
   const terrain = useAppStore(selectTerrainLegs)
   const routeProgress = useAppStore((s) => s.routeProgress)
@@ -414,7 +415,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
         for (const { startIndex, endIndex, kind, roadRole, note } of footprintDraftRuns(leg)) {
           latest = await window.roadplan.addManualSegment({
             coordinates: leg.coordinates.slice(startIndex, endIndex + 1), kind, roadRole,
-            notes: [`从路书「${plan.name}」转入草线`,
+            notes: [`从路线「${plan.name}」转入草线`,
               [plan.waypoints[leg.fromIndex]?.place, plan.waypoints[leg.toIndex]?.place]
                 .map(p => p ? [p.subtitle, p.title].filter(Boolean).join(' ') : '').filter(Boolean).join(' → '), note].filter(Boolean).join(' · ')
           })
@@ -422,7 +423,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
       }
       if (latest) {
         setProject(latest)
-        pushToast(measured.legs.every((leg) => leg.complete) ? '已转为待核草线' : '已将算完的路段转为待核草线', 'success')
+        pushToast(measured.legs.every((leg) => leg.complete) ? '已转为待核草线' : '已将规划完成的路段转为待核草线', 'success')
       }
     } catch (err) {
       pushToast(`转入失败: ${(err as Error).message}`, 'error')
@@ -539,7 +540,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
       <div className="plan-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 pb-3 pt-4">
         {layout === 'expedition' && !docked && <ExpeditionStatus />}
         {layout === 'roadbook' && !manageOpen && <label className="roadbook-title">
-          <input aria-label="编辑行程名称" placeholder="输入路书名称" value={routeName}
+          <input aria-label="编辑行程名称" placeholder="输入路线名称" value={routeName}
             onChange={e => setRouteName(e.target.value)} title={routeName} />
           <Edit3 size={14} aria-hidden="true" />
         </label>}
@@ -568,7 +569,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
           <div role="group" aria-label="骑行路线策略" className="ui-segmented strategy">
             {STRATEGIES.map(({ mode, label }) => (
               <button type="button" key={mode} data-cycling-strategy={mode} aria-pressed={selectedStrategy === mode}
-                disabled={allManual} title={allManual ? '当前路书没有可切换的骑行分段' : undefined}
+                disabled={allManual} title={allManual ? '当前路线没有可切换的骑行分段' : undefined}
                 onClick={() => strategyScope === 'all' ? void setCyclingStrategy(mode) : setDefaultRoutingMode(mode)}
                 className="h-7 flex-1 px-1 disabled:opacity-45">
                 {label}
@@ -901,7 +902,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
               {addingCue ? <X className="size-3.5" /> : <Plus className="size-3.5" />}
               {addingCue ? '取消添加' : '添加路点提示'}
             </button>
-            <button type="button" title="路书名称、插点与合并" aria-label="管理路书与分段"
+            <button type="button" title="路线名称、插点与合并" aria-label="管理路线与分段"
               className="ui-icon-btn size-6" aria-expanded={manageOpen} onClick={() => setManageOpen(!manageOpen)}>
               <Ellipsis size={16} />
             </button>
@@ -911,9 +912,9 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
               <input
                 value={routeName}
                 onChange={(e) => setRouteName(e.target.value)}
-                aria-label="路书名称"
+                aria-label="路线名称"
                 className="-ml-1 min-w-0 flex-1 rounded bg-transparent px-1 py-1 text-[15px] font-semibold tracking-tight placeholder:text-muted hover:bg-panel focus:bg-panel"
-                placeholder="输入路书名称..."
+                placeholder="输入路线名称"
               />
               <button type="button" onClick={() => void handleConvertToFootprintDraft()} disabled={!hasCompleted}
                 aria-label="转为历史足迹“待核草线”" title="转为历史足迹“待核草线”" className="ui-icon-btn size-7">
@@ -1078,7 +1079,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
       {/* Keep FIT directly accessible and the other formats in a compact menu. */}
       <div className="plan-footer shrink-0 border-t border-line px-3.5 py-2.5">
         {layout === 'relay' && !docked && <RelayDetails />}
-        <div className="plan-exports flex items-center gap-2">
+        <div className={`plan-exports flex items-center ${showPhoneSend ? 'gap-1' : 'gap-2'}`}>
           <div ref={footerMenuRef} className="format-picker relative flex min-w-0 flex-1"
             onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFooterMenuOpen(false) }}
             onKeyDown={e => {
@@ -1106,7 +1107,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
                 disabled={legs.some(hasProhibitedCrossing)}
                 className="ui-primary export-fit flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap pl-3 pr-3.5 text-[13px] font-medium disabled:opacity-50"
               >
-                <Download aria-hidden="true" className="size-3.5 shrink-0" />
+                {!showPhoneSend && <Download aria-hidden="true" className="size-3.5 shrink-0" />}
                 导出 FIT
               </button>
               <span aria-hidden="true" className="w-px shrink-0 bg-white/25" />
@@ -1149,7 +1150,7 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
                   className="flex min-h-[34px] w-full items-center gap-2 rounded-[6px] px-2.5 text-start text-[12.5px] text-ink hover:bg-hover disabled:opacity-45"
                 >
                   <Download aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
-                  导出 .meridian 路书
+                  导出 .meridian 路线
                 </button>}
               </div>
             )}
@@ -1160,12 +1161,12 @@ export const PlannerSidebar: React.FC<{ layout?: WorkspaceLayout; docked?: boole
             onClick={() => useAppStore.getState().setActiveModal('book-copies')}
             className="ui-key flex h-[36px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] bg-panel px-2.5 text-[12.5px] font-medium text-ink hover:bg-hover"
           >
-            <FolderOpen aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
-            {relayDocked ? '路书与副本' : '路书'}
+            {!showPhoneSend && <FolderOpen aria-hidden="true" className="size-3.5 shrink-0 text-muted" />}
+            {relayDocked ? '路线与副本' : '路线库'}
           </button>
 
-          {!relayDocked && legs.length > 0 && <button type="button" className="ui-primary h-[36px] shrink-0 rounded-[8px] px-2 text-[12.5px] font-medium"
-            onClick={() => useAppStore.getState().setActiveModal('phone-send')}>发到手机</button>}
+          {showPhoneSend && <button type="button" className="ui-primary h-[36px] shrink-0 rounded-[8px] px-2 text-[12.5px] font-medium"
+            onClick={() => useAppStore.getState().setActiveModal('phone-send')}>发送至手机</button>}
           {!relayDocked && <button
             type="button"
             onClick={() => useAppStore.getState().setActiveModal('phone-transfer')}

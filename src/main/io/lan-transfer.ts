@@ -80,7 +80,7 @@ function escapeHtml(text: string): string {
 
 function renderMobilePage(token: string, summary: MeridianBookSummary, boundsText: string, expiresAt: number): string {
   const km = (summary.distanceM / 1000).toFixed(2)
-  const safeName = escapeHtml(summary.name || '未命名路书')
+  const safeName = escapeHtml(summary.name || '未命名路线')
   const safeBounds = escapeHtml(boundsText)
   const strategies = summary.isMixedStrategy ? '混合策略' : strategyTitle(summary.legModes[0])
   const remainSec = Math.max(0, Math.round((expiresAt - Date.now()) / 1000))
@@ -110,11 +110,11 @@ function renderMobilePage(token: string, summary: MeridianBookSummary, boundsTex
     <h1>${safeName}</h1>
     <p class="meta">${km} km · ${summary.waypointCount} 个路点 · ${summary.legCount} 段 · ${escapeHtml(strategies)}</p>
     <p class="meta">${safeBounds}</p>
-    <p class="warn">提示：路书包含真实路线坐标，仅限同一局域网设备间临时传输。链接约 ${remainSec} 秒后失效。</p>
-    <a class="btn" href="/t/${token}/book.meridian">下载到手机并在 Meridian 打开</a>
+    <p class="warn">提示：文件包含实际路线坐标，仅限同一局域网设备间临时传输。链接约 ${remainSec} 秒后失效。</p>
+    <a class="btn" href="/t/${token}/book.meridian">下载路线并使用 Meridian 打开</a>
   </div>
   <div class="card">
-    <h1 style="font-size:16px">从手机传回电脑</h1>
+    <h1 style="font-size:16px">发送至电脑</h1>
     <p class="meta">在手机 Meridian 导出 .meridian 文件后，在此选择并上传，电脑端确认后即可导入。</p>
     <form id="f">
       <input id="file" type="file" accept=".meridian,application/vnd.meridian.route+zip,application/zip" required>
@@ -139,7 +139,7 @@ document.getElementById('f').addEventListener('submit', async (e) => {
       body: buf
     });
     const data = await res.json();
-    msg.textContent = res.ok ? '已发送至电脑，请在电脑窗口确认打开。' : (data.error || '发送失败');
+    msg.textContent = res.ok ? '已上传路线，请在电脑端确认打开。' : (data.error || '发送失败');
   } catch (err) {
     msg.textContent = '网络错误或链接已过期。';
   }
@@ -303,7 +303,7 @@ export class LanTransferManager {
         } catch (err) {
           const tooLarge = (err as Error).message === 'PAYLOAD_TOO_LARGE'
           res.writeHead(tooLarge ? 413 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
-          res.end(JSON.stringify({ ok: false, error: tooLarge ? '文件超过 16 MiB 上限' : (err as Error).message || '路书校验失败' }))
+          res.end(JSON.stringify({ ok: false, error: tooLarge ? '文件超过 16 MiB 上限' : (err as Error).message || '路线校验失败' }))
         }
         return
       }

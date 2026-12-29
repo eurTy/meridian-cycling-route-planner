@@ -295,7 +295,7 @@ internal fun DeviceSyncSheet(vm: Planner) {
         } else {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    "打开电脑端 Meridian 点「连接手机」，扫一下即可自动同步路线。",
+                    "在电脑端 Meridian 选择「连接手机」，使用手机扫描二维码。",
                     color = c.muted,
                     fontSize = 12.5.sp,
                     lineHeight = 18.sp
@@ -317,7 +317,7 @@ internal fun DeviceSyncSheet(vm: Planner) {
                         .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("无法扫码？手动粘贴连接链接", color = c.muted, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                    Text("手动输入连接链接", color = c.muted, fontSize = 12.sp, modifier = Modifier.weight(1f))
                     Text(if (showAdvanced) "收起" else "展开", color = c.muted, fontSize = 11.5.sp)
                 }
                 if (showAdvanced) {

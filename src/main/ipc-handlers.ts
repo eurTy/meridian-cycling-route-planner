@@ -254,7 +254,7 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
         osmWayIds: [],
         journeyId: null,
         recordId: null,
-        notes: input.notes ?? '手工绘制/路书转入草线',
+        notes: input.notes ?? '手工绘制/路线转入草线',
         createdAt: now,
         updatedAt: now
       }
@@ -314,7 +314,7 @@ export function registerIpcHandlers(store: GeoPackageStore, routing: BRouterServ
     const extMap = { gpx: 'gpx', fit: 'fit', geojson: 'geojson' }
     const split = format === 'fit' && plan.legs.some(leg => leg.mode === 'transfer')
     const res = await dialog.showSaveDialog({
-      title: split ? '导出 FIT 路书（按非骑行接续分段保存）' : `导出路书 (${format.toUpperCase()})`,
+      title: split ? '导出 FIT 路线（按非骑行接续分段保存）' : `导出路线 (${format.toUpperCase()})`,
       defaultPath: `${plan.name || 'roadplan-route'}.${extMap[format]}`,
       filters: [{ name: format.toUpperCase(), extensions: [extMap[format]] }]
     })

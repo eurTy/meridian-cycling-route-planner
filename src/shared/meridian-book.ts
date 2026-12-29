@@ -13,7 +13,7 @@ export const MERIDIAN_BOOK_VERSION = 1 as const
 export const MERIDIAN_BOOK_MIME = 'application/vnd.meridian.route+zip' as const
 export const MERIDIAN_BOOK_EXT = 'meridian' as const
 
-export const MERIDIAN_TRANSFER_MESSAGE = '当前 .meridian 格式不支持无损导出含换乘的路线，无法保存或发送这份路书。请按骑行段分别导出 FIT。'
+export const MERIDIAN_TRANSFER_MESSAGE = '当前 .meridian 格式不支持无损导出含换乘的路线。请按骑行段分别导出 FIT，或选择「发送至手机」分段发送。'
 
 export class MeridianTransferUnsupportedError extends Error {
   readonly code = 'MERIDIAN_V1_TRANSFER_UNSUPPORTED'

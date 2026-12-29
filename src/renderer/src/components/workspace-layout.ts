@@ -10,7 +10,7 @@ export const workspaces = [
   { id: 'roadbook', name: '分段行程', hint: '按路点核对分段与累计里程' },
   { id: 'summit', name: '爬坡分析', hint: '展开全宽剖面，查看高低点' },
   { id: 'expedition', name: '离线远行', hint: '查看本地路网与缓存' },
-  { id: 'relay', name: '跨端接力', hint: '核对路书，连接手机' },
+  { id: 'relay', name: '跨端接力', hint: '核对路线，连接手机' },
   { id: 'classic', name: '经典布局', hint: '恢复原工作台' }
 ] as const
 

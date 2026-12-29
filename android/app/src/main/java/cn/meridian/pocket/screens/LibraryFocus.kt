@@ -114,7 +114,7 @@ internal fun LibraryFocus(
                     val subtitle = when {
                         vm.syncBusy -> "正在同步"
                         pending > 0 -> "$pending 项待同步"
-                        vm.incomingHandoff != null -> "电脑发来新路线"
+                        vm.incomingHandoff != null -> "收到新路线"
                         vm.pairedDesktop == null -> "扫码连接电脑"
                         else -> "查看连接"
                     }

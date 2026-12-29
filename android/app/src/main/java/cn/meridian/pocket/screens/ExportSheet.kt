@@ -89,12 +89,12 @@ object ExportDispatch {
 
 /** Pure Kotlin catalog of supported bike computer / cycling apps (zero android.* dependencies). */
 object ExportCatalog {
-    const val SHEET_TITLE = "发给码表"
-    const val SHEET_SUBTITLE = "选择你的码表 App，或保存到手机"
-    const val STRAVA_TOAST = "路线已保存到下载首位，选择刚生成的 GPX 即可导入"
+    const val SHEET_TITLE = "发送至码表"
+    const val SHEET_SUBTITLE = "选择码表应用或保存至手机"
+    const val STRAVA_TOAST = "GPX 已保存至「下载」文件夹，请在 Strava 中导入"
     const val STRAVA_IMPORT_URL = "https://www.strava.com/maps/create"
-    const val OTHER_APP_LABEL = "其他 App"
-    const val SAVE_TO_PHONE_LABEL = "保存到手机"
+    const val OTHER_APP_LABEL = "其他应用"
+    const val SAVE_TO_PHONE_LABEL = "保存至手机"
 
     val KNOWN_APPS: List<CyclingAppSpec> = listOf(
         CyclingAppSpec("com.igpsport.globalapp", "迹驰 iGPSPORT"),
@@ -206,7 +206,7 @@ private fun queryInstalledCyclingApps(
     return out
 }
 
-/** Dedicated one-tap "发给码表" sheet preferring ACTION_VIEW direct import and Strava web handoff. */
+/** Dedicated one-tap "发送至码表" sheet preferring ACTION_VIEW direct import and Strava web handoff. */
 @Composable
 internal fun ExportSheet(
     vm: Planner,
@@ -312,7 +312,7 @@ internal fun ExportSheet(
 
         if(session==null && stops!=null){
             TextButton(onClick={selectCuts=!selectCuts;if(!selectCuts)selected=emptySet()}){
-                Text(if(selectCuts)"恢复整条发送" else "按途经点分段")
+                Text(if(selectCuts)"发送完整路线" else "按途经点分段")
             }
             if(selectCuts){
                 val visible=board.plan.visible
@@ -338,14 +338,10 @@ internal fun ExportSheet(
                 }
             }
             session?.last?.let { last ->
-                Text("已发起第 ${last.part+1} 段分享，请在目标应用查看导入情况。",color=c.muted,fontSize=12.sp)
+                Text("已发起第 ${last.part+1} 段分享，请在目标应用确认导入结果。",color=c.muted,fontSize=12.sp)
                 Button(onClick={send(last.copy(ext=selectedExt))},enabled=parts[part].navigationBlock==null,modifier=Modifier.fillMaxWidth()){
-                    val action=when {
-                        part in session.attempted -> "重发第 ${part+1} 段"
-                        part==session.next -> "发下一段（${part+1}/${parts.size}）"
-                        else -> "发第 ${part+1} 段"
-                    }
-                    Text(action+" · "+(last.targetLabel ?: "其他 App"))
+                    val target = last.targetLabel?.takeIf { it.isNotBlank() } ?: ExportCatalog.OTHER_APP_LABEL
+                    Text(session.actionLabel(part) + " · " + target)
                 }
             }
             Spacer(Modifier.height(12.dp))

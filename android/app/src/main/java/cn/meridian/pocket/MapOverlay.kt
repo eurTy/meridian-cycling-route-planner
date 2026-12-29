@@ -141,7 +141,7 @@ internal fun MapSearchBar(vm:Planner,native:NativeMap,maxHeight:Dp){
                             if(!narrow || paired!=null)Column(Modifier.widthIn(max=58.dp)) {
                                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)){
                                     Box(Modifier.size(6.dp).background(if(online)c.green else c.muted,CircleShape))
-                                    Text(if(online)"已连电脑" else if(paired!=null)"未连接" else "连接电脑",
+                                    Text(if(online)"已连接" else if(paired!=null)"未连接" else "连接电脑",
                                         color=if(online)c.green else c.ink,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.SemiBold)
                                 }
                                 Text(paired?.name ?: "Meridian",color=c.muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)

@@ -1772,9 +1772,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       pendingInsertLegIndex: null,
       isRouting: false
     })
-    const opened = book.readOnly ? `已以只读模式打开「${book.name}」` : `已打开路书「${book.name}」`
+    const opened = book.readOnly ? `已以只读模式打开「${book.name}」` : `已打开路线「${book.name}」`
     const branch = conflict ? '（检测到同文档分支）' : ''
-    const backup = hasTransfer ? '。原规划含换乘，未存为路书副本，可立即撤销恢复。' : ''
+    const backup = hasTransfer ? '。原规划含换乘，未存为路线副本，可立即撤销恢复。' : ''
     s.pushToast(opened + branch + backup, hasTransfer || conflict || book.readOnly ? 'warning' : 'success')
   },
   saveIncomingAsCopy: async () => {

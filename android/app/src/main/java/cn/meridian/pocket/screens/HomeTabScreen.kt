@@ -125,7 +125,7 @@ internal fun HomeTabScreen(
                         val ready = featured.offlineAvailable(installed, offline)
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text("当前路线", Modifier.weight(1f), color = c.muted, fontSize = 13.sp)
-                            LibraryAction("发给码表", { export(featured) }, icon = "send")
+                            LibraryAction("发送至码表", { export(featured) }, icon = "send")
                             EntryMenu(featured.title, { delete = featured }, prepare = if (ready) null else ({
                                 vm.prepareCurrentOffline()
                                 vm.showOfflineDetails = true
@@ -147,10 +147,10 @@ internal fun HomeTabScreen(
                         { vm.openLibraryRow(focus,prepareOffline=true) })
                 } else if (incoming != null) item("incoming-" + incoming.documentId) {
                     LibraryCard(focus = true, modifier = Modifier.clickable { vm.acceptHandoff() }) {
-                        Text("电脑发来新路线", color = c.green, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text("收到新路线", color = c.green, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         Text(incoming.title, Modifier.padding(vertical = 8.dp), style = TabularStyle, color = c.ink,
                             fontWeight = FontWeight.Bold, fontSize = 20.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        LibraryAction("接收并查看", vm::acceptHandoff, primary = true)
+                        LibraryAction("打开路线", vm::acceptHandoff, primary = true)
                     }
                 }
                 if (classic) item("filters") { FilterBar(filter, index.counts, chooseFilter) }
@@ -179,14 +179,14 @@ internal fun HomeTabScreen(
                 if (index.routes.isEmpty() && index.rides.isEmpty() && focus == null && incoming == null && vm.initialized) {
                     item("empty") {
                         when {
-                            search.isNotBlank() -> LibraryNoResults("没找到相关内容", "换个路线名称或城市试试", "search")
-                            filter == LibraryFilter.RIDES -> LibraryNoResults("还没有骑行记录", "到「记录」导入一次骑行，轨迹会出现在这里。", "flag")
-                            filter == LibraryFilter.COMPUTER -> LibraryNoResults("暂无电脑同步路线", "连接电脑后，你在电脑规划的路线会出现在这里。", "swap")
-                            filter == LibraryFilter.OFFLINE -> LibraryNoResults("暂无离线路线", "在地图页打开一条路线，即可准备离线数据。", "layers")
-                            classic -> LibraryNoResults("从一条路线开始", "新建路线，或连接电脑，把已经规划好的路线带在身边。")
+                            search.isNotBlank() -> LibraryNoResults("未找到相关内容", "请更换路线名称或城市后重试", "search")
+                            filter == LibraryFilter.RIDES -> LibraryNoResults("暂无骑行记录", "在「记录」中导入骑行文件后可查看轨迹。", "flag")
+                            filter == LibraryFilter.COMPUTER -> LibraryNoResults("暂无电脑同步路线", "连接电脑后可查看已同步的路线。", "swap")
+                            filter == LibraryFilter.OFFLINE -> LibraryNoResults("暂无离线路线", "在地图页打开路线后可准备离线数据。", "layers")
+                            classic -> LibraryNoResults("暂无路线", "新建路线，或连接电脑以同步路线。")
                             else -> Row(Modifier.fillMaxWidth().padding(vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
-                                Text("还没有保存的路线", Modifier.weight(1f), color = c.muted, fontSize = 14.sp)
+                                Text("暂无已保存路线", Modifier.weight(1f), color = c.muted, fontSize = 14.sp)
                                 if (layout != WorkspaceLayout.RELAY) LibraryAction("导入文件", onImport, icon = "folder")
                             }
                         }
@@ -200,7 +200,7 @@ internal fun HomeTabScreen(
         AlertDialog(
             onDismissRequest = { delete = null },
             containerColor = c.paper,
-            title = { Text("删除这条路线？", color = c.ink) },
+            title = { Text("删除路线？", color = c.ink) },
             text = {
                 val message = if (row.syncState == "isolated") "这会移除保存在本机的副本。" else "删除操作会在下次同步时传到电脑。"
                 Text(message, color = c.muted)
@@ -286,7 +286,7 @@ private fun EntryMenu(
             contentDescription = "更多路线操作，$title"
         }) { Mark("more", c.muted, 19) }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = c.paper) {
-            if (export != null) DropdownMenuItem(text = { Text("发给码表", color = c.ink) }, leadingIcon = { Mark("send", c.green) },
+            if (export != null) DropdownMenuItem(text = { Text("发送至码表", color = c.ink) }, leadingIcon = { Mark("send", c.green) },
                 onClick = { expanded = false; export() })
             if (prepare != null) DropdownMenuItem(text = { Text("离线准备", color = c.ink) },
                 leadingIcon = { Mark("layers", c.green) }, onClick = { expanded = false; prepare() })
@@ -467,7 +467,7 @@ private fun RouteTile(
                 }
                 Spacer(Modifier.weight(1f))
             }
-            LibraryAction("发给码表", export, icon = if(focus) null else "send")
+            LibraryAction("发送至码表", export, icon = if(focus) null else "send")
             Box {
                 Box(Modifier.size(40.dp).clip(CircleShape).clickable { menu = true }
                     .semantics { contentDescription = "更多路线操作" }, contentAlignment = Alignment.Center) {

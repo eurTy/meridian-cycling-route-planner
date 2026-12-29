@@ -124,7 +124,7 @@ internal fun MapTabScreen(vm:Planner,native:NativeMap){
         }
     }
     if(risks)Sheet("路线提醒",{risks=false}){
-        if(vm.current?.risks.isNullOrEmpty())Text("这条路线暂无提醒",color=c.muted)
+        if(vm.current?.risks.isNullOrEmpty())Text("暂无路线提醒",color=c.muted)
         else RiskReviewSection(vm,native)
     }
     LaunchedEffect(vm.focusedRisk){if(vm.focusedRisk!=null){risks=false;expanded=false}}

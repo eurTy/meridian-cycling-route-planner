@@ -100,16 +100,16 @@ internal fun RidesTabScreen(vm: Planner, openImport: () -> Unit, onPreviewRide: 
                 }
                 if (rows.isEmpty() && vm.initialized) item("empty") {
                     val help = when(layout) {
-                        WorkspaceLayout.ATLAS -> "导入骑行文件后，点开记录就能回看走过的路线。"
+                        WorkspaceLayout.ATLAS -> "导入骑行文件后，选择记录可查看轨迹。"
                         WorkspaceLayout.ROADBOOK -> "导入骑行文件，按行程查看日期、里程和用时。"
                         WorkspaceLayout.SUMMIT -> "导入带海拔的骑行文件，按累计爬升查看记录。"
                         WorkspaceLayout.EXPEDITION -> "可以离线导入骑行文件。下次连接电脑时再同步。"
                         WorkspaceLayout.RELAY -> "从码表应用分享骑行文件到这里，连接电脑后自动同步。"
-                        WorkspaceLayout.CLASSIC -> "点击「导入」选择骑行文件，也可以从码表应用分享至此。连接电脑后，记录会自动同步到足迹。"
+                        WorkspaceLayout.CLASSIC -> "可导入骑行文件或从码表应用分享至 Meridian。连接电脑后，记录将自动同步至足迹。"
                     }
                     Box(if (classic) Modifier else Modifier.fillParentMaxHeight(.68f),
                         contentAlignment = Alignment.Center) {
-                        LibraryNoResults("还没有骑行记录", help, if (classic) "flag" else layout.icon)
+                        LibraryNoResults("暂无骑行记录", help, if (classic) "flag" else layout.icon)
                     }
                 }
                 if (pending > 0) item("pending") {
@@ -121,7 +121,7 @@ internal fun RidesTabScreen(vm: Planner, openImport: () -> Unit, onPreviewRide: 
                         val connected = LinkCopy.isConnectedDot(vm.linkState)
                         Mark("swap", c.green, 15)
                         Text(
-                            if (connected) "$pending 条记录待同步到电脑" else "$pending 条待同步，连接电脑后自动发送",
+                            if (connected) "$pending 条记录待同步至电脑" else "$pending 条待同步，连接电脑后自动同步",
                             color = c.muted, fontSize = 13.sp, style = TabularStyle, modifier = Modifier.weight(1f)
                         )
                         if (connected) LibraryAction("立即同步", vm::syncPendingRidesNow)
@@ -138,11 +138,11 @@ internal fun RidesTabScreen(vm: Planner, openImport: () -> Unit, onPreviewRide: 
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
             containerColor = c.paper,
-            title = { Text("删除这条骑行记录？", color = c.ink, fontWeight = FontWeight.Bold) },
+            title = { Text("删除骑行记录？", color = c.ink, fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     if (row.syncState == "synced") "仅删除手机上的记录，电脑中已归档的足迹会保留。"
-                    else "这条记录还没有同步到电脑，删除后无法在手机上恢复。",
+                    else "该记录尚未同步至电脑，删除后无法在手机上恢复。",
                     color = c.muted, fontSize = 14.sp
                 )
             },
@@ -172,8 +172,8 @@ internal fun RideListRow(row: MeridianDb.RideRow, onPreview: () -> Unit, onDelet
     val source = remember(row) { listOf(rideSource(row), row.sourceFormat.uppercase(Locale.US)).distinct().joinToString(" · ") }
     val climb = row.ascentM?.let { (if (it > 0.0) "+" else "") + it.roundToInt() + " m" } ?: "—"
     val syncText = when (row.syncState) {
-        "synced" -> "已同步到电脑足迹"
-        "pending" -> "待同步到电脑"
+        "synced" -> "已同步至电脑足迹"
+        "pending" -> "待同步至电脑"
         else -> "下次连接自动重试"
     }
     val tint = if (row.syncState == "synced") c.green else c.muted

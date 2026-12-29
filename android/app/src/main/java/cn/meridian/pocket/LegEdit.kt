@@ -24,8 +24,8 @@ internal val Board.editBlock:String? get() = when {
 }
 
 internal val Board.navigationBlock:String? get() = when {
-    route?.risks?.any { it.access=="prohibited" }==true -> "含禁行路段，请改道后再发码表"
-    route?.risks?.any { it.access=="unverified" }==true -> "通行条件待核实，请在电脑核实后再发码表"
+    route?.risks?.any { it.access=="prohibited" }==true -> "路线含禁行路段，请改道后再发送至码表"
+    route?.risks?.any { it.access=="unverified" }==true -> "请在电脑端核实通行条件后再发送至码表"
     plan.portable?.readOnly?.contains("通行")==true -> plan.portable.readOnly
     else -> null
 }

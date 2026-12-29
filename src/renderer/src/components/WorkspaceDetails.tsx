@@ -116,8 +116,8 @@ export async function exportCurrentBook() {
     const res = await window.roadplan.exportMeridianBookDialog(s.buildMeridianBookInput(), s.bookOrigin)
     if (!res) return
     s.setBookOrigin(res.origin)
-    s.pushToast(`已导出 .meridian 路书（r${res.origin.revision}）`, 'success')
-  } catch (err) { s.pushToast(`导出路书失败: ${(err as Error).message}`, 'error') }
+    s.pushToast(`已导出 .meridian 路线（r${res.origin.revision}）`, 'success')
+  } catch (err) { s.pushToast(`导出路线失败: ${(err as Error).message}`, 'error') }
 }
 
 export function RelayDetails() {
@@ -127,12 +127,12 @@ export function RelayDetails() {
   const cues = useAppStore(s => s.cuePoints.length)
   const device = origin?.sourceDevice
   const Icon = device === 'android' ? Smartphone : device === 'desktop' ? Monitor : FileText
-  const source = device === 'android' ? '来自手机' : device === 'desktop' ? '来自电脑' : '路书文件'
+  const source = device === 'android' ? '来自手机' : device === 'desktop' ? '来自电脑' : '路线文件'
   return <div className="relay-summary">
     <Icon size={24} aria-hidden="true" />
     <div className="min-w-0">
-      <strong className="block truncate" title={name}>{name.trim() || '未命名路书'}</strong>
-      <span className="block truncate">{origin ? source + ' · 修订 r' + origin.revision : '本机草稿'} · {count} 段{cues > 0 && ' · ' + cues + ' 个提示'}</span>
+      <strong className="block truncate" title={name}>{name.trim() || '未命名路线'}</strong>
+      <span className="block truncate">{origin ? source + ' · 修订 r' + origin.revision : '当前规划'} · {count} 段{cues > 0 && ' · ' + cues + ' 个提示'}</span>
     </div>
   </div>
 }
@@ -140,13 +140,13 @@ export function RelayDetails() {
 export function RelayDock() {
   const hasLegs = useAppStore(s => s.legs.length > 0)
   const open = useAppStore(s => s.setActiveModal)
-  return <section className="relay-dock" data-map-toolbar="" aria-label="路书交接" data-testid="relay-dock">
+  return <section className="relay-dock" data-map-toolbar="" aria-label="跨设备发送路线" data-testid="relay-dock">
     <RelayDetails />
-    <button type="button" className="ui-key" disabled={!hasLegs} title="保存可在手机和电脑继续编辑的 .meridian 路书"
+    <button type="button" className="ui-key" disabled={!hasLegs} title="保存可在手机和电脑继续编辑的 .meridian 路线文件"
       onClick={() => void exportCurrentBook()}>
-      <FileDown size={16} aria-hidden="true" />导出路书
+      <FileDown size={16} aria-hidden="true" />导出路线
     </button>
-    {hasLegs && <button type="button" className="phone-send ui-primary" onClick={() => open('phone-send')}>发到手机</button>}
+    {hasLegs && <button type="button" className="phone-send ui-primary" onClick={() => open('phone-send')}>发送至手机</button>}
     <button type="button" className="ui-key" onClick={() => open('phone-transfer')}>
       <Smartphone size={17} aria-hidden="true" />连接手机
     </button>

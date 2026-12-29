@@ -401,14 +401,14 @@ export function navigationExportIssue(legs: RouteLeg[]): string | undefined {
     return ROUTE_LEG_LIMIT_MESSAGE
   }
   if (legs.some((leg) => leg.routingIssue?.code === 'blocked-ferry')) {
-    return '轮渡未允许普通自行车登船，请绕行或使用 GeoJSON 保存草稿'
+    return '轮渡未允许普通自行车登船，请绕行或使用 GeoJSON 保存当前规划'
   }
   if (legs.some(hasProhibitedCrossing)) {
-    return '路线包含明确禁骑的路段，请绕行或使用 GeoJSON 保存草稿'
+    return '路线包含明确禁骑的路段，请绕行或使用 GeoJSON 保存当前规划'
   }
   for (const leg of legs) {
     const status = ferryStatus(leg)
-    if (status === 'manual') return '手绘水上段缺少实际渡线，请改用骑行算路或用 GeoJSON 保存草稿'
+    if (status === 'manual') return '手绘水上段缺少实际渡线，请改用骑行算路或用 GeoJSON 保存当前规划'
   }
   if (legs.some((leg) => isCyclingMode(leg.mode) && lacksRoutingCoverage(leg.routingIssue))) {
     return '路线缺少部分地区的路网，请在「算路与缓存」补齐后重算'
@@ -418,7 +418,7 @@ export function navigationExportIssue(legs: RouteLeg[]): string | undefined {
   }
   if (legs.some((leg) => isCyclingMode(leg.mode) &&
     (leg.isDirectFallback || leg.parts?.some((part) => part.source === 'direct')))) {
-    return '路线存在未经算路确认的骑行直连，请先重算该段，或使用 GeoJSON 保存草稿'
+    return '路线存在未经算路确认的骑行直连，请先重算该段，或使用 GeoJSON 保存当前规划'
   }
   for (let i = 1; i < legs.length; i++) {
     const previous = legs[i - 1], current = legs[i]

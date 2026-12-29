@@ -158,8 +158,8 @@ internal fun LibraryLink(vm: Planner, onConnect: () -> Unit, modifier: Modifier)
     val name = vm.pairedDesktop?.name.orEmpty()
     val text = when {
         vm.syncBusy -> "正在同步…"
-        connected && name.isNotBlank() -> "已连接电脑 $name"
-        vm.linkState is LinkState.Offline -> "电脑未在线"
+        connected && name.isNotBlank() -> "已连接 $name"
+        vm.linkState is LinkState.Offline -> "电脑离线"
         else -> LinkCopy.label(vm.linkState, name)
     }
     Row(

@@ -162,7 +162,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
                 exportBoard=it.first()
                 exportGroup=if(row.filePath.endsWith(".relay"))it else emptyList()
                 relay=null;sharing=true
-            }.onFailure { message="暂时无法读取这条路线" } }
+            }.onFailure { message="暂时无法读取路线" } }
         }
     }
     fun openLibraryRow(row:MeridianDb.BookRow,prepareOffline:Boolean=false){
@@ -483,7 +483,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
                 focusRequest++
                 refreshMap()
                 if(problem)message="无法读取已保存的 Key，请重新设置"
-                if(draft.isFailure)message="草稿无法读取，请新建路线"
+                if(draft.isFailure)message="无法恢复上次规划，请新建路线"
                 Log.i(TAG,"draft restored="+(current!=null)+" pins="+data.plan.pins.size)
                 if(current!=null && !opening && !data.isolated)enrich()
                 locateStartupIfNeeded(isLaunch=true)
@@ -546,7 +546,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
         if(changed && !data.dirty)data=data.copy(dirty=true)
         val b=data
         if(!disposed)storage.execute{
-            runCatching{store.save(b)}.onFailure { ui.post {message="草稿保存失败，请先导出"} }
+            runCatching{store.save(b)}.onFailure { ui.post {message="当前规划自动保存失败，请先导出"} }
         }
         if(changed && !disposed){
             routeSaved=false
@@ -589,11 +589,11 @@ class Planner(private val app:Application):AndroidViewModel(app){
                     pairedDesktop=p
                     syncNotice=""
                     startSyncRuntime(p)
-                    message="已连上「${p.name}」"
+                    message="已连接 ${p.name.trim().ifBlank { "电脑" }}"
                     syncNow()
                 }.onFailure { e ->
                     Log.w(TAG, "sync pairing failed: ${e.javaClass.simpleName} ${e.message}")
-                    syncNotice="暂时连不上电脑，请确认在同一无线网络后重试"
+                    syncNotice="无法连接电脑，请确认两台设备已连接同一无线网络"
                 }
             }
         }
@@ -635,12 +635,12 @@ class Planner(private val app:Application):AndroidViewModel(app){
                 if(syncAgain){syncAgain=false;ui.postDelayed(syncPushDebounce,600L)}
                 res.onSuccess { r ->
                     val updated=(pairedDesktop ?:return@post).copy(lastSyncMs=System.currentTimeMillis())
-                    record("同步完成 · 接收 "+r.pulled+" · 发出 "+r.pushed)
+                    record("同步完成 · 下载 "+r.pulled+" · 上传 "+r.pushed)
                     pairedDesktop=updated
                     storage.execute { prefs.writePairedDesktop(updated) }
                     refreshMyBooks()
-                    if(r.conflicts>0) message="同步完成，发现 ${r.conflicts} 份冲突分支已保留"
-                    else if(r.pulled>0 || r.pushed>0) message="已同步（拉取 ${r.pulled} · 推送 ${r.pushed}）"
+                    if(r.conflicts>0) message="同步完成，已保留 ${r.conflicts} 个冲突版本"
+                    else if(r.pulled>0 || r.pushed>0) message="同步完成 · 下载 ${r.pulled} · 上传 ${r.pushed}"
                 }.onFailure { e ->
                     Log.w(TAG, "sync reconcile failed: ${e.javaClass.simpleName}")
                     if(e is BookChanged)ui.postDelayed(syncPushDebounce,650L)
@@ -676,12 +676,12 @@ class Planner(private val app:Application):AndroidViewModel(app){
                 refreshMyBooks()
                 if(incomingHandoff==ev){
                     receivedRow=saved.getOrNull()
-                    if(saved.isFailure)receiptIssue="未能存入路线库，请检查连接后重试"
+                    if(saved.isFailure)receiptIssue="路线保存失败，请检查连接和存储空间"
                 }
             }
             if(saved.isSuccess && ev.transferId.isNotBlank()){
                 runCatching { transport.received(ev.transferId,ev.sections.map { it.manifestSha256 }.ifEmpty { listOf(ev.manifestSha256) }) }.onFailure {
-                    ui.post { if(active() && incomingHandoff==ev)receiptIssue="已存入路线库，回执未送达" }
+                    ui.post { if(active() && incomingHandoff==ev)receiptIssue="未能通知电脑已接收路线" }
                 }
             }
         }
@@ -1533,7 +1533,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
                         if(linkState is LinkState.Online) syncPendingRidesNow()
                     }
                     dupCount>0 && routeFallbackUri==null && gpxRouteFallbackUri==null -> {
-                        message="这条骑行已经导入过"
+                        message="已导入该骑行记录"
                         navigate(AppTab.RECORDS)
                     }
                     routeFallbackUri!=null -> openBook(routeFallbackUri!!)

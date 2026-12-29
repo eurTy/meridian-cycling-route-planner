@@ -261,7 +261,7 @@ internal fun OverviewActions(
         layout == WorkspaceLayout.EXPEDITION ->
             Triple("disk", vm.offlineState.kind.actionLabel(), { vm.showOfflineDetails = true })
         layout == WorkspaceLayout.SUMMIT -> Triple("summit", "查看海拔", open)
-        else -> Triple("send", "发给码表", send)
+        else -> Triple("send", "发送至码表", send)
     }
     val fullExport = layout == WorkspaceLayout.ATLAS || layout == WorkspaceLayout.RELAY
     Row(Modifier.fillMaxWidth().padding(top = if (layout == WorkspaceLayout.ATLAS) 0.dp else 5.dp),
@@ -284,7 +284,7 @@ internal fun OverviewActions(
             Spacer(Modifier.width(6.dp))
             Text(action, fontSize=14.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
         }
-        if (!fullExport || issue) DrawingTool("发给码表", "send", ready, tint = c.green, onClick = send)
+        if (!fullExport || issue) DrawingTool("发送至码表", "send", ready, tint = c.green, onClick = send)
         MapMore(vm, native, false, flip, clear)
     }
 }

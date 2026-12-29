@@ -108,7 +108,7 @@ export const FootprintSidebar: React.FC = () => {
       setRoadCandidates(cands)
       pushToast(`已加载当前视野 ${cands.length} 条 OSM 道路/辅路候选（绿=辅路/自行车道，红=主路）`, 'info')
     } catch (err) {
-      pushToast(`拉取 OSM 候选失败: ${(err as Error).message}`, 'error')
+      pushToast(`获取 OSM 候选路线失败: ${(err as Error).message}`, 'error')
     } finally {
       setBusy(false)
     }
@@ -172,7 +172,7 @@ export const FootprintSidebar: React.FC = () => {
           <button
             onClick={() => void handleInspectRoadCandidates()}
             disabled={busy}
-            title="拉取当前视野 OSM 主路/并行辅路候选"
+            title="获取当前视野内的 OSM 主路及平行辅路候选"
             className="ui-key px-2.5 py-1.5 rounded-md bg-panel hover:bg-hover text-ink flex items-center gap-1"
           >
             <Search className="w-3.5 h-3.5" /> 查辅路
@@ -306,7 +306,7 @@ export const FootprintSidebar: React.FC = () => {
             )}
           </div>
           {drafts.length === 0 ? (
-            <div className="text-[11px] text-muted">暂无待核草线，可导入轨迹生成或从路书转入。</div>
+            <div className="text-[11px] text-muted">暂无待核草线，可导入轨迹生成或从路线转入。</div>
           ) : (
             drafts.map((d) => (
               <div

@@ -8,6 +8,7 @@ import { CheckCircle2, Cpu, Download, History, Shield, Smartphone, Trash2, X } f
 import { canPrepareRoutingCoverage } from '@shared/route-choices'
 import type { LocalRoutingStatus, PrivacyZone, RoutingCacheLimitMiB } from '@shared/types'
 import { OnlineProbe, PassageSettings, RoutingLogs, RoutingPreference } from './RoutingDetails'
+import { acknowledgeDelivery, deliveryStatus, phoneLabel, type PhoneDelivery } from '@shared/phone-delivery'
 import { movablePanel } from './movable-panel'
 import { useAppStore } from '../store/useAppStore'
 
@@ -93,7 +94,7 @@ export const Modals: React.FC = () => {
   const formatSyncError = (err: unknown): string => {
     const msg = (err as Error)?.message ?? ''
     if (msg.includes('重启电脑端') || msg.includes('冲突软件')) return '同步服务启动失败，请重启电脑端或关闭冲突软件'
-    return '暂时无法完成操作，请检查同一无线网络后重试'
+    return '连接失败，请确认电脑和手机已连接同一无线网络'
   }
 
   const refreshSyncStatus = async (autoPairIfEmpty = false) => {
@@ -125,9 +126,9 @@ export const Modals: React.FC = () => {
     try {
       const fw = await window.roadplan.fixSyncFirewall()
       setFirewallAllowed(fw.allowed)
-      pushToast(fw.allowed ? '已允许手机连接这台电脑' : '未完成放行，请在系统弹窗中点击允许', fw.allowed ? 'success' : 'warning')
+      pushToast(fw.allowed ? '已允许手机连接这台电脑' : '未授权连接，请在系统提示中选择允许', fw.allowed ? 'success' : 'warning')
     } catch {
-      pushToast('未完成放行，请在系统弹窗中点击允许', 'warning')
+      pushToast('未授权连接，请在系统提示中选择允许', 'warning')
     } finally {
       setFirewallBusy(false)
     }
@@ -153,7 +154,7 @@ export const Modals: React.FC = () => {
   const sendEntry = activeModal === 'phone-send'
   const armed = React.useRef(false)
   const target = React.useRef<string | undefined>(undefined)
-  const [delivery, setDelivery] = useState<{ id: string; deviceId: string; phase: 'sending' | 'waiting' | 'received' | 'failed' }>()
+  const [delivery, setDelivery] = useState<PhoneDelivery>()
   const pushHandoff = async (deviceId: string) => {
     armed.current = false
     const id = crypto.randomUUID()
@@ -170,7 +171,7 @@ export const Modals: React.FC = () => {
         { ...d, phase: res.delivered ? 'waiting' : 'failed' } : d)
     } catch (error) {
       if (hasTransfer) setSyncError((error as Error).message)
-      setDelivery(d => d?.id === id ? { ...d, phase: 'failed' } : d)
+      setDelivery(d => d?.id === id && d.phase === 'sending' ? { ...d, phase: 'failed' } : d)
     }
   }
   useEffect(() => {
@@ -189,8 +190,7 @@ export const Modals: React.FC = () => {
           setPairSession(null)
         }
       } else if (event.type === 'handoff-received') {
-        setDelivery(d => d?.id === event.transferId && d.deviceId === event.deviceId ?
-          { ...d, phase: 'received' } : d)
+        setDelivery(d => acknowledgeDelivery(d, event))
       }
     })
   }, [phoneOpen, sendEntry])
@@ -204,7 +204,7 @@ export const Modals: React.FC = () => {
   useEffect(() => {
     if (delivery?.phase !== 'waiting') return
     const timer = setTimeout(() => setDelivery(d => d?.id === delivery.id && d.phase === 'waiting' ?
-      { ...d, phase: 'failed' } : d), 45_000)
+      { ...d, phase: 'unconfirmed' } : d), 45_000)
     return () => clearTimeout(timer)
   }, [delivery])
 
@@ -354,17 +354,17 @@ export const Modals: React.FC = () => {
           )}
           {phoneOpen && (
             <>
-              <Smartphone className="w-4 h-4 text-ink" /> {transferMode === 'share' ? '发给其他人' : sendEntry ? '发到手机' : '连接手机'}
+              <Smartphone className="w-4 h-4 text-ink" /> {transferMode === 'share' ? '分享路线' : sendEntry ? '发送至手机' : '连接手机'}
             </>
           )}
           {activeModal === 'incoming-book' && (
             <>
-              <Download className="w-4 h-4 text-ink" /> 确认打开路书 (.meridian)
+              <Download className="w-4 h-4 text-ink" /> 确认打开路线 (.meridian)
             </>
           )}
           {activeModal === 'book-copies' && (
             <>
-              <History className="w-4 h-4 text-ink" /> 我的路书 (.meridian)
+              <History className="w-4 h-4 text-ink" /> 路线库
             </>
           )}
         </h2>
@@ -591,12 +591,12 @@ export const Modals: React.FC = () => {
               <button type="button" disabled={routingBusy || !cache.entries.some((entry) => !entry.active)}
                 onClick={() => void runRoutingAction(() => window.roadplan.clearCachedTiles())}
                 className="ui-key rounded bg-panel px-2.5 py-1.5 text-ink hover:bg-hover disabled:opacity-50">
-                一键清理非内置缓存
+                清理非内置缓存
               </button>
             </div>}
-            <p className="text-muted">切换到本地算路时，缺少的 5° × 5° 路网瓦片会按需下载。</p>
+            <p className="text-muted">使用本地路网规划时，将按需下载缺少的区域数据。</p>
             {downloading && <p role="status" className="text-ink">正在下载瓦片。可在规划侧栏查看进度或取消。</p>}
-            {tileStatusError && localRouting && <p role="alert" className="text-ink"><span className="ui-dot is-danger mr-2" />未能刷新瓦片状态，请重新打开算路与缓存。</p>}
+            {tileStatusError && localRouting && <p role="alert" className="text-ink"><span className="ui-dot is-danger mr-2" />无法更新路网状态，请重新打开算路与缓存。</p>}
             {retryLegs.length > 0 && (
               <button type="button" disabled={localRouting?.state === 'unavailable' || localRouting?.state === 'invalid'}
                 data-testid="retry-local-coverage"
@@ -628,22 +628,22 @@ export const Modals: React.FC = () => {
         {phoneOpen && (() => {
           const pairedDevices = syncStatus?.devices ?? []
           const formatLastSeen = (ms: number) => {
-            if (!ms) return '尚未同步'
+            if (!ms) return '暂无连接记录'
             const d = new Date(ms)
             const pad = (n: number) => String(n).padStart(2, '0')
             return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
           }
           return (
           <div className="space-y-3 text-[12px]">
-            {hasTransfer && <p role="alert" className="rounded-md border border-line bg-panel p-3 text-ink">将按换乘位置分开发送。手机收到全部骑行段后可按顺序发给码表。单个 .meridian 文件和临时分享仍不支持换乘。</p>}
+            {hasTransfer && <p role="alert" className="rounded-md border border-line bg-panel p-3 text-ink">路线将在换乘处分段。手机收齐骑行段后，可按顺序发送至码表。单个 .meridian 文件和临时分享不支持换乘。</p>}
             {transferMode === 'connect' && (
               <div className="space-y-3">
                 {!firewallAllowed && (
                   <div role="status" className="flex items-center justify-between gap-2 rounded-md border border-line bg-panel px-3 py-2 text-ink">
-                    <span>手机可能连不上这台电脑</span>
+                    <span>系统防火墙可能阻止手机连接</span>
                     <button type="button" disabled={firewallBusy} onClick={() => void handleFixFirewall()}
                       className="ui-key shrink-0 rounded bg-workspace px-2.5 py-1 text-[11px] font-medium text-ink hover:bg-hover disabled:opacity-45">
-                      {firewallBusy ? '处理中…' : '一键允许'}
+                      {firewallBusy ? '处理中…' : '允许连接'}
                     </button>
                   </div>
                 )}
@@ -663,7 +663,7 @@ export const Modals: React.FC = () => {
                         {syncError ? '暂时无法生成二维码' : '正在生成二维码…'}
                       </div>
                     )}
-                    <p className="text-[12.5px] font-medium text-ink">用 Meridian 手机版扫一扫</p>
+                    <p className="text-[12.5px] font-medium text-ink">使用 Meridian 手机版扫描二维码</p>
                     {pairSession && (
                       <div className="w-full space-y-2 pt-1">
                         <div className="text-center">
@@ -688,34 +688,34 @@ export const Modals: React.FC = () => {
                 ) : (
                   <div className="space-y-2.5">
                     {sendEntry && !delivery && <p className="text-muted">{pairedDevices.length === 1
-                      ? '等待手机上线后发送本次路线' : '请选择接收路线的手机'}</p>}
+                      ? '连接后将自动发送当前路线' : '请选择接收路线的手机'}</p>}
                     {pairedDevices.map((dev) => (
                       <div key={dev.deviceId} className="space-y-2.5 rounded-lg border border-line bg-panel p-3">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex min-w-0 items-center gap-2">
                             <span className={`ui-dot shrink-0 ${dev.connected ? 'is-ok' : ''}`} />
-                            <span className="truncate font-medium text-ink">{dev.name}</span>
-                            <span className="shrink-0 text-[11px] text-muted">{dev.connected ? '在线' : '离线'}</span>
+                            <span className="truncate font-medium text-ink" title={phoneLabel(dev.name)}>
+                              {dev.connected ? '已连接 ' : '未连接 '}{phoneLabel(dev.name)}
+                            </span>
                           </div>
                           <span className="shrink-0 text-[11px] text-muted tabular-nums">
                             {formatLastSeen(dev.lastSeenMs)}
                           </span>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                          {delivery?.deviceId === dev.deviceId && <p role="status" className="w-full text-ink">
-                            {{ sending: '正在发送路线…', waiting: '已发出，等待手机存入路线库', received: '手机已收到并存入路线库',
-                              failed: '未收到手机回执，请确认连接后重试' }[delivery.phase]}
+                          {delivery?.deviceId === dev.deviceId && <p role="status" className="w-full break-all text-ink">
+                            {deliveryStatus(delivery.phase, dev.name)}
                           </p>}
                           <button type="button" disabled={!dev.connected || syncBusy || routingActive || legs.length === 0 ||
                             delivery?.phase === 'sending' || delivery?.phase === 'waiting'}
                             onClick={() => void pushHandoff(dev.deviceId)}
                             className={`${dev.connected ? 'ui-primary' : 'ui-key bg-workspace text-muted hover:bg-hover'} rounded-md px-3 py-1.5 text-[12px] font-medium disabled:opacity-45`}>
-                            {!dev.connected ? '等待手机上线' : delivery?.deviceId === dev.deviceId && delivery.phase === 'failed' ? '重试发送' : '发送当前路线'}
+                            {!dev.connected ? '等待连接' : delivery?.deviceId === dev.deviceId && (delivery.phase === 'failed' || delivery.phase === 'unconfirmed') ? '重新发送' : '发送路线'}
                           </button>
                           <button type="button" disabled={syncBusy}
                             onClick={() => void startPairing()}
                             className="ui-key rounded-md bg-workspace px-3 py-1.5 text-[12px] text-ink hover:bg-hover disabled:opacity-45">
-                            再连一台
+                            连接其他手机
                           </button>
                           <button type="button"
                             className="ml-auto text-[11.5px] text-muted hover:text-ink"
@@ -729,7 +729,7 @@ export const Modals: React.FC = () => {
                     {showAddDeviceQr && pairSession && (
                       <div className="flex flex-col items-center gap-2 rounded-lg border border-line bg-panel p-3">
                         <img src={pairSession.qrDataUrl} alt="连接新手机二维码" className="h-44 w-44 rounded bg-white p-1" />
-                        <p className="text-[11.5px] text-muted">用另一台 Meridian 手机版扫一扫</p>
+                        <p className="text-[11.5px] text-muted">使用另一部手机扫描二维码</p>
                         <button type="button" onClick={() => setShowManualLink((v) => !v)}
                           className="text-[11px] text-muted underline-offset-2 hover:text-ink hover:underline">
                           无法扫码？
@@ -752,7 +752,7 @@ export const Modals: React.FC = () => {
                 <div className="flex justify-center pt-1">
                   <button type="button" disabled={hasTransfer} onClick={() => setTransferMode('share')}
                     className="text-[11.5px] text-muted underline-offset-2 hover:text-ink hover:underline disabled:opacity-45">
-                    发给其他人
+                    分享路线
                   </button>
                 </div>
               </div>
@@ -810,7 +810,7 @@ export const Modals: React.FC = () => {
                           </button>
                         </div>
                         <p className="text-[11px] text-muted">
-                          对方用手机扫码即可接收当前路线；如需回传修改后的路线，在同一页面选择文件即可。不包含隐私区与密钥。
+                          使用手机扫码接收路线。可在同一页面上传修改后的文件。分享内容不含隐私区和密钥。
                         </p>
                       </>
                     )}
@@ -878,7 +878,7 @@ export const Modals: React.FC = () => {
             )}
             {isBranchConflict && (
               <div role="alert" className="rounded-md border border-line bg-panel p-2.5 text-[11px] text-ink space-y-1">
-                <div className="font-medium">检测到同一份路书的并行修订分支</div>
+                <div className="font-medium">同一路线存在不同的修改版本</div>
                 <div className="text-muted tabular-nums">
                   里程变化：{((incomingBook.book.summary.distanceM - currentDistM) / 1000 >= 0 ? '+' : '')}
                   {((incomingBook.book.summary.distanceM - currentDistM) / 1000).toFixed(2)} km ·{' '}
@@ -895,9 +895,9 @@ export const Modals: React.FC = () => {
             )}
             {bookReadOnly && <p className="text-[11px] text-muted">当前路线处于只读模式：{bookReadOnly}</p>}
             {hasTransfer ? (
-              <p role="alert" className="text-[11px] text-ink">当前规划含换乘，无法自动保存为路书副本。打开后会替换本机草稿，可立即撤销恢复。要保留当前规划，请选「仅存为副本」。</p>
+              <p role="alert" className="text-[11px] text-ink">当前规划含换乘，无法自动保存为路线副本。打开后可立即撤销以恢复原规划。如需保留当前规划，请选择「仅存为副本」。</p>
             ) : (
-              <p className="text-[11px] text-muted">打开路书不会触发重算或外部网络请求。可撤销恢复原规划，符合条件时会尝试保存本机副本。</p>
+              <p className="text-[11px] text-muted">打开路线时无需重新规划或联网。可撤销以恢复原规划，支持的路线将自动保存本机副本。</p>
             )}
             <div className="flex flex-wrap justify-end gap-2">
               <button type="button" className="ui-key rounded-md bg-panel px-3 py-1.5 text-ink hover:bg-hover" onClick={closeModal}>
@@ -914,7 +914,7 @@ export const Modals: React.FC = () => {
                 仅存为副本
               </button>
               <button type="button" className="ui-key ui-primary rounded-md px-3 py-1.5 font-medium" onClick={acceptIncomingBook}>
-                {isBranchConflict ? '采用传入版本' : '打开路书'}
+                {isBranchConflict ? '采用传入版本' : '打开路线'}
               </button>
             </div>
           </div>
@@ -924,14 +924,14 @@ export const Modals: React.FC = () => {
         {activeModal === 'book-copies' && (
           <div className="space-y-2.5 text-[12px]">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] text-muted">管理本机与手机同步的 `.meridian` 路书（最多保留 30 份）。</p>
+              <p className="text-[11px] text-muted">管理本机与手机同步的路线，最多保留 30 份。</p>
               <button
                 type="button"
                 className="ui-key shrink-0 rounded-md bg-panel px-2.5 py-1.5 text-[11.5px] font-medium text-ink hover:bg-hover"
                 onClick={() => {
                   void window.roadplan.openMeridianBookDialog().then((res) => {
                     if (res) setIncomingBook({ source: 'file', book: res.book, filePath: res.filePath })
-                  }).catch((err) => pushToast(`打开路书失败: ${(err as Error).message}`, 'error'))
+                  }).catch((err) => pushToast(`打开路线失败: ${(err as Error).message}`, 'error'))
                 }}
               >
                 打开文件
@@ -939,7 +939,7 @@ export const Modals: React.FC = () => {
             </div>
             {copiesLoading && <p className="text-muted">正在加载副本…</p>}
             {!copiesLoading && bookCopies.length === 0 && (
-              <p className="rounded-md border border-line bg-panel p-3 text-muted">暂无已保存的本机路书副本。</p>
+              <p className="rounded-md border border-line bg-panel p-3 text-muted">暂无已保存的本机路线副本。</p>
             )}
             {!copiesLoading && bookCopies.length > 0 && (
               <ul className="space-y-1.5">

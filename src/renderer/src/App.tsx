@@ -206,7 +206,7 @@ export const App: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
       if (event.type === 'book-updated') {
         const curOrigin = useAppStore.getState().bookOrigin
         if (curOrigin && curOrigin.documentId === event.summary.documentId && event.summary.revision > curOrigin.revision) {
-          pushToast(`手机端已更新《${event.summary.title}》至 r${event.summary.revision}，可在「本机副本」加载`, 'info')
+          pushToast(`手机端已更新《${event.summary.title}》至 r${event.summary.revision}，可在路线库中打开`, 'info')
         } else {
           pushToast(`已从手机同步《${event.summary.title}》`, 'success')
         }
@@ -323,7 +323,7 @@ export const App: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
             <span className="brand-lockup"><strong>Meridian</strong><span>子午线</span></span>
           </button>
           <nav className="ui-segmented mode-switch" aria-label="工作区">
-            <button onClick={() => setMode('planner')} aria-pressed={mode === 'planner'}>路书规划</button>
+            <button onClick={() => setMode('planner')} aria-pressed={mode === 'planner'}>路线规划</button>
             <button onClick={() => setMode('footprint')} aria-label="历史足迹台账" aria-pressed={mode === 'footprint'}>历史足迹</button>
           </nav>
         </header>
@@ -488,7 +488,7 @@ export const App: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
                     lat: wgsCenter[1],
                     zoom
                   })
-                  pushToast('已同步当前视野打开 Strava 官方全球热图窗口（登录后可看街道级骑友热力）', 'info')
+                  pushToast('已按当前视野打开 Strava 全球热图，登录后可查看街道级数据', 'info')
                 }}
                 className="ui-tool w-full bg-panel hover:bg-hover"
               >

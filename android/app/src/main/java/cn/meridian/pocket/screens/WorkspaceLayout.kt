@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.sp
 internal enum class WorkspaceLayout(
     val id: String, val label: String, val summary: String, val icon: String
 ) {
-    ATLAS("atlas", "山野地图", "展开地图，随手改线", "map"),
+    ATLAS("atlas", "山野地图", "全屏地图与路线编辑", "map"),
     ROADBOOK("roadbook", "分段行程", "按站查看里程，调整路点", "list"),
     SUMMIT("summit", "爬坡分析", "突出海拔曲线和爬升", "summit"),
     EXPEDITION("expedition", "离线远行", "分别查看路网和底图准备情况", "disk"),

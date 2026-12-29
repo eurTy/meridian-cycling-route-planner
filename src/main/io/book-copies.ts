@@ -48,7 +48,7 @@ export class BookCopiesStore {
 
   save(bytes: Uint8Array, parsed: MeridianBookOpenResult): MeridianBookCopyMeta {
     if (bytes.byteLength > MERIDIAN_LIMITS.zipBytes) {
-      throw new Error('路书副本超过 16 MiB 上限')
+      throw new Error('路线副本超过 16 MiB 上限')
     }
     fs.mkdirSync(this.baseDir, { recursive: true })
     const id = sha256Hex(bytes)
@@ -103,10 +103,10 @@ export class BookCopiesStore {
   async open(id: string): Promise<MeridianBookOpenResult> {
     this.assertId(id)
     const file = this.bookPath(id)
-    if (!fs.existsSync(file)) throw new Error('未找到指定路书副本')
+    if (!fs.existsSync(file)) throw new Error('未找到指定路线副本')
     const stat = fs.statSync(file)
     if (!stat.isFile() || stat.size > MERIDIAN_LIMITS.zipBytes) {
-      throw new Error('路书副本文件异常')
+      throw new Error('路线副本文件异常')
     }
     const buf = fs.readFileSync(file)
     return readMeridianBook(new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength))

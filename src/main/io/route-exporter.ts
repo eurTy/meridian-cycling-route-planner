@@ -246,7 +246,7 @@ export function buildRouteGpxXml(input: RoutePlan): string {
     .join('\n')
 
   const segments = sections.map(({ coords }) => {
-    if (coords.length < 2) throw new Error('路线至少需要 2 个坐标点才能导出 GPX 路书')
+    if (coords.length < 2) throw new Error('路线至少需要 2 个坐标点才能导出 GPX 路线')
     const trkpts = coords.map((c) => {
       assertValidCoordRange(c[0], c[1])
       const eleTag = Number.isFinite(c[2]) ? `<ele>${c[2]!.toFixed(1)}</ele>` : ''
@@ -284,10 +284,10 @@ const CUE_TO_FIT_TYPE: Record<ExportNavCueType, string> = {
  */
 export function buildRouteFitBytes(input: RoutePlan, startTime = new Date()): Uint8Array {
   const plan = prepareExport(input, 'navigation')
-  if (plan.legs.some(leg => leg.mode === 'transfer')) throw new Error('含非骑行接续的路书需要分开导出 FIT 文件')
+  if (plan.legs.some(leg => leg.mode === 'transfer')) throw new Error('含非骑行接续的路线需要分开导出 FIT 文件')
   const { coords } = plan
   if (coords.length < 2) {
-    throw new Error('路线至少需要 2 个坐标点才能导出 FIT 路书')
+    throw new Error('路线至少需要 2 个坐标点才能导出 FIT 路线')
   }
 
   for (const c of coords) assertValidCoordRange(c[0], c[1])
@@ -456,7 +456,7 @@ function writeTransferCourses(plan: RoutePlan, outputPath: string): string[] {
       if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error
     }
   }
-  throw new Error('同名 FIT 路书过多，请更换导出名称')
+  throw new Error('同名 FIT 路线过多，请更换导出名称')
 }
 
 export function exportRouteToFile(

@@ -79,7 +79,7 @@ export function footprintDraftRuns(leg: RouteLeg) {
     const survey = leg.mode === 'freehand' || leg.mode === 'ferry' || legacyFerry
     const kind = survey ? 'survey' : water ? 'ferry' : 'cycling'
     const roadRole = survey ? 'unknown' : water ? 'ferry' : leg.mode === 'cycle-main' ? 'main' : 'frontage'
-    const note = leg.mode === 'ferry' ? FERRY_LABELS.manual : legacyFerry ? '旧路书渡线位置待核' : water ? FERRY_LABELS[water.bicycle] : undefined
+    const note = leg.mode === 'ferry' ? FERRY_LABELS.manual : legacyFerry ? '旧版路线渡线位置待核' : water ? FERRY_LABELS[water.bicycle] : undefined
     const previous = runs.at(-1)
     if (previous?.endIndex === part.startIndex && previous.kind === kind && previous.roadRole === roadRole && previous.note === note) {
       previous.endIndex = part.endIndex

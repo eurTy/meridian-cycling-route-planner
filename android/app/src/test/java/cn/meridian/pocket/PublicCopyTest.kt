@@ -11,6 +11,11 @@ class PublicCopyTest {
         "HTTP", "Exception", "failed", "走廊", "瓦片"
     )
 
+    private val interfaceTerms = banned + listOf(
+        "发到", "发给", "发来", "直接发", "发下一段", "重发", "其他 App", "草稿", "傻",
+        "仅存入路线库", "再发码表", "连上", "扫一下"
+    )
+
     private val literal = Regex("\"((?:\\\\.|[^\"\\\\])*)\"")
     private val interpolation = Regex("""\$\{[^}]*}|\$[A-Za-z_]\w*""")
     private val log = Regex("""\bLog\.[a-z]\(""")
@@ -45,12 +50,20 @@ class PublicCopyTest {
                 for (match in literal.findAll(beforeLog)) {
                     val value = interpolation.replace(match.groupValues[1], "")
                     if (internalValue(file.name, code, value)) continue
-                    val term = banned.firstOrNull { value.contains(it) } ?: continue
+                    val term = interfaceTerms.firstOrNull { value.contains(it) } ?: continue
                     findings += file.name + ":" + (index + 1) + " · " + term
                 }
             }
         }
         assertTrue(findings.joinToString("\n"), findings.isEmpty())
+    }
+
+    @Test fun exportAndConnectionLabelsAreConsistent() {
+        assertEquals("发送至码表", ExportCatalog.SHEET_TITLE)
+        assertEquals("其他应用", ExportCatalog.OTHER_APP_LABEL)
+        val online = LinkState.Online("127.0.0.1", 1, 1L)
+        assertEquals("已连接 Desktop", LinkCopy.label(online, " Desktop "))
+        assertEquals("已连接 电脑", LinkCopy.label(online, "  "))
     }
 
     @Test fun dynamicStatusErrorsAndOfflineAreasAreHumanReadable() {

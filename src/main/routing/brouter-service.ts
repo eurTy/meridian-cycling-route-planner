@@ -606,14 +606,14 @@ function reviewCrossingGeometry(route: RouteSpanResult): RouteSpanResult {
   const risks = route.risks ?? []
   const prohibited = risks.filter(({ kind, access }) => access === 'prohibited' && (kind === 'bridge' || kind === 'tunnel'))
   if (prohibited.length) {
-    return { ...directResult([], `${prohibited[0].label}，未找到确认可骑的绕行路线，仅可保存草稿`), risks: prohibited,
+    return { ...directResult([], `${prohibited[0].label}，未找到确认可骑的绕行路线，仅可保存当前规划`), risks: prohibited,
       needsManualVerify: true, blockedByProhibition: true, routingIssue: { code: 'blocked-crossing' } }
   }
   if (route.coordinates.length < 2) return route
   const unmarked = unmarkedCrossings(route)
   if (!unmarked.length) return route
   const first = unmarked[0]
-  const warning = [route.warning, `${first.label}，${first.requiresExportReview ? '导出导航前请人工核验' : '仅保存草稿'}`]
+  const warning = [route.warning, `${first.label}，${first.requiresExportReview ? '导出导航前请人工核验' : '仅保存当前规划'}`]
     .filter(Boolean).join('。')
   return { ...route, warning, needsManualVerify: true, risks: [...risks, ...unmarked] }
 }
@@ -3071,7 +3071,7 @@ export class BRouterService {
           meta: { id: 'original-road', section: 0, source: 'brouter' } })
       } else if (!allowedOriginal && this.isResolvedRoute(base)) {
         const risks = [...(base.risks ?? []), ...blocked(base).map((hit) => hit.risk)]
-        const warning = [base.warning, '未找到已核实的过桥、过隧或携车轮渡路线，仅保存草稿'].filter(Boolean).join('。')
+        const warning = [base.warning, '未找到已核实的过桥、过隧或携车轮渡路线，仅保存当前规划'].filter(Boolean).join('。')
         selected = { ...base, source: 'direct', needsManualVerify: true, risks, warning,
           parts: base.parts?.map((part) => ({ ...part, source: 'direct', warning })) }
       }
@@ -3365,8 +3365,8 @@ export class BRouterService {
     }
     const mostRelevant = hazards.find((risk) => risk.access === 'prohibited') ??
       hazards.sort((a, b) => b.distanceM - a.distanceM)[0]
-    const accessWarning = mostRelevant ? `${mostRelevant.label}。未找到可确认通行的绕行路线，仅保存草稿` :
-      '道路通行资料不完整，仅保存草稿'
+    const accessWarning = mostRelevant ? `${mostRelevant.label}。未找到可确认通行的绕行路线，仅保存当前规划` :
+      '道路通行资料不完整，仅保存当前规划'
     const warning = [original.warning, accessWarning].filter(Boolean).join('。')
     return {
       ...original,
@@ -3722,7 +3722,7 @@ export class BRouterService {
       const accessParts = markFerryParts(coords, baseParts, rows)
       if (!accessParts) {
         const deniedSailing = complete && rows.every((row) => row && /(?:^|\s)route=ferry(?:\s|$)/.test(row.tags))
-        return { ...directResult(coords, '轮渡未允许普通自行车登船，仅保存草稿'), deniedSailing,
+        return { ...directResult(coords, '轮渡未允许普通自行车登船，仅保存当前规划'), deniedSailing,
           routingIssue: { code: 'blocked-ferry' } }
       }
       const { coordinates, parts, unknownGrades } = deferAudit

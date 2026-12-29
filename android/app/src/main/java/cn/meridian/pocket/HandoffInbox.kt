@@ -1,5 +1,22 @@
 package cn.meridian.pocket
 
+import java.util.Locale
+import kotlin.math.roundToInt
+
+internal fun Board.hasUnsavedPlanning(mapEditing: Boolean, routeSaved: Boolean): Boolean =
+    mapEditing && dirty && !routeSaved && !recording && plan.pins.isNotEmpty()
+
+// The persisted summary adds only the riding sections, excluding transfer gaps.
+internal fun MeridianDb.BookRow.incomingSummary(sections: Int): String = buildList {
+    if (sections > 1) add("${sections} 段骑行")
+    if (distanceM.isFinite() && distanceM > 0.0) add(String.format(Locale.US, "%.2f km", distanceM / 1000))
+    ascentM?.takeIf { it.isFinite() && it >= 0.0 }?.let {
+        val label = if (partialElevation) "已知爬升" else "爬升"
+        add("$label ${it.roundToInt()} m")
+    }
+    add("已保存至路线库")
+}.joinToString(" · ")
+
 internal class HandoffInbox {
     private val seen=linkedSetOf<String>()
     fun begin(event:SyncHandoffEvent, deviceId:String):Boolean {

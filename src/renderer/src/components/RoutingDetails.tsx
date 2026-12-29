@@ -35,8 +35,8 @@ export function LegRouteSource({ leg, index, risks = leg.risks ?? [], estimatedA
 export function RoutingPreference() {
   const priority = useAppStore(s => s.routingPriority)
   const hints = {
-    smart: '已有区块直接在本机算路，缺图先试在线，失败再补图。',
-    online: '先用在线 BRouter，服务不可用时回退本机。',
+    smart: '优先使用本地路网。缺少数据时使用在线服务，若服务不可用则下载所需路网。',
+    online: '优先使用在线 BRouter，服务不可用时改用本地路网。',
     local: '直接使用本机 BRouter，缺少的区块按需下载。'
   }
   return <div className="space-y-1.5">

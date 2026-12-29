@@ -43,6 +43,14 @@ data class RelaySession(
     val awaitingReturn:Boolean=false
 ) {
     val next get()=parts.indices.firstOrNull { it !in attempted } ?: parts.size
+    fun actionLabel(index: Int): String {
+        val action = when {
+            index in attempted -> "重新发送"
+            index == next -> "发送下一段"
+            else -> "发送所选段"
+        }
+        return "$action (${index + 1}/${parts.size})"
+    }
     private fun number(index:Int)=String.format(Locale.US,"%02d",index+1)
     fun fileName(index:Int,ext:String)="${number(index)}_${number(parts.lastIndex)}_Meridian_${serialBase}.$ext"
     fun courseName(index:Int)="${number(index)}/${number(parts.lastIndex)} "+parts[index].plan.title

@@ -231,7 +231,7 @@ class MainActivity: ComponentActivity() {
                             Toast.makeText(this@MainActivity, ExportCatalog.STRAVA_TOAST, Toast.LENGTH_LONG).show()
                             openUrlInBrowserExcluding(ExportCatalog.STRAVA_IMPORT_URL, req.targetPackage ?: "com.strava")
                         } else {
-                            Toast.makeText(this@MainActivity, "路线已保存到下载首位", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@MainActivity, "路线已保存至「下载」文件夹", Toast.LENGTH_SHORT).show()
                         }
                     } else {
                         pendingSave = file
@@ -289,7 +289,7 @@ class MainActivity: ComponentActivity() {
                         val appLabel = req.targetLabel?.takeIf { it.isNotBlank() } ?: "目标应用"
                         Toast.makeText(
                             this@MainActivity,
-                            "路线已保存到下载首位，请在「$appLabel」中选择刚生成的路线导入",
+                            "路线已保存至「下载」文件夹，请在「$appLabel」中导入该文件",
                             Toast.LENGTH_LONG
                         ).show()
                         val launch = packageManager.getLaunchIntentForPackage(pkg)
