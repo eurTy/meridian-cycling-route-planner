@@ -131,6 +131,7 @@ object Portable {
         fun track(i:Int,id:String):Map<String,Any> {
             val start=cuts[i]
             val end=cuts[i+1]
+            val provider=line.legSources?.getOrNull(visibleIndices.binarySearch(places[i])) ?: line.source
             val structures=arrayOfNulls<String>(end-start)
             for(span in line.spans){
                 val lo=maxOf(span.start,start)
@@ -144,10 +145,10 @@ object Portable {
                 val kind=structures[pos-start]
                 var next=pos+1
                 while(next<end && (next+1 in line.unknownEdges)==unknown && structures[next-start]==kind)next++
-                val origin=if(kind=="ferry" || kind=="direct")kind else source(line.source)
+                val origin=if(kind=="ferry" || kind=="direct")kind else source(provider)
                 val legMode=legMode(i)
                 val part=mutableMapOf<String,Any>("first" to pos-start,"last" to next-start,"source" to origin,
-                    "profile" to if(line.source==Provider.AMAP)"amap-bike" else "cycling-"+legMode.script,"gradeUnknown" to unknown)
+                    "profile" to if(provider==Provider.AMAP)"amap-bike" else "cycling-"+legMode.script,"gradeUnknown" to unknown)
                 if(kind!=null)part["structure"]=kind
                 parts.add(part)
                 pos=next

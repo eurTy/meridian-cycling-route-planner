@@ -36,7 +36,7 @@ class Track(nodes: List<Place>, val via: Place? = null, val unknownEdges: Set<In
             val source:Provider=Provider.LOCAL, val spans:List<Span> = emptyList(), val roads:Roads=Roads(),
             val verifiedBreaks:List<Int>?=null, risks:List<RouteRisk>? = null,
             contraflowEdges:Set<Int> = emptySet(), extraRisks: List<RouteRisk> = emptyList(),
-            val originals: List<OriginalLeg>? = null) {
+            val originals: List<OriginalLeg>? = null, val legSources:List<Provider>? = null) {
     val nodes: List<Place>
     @Transient val gradeGaps: Set<Int>
     val risks: List<RouteRisk>
@@ -230,6 +230,7 @@ internal fun joinTracks(parts: List<Track>, source: Provider): Track {
     val cuts = mutableListOf<Int>()
     val extras = mutableListOf<RouteRisk>()
     val originals = mutableListOf<OriginalLeg>()
+    val sources = mutableListOf<Provider>()
     var offset = 0.0
     for (part in parts) {
         val shift = nodes.lastIndex.coerceAtLeast(0)
@@ -259,6 +260,7 @@ internal fun joinTracks(parts: List<Track>, source: Provider): Track {
                 spans[spans.lastIndex] = prev.copy(end = span.end + shift)
             else spans.add(span.copy(start = span.start + shift, end = span.end + shift))
         }
+        sources += part.legSources ?: List(part.verifiedBreaks.orEmpty().size+1){part.source}
         part.originals?.mapTo(originals) { it.copy(start = it.start + shift) }
         for (risk in part.risks) {
             if (!risk.imported && risk.kind != "contraflow" && risk.kind != "road-access" &&
@@ -273,5 +275,6 @@ internal fun joinTracks(parts: List<Track>, source: Provider): Track {
         known = parts.sumOf { it.roads.known }, continuity = parts.maxOf { it.roads.continuity },
         adjustment = parts.sumOf { it.roads.adjustment }, unknownBoarding = parts.any { it.roads.unknownBoarding })
     return Track(nodes, unknownEdges = gaps, source = source, spans = spans, roads = roads,
-        verifiedBreaks = cuts.ifEmpty { null }, extraRisks = extras, originals = originals.ifEmpty { null })
+        verifiedBreaks = cuts.ifEmpty { null }, extraRisks = extras, originals = originals.ifEmpty { null },
+        legSources = sources.takeIf { it.any { provider -> provider!=source } })
 }

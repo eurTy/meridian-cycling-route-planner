@@ -26,12 +26,21 @@ internal fun Board.atLibraryRevision(revision:PortableMeta):Board {
 }
 
 /** Runs only on the serial storage executor. An edit keeps the document identity of its open session. */
-internal class RouteLibraryWriter(private val store:Repository) {
+internal class RouteLibraryWriter(private val persist:(Board,ByteArray,Boolean)->Unit) {
+    constructor(store:Repository):this({ updated,bytes,isolated ->
+        val meta=requireNotNull(updated.plan.portable)
+        val row=store.findBook(meta.documentId)
+        require(row==null || row.deleted==0 && row.manifestSha256==meta.parentManifestSha256) { "该路线有更新，请先打开最新版本" }
+        store.upsertBook(meta.documentId,updated.plan.title,meta.revision,meta.manifestHash,meta.parentManifestSha256,
+            requireNotNull(updated.route).meters, updated.plan.visible.size,bytes,if(isolated)"isolated" else "pending",board=updated,
+            expected=bookSnapshot(row))
+    })
+
     private var activeSession = -1L
     private var written:PortableMeta?=null
 
     fun commit(session:Long, draft:Board, isolated:Boolean):Board {
-        val track=requireNotNull(draft.route)
+        require(!draft.recording) { "原始轨迹不支持覆盖保存" }
         val original=draft.plan.portable
         val prior=written?.takeIf { activeSession==session && (original==null || it.documentId==original.documentId) }
         val base=if(prior!=null)draft.atLibraryRevision(prior) else draft
@@ -41,11 +50,7 @@ internal class RouteLibraryWriter(private val store:Repository) {
             base.plan.portable?.merged.orEmpty(),base.plan.portable?.regions.orEmpty(),
             base.plan.portable?.cues.orEmpty(),loaded.createdBy)
         val updated=base.atLibraryRevision(meta).copy(dirty=false)
-        val row=store.findBook(meta.documentId)
-        require(row==null || row.deleted==0 && row.manifestSha256==meta.parentManifestSha256) { "该路线有更新，请先打开最新版本" }
-        store.upsertBook(meta.documentId,base.plan.title,meta.revision,meta.manifestHash,meta.parentManifestSha256,
-            track.meters, base.plan.visible.size,bytes,if(isolated)"isolated" else "pending",board=updated,
-            expected=bookSnapshot(row))
+        persist(updated,bytes,isolated)
         written=meta
         activeSession=session
         return updated

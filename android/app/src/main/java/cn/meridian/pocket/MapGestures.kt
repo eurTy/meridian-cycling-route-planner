@@ -139,10 +139,7 @@ internal fun NativeMap.bindGestures(vm:Planner,m:MapLibreMap) {
 
     m.addOnMapLongClickListener { p ->
         if (lastPointerWasMouse) return@addOnMapLongClickListener true
-        if (vm.immersiveMap) {
-            vm.immersiveMap = false
-            return@addOnMapLongClickListener true
-        }
+        if (vm.immersiveMap) vm.immersiveMap = false
         if (!vm.editing && !placingWithCrosshair && vm.initialized && vm.tab == AppTab.MAP) {
             val wgs = Place(p.longitude, p.latitude).fromDisplay(activeCrs)
             if (vm.desktopInputMode) {

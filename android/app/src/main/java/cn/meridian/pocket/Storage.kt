@@ -195,7 +195,7 @@ internal object DraftCodec{
             val src=(track.source as Provider?) ?: Provider.LOCAL
             val rawRisks=(track.risks as List<RouteRisk>?).orEmpty()
             fun restore(cuts: List<Int>?) = Track(nodes,track.via,unknown,src,spans,roads,cuts,
-                originals = track.originals, extraRisks = rawRisks.filter {
+                originals = track.originals, legSources=track.legSources, extraRisks = rawRisks.filter {
                     it.imported || it.kind == "contraflow" || it.kind == "road-access" ||
                         it.access == "unverified" || it.access == "prohibited"
                 })

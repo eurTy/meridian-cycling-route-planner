@@ -16,6 +16,12 @@ class LegEditTest {
         assertNull(original.editBlock)
         val meta=original.plan.portable!!
         val saved=folder.newFolder("synced-books")
+        lateinit var path:String
+        val writer=RouteLibraryWriter { updated,bytes,isolated ->
+            assertTrue(isolated)
+            assertFalse(updated.dirty)
+            path=persistBookFile(saved,bytes)
+        }
         val calls=mutableListOf<List<Place>>()
         fun update(board:Board,pins:List<Pin>,expected:Int):Board {
             calls.clear()
@@ -27,8 +33,10 @@ class LegEditTest {
             assertTrue(calls.none { it.contains(original.plan.points.first()) })
             val draft=DraftCodec.decode(DraftCodec.encode(board.copy(plan=result.plan,route=result.line,dirty=true)))
             assertTrue(draft.dirty)
-            val bytes=Portable.write(draft)
-            val reopened=File(persistBookFile(saved,bytes)).inputStream().use(Portable::read)
+            writer.commit(1L,draft,true)
+            val reopened=File(path).inputStream().use(Portable::read)
+            assertEquals(Provider.ONLINE,reopened.route!!.section(
+                reopened.route!!.verifiedBreaks!!.last(),reopened.route!!.nodes.lastIndex).source)
             assertEquals(meta.documentId,reopened.plan.portable!!.documentId)
             assertEquals(board.plan.portable!!.manifestHash,reopened.plan.portable!!.parentManifestSha256)
             assertEquals(board.plan.portable!!.revision+1,reopened.plan.portable!!.revision)
@@ -50,6 +58,7 @@ class LegEditTest {
         assertEquals(original.plan.points,removed.plan.points)
         assertNull(removed.editBlock)
         assertNotNull(removed.copy(recording=true).editBlock)
+        assertThrows(IllegalArgumentException::class.java) { writer.commit(1L,removed.copy(recording=true),true) }
     }
 
     @Test fun mixedDesktopAndAccessStayIntactAcrossEdit() {

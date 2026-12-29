@@ -99,7 +99,7 @@ class Planner(private val app:Application):AndroidViewModel(app){
     private var session=0L
     private var saving:Board?=null
     var routeSaved by mutableStateOf(false);private set
-    private val saveLater=Runnable { if(!disposed && !mapEditing && !routeSaved && !working)saveCurrentRoute() }
+    private val saveLater=Runnable { if(!disposed && !mapEditing && !routeSaved && !working && data.plan.portable==null)saveCurrentRoute() }
     fun saveCurrentRoute(){
         val b=data
         if(disposed || b.recording || b.route==null || b===saving || routeSaved || b.plan.portable?.readOnly!=null)return

@@ -35,11 +35,13 @@ internal fun Track.section(lo:Int, hi:Int):Track {
         val from=maxOf(it.start,lo)
         it.slice(from,minOf(it.end,hi)).copy(start=from-lo)
     }
+    val startLeg=verifiedBreaks.orEmpty().count { it<=lo }
+    val sources=legSources?.subList(startLeg,verifiedBreaks.orEmpty().count { it<hi }+1)
     val src=when(originals.firstOrNull()?.parts?.firstOrNull()?.source){
         "amap","amap-bike" -> Provider.AMAP
         "online-brouter" -> Provider.ONLINE
         "local-brouter" -> Provider.LOCAL
-        else -> source
+        else -> sources?.firstOrNull() ?: source
     }
     val clips=spans.filter { it.start<hi && it.end>lo }.map {
         it.copy(start=maxOf(it.start,lo)-lo,end=minOf(it.end,hi)-lo)
@@ -53,7 +55,7 @@ internal fun Track.section(lo:Int, hi:Int):Track {
     return Track(nodes.subList(lo,hi+1), source=src, spans=clips,
         verifiedBreaks=verifiedBreaks?.filter { it>lo && it<hi }?.map { it-lo },
         unknownEdges=unknownEdges.filter { it>lo && it<=hi }.mapTo(mutableSetOf()) { it-lo },
-        risks=extra, originals=originals.ifEmpty { null })
+        risks=extra, originals=originals.ifEmpty { null },legSources=sources)
 }
 
 private fun Plan.legs():List<List<Pin>> = pins.indices.filterNot { pins[it].shape }
@@ -62,7 +64,7 @@ private fun Plan.legs():List<List<Pin>> = pins.indices.filterNot { pins[it].shap
 /** Match both ends in order so repeated visits to the same point never exchange road geometry. */
 internal fun Board.editLegs(target:Plan, solve:(Plan)->Track):ResultLine {
     val line=requireNotNull(route)
-    val cuts=requireNotNull(line.verifiedStopIndices(plan)) { "无法核对分段，已保留原路线" }
+    val cuts=requireNotNull(line.verifiedStopIndices(plan) ?: splitStops()) { "无法核对分段，已保留原路线" }
     val old=plan.legs()
     val next=target.legs()
     val reuse=mutableMapOf<Int,Int>()
