@@ -163,6 +163,8 @@ describe('progressive planner', () => {
     const selected = state().legs[0]
     expect(selected.selectedAlternativeId).toBe(choice.id)
     expect(selected.coordinates.every(p => p.length === 2)).toBe(true)
+    expect(selected.coordinates).toEqual(coordinates)
+    expect(selected.distanceM).toBe(1200)
     expect(option.path.coordinates).toEqual([[114.2,30.5], [114.2099,30.5]])
     state().selectRouteAlternative(original.id, choice.id)
     expect(state().legs[0].coordinates).toEqual(original.coordinates)
@@ -231,8 +233,20 @@ describe('progressive planner', () => {
       expect(decodeFit(route).distanceM).toBe(2000)
     })
 
+    it('keeps a selected trace when the neighbouring road is published at a different snap', async () => {
+      const first = (await selectFirstLeg(0)).legs[0]
+      const [start, end] = state().legs[1].coordinates
+      const snapped: Coord = [start[0] + 30 / metresPerDegree, start[1]]
+      useAppStore.setState(s => ({ legs: [first, { ...s.legs[1], coordinates: [snapped, end], distanceM: 970 }] }))
+      const route = state().getRoutePlan()
+      expect(state().legs[0].coordinates).toEqual(fixture.waypoints.slice(0, 2))
+      expect(route.totalDistanceM).toBe(1970)
+      expect(navigationExportIssue(route.legs)).toContain('未接通')
+    })
+
     it.each([30, 250, 251])('blocks an unverified %i m join at the navigation gate and in both builders', async gapM => {
       const route = await selectFirstLeg(gapM)
+      expect.soft(route.totalDistanceM).toBe(2000 - gapM)
       const reason = /未接通|骑行直连|未经核实的连接/
       expect.soft(navigationExportIssue(route.legs), 'navigation gate').toEqual(expect.stringMatching(reason))
       expect.soft(() => buildRouteGpxXml(route), 'GPX').toThrow(reason)

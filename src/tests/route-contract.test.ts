@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, expect, it } from 'vitest'
-import { readMeridianBook } from '../main/io/meridian-book'
+import { readMeridianBook, writeMeridianBook } from '../main/io/meridian-book'
 import { buildRouteFitBytes, buildRouteGeoJson, buildRouteGpxXml } from '../main/io/route-exporter'
 import { parseXmlTrackBuffer } from '../main/io/track-importer'
 import { useAppStore } from '../renderer/src/store/useAppStore'
@@ -143,7 +143,27 @@ it('G06 / RT-07 requires all four lengths and their continuous controls', () => 
   ])
 })
 
-it.each(joins.cases)('$id / RT-06 selects AMap leg $providerLeg with a $gapM m gap', row => {
+it.each(['unverified', 'prohibited'] as const)('retains %s access on a continuous review-only AMap path through v1', async access => {
+  const { plan } = loadPlan(routes.G04.plan)
+  const [first, next] = plan.legs
+  const coordinates = first.coordinates
+  const path = { coordinates, distanceM: first.distanceM, ascentM: 0, descentM: 0,
+    parts: [{ source: 'amap-cycling' as const, startIndex: 0, endIndex: coordinates.length - 1 }],
+    risks: [{ kind: 'bridge' as const, label: 'Bridge', access, coordinates, distanceM: 30 }] }
+  useAppStore.setState({ legs: [{ ...first, review: {
+    reason: 'strategy', label: 'AMap', amapUrl: '', options: [],
+    alternatives: [{ id: 'preview', section: 0, source: 'amap', reviewOnly: true, anchor: [0, 0], path }]
+  } }, next] })
+  useAppStore.getState().selectRouteAlternative(first.id, 'preview')
+  const { bytes } = await writeMeridianBook(useAppStore.getState().buildMeridianBookInput())
+  const book = await readMeridianBook(bytes)
+  expect(book.readOnly).toContain('通行风险')
+  expect(book.legs[0]).toMatchObject({ coordinates, auditIncomplete: true, risks: [{ access }] })
+  if (access === 'prohibited') expect(navigationExportIssue(book.legs)).toContain('禁骑')
+  else expect(navigationExportIssue(book.legs)).toBeUndefined()
+})
+
+it.each(joins.cases)('$id / RT-06 selects AMap leg $providerLeg with a $gapM m gap', async row => {
   const { plan } = loadPlan(routes.G04.plan)
   const { providerLeg: i, coordinates, expected } = row
   const leg = plan.legs[i]
@@ -170,16 +190,34 @@ it.each(joins.cases)('$id / RT-06 selects AMap leg $providerLeg with a $gapM m g
     reviewOnly: row.reviewOnly, path: { coordinates, auditIncomplete: row.auditIncomplete }
   })
   expect.soft(selected.totalDistanceM, 'ridden edges only').toBe(expected.cyclingDistance)
+  const active = { coordinates, distanceM: Math.round(distanceM), parts: [{ source: 'amap-cycling', startIndex: 0, endIndex: 1 }] }
+  expect.soft(useAppStore.getState().legs[i]).toMatchObject(active)
+  expect.soft(selected.legs[i]).toMatchObject(active)
   const issue = navigationExportIssue(selected.legs)
+  const input = useAppStore.getState().buildMeridianBookInput()
   if (!expected.navigationEligible) {
     const refusal = /未接通|骑行直连|未经核实的连接/
     expect.soft(issue, 'navigation gate').toEqual(expect.stringMatching(refusal))
     expect.soft(() => buildRouteGpxXml(selected), 'GPX').toThrow(refusal)
     expect.soft(() => buildRouteFitBytes(selected), 'FIT').toThrow(refusal)
+    expect.soft(buildRouteGeoJson(selected).features[i]).toMatchObject({
+      geometry: { coordinates }, properties: { draftOnly: true, navigationWarning: expect.stringMatching(refusal) }
+    })
+    await expect(writeMeridianBook(input)).rejects.toThrow(/断点/)
+    useAppStore.getState().undoPlanner()
+    expect(decodeFit(useAppStore.getState().getRoutePlan()).distanceM).toBe(2000)
+    useAppStore.getState().redoPlanner()
+    const replay = useAppStore.getState().getRoutePlan()
+    expect(replay.legs[i]).toMatchObject(active)
+    expect(navigationExportIssue(replay.legs)).toMatch(refusal)
   } else {
     expect(issue).toBeUndefined()
     const gpxM = decodeGpx(selected).segments.reduce((sum, segment) => sum + segment.distanceM, 0)
     expect.soft(gpxM, 'within GPX sections').toBeCloseTo(expected.cyclingDistance, 1)
     expect.soft(decodeFit(selected).distanceM, 'last FIT record').toBe(expected.cyclingDistance)
+    const book = await readMeridianBook((await writeMeridianBook(input)).bytes)
+    expect(book.legs[i]).toMatchObject({ coordinates, auditIncomplete: true })
+    expect(book.summary.distanceM).toBeCloseTo(expected.cyclingDistance, 6)
+    expect(navigationExportIssue(book.legs)).toBeUndefined()
   }
 })

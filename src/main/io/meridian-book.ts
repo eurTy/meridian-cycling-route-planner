@@ -11,7 +11,8 @@ import JSZip from 'jszip'
 import {
   computeElevationGain,
   computeGeodesicLengthMeters,
-  fastHaversineMeters
+  fastHaversineMeters,
+  ROAD_JOIN_M
 } from '../../shared/geo'
 import { projectLine } from '../../shared/route-projection'
 import { isValidElevation } from '../../shared/elevation-quality'
@@ -194,6 +195,11 @@ function pointToCoord(p: [number, number, number | null]): Coord {
 
 function distanceMeters(a: readonly [number, number, ...unknown[]], b: readonly [number, number, ...unknown[]]): number {
   return fastHaversineMeters(a[0], a[1], b[0], b[1])
+}
+
+function assertTrackJoin(previous: Coord[], current: Coord[], index: number) {
+  assert(distanceMeters(previous[previous.length - 1], current[0]) <= ROAD_JOIN_M,
+    `第 ${index} 段与第 ${index + 1} 段之间存在断点，请调整路点后重算或用 GeoJSON 保存草稿`)
 }
 
 /**
@@ -496,6 +502,8 @@ export async function writeMeridianBook(
     const coords: Coord[] = leg.coordinates.length >= 2
       ? leg.coordinates
       : [[fromWp.lon, fromWp.lat], [toWp.lon, toWp.lat]]
+
+    if (i > 0) assertTrackJoin(exportedSelectedTracks[i - 1].coords, coords, i)
 
     const mode: CyclingStrategy = (isDirectLike || isFerryOnly)
       ? (leg.requestedMode && VALID_MODES.has(leg.requestedMode) ? leg.requestedMode : 'cycle-main')
@@ -997,9 +1005,7 @@ export async function readMeridianBook(rawBytes: Uint8Array): Promise<MeridianBo
 
   // Check leg continuity
   for (let i = 1; i < legs.length; i++) {
-    const prevEnd = legs[i - 1].coordinates[legs[i - 1].coordinates.length - 1]
-    const nextStart = legs[i].coordinates[0]
-    assert(distanceMeters(prevEnd, nextStart) <= 2.0, `第 ${i} 段与第 ${i + 1} 段之间存在断点`)
+    assertTrackJoin(legs[i - 1].coordinates, legs[i].coordinates, i)
   }
 
   // Restore cues

@@ -1925,16 +1925,13 @@ export const useAppStore = create<AppState>((set, get) => ({
     const risks = filterDismissedRisks(path.risks, currentDismissedRiskSet)
     const updated: RouteLeg = {
       ...leg, ...routeGeometry(path), risks, reviewPending: undefined,
+      auditIncomplete: option?.source === 'amap' && option.reviewOnly ? true : path.auditIncomplete,
       isDirectFallback: path.parts?.some((part) => part.source === 'direct') || undefined,
       needsManualVerify: needsVerification(path, leg.mode, risks),
       originalPath: choiceId ? leg.originalPath ?? routeGeometry(leg) : undefined,
       selectedAlternativeId: choiceId
     }
-    const next = s.legs.map((item) => item === leg ? updated : item)
-    const legs = joinSelectedProviderStops(next) ?? next
-    if (legs.some((item, index) => item !== next[index] && exceedsSegmentLimit(item))) {
-      return s.pushToast(ROUTE_LEG_LIMIT_MESSAGE, 'warning')
-    }
+    const legs = s.legs.map((item) => item === leg ? updated : item)
     set({ legs, cuePoints: syncCueDistances(s.cuePoints, legs), focusedRisk: null,
       undoStack: pushHistory(s.undoStack, createSnapshot(s)), redoStack: [] })
   },
@@ -3461,49 +3458,6 @@ export const useAppStore = create<AppState>((set, get) => ({
   }
 }))
 
-// Keep the original provider trace immutable. Only join nearby snaps of the
-// same shared waypoint. A missing height must also break the grade profile.
-const PROVIDER_SNAP_GAP_M = 250
-function joinSelectedProviderStops(legs: RouteLeg[]) {
-  let changed: RouteLeg[] | undefined
-  for (const [i, leg] of legs.entries()) {
-    if (!leg.selectedAlternativeId || leg.isPending || leg.isDirectFallback) continue
-    const choice = leg.review?.alternatives?.find(c => c.id === leg.selectedAlternativeId)
-    if (choice?.source !== 'amap' || !(choice.reviewOnly || choice.path.auditIncomplete)) continue
-    const raw = choice.path
-    const points = raw.coordinates
-    const join = (other: RouteLeg | undefined, start: boolean) => {
-      if (!other || other.isPending || other.isDirectFallback ||
-          (start ? other.toIndex !== leg.fromIndex : other.fromIndex !== leg.toIndex)) return
-      const p = points.at(start ? 0 : -1), q = other.coordinates.at(start ? -1 : 0)
-      if (!p || !q) return
-      const gap = fastHaversineMeters(p[0], p[1], q[0], q[1])
-      if (gap > 2 && gap <= PROVIDER_SNAP_GAP_M) return { point: [q[0], q[1]] as Coord, gap }
-    }
-    const before = join((changed ?? legs)[i - 1], true)
-    const after = join(legs[i + 1], false)
-    const offset = before ? 1 : 0
-    const end = points.length - 1 + offset
-    const same = (a?: Coord, b?: Coord) => a?.[0] === b?.[0] && a?.[1] === b?.[1]
-    if (leg.coordinates.length === end + 1 + Number(!!after) &&
-        same(leg.coordinates[0], before?.point ?? points[0]) && same(leg.coordinates.at(-1), after?.point ?? points.at(-1))) continue
-    const parts: RoutePart[] = raw.parts?.map(p => ({ ...p, startIndex: p.startIndex + offset, endIndex: p.endIndex + offset })) ??
-      [{ source: 'amap-cycling', startIndex: offset, endIndex: end }]
-    const coordinates = points.slice()
-    if (before) {
-      coordinates.unshift(before.point)
-      parts.unshift({ source: 'amap-cycling', gradeUnknown: true, startIndex: 0, endIndex: 1 })
-    }
-    if (after) {
-      coordinates.push(after.point)
-      parts.push({ source: 'amap-cycling', gradeUnknown: true, startIndex: end, endIndex: end + 1 })
-    }
-    changed ??= legs.slice()
-    changed[i] = { ...leg, coordinates, parts, distanceM: raw.distanceM + (before?.gap ?? 0) + (after?.gap ?? 0) }
-  }
-  return changed
-}
-
 // A single structural guard also covers undo/redo, reindex, project or privacy
 // changes, an alternative chosen by the rider and future editor entry points.
 useAppStore.subscribe((state, prev) => {
@@ -3517,10 +3471,6 @@ useAppStore.subscribe((state, prev) => {
   }
   if (state.legs === prev.legs && state.waypoints === prev.waypoints && state.nogoPoints === prev.nogoPoints &&
       state.amapKey === prev.amapKey && state.project === prev.project && !preferencesChanged) return
-  if (state.legs !== prev.legs) {
-    const joined = joinSelectedProviderStops(state.legs)
-    if (joined) useAppStore.setState({ legs: joined, cuePoints: syncCueDistances(state.cuePoints, joined) })
-  }
   for (const [id, job] of Object.entries(state.corridorJobs)) {
     if (job.revision !== projectRevision || state.project !== prev.project || !state.legs.includes(job.leg) ||
         pinSignature(state, job.leg) !== job.pins) cancelCorridor(id)

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { canSetTransfer, clearLegCacheForTests, useAppStore } from '../renderer/src/store/useAppStore'
 import { writeMeridianBook } from '../main/io/meridian-book'
 import { openPlannerProject } from '../renderer/src/store/planner-draft'
-import { computeGeodesicLengthMeters } from '../shared/geo'
+import { computeGeodesicLengthMeters, navigationExportIssue } from '../shared/geo'
 import type { ProjectStatePayload, RouteLeg, RouteResult, RoutingMode } from '../shared/types'
 
 const state = useAppStore.getState
@@ -189,10 +189,14 @@ describe('manual non-riding transfer', () => {
     expect(state().legs[0].mode).toBe('cycle-main')
     expect(solve.mock.calls.map(([, mode]) => mode)).toEqual(['cycle-main'])
   })
+})
 
+describe('planner drafts', () => {
   const data = new Map<string, unknown>()
-  it.each(['current', 'legacy', 'pending'])('restores a transfer and only solves unfinished approaches (%s)', async scenario => {
-    const legacy = scenario === 'legacy'
+  const project: ProjectStatePayload = { filePath: 'one.gpkg', fileSha256: '', privacyZones: [], records: [],
+    journeys: [], segments: [], visits: [], decisions: [], releases: [] }
+
+  beforeEach(() => {
     data.clear()
     const request = (result: unknown) => {
       const req = { result, onsuccess: () => {} }
@@ -209,9 +213,43 @@ describe('manual non-riding transfer', () => {
       return tx
     } }
     vi.stubGlobal('indexedDB', { open: () => request(db) })
-    const project: ProjectStatePayload = { filePath: 'one.gpkg', fileSha256: '', privacyZones: [], records: [],
-      journeys: [], segments: [], visits: [], decisions: [], releases: [] }
     state().setProject(project)
+  })
+
+  it.each(['current', 'legacy'])('restores the selected AMap path without a fabricated approach (%s)', async scenario => {
+    const pin = access[0]
+    const coordinates: Point[] = [start, [5.0396, 45]]
+    // Cue offsets follow geometry (0.0396° at 45° N), independent of the provider's 3200 m.
+    const waterM = 3114
+    const path = { coordinates, distanceM: 3200, ascentM: 0, descentM: 0,
+      parts: [{ source: 'amap-cycling' as const, startIndex: 0, endIndex: 1 }] }
+    const first: RouteLeg = { ...gap, ...trace([start, pin]), toWaypointId: 'via',
+      isDirectFallback: false, routingIssue: undefined, review: {
+        reason: 'strategy', label: 'AMap', amapUrl: '', options: [],
+        alternatives: [{ id: 'amap', source: 'amap', section: 0, anchor: start, reviewOnly: true, path }]
+      } }
+    const second = { ...first, ...trace([pin, end]), id: 'road', fromIndex: 1, toIndex: 2,
+      fromWaypointId: 'via', toWaypointId: 'b', review: undefined }
+    useAppStore.setState({ legs: [first, second], waypoints: [stop('a', start), stop('via', pin), stop('b', end)],
+      cuePoints: [{ id: 'w', name: 'Water', type: 'water', lon: pin[0], lat: pin[1], distanceM: waterM }] })
+    state().selectRouteAlternative(first.id, 'amap')
+    await openPlannerProject({ ...project, filePath: 'two.gpkg' })
+    if (scenario === 'legacy') {
+      const { legs, cuePoints } = data.get(project.filePath) as Pick<ReturnType<typeof state>, 'legs' | 'cuePoints'>
+      legs[0] = { ...legs[0], coordinates: [...coordinates, pin], auditIncomplete: undefined,
+        distanceM: path.distanceM + computeGeodesicLengthMeters([coordinates[1], pin]),
+        parts: [...path.parts, { source: 'amap-cycling', gradeUnknown: true, startIndex: 1, endIndex: 2 }] }
+      cuePoints[0].distanceM = 3145 // Includes the old extension to 5.04°.
+    }
+    await openPlannerProject(project)
+    expect(state().legs[0]).toMatchObject({ ...path, auditIncomplete: true, selectedAlternativeId: 'amap' })
+    expect(state().cuePoints).toMatchObject([{ name: 'Water', distanceM: waterM }])
+    expect(navigationExportIssue(state().getRoutePlan().legs)).toContain('未接通')
+    expect(solve).not.toHaveBeenCalled()
+  })
+
+  it.each(['current', 'legacy', 'pending'])('restores a transfer and only solves unfinished approaches (%s)', async scenario => {
+    const legacy = scenario === 'legacy'
     await state().setTransfer(0, access)
     if (scenario === 'pending') useAppStore.setState({ legs: state().legs.map((l, i) => i === 2 ? { ...l, isPending: true } : l) })
     await openPlannerProject({ ...project, filePath: 'two.gpkg' })

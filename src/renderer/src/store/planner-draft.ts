@@ -1,4 +1,5 @@
 import { canResolvePlace } from '@shared/geo'
+import { syncCueDistances } from '@shared/route-cues'
 import { plannerMode, type ProjectStatePayload, type RouteLeg } from '@shared/types'
 import { mergedStopIndices, restoreMergedStops, resumeDraftLegs, selectMeasuredLegs, useAppStore } from './useAppStore'
 
@@ -104,8 +105,22 @@ export async function openPlannerProject(project: ProjectStatePayload, fresh = f
       current.setProject(project)
       return
     }
+    const cuePoints = draft?.cuePoints ?? []
+    let restoredTrace = false
     const legs = draft?.legs.map(({ mergedStops, ...leg }) => {
       leg.mode = plannerMode(leg.mode)
+      // Older drafts padded the active leg at nearby stops, but kept the selected trace intact.
+      const choice = leg.review?.alternatives?.find(c => c.id === leg.selectedAlternativeId)
+      if (choice?.source === 'amap' && (choice.reviewOnly || choice.path.auditIncomplete)) {
+        leg.auditIncomplete = true
+        const { coordinates, distanceM, parts } = choice.path
+        if (leg.coordinates.length > coordinates.length && [leg.parts?.[0], leg.parts?.at(-1)].some(
+          p => p?.source === 'amap-cycling' && p.gradeUnknown && p.endIndex === p.startIndex + 1
+        )) {
+          Object.assign(leg, { coordinates, distanceM, parts })
+          restoredTrace = true
+        }
+      }
       restoreMergedStops(leg, mergedStops)
       return leg
     }) ?? []
@@ -115,7 +130,9 @@ export async function openPlannerProject(project: ProjectStatePayload, fresh = f
     useAppStore.setState({
       routeName: draft?.routeName ?? useAppStore.getInitialState().routeName,
       waypoints: withoutPrivateNames(waypoints, project),
-      legs: selectMeasuredLegs({ legs, dismissedRiskKeys: current.dismissedRiskKeys }), cuePoints: draft?.cuePoints ?? [], undoStack: [], redoStack: [],
+      legs: selectMeasuredLegs({ legs, dismissedRiskKeys: current.dismissedRiskKeys }),
+      cuePoints: restoredTrace ? syncCueDistances(cuePoints, legs) : cuePoints,
+      undoStack: [], redoStack: [],
       activeBendLegId: undefined, focusedRisk: null, pendingInsertLegIndex: null
     })
     if (legs.some(leg => leg.isPending || (leg.requestedMode && !leg.strategyIssue))) resumeDraftLegs()
