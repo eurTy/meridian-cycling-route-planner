@@ -8,7 +8,9 @@ import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
 import org.w3c.dom.Element
 import org.w3c.dom.NodeList
+import java.io.File
 import java.time.Instant
+import java.util.concurrent.TimeUnit
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.math.abs
 import kotlin.math.round
@@ -194,7 +196,8 @@ class RouteInteropTest {
         val source = middle.list("parts").single().asJsonObject.str("source")
         val board = Portable.read(bytes.inputStream())
         println("desktop middle mode=${leg.str("mode")} source=$source positions=${middle.list("positions").size()}")
-        assertEquals(source == "direct", 1 in board.plan.directLegs)
+        assertEquals("direct", source)
+        assertEquals(setOf(1), board.plan.directLegs)
         val cue = board.plan.cues.single()
         assertEquals(CueKind.WATER, cue.kind)
         assertEquals("Water", cue.text)
@@ -203,12 +206,24 @@ class RouteInteropTest {
     }
 
     @Test fun desktopTransferSourceSurvivesTheEntireBookExchangeOrIsExplicitlyRefused() {
-        // The independent expectation belongs to the desktop source, not to arbitrary v1
-        // direct legs. The legacy encoder emits identical bytes for a true freehand line.
-        val board = transferOperation(true) { Portable.read(desktopBook(TRANSFER).inputStream()) } ?: return
-        val actual = export(board, true)
-        assertEquals("Desktop source to navigation. An unmarked v1 direct leg loses intent at encoding",
-            expectedNavigation(TRANSFER), actual.navigation)
+        // The desktop verifies the v1 refusal and G03 freehand control before emitting the continuous book.
+        val root = checkNotNull(System.getProperty("meridian.desktopRoot")) { "Run the Gradle JVM tests" }
+        val book = folder.newFile("continuous.meridian")
+        val stderr = folder.newFile("desktop.log")
+        val process = ProcessBuilder("node", "node_modules/vite-node/vite-node.mjs", "--config", "vitest.config.ts",
+            "--mode", "test", "android/tools/desktop-interop-fixtures.ts", "--jvm")
+            .directory(File(root)).redirectOutput(book).redirectError(stderr).start()
+        if (!process.waitFor(60, TimeUnit.SECONDS)) {
+            process.destroyForcibly()
+            fail("Desktop exchange timed out")
+        }
+        assertEquals("Desktop exchange failed.\n${stderr.readText()}", 0, process.exitValue())
+        assertTrue("Missing continuous desktop book", book.length() > 0)
+        val board = book.inputStream().use(Portable::read)
+        assertTrue(board.plan.directLegs.isEmpty())
+        val actual = export(board, false)
+        assertEquals(expectedNavigation(CONTINUOUS), actual.navigation)
+        assertWater(actual)
     }
 }
 

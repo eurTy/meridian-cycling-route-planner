@@ -93,6 +93,12 @@ def testEngine = tasks.register('testEngineAssets', Sync) {
     from('src/main/assets') { include 'segments4/E115_N25.rd5' }
     into layout.buildDirectory.dir('generated/testEngine')
 }
+// The live exchange tests invoke the desktop writer from this checkout, not a cached book.
+def desktopRoot = rootProject.projectDir.parentFile
+def desktopInteropSources = fileTree(desktopRoot) {
+    include 'android/tools/desktop-interop-fixtures.ts', 'package.json', 'package-lock.json', 'vitest.config.ts'
+    include 'src/main/io/**/*.ts', 'src/shared/**/*.ts', 'src/renderer/src/store/**/*.ts'
+}
 def interopFixtures = rootProject.file(providers.gradleProperty('meridianInteropDir').getOrElse('../docs/interop/fixtures'))
 tasks.withType(Test).configureEach {
     dependsOn(testEngine)
@@ -100,6 +106,8 @@ tasks.withType(Test).configureEach {
     systemProperty 'meridian.testEngine', layout.buildDirectory.dir('generated/testEngine').get().asFile.absolutePath
     inputs.dir(interopFixtures).withPropertyName('interopFixtures').withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty 'meridian.interopFixtures', interopFixtures.absolutePath
+    inputs.files(desktopInteropSources).withPropertyName('desktopInteropSources').withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty 'meridian.desktopRoot', desktopRoot.absolutePath
 }
 
 // Planner is an AndroidViewModel. Compile its pure post-parse block verbatim for JVM tests

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect } from 'vitest'
 import { writeMeridianBook } from '../main/io/meridian-book'
 import { buildRouteFitBytes, buildRouteGpxXml } from '../main/io/route-exporter'
-import type { MeridianBookInput } from '../shared/meridian-book'
+import { MeridianTransferUnsupportedError, type MeridianBookInput } from '../shared/meridian-book'
 import type { RoutePlan } from '../shared/types'
 
 export function readFixture<T>(file: string): T {
@@ -17,11 +17,9 @@ export async function writeBookOrRefuseTransfer(input: MeridianBookInput) {
   try {
     return await writeMeridianBook(input)
   } catch (error) {
-    if (!input.legs.some(({ leg }) => leg.mode === 'transfer') || !(error instanceof Error)) throw error
-    const unsupported = /不支持(?:无损)?(?:导出|保存|写入)?(?:包含|含有|含)?(?:换乘|非骑行接续)/
-    const lossy = /(?:换乘|非骑行接续)段?(?:暂不支持|不支持|无法无损|不能无损)/
-    if (!unsupported.test(error.message) && !lossy.test(error.message) &&
-        !/(?:unsupported|cannot preserve) transfers?\b/i.test(error.message)) throw error
+    if (!input.legs.some(({ leg }) => leg.mode === 'transfer') || !(error instanceof MeridianTransferUnsupportedError)) throw error
+    expect(error.code).toBe('MERIDIAN_V1_TRANSFER_UNSUPPORTED')
+    expect(error.message).toMatch(/不支持无损导出含换乘.*按骑行段分别导出/)
     return null
   }
 }

@@ -208,6 +208,8 @@ interface ToastItem {
 }
 
 interface PlannerSnapshot {
+  // Only opening a book changes document identity. Ordinary edits keep the latest revision.
+  book?: Pick<AppState, 'bookOrigin' | 'bookReadOnly'>
   passagePreferences?: PassagePreferences
   waypoints: RouteWaypoint[]
   legs: RouteLeg[]
@@ -927,8 +929,9 @@ function cacheAcceptedLeg(key: string, leg: ComputedLeg, result: RouteResult, ri
   else publish()
 }
 
-function createSnapshot(s: AppState, passageChange = false): PlannerSnapshot {
+function createSnapshot(s: AppState, passageChange = false, bookChange = false): PlannerSnapshot {
   return {
+    ...(bookChange ? { book: { bookOrigin: s.bookOrigin, bookReadOnly: s.bookReadOnly } } : {}),
     ...(passageChange ? { passagePreferences: s.passagePreferences } : {}),
     waypoints: s.waypoints.map((w) => ({ ...w })),
     legs: s.legs.map((l) => ({
@@ -1733,8 +1736,9 @@ export const useAppStore = create<AppState>((set, get) => ({
     const incoming = s.incomingBook
     if (!incoming) return
     const { book } = incoming
+    const hasTransfer = s.legs.some(leg => leg.mode === 'transfer')
     // Best-effort persist current route as a branch copy before replacing
-    if (s.legs.length > 0 && s.legs.every((l) => !l.isPending && !l.isDirectFallback && l.coordinates.length >= 2 && l.mode !== 'transfer' && l.mode !== 'freehand' && l.mode !== 'ferry')) {
+    if (!hasTransfer && s.legs.length > 0 && s.legs.every((l) => !l.isPending && !l.isDirectFallback && l.coordinates.length >= 2 && l.mode !== 'freehand' && l.mode !== 'ferry')) {
       try {
         void plannerApi()?.saveBookCopy(s.buildMeridianBookInput(), s.bookOrigin).catch(() => undefined)
       } catch { /* ignore */ }
@@ -1750,9 +1754,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       restoreMergedStops(cloned, book.mergedStopsByLeg[i])
       return cloned
     })
-    const prevSnap = s.waypoints.length ? createSnapshot(s) : null
     set({
-      undoStack: prevSnap ? pushHistory(s.undoStack, prevSnap) : s.undoStack,
+      undoStack: pushHistory(s.undoStack, createSnapshot(s, false, true)),
       redoStack: [],
       routeName: book.name,
       mode: 'planner',
@@ -1769,14 +1772,10 @@ export const useAppStore = create<AppState>((set, get) => ({
       pendingInsertLegIndex: null,
       isRouting: false
     })
-    s.pushToast(
-      conflict
-        ? `已打开「${book.name}」（检测到同文档分支，原路线已存副本并留入撤销栈）`
-        : book.readOnly
-          ? `已以只读模式打开「${book.name}」`
-          : `已打开路书「${book.name}」`,
-      conflict || book.readOnly ? 'warning' : 'success'
-    )
+    const opened = book.readOnly ? `已以只读模式打开「${book.name}」` : `已打开路书「${book.name}」`
+    const branch = conflict ? '（检测到同文档分支）' : ''
+    const backup = hasTransfer ? '。原规划含换乘，未存为路书副本，可立即撤销恢复。' : ''
+    s.pushToast(opened + branch + backup, hasTransfer || conflict || book.readOnly ? 'warning' : 'success')
   },
   saveIncomingAsCopy: async () => {
     const s = get()
@@ -3387,10 +3386,11 @@ export const useAppStore = create<AppState>((set, get) => ({
     const s = get()
     if (s.undoStack.length === 0) return
     const prev = s.undoStack[s.undoStack.length - 1]
-    const currSnap = createSnapshot(s, !!prev.passagePreferences)
+    const currSnap = createSnapshot(s, !!prev.passagePreferences, !!prev.book)
     clearAllLegJobs()
     void stopEngineRoute()
     set({
+      ...prev.book,
       passagePreferences: prev.passagePreferences ?? s.passagePreferences,
       waypoints: prev.waypoints,
       legs: prev.legs,
@@ -3408,10 +3408,11 @@ export const useAppStore = create<AppState>((set, get) => ({
     const s = get()
     if (s.redoStack.length === 0) return
     const next = s.redoStack[s.redoStack.length - 1]
-    const currSnap = createSnapshot(s, !!next.passagePreferences)
+    const currSnap = createSnapshot(s, !!next.passagePreferences, !!next.book)
     clearAllLegJobs()
     void stopEngineRoute()
     set({
+      ...next.book,
       passagePreferences: next.passagePreferences ?? s.passagePreferences,
       waypoints: next.waypoints,
       legs: next.legs,

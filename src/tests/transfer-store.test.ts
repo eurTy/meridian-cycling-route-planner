@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { canSetTransfer, clearLegCacheForTests, useAppStore } from '../renderer/src/store/useAppStore'
+import { writeMeridianBook } from '../main/io/meridian-book'
 import { openPlannerProject } from '../renderer/src/store/planner-draft'
 import { computeGeodesicLengthMeters } from '../shared/geo'
 import type { ProjectStatePayload, RouteLeg, RouteResult, RoutingMode } from '../shared/types'
@@ -232,5 +233,9 @@ describe('manual non-riding transfer', () => {
       expect(solve.mock.calls[2][0]).toEqual([access[1], end])
     }
     expect(solve).toHaveBeenCalledTimes(scenario === 'pending' ? 3 : 2)
+    const input = state().buildMeridianBookInput()
+    expect(input.legs[1].leg).toMatchObject(empty)
+    await expect(writeMeridianBook(input)).rejects.toMatchObject({ code: 'MERIDIAN_V1_TRANSFER_UNSUPPORTED' })
+    expect(state().legs[1]).toMatchObject(empty)
   })
 })

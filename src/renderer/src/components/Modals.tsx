@@ -5,6 +5,7 @@
  */
 import React, { useEffect, useState } from 'react'
 import { CheckCircle2, Cpu, Download, History, Shield, Smartphone, Trash2, X } from 'lucide-react'
+import { MERIDIAN_TRANSFER_MESSAGE } from '@shared/meridian-book'
 import { canPrepareRoutingCoverage } from '@shared/route-choices'
 import type { LocalRoutingStatus, PrivacyZone, RoutingCacheLimitMiB } from '@shared/types'
 import { OnlineProbe, PassageSettings, RoutingLogs, RoutingPreference } from './RoutingDetails'
@@ -20,6 +21,7 @@ export const Modals: React.FC = () => {
   const localRouting = useAppStore((s) => s.localRoutingStatus)
   const setLocalRoutingStatus = useAppStore((s) => s.setLocalRoutingStatus)
   const legs = useAppStore((s) => s.legs)
+  const hasTransfer = legs.some(leg => leg.mode === 'transfer')
   const downloading = useAppStore((s) => Object.values(s.routeProgress).includes('preparing-coverage'))
   const routingActive = useAppStore((s) => s.isRouting)
   const lastAuditReport = useAppStore((s) => s.lastAuditReport)
@@ -221,11 +223,15 @@ export const Modals: React.FC = () => {
       void refreshFirewallStatus()
       return
     }
+    if (hasTransfer) {
+      setLanInfo(null)
+      return
+    }
     void startLan(lanAddr)
     return () => {
       void window.roadplan.stopLanTransfer().catch(() => undefined)
     }
-  }, [activeModal, transferMode])
+  }, [activeModal, transferMode, hasTransfer])
 
   useEffect(() => {
     if (!lanInfo) return
@@ -596,6 +602,7 @@ export const Modals: React.FC = () => {
           }
           return (
           <div className="space-y-3 text-[12px]">
+            {hasTransfer && <p role="alert" className="rounded-md border border-line bg-panel p-3 text-ink">{MERIDIAN_TRANSFER_MESSAGE}</p>}
             {transferMode === 'connect' && (
               <div className="space-y-3">
                 {!firewallAllowed && (
@@ -660,7 +667,7 @@ export const Modals: React.FC = () => {
                           </span>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <button type="button" disabled={syncBusy || legs.length === 0}
+                          <button type="button" disabled={syncBusy || legs.length === 0 || hasTransfer}
                             onClick={() => void pushHandoff(dev.connected)}
                             className={`${dev.connected ? 'ui-primary' : 'ui-key bg-workspace text-muted hover:bg-hover'} rounded-md px-3 py-1.5 text-[12px] font-medium disabled:opacity-45`}>
                             {dev.connected ? '发送当前路线' : '待连上后发送'}
@@ -703,8 +710,8 @@ export const Modals: React.FC = () => {
                 )}
 
                 <div className="flex justify-center pt-1">
-                  <button type="button" onClick={() => setTransferMode('share')}
-                    className="text-[11.5px] text-muted underline-offset-2 hover:text-ink hover:underline">
+                  <button type="button" disabled={hasTransfer} onClick={() => setTransferMode('share')}
+                    className="text-[11.5px] text-muted underline-offset-2 hover:text-ink hover:underline disabled:opacity-45">
                     发给其他人
                   </button>
                 </div>
@@ -713,7 +720,7 @@ export const Modals: React.FC = () => {
 
             {transferMode === 'share' && (
               <>
-                {legs.length === 0 ? (
+                {hasTransfer ? null : legs.length === 0 ? (
                   <p className="rounded-md border border-line bg-panel p-3 text-muted">请先规划一条路线后再分享给其他人。</p>
                 ) : (
                   <>
@@ -847,7 +854,11 @@ export const Modals: React.FC = () => {
               </div>
             )}
             {bookReadOnly && <p className="text-[11px] text-muted">当前路线处于只读模式：{bookReadOnly}</p>}
-            <p className="text-[11px] text-muted">打开路书不会触发重算或外部网络请求，原规划将自动存为本机副本并留入撤销栈。</p>
+            {hasTransfer ? (
+              <p role="alert" className="text-[11px] text-ink">当前规划含换乘，无法自动保存为路书副本。打开后会替换本机草稿，可立即撤销恢复。要保留当前规划，请选「仅存为副本」。</p>
+            ) : (
+              <p className="text-[11px] text-muted">打开路书不会触发重算或外部网络请求。可撤销恢复原规划，符合条件时会尝试保存本机副本。</p>
+            )}
             <div className="flex flex-wrap justify-end gap-2">
               <button type="button" className="ui-key rounded-md bg-panel px-3 py-1.5 text-ink hover:bg-hover" onClick={closeModal}>
                 取消

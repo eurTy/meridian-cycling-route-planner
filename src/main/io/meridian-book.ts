@@ -20,6 +20,7 @@ import {
   MERIDIAN_BOOK_FORMAT,
   MERIDIAN_BOOK_VERSION,
   MERIDIAN_LIMITS,
+  MeridianTransferUnsupportedError,
   parseSourceDevice,
   type MeridianBookInput,
   type MeridianBookOpenResult,
@@ -464,6 +465,9 @@ export async function writeMeridianBook(
   input: MeridianBookInput,
   origin?: MeridianProvenance | null
 ): Promise<{ bytes: Uint8Array; origin: MeridianProvenance; summary: MeridianBookSummary; boundsText: string }> {
+  // v1 requires a track for every leg. Never fabricate an edge across a transfer,
+  // even when a restored leg still carries old geometry or a direct fallback.
+  if (input.legs.some(({ leg }) => leg.mode === 'transfer')) throw new MeridianTransferUnsupportedError()
   assert(input.waypoints.length >= 2 && input.waypoints.length <= MERIDIAN_LIMITS.maxWaypoints, '路书至少需要 2 个路点')
   assert(input.legs.length === input.waypoints.length - 1, '分段数量与路点数量不匹配')
 
@@ -487,7 +491,7 @@ export async function writeMeridianBook(
     assert(fromWp && toWp, `第 ${i + 1} 段缺少起终点`)
     assert(!leg.isPending, `第 ${i + 1} 段仍在计算中，请等待完成后再导出路书`)
 
-    const isDirectLike = leg.mode === 'freehand' || leg.mode === 'transfer' || !!leg.isDirectFallback
+    const isDirectLike = leg.mode === 'freehand' || !!leg.isDirectFallback
     const isFerryOnly = leg.mode === 'ferry'
     const coords: Coord[] = leg.coordinates.length >= 2
       ? leg.coordinates
