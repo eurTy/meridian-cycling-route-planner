@@ -7,10 +7,31 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.util.concurrent.Executors
+
+internal enum class StravaRouteAuthState { NOT_CONFIGURED, NEEDS_AUTHORIZE, READY }
+
+internal fun stravaActivityUris(activityId: Long): List<String> = listOf(
+    "strava://activities/$activityId",
+    "$STRAVA_URL/activities/$activityId"
+)
+
+internal fun openStravaActivityInApp(context: Context, activityId: Long) {
+    for (url in stravaActivityUris(activityId)) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            .setPackage(ExportCatalog.STRAVA_PACKAGE)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (runCatching { context.startActivity(intent) }.isSuccess) return
+    }
+    val launch = context.packageManager.getLaunchIntentForPackage(ExportCatalog.STRAVA_PACKAGE)
+        ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    if (launch != null && runCatching { context.startActivity(launch) }.isSuccess) return
+    Toast.makeText(context, ExportCatalog.STRAVA_NOT_INSTALLED_TOAST, Toast.LENGTH_LONG).show()
+}
 
 internal fun openInStravaOrBrowser(context: Context, url: String) {
     val uri = Uri.parse(url)
@@ -87,6 +108,19 @@ internal class StravaModel(private val app: Application) {
         auth.configure(transport.claimStravaApp(key))
         auth.authorize { openInStravaOrBrowser(app, it) }
     }
+
+    fun routeAuthState(): StravaRouteAuthState {
+        val account = auth.current() ?: return StravaRouteAuthState.NOT_CONFIGURED
+        val grant = account.grant
+        return if (grant != null && "activity:write" in grant.scopes) {
+            StravaRouteAuthState.READY
+        } else {
+            StravaRouteAuthState.NEEDS_AUTHORIZE
+        }
+    }
+
+    fun uploadPlannedRoute(title: String, points: List<Place>): Long =
+        uploads.uploadPlannedRoute(title, points)
 
     fun disconnect() = perform { auth.disconnect() }
     fun automatic(value: Boolean) = perform { auth.automatic(value) }

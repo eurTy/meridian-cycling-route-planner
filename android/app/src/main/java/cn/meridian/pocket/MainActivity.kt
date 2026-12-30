@@ -165,18 +165,6 @@ class MainActivity: ComponentActivity() {
         contentResolver.update(uri, values, null, null)
         return uri
     }
-    private fun openStravaRoutesApp(pkg: String = ExportCatalog.STRAVA_PACKAGE): Boolean {
-        for (deepLink in ExportCatalog.STRAVA_ROUTE_DEEP_LINKS) {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(deepLink))
-                .setPackage(pkg)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            if (intent.resolveActivity(packageManager) != null && runCatching { startActivity(intent) }.isSuccess) {
-                return true
-            }
-        }
-        val launch = packageManager.getLaunchIntentForPackage(pkg)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        return launch != null && runCatching { startActivity(launch) }.isSuccess
-    }
     private fun export(req: ExportRequest) {
         val relay=planner.relay
         val board = relay?.parts?.getOrNull(req.part) ?: planner.exportBoard ?: planner.data
@@ -189,6 +177,36 @@ class MainActivity: ComponentActivity() {
         if (planner.exportBoard == null && relay==null && (planner.editing || planner.working)) return
         if (board.plan.portable?.readOnly != null && ext !in setOf("gpx","fit")) return
         val plan = board.plan
+        if (req.isStravaActivity) {
+            val title = relay?.courseName(req.part) ?: plan.title
+            lifecycleScope.launch {
+                val authState = withContext(Dispatchers.IO) { planner.strava.routeAuthState() }
+                when (authState) {
+                    StravaRouteAuthState.NOT_CONFIGURED -> {
+                        Toast.makeText(this@MainActivity, ExportCatalog.STRAVA_NOT_CONFIGURED_TOAST, Toast.LENGTH_LONG).show()
+                    }
+                    StravaRouteAuthState.NEEDS_AUTHORIZE -> {
+                        planner.strava.authorize()
+                        Toast.makeText(this@MainActivity, ExportCatalog.STRAVA_NEEDS_AUTH_TOAST, Toast.LENGTH_LONG).show()
+                    }
+                    StravaRouteAuthState.READY -> {
+                        Toast.makeText(this@MainActivity, ExportCatalog.STRAVA_UPLOADING_TOAST, Toast.LENGTH_SHORT).show()
+                        try {
+                            val activityId = withContext(Dispatchers.IO) {
+                                planner.strava.uploadPlannedRoute(title, route.nodes)
+                            }
+                            if (relay != null) planner.relay = relay.launched(req)
+                            openStravaActivityInApp(this@MainActivity, activityId)
+                        } catch (e: Exception) {
+                            Log.w(TAG, "strava route upload error type=${e.javaClass.simpleName}")
+                            if (relay != null) planner.sharing = true
+                            Toast.makeText(this@MainActivity, e.stravaReason(), Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            }
+            return
+        }
         val primaryMime = when (ext) {
             "fit" -> "application/vnd.ant.fit"
             "gpx" -> "application/gpx+xml"
@@ -212,22 +230,13 @@ class MainActivity: ComponentActivity() {
                         )
                     }
                 }
-                Log.i(TAG, "export $ext m=${route.meters.toInt()} points=${route.nodes.size} size=${file.length()} target=${req.targetPackage} save=${req.saveToDownloads} strava=${req.isStravaGuide}")
+                Log.i(TAG, "export $ext m=${route.meters.toInt()} points=${route.nodes.size} size=${file.length()} target=${req.targetPackage} save=${req.saveToDownloads}")
 
-                // Save to Downloads root (top of Recent files) for direct save or Strava local app handoff.
-                if (req.saveToDownloads || req.isStravaGuide) {
+                // Save to Downloads root (top of Recent files) for direct save.
+                if (req.saveToDownloads) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                         withContext(Dispatchers.IO) { saveToDownloads(file, primaryMime) }
-                        if (req.isStravaGuide) {
-                            val opened = openStravaRoutesApp(req.targetPackage ?: ExportCatalog.STRAVA_PACKAGE)
-                            Toast.makeText(
-                                this@MainActivity,
-                                if (opened) ExportCatalog.STRAVA_TOAST else ExportCatalog.STRAVA_NOT_INSTALLED_TOAST,
-                                Toast.LENGTH_LONG
-                            ).show()
-                        } else {
-                            Toast.makeText(this@MainActivity, "路线已保存至「下载」文件夹", Toast.LENGTH_SHORT).show()
-                        }
+                        Toast.makeText(this@MainActivity, "路线已保存至「下载」文件夹", Toast.LENGTH_SHORT).show()
                     } else {
                         pendingSave = file
                         saveFile.launch(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
@@ -235,14 +244,6 @@ class MainActivity: ComponentActivity() {
                             type = primaryMime
                             putExtra(Intent.EXTRA_TITLE, safeName)
                         })
-                        if (req.isStravaGuide) {
-                            val opened = openStravaRoutesApp(req.targetPackage ?: ExportCatalog.STRAVA_PACKAGE)
-                            Toast.makeText(
-                                this@MainActivity,
-                                if (opened) ExportCatalog.STRAVA_TOAST else ExportCatalog.STRAVA_NOT_INSTALLED_TOAST,
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
                     }
                     if(relay!=null)planner.sharing=true
                     return@launch

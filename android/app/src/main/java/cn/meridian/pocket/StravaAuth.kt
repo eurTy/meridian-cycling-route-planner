@@ -18,7 +18,7 @@ import java.security.SecureRandom
 import java.util.concurrent.TimeUnit
 
 internal class StravaProblem(val reason: String) : Exception(reason)
-internal fun Throwable.stravaReason() = (this as? StravaProblem)?.reason ?: "无法连接 Strava，请稍后重试"
+internal fun Throwable.stravaReason() = (this as? StravaProblem)?.reason ?: "无法连接 Strava，请检查网络或代理后重试"
 internal fun stravaCheck(code: Int) {
     if (code == 429) throw StravaProblem("Strava 请求过于频繁，请稍后重试")
     if (code == 401 || code == 403) throw StravaProblem("授权不足或已失效，请重新授权")
@@ -159,10 +159,17 @@ internal class StravaAuth(
         return exchange(account, FormBody.Builder().add("grant_type", field).add(field, grant.refresh), null).access
     }
 
-    fun api(athlete: String, path: String, body: RequestBody? = null, posting: (Boolean) -> Unit = {}): Response {
+    fun api(
+        athlete: String,
+        path: String,
+        body: RequestBody? = null,
+        method: String = if (body != null) "POST" else "GET",
+        posting: (Boolean) -> Unit = {}
+    ): Response {
         fun call(access: String): Response {
             val request = Request.Builder().url("$base/api/v3$path")
-                .header("Authorization", "Bearer $access").apply { if (body != null) post(body) }.build()
+                .header("Authorization", "Bearer $access")
+                .apply { if (body != null) method(method, body) }.build()
             if (body != null) posting(true)
             return http.newCall(request).execute()
         }

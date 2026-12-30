@@ -92,12 +92,11 @@ object ExportCatalog {
     const val SHEET_TITLE = "发送至码表"
     const val SHEET_SUBTITLE = "选择码表应用或保存至手机"
     const val STRAVA_PACKAGE = "com.strava"
-    const val STRAVA_TOAST = "GPX 已保存至下载目录，已打开 Strava（安卓端暂不支持直接导入本地路线文件）"
+    const val STRAVA_ACTIVITY_HINT = "选择 Strava 将以过往活动上传并在应用内打开"
+    const val STRAVA_UPLOADING_TOAST = "正在以过往活动上传至 Strava…"
+    const val STRAVA_NEEDS_AUTH_TOAST = "请先完成 Strava 授权，授权后再次点击即可上传并打开活动"
+    const val STRAVA_NOT_CONFIGURED_TOAST = "请先在「骑行记录 → Strava」完成配置与授权"
     const val STRAVA_NOT_INSTALLED_TOAST = "未检测到已安装的 Strava 应用"
-    val STRAVA_ROUTE_DEEP_LINKS: List<String> = listOf(
-        "strava://routing/saved",
-        "strava://routes"
-    )
     const val OTHER_APP_LABEL = "其他应用"
     const val SAVE_TO_PHONE_LABEL = "保存至手机"
 
@@ -129,7 +128,7 @@ data class ExportRequest(
     val targetPackage: String? = null,
     val targetLabel: String? = null,
     val saveToDownloads: Boolean = false,
-    val isStravaGuide: Boolean = false,
+    val isStravaActivity: Boolean = false,
     val part:Int = 0
 )
 
@@ -371,8 +370,8 @@ internal fun ExportSheet(
                                             ext = "gpx",
                                             targetPackage = app.spec.packageName,
                                             targetLabel = app.spec.label,
-                                            saveToDownloads = true,
-                                            isStravaGuide = true
+                                            saveToDownloads = false,
+                                            isStravaActivity = true
                                         )
                                     )
                                 } else {
@@ -390,6 +389,14 @@ internal fun ExportSheet(
                         repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
+            }
+            if (installed.any { it.spec.isStravaLocalApp }) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    ExportCatalog.STRAVA_ACTIVITY_HINT,
+                    color = c.muted,
+                    fontSize = 11.5.sp
+                )
             }
             Spacer(Modifier.height(12.dp))
         }

@@ -85,7 +85,10 @@ class M2ExportAndCopyTest {
         }
         samples.add(ExportCatalog.SHEET_TITLE)
         samples.add(ExportCatalog.SHEET_SUBTITLE)
-        samples.add(ExportCatalog.STRAVA_TOAST)
+        samples.add(ExportCatalog.STRAVA_ACTIVITY_HINT)
+        samples.add(ExportCatalog.STRAVA_UPLOADING_TOAST)
+        samples.add(ExportCatalog.STRAVA_NEEDS_AUTH_TOAST)
+        samples.add(ExportCatalog.STRAVA_NOT_CONFIGURED_TOAST)
         samples.add(ExportCatalog.STRAVA_NOT_INSTALLED_TOAST)
         samples.add(ExportCatalog.OTHER_APP_LABEL)
         samples.add(ExportCatalog.SAVE_TO_PHONE_LABEL)
@@ -159,14 +162,28 @@ class M2ExportAndCopyTest {
     }
 
     @Test
-    fun stravaExportUsesLocalAppDeepLinksWithoutWebFallback() {
+    fun stravaExportUsesPastActivityAndLocalAppDeepLinksWithoutWebFallback() {
         val spec = ExportCatalog.specForPackage(ExportCatalog.STRAVA_PACKAGE)
         assertTrue(spec?.isStravaLocalApp == true)
-        assertEquals(listOf("strava://routing/saved", "strava://routes"), ExportCatalog.STRAVA_ROUTE_DEEP_LINKS)
-        assertFalse(ExportCatalog.STRAVA_TOAST.contains("网页"))
-        assertFalse(ExportCatalog.STRAVA_TOAST.contains("浏览器"))
-        assertTrue(ExportCatalog.STRAVA_TOAST.contains("下载目录"))
-        assertTrue(ExportCatalog.STRAVA_TOAST.contains("Strava"))
+        assertEquals(
+            listOf("strava://activities/123456", "https://www.strava.com/activities/123456"),
+            stravaActivityUris(123456L)
+        )
+        val texts = listOf(
+            ExportCatalog.STRAVA_ACTIVITY_HINT,
+            ExportCatalog.STRAVA_UPLOADING_TOAST,
+            ExportCatalog.STRAVA_NEEDS_AUTH_TOAST,
+            ExportCatalog.STRAVA_NOT_CONFIGURED_TOAST,
+            ExportCatalog.STRAVA_NOT_INSTALLED_TOAST
+        )
+        for (text in texts) {
+            assertFalse(text.contains("网页"))
+            assertFalse(text.contains("浏览器"))
+            assertFalse(text.contains("路线页"))
+        }
+        assertTrue(ExportCatalog.STRAVA_ACTIVITY_HINT.contains("活动"))
+        assertTrue(ExportCatalog.STRAVA_ACTIVITY_HINT.contains("Strava"))
+        assertTrue(ExportCatalog.STRAVA_UPLOADING_TOAST.contains("过往活动"))
         assertTrue(ExportCatalog.STRAVA_NOT_INSTALLED_TOAST.contains("Strava"))
     }
 }

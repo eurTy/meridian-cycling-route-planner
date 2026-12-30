@@ -82,9 +82,9 @@ internal fun StravaRideAction(model: StravaModel, row: MeridianDb.RideRow) {
     val context = LocalContext.current
     val item = model.status[row.rawSha256]
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        val activityId = item?.activity
+        val activityId = item?.activity?.toLongOrNull()
         if (activityId != null) {
-            TextButton(onClick = { openInStravaOrBrowser(context, "$STRAVA_URL/activities/$activityId") }) {
+            TextButton(onClick = { openStravaActivityInApp(context, activityId) }) {
                 Text("已同步 · 查看", color = Color(0xfffc4c02), fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
         } else {
