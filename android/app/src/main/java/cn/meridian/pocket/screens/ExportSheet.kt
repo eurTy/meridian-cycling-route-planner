@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.sp
 data class CyclingAppSpec(
     val packageName: String,
     val label: String,
-    val isStravaWebOnly: Boolean = false
+    val isStravaLocalApp: Boolean = false
 )
 
 enum class ExportAction { VIEW, SEND }
@@ -91,8 +91,13 @@ object ExportDispatch {
 object ExportCatalog {
     const val SHEET_TITLE = "发送至码表"
     const val SHEET_SUBTITLE = "选择码表应用或保存至手机"
-    const val STRAVA_TOAST = "GPX 已保存至「下载」文件夹，请在 Strava 中导入"
-    const val STRAVA_IMPORT_URL = "https://www.strava.com/maps/create"
+    const val STRAVA_PACKAGE = "com.strava"
+    const val STRAVA_TOAST = "GPX 已保存至下载目录，已打开 Strava（安卓端暂不支持直接导入本地路线文件）"
+    const val STRAVA_NOT_INSTALLED_TOAST = "未检测到已安装的 Strava 应用"
+    val STRAVA_ROUTE_DEEP_LINKS: List<String> = listOf(
+        "strava://routing/saved",
+        "strava://routes"
+    )
     const val OTHER_APP_LABEL = "其他应用"
     const val SAVE_TO_PHONE_LABEL = "保存至手机"
 
@@ -111,7 +116,7 @@ object ExportCatalog {
         CyclingAppSpec("com.wahoofitness.boltcompanion", "ELEMNT"),
         CyclingAppSpec("com.wahoofitness.bolt", "ELEMNT"),
         CyclingAppSpec("com.brytonsport.active", "Bryton"),
-        CyclingAppSpec("com.strava", "Strava", isStravaWebOnly = true)
+        CyclingAppSpec(STRAVA_PACKAGE, "Strava", isStravaLocalApp = true)
     )
 
     private val byPackage = KNOWN_APPS.associateBy { it.packageName }
@@ -206,7 +211,7 @@ private fun queryInstalledCyclingApps(
     return out
 }
 
-/** Dedicated one-tap "发送至码表" sheet preferring ACTION_VIEW direct import and Strava web handoff. */
+/** Dedicated one-tap "发送至码表" sheet preferring ACTION_VIEW direct import and Strava local app handoff. */
 @Composable
 internal fun ExportSheet(
     vm: Planner,
@@ -360,7 +365,7 @@ internal fun ExportSheet(
                                 fallbackMark = "send",
                                 modifier = Modifier.weight(1f)
                             ) {
-                                if (app.spec.isStravaWebOnly) {
+                                if (app.spec.isStravaLocalApp) {
                                     send(
                                         ExportRequest(
                                             ext = "gpx",

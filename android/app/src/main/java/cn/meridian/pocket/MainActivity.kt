@@ -165,26 +165,17 @@ class MainActivity: ComponentActivity() {
         contentResolver.update(uri, values, null, null)
         return uri
     }
-    private fun openUrlInBrowserExcluding(url: String, excludedPackage: String) {
-        val uri = Uri.parse(url)
-        val probe = Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com"))
-        @Suppress("DEPRECATION")
-        val defaultPkg = packageManager.resolveActivity(probe, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
-            ?.activityInfo?.packageName
-        val browserPkg = if (!defaultPkg.isNullOrBlank() && defaultPkg != excludedPackage && defaultPkg != "android") {
-            defaultPkg
-        } else {
-            @Suppress("DEPRECATION")
-            packageManager.queryIntentActivities(probe, 0)
-                .mapNotNull { it.activityInfo?.packageName }
-                .firstOrNull { it != excludedPackage && it != packageName }
+    private fun openStravaRoutesApp(pkg: String = ExportCatalog.STRAVA_PACKAGE): Boolean {
+        for (deepLink in ExportCatalog.STRAVA_ROUTE_DEEP_LINKS) {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(deepLink))
+                .setPackage(pkg)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (intent.resolveActivity(packageManager) != null && runCatching { startActivity(intent) }.isSuccess) {
+                return true
+            }
         }
-        val intent = Intent(Intent.ACTION_VIEW, uri).apply {
-            if (!browserPkg.isNullOrBlank()) setPackage(browserPkg)
-        }
-        runCatching { startActivity(intent) }.onFailure {
-            runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
-        }
+        val launch = packageManager.getLaunchIntentForPackage(pkg)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return launch != null && runCatching { startActivity(launch) }.isSuccess
     }
     private fun export(req: ExportRequest) {
         val relay=planner.relay
@@ -223,13 +214,17 @@ class MainActivity: ComponentActivity() {
                 }
                 Log.i(TAG, "export $ext m=${route.meters.toInt()} points=${route.nodes.size} size=${file.length()} target=${req.targetPackage} save=${req.saveToDownloads} strava=${req.isStravaGuide}")
 
-                // Save to Downloads root (top of Recent files) for direct save or Strava web import.
+                // Save to Downloads root (top of Recent files) for direct save or Strava local app handoff.
                 if (req.saveToDownloads || req.isStravaGuide) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                         withContext(Dispatchers.IO) { saveToDownloads(file, primaryMime) }
                         if (req.isStravaGuide) {
-                            Toast.makeText(this@MainActivity, ExportCatalog.STRAVA_TOAST, Toast.LENGTH_LONG).show()
-                            openUrlInBrowserExcluding(ExportCatalog.STRAVA_IMPORT_URL, req.targetPackage ?: "com.strava")
+                            val opened = openStravaRoutesApp(req.targetPackage ?: ExportCatalog.STRAVA_PACKAGE)
+                            Toast.makeText(
+                                this@MainActivity,
+                                if (opened) ExportCatalog.STRAVA_TOAST else ExportCatalog.STRAVA_NOT_INSTALLED_TOAST,
+                                Toast.LENGTH_LONG
+                            ).show()
                         } else {
                             Toast.makeText(this@MainActivity, "路线已保存至「下载」文件夹", Toast.LENGTH_SHORT).show()
                         }
@@ -241,8 +236,12 @@ class MainActivity: ComponentActivity() {
                             putExtra(Intent.EXTRA_TITLE, safeName)
                         })
                         if (req.isStravaGuide) {
-                            Toast.makeText(this@MainActivity, ExportCatalog.STRAVA_TOAST, Toast.LENGTH_LONG).show()
-                            openUrlInBrowserExcluding(ExportCatalog.STRAVA_IMPORT_URL, req.targetPackage ?: "com.strava")
+                            val opened = openStravaRoutesApp(req.targetPackage ?: ExportCatalog.STRAVA_PACKAGE)
+                            Toast.makeText(
+                                this@MainActivity,
+                                if (opened) ExportCatalog.STRAVA_TOAST else ExportCatalog.STRAVA_NOT_INSTALLED_TOAST,
+                                Toast.LENGTH_LONG
+                            ).show()
                         }
                     }
                     if(relay!=null)planner.sharing=true

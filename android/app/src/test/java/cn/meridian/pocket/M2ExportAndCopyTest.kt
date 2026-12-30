@@ -86,6 +86,7 @@ class M2ExportAndCopyTest {
         samples.add(ExportCatalog.SHEET_TITLE)
         samples.add(ExportCatalog.SHEET_SUBTITLE)
         samples.add(ExportCatalog.STRAVA_TOAST)
+        samples.add(ExportCatalog.STRAVA_NOT_INSTALLED_TOAST)
         samples.add(ExportCatalog.OTHER_APP_LABEL)
         samples.add(ExportCatalog.SAVE_TO_PHONE_LABEL)
         for (app in ExportCatalog.KNOWN_APPS) {
@@ -155,5 +156,17 @@ class M2ExportAndCopyTest {
             listOf("com.igpsport.globalapp", "com.strava", "com.wahoofitness.fitness", "com.imxingzhe.app"),
             merged
         )
+    }
+
+    @Test
+    fun stravaExportUsesLocalAppDeepLinksWithoutWebFallback() {
+        val spec = ExportCatalog.specForPackage(ExportCatalog.STRAVA_PACKAGE)
+        assertTrue(spec?.isStravaLocalApp == true)
+        assertEquals(listOf("strava://routing/saved", "strava://routes"), ExportCatalog.STRAVA_ROUTE_DEEP_LINKS)
+        assertFalse(ExportCatalog.STRAVA_TOAST.contains("网页"))
+        assertFalse(ExportCatalog.STRAVA_TOAST.contains("浏览器"))
+        assertTrue(ExportCatalog.STRAVA_TOAST.contains("下载目录"))
+        assertTrue(ExportCatalog.STRAVA_TOAST.contains("Strava"))
+        assertTrue(ExportCatalog.STRAVA_NOT_INSTALLED_TOAST.contains("Strava"))
     }
 }
