@@ -1,6 +1,8 @@
 package cn.meridian.pocket
 
 import android.app.Application
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Handler
@@ -9,6 +11,29 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.util.concurrent.Executors
+
+internal fun openInStravaOrBrowser(context: Context, url: String) {
+    val uri = Uri.parse(url)
+    val appIntent = Intent(Intent.ACTION_VIEW, uri)
+        .setPackage("com.strava")
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    if (appIntent.resolveActivity(context.packageManager) != null) {
+        try {
+            context.startActivity(appIntent)
+            return
+        } catch (_: ActivityNotFoundException) {}
+    }
+    val browserIntent = Intent(Intent.ACTION_VIEW, uri).apply {
+        addCategory(Intent.CATEGORY_BROWSABLE)
+        selector = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_BROWSER)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    try {
+        context.startActivity(browserIntent)
+    } catch (_: ActivityNotFoundException) {
+        context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+}
 
 internal class StravaModel(private val app: Application) {
     private val auth = StravaAuth(LocalStravaVault(app))
@@ -52,28 +77,15 @@ internal class StravaModel(private val app: Application) {
         }
     }
 
-    private fun browser(url: String) {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-            addCategory(Intent.CATEGORY_BROWSABLE)
-            selector = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_BROWSER)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        try { app.startActivity(intent) }
-        catch (_: android.content.ActivityNotFoundException) {
-            intent.selector = null
-            app.startActivity(intent)
-        }
-    }
-
     fun authorize(config: StravaApp? = null) = perform {
         if (config != null) auth.configure(config)
-        auth.authorize(::browser)
+        auth.authorize { openInStravaOrBrowser(app, it) }
     }
 
     fun receive(transport: LanDirectTransport, key: String) = perform {
         if (auth.current()?.grant != null) throw StravaProblem("已连接 Strava，如需更换应用请先解除本机授权")
         auth.configure(transport.claimStravaApp(key))
-        auth.authorize(::browser)
+        auth.authorize { openInStravaOrBrowser(app, it) }
     }
 
     fun disconnect() = perform { auth.disconnect() }

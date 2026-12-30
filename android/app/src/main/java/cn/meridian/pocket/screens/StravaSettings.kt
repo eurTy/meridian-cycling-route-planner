@@ -7,6 +7,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -78,10 +79,14 @@ internal fun StravaRideControls(vm: Planner) {
 @Composable
 internal fun StravaRideAction(model: StravaModel, row: MeridianDb.RideRow) {
     if (!model.canUpload) return
+    val context = LocalContext.current
     val item = model.status[row.rawSha256]
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (item?.activity != null) {
-            Text("✓ 已同步", Modifier.padding(vertical = 8.dp), color = Color(0xfffc4c02), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        val activityId = item?.activity
+        if (activityId != null) {
+            TextButton(onClick = { openInStravaOrBrowser(context, "$STRAVA_URL/activities/$activityId") }) {
+                Text("已同步 · 查看", color = Color(0xfffc4c02), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
         } else {
             val error = if (item?.sending == true) "上次提交结果未知，请先在 Strava 核对后再重试" else item?.error
             if (error != null) Text(error, Modifier.weight(1f), fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
