@@ -2,6 +2,8 @@
 
 [项目首页](../README.md) · [换机接续](RESUME.md)
 
+> **2026-12-31 状态同步**：正式基线仍为 `main` 上的 `v1.2.0`。活跃开发已推进至分支 `beta/v1.3.0-beta.1`（桌面 `1.3.0-beta.1` / Android `0.5.0-beta.1`），包含统一术语、分段接力、Strava 闭环与工作区命名整理，详见 [v1.3.0-beta.1 说明](../docs/releases/v1.3.0-beta.1.md)。下文保留 `2026-12-20` 交接时的完整历史上下文。
+
 > 2026-12-20 整理。下文按需求发生时的版本记录，保留当时的本机路径和发布状态。当前分支已收录后续工程和实验资料，实际入口见换机接续。
 
 **记录日 2026 年 12 月 20 日**　桌面基线 [v1.2.0](https://github.com/eurTy/meridian-cycling-route-planner/releases/tag/v1.2.0) · [204fc9b](https://github.com/eurTy/meridian-cycling-route-planner/commit/204fc9b9a8daebc2d1e1461087dc60f1cdcef49f)　历史名称 RoadPlan Studio / Road_plan

@@ -824,3 +824,11 @@ Gradle 从仓库 resources/profiles 打包三份脚本，生成 engine.txt。安
 [Android 构建](../../dist/mobile-ux/offline-fix/acceptance.log)通过核心核验、40 类 298 项单测、Release 构建、lintVitalRelease、资源和签名检查。桌面类型检查通过，首次并行测试遇到临时目录清理冲突，单独复跑及[限制四个工作进程的全量复跑](../../dist/mobile-ux/beta2-qa/desktop-rerun.log)通过 810 项。线上调度以受控请求测试，未以此推算真实公网速度。模拟器使用 speed-profile 和 ARM64 转译，时间不代表手机。
 
 [本地 ARM64 APK](../../dist/mobile-ux/delivery/Meridian-Android-0.4.0-arm64-release.apk) 为 21,429,480 字节，SHA-256 为 `7b237d1f0bd093137ef85a6c4cc08577fa313e32c3e2ce28074eab55639a3971`。沿用 0.4.0 版本码 4 和本机测试签名。未向真机安装，未发布 GitHub。
+
+---
+
+## 2026-12-29 ~ 2026-12-31 · `0.5.0-beta.1`（`versionCode 5`，分支 `beta/v1.3.0-beta.1`）
+
+- **跨端术语与接力闭环**：统一「发送至手机」「发送至码表」「发送下一段」「重新发送」「其他应用」及路线/路线库实体命名；保存时保留各段算路来源，支持显式换乘组与编号导航课程接力及回执详情展示。
+- **Strava 独立授权与直唤**：接入 Android 回环授权、加密续期、定向配置领取与骑行上传进度持久化；授权与「发送至码表」优先直唤本地 Strava 应用，支持已同步骑行直开查看及将规划路线作为历史活动上传。
+- **最新本地 APK**：`dist/releases/2026-12-30-strava-activity/Meridian-Android-0.5.0-beta.1-arm64-v8a-debug.apk`（SHA-256 前 12 位 `3B11E26BF6CC`，对应 `0ced7c6`）。仅本地构建，尚未创建 `android-v0.5.0-beta.1` 标签或发布 GitHub Release。
