@@ -831,4 +831,4 @@ Gradle 从仓库 resources/profiles 打包三份脚本，生成 engine.txt。安
 
 - **跨端术语与接力闭环**：统一「发送至手机」「发送至码表」「发送下一段」「重新发送」「其他应用」及路线/路线库实体命名；保存时保留各段算路来源，支持显式换乘组与编号导航课程接力及回执详情展示。
 - **Strava 独立授权与直唤**：接入 Android 回环授权、加密续期、定向配置领取与骑行上传进度持久化；授权与「发送至码表」优先直唤本地 Strava 应用，支持已同步骑行直开查看及将规划路线作为历史活动上传。
-- **最新本地 APK**：`dist/releases/2026-12-30-strava-activity/Meridian-Android-0.5.0-beta.1-arm64-v8a-debug.apk`（SHA-256 前 12 位 `3B11E26BF6CC`，对应 `0ced7c6`）。仅本地构建，尚未创建 `android-v0.5.0-beta.1` 标签或发布 GitHub Release。
+- **最新 APK（已同步至 Pre-release）**：`dist/releases/2026-12-31-v1.3.0-beta.1/Meridian-Android-0.5.0-beta.1-arm64-v8a-debug.apk`（`26,717,290` 字节，SHA-256 前 12 位 `408a7aed3b65`，对应双端 CI 全绿提交 `4e6951e`，已含 2 m 接缝断边与 `<trkseg>` 导出修复）。已上传至 GitHub Pre-release `v1.3.0-beta.1`。

@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [项目交接](PROJECT_HANDOVER.md) · [加密原件恢复](https://github.com/eurTy/meridian-cycling-route-planner/tree/migration/encrypted-20261220)
 
-> **2026-12-31 进度**：正式已发布版仍为 Windows [v1.2.0](https://github.com/eurTy/meridian-cycling-route-planner/releases/tag/v1.2.0)（`main`）。当前活跃开发分支为 `beta/v1.3.0-beta.1`（桌面 `1.3.0-beta.1` / Android `0.5.0-beta.1` `versionCode 5`），详情见 [v1.3.0-beta.1 说明](../docs/releases/v1.3.0-beta.1.md)。下方步骤保留 `main` / `0.4.0` 基线说明供对照。
+> **2026-12-31 进度**：正式已发布版仍为 Windows [v1.2.0](https://github.com/eurTy/meridian-cycling-route-planner/releases/tag/v1.2.0)（`main`）。当前活跃开发分支为 `beta/v1.3.0-beta.1`（桌面 `1.3.0-beta.1` / Android `0.5.0-beta.1` `versionCode 5`），双端 CI 已在 `4e6951e` 全绿并同步更新 [GitHub Pre-release](https://github.com/eurTy/meridian-cycling-route-planner/releases/tag/v1.3.0-beta.1)，详情见 [v1.3.0-beta.1 说明](../docs/releases/v1.3.0-beta.1.md)。下方步骤保留 `main` / `0.4.0` 基线说明供对照。
 
 Windows 已发布版为 [v1.2.0](https://github.com/eurTy/meridian-cycling-route-planner/releases/tag/v1.2.0)。当前 `main` 还包括局域网传输改动与 Android 0.4.0 开发版。它们分别有各自的构建入口。[交接记录](PROJECT_HANDOVER.md)列出主线修复、验证结果和历史取舍，最新工程位置见下表。
 

@@ -14,9 +14,9 @@
 | 2026-12-31 状态 | 内容 |
 | --- | --- |
 | 当前版本 | 正式版：桌面 `v1.2.0`（`main`）。开发测试分支 `beta/v1.3.0-beta.1`：桌面 `1.3.0-beta.1` / Android `0.5.0-beta.1`（`versionCode 5`）。 |
-| 工程入口 | [Windows](docs/development.zh-CN.md) · [Android](android/README.md) · [跨端互通](docs/interop/semantics.md) · [v1.3.0-beta.1 说明](docs/releases/v1.3.0-beta.1.md) |
+| 工程入口 | [Windows](docs/development.zh-CN.md) · [Android](android/README.md) · [跨端互通](docs/interop/semantics.md) · [v1.3.0-beta.1 说明](docs/releases/v1.3.0-beta.1.md) · [预发布下载](https://github.com/eurTy/meridian-cycling-route-planner/releases/tag/v1.3.0-beta.1) |
 | 实验与验证 | [路由和轨迹实验](process/meridian-migration/README.md) · [道路回归记录](docs/test-plan/results/2026-12-12-routing-safety.md) |
-| 下一步 | 完成 `beta/v1.3.0-beta.1` 的 CI 转绿与预发布验收后合入 `main`；历史演进与过渡包台账见 [研发过程性思维链](docs/releases/dev-process-evolution.zh-CN.md)。 |
+| 下一步 | `beta/v1.3.0-beta.1` 双端 CI 已在 `4e6951e` 全绿且 Pre-release 附件已同步更新，待真机验收后合入 `main`；历史演进与过渡包台账见 [研发过程性思维链](docs/releases/dev-process-evolution.zh-CN.md)。 |
 
 比较同一段路的距离和爬升，拖动路线绕开不想走的路，再把路书导出到码表。骑完后，导入历史轨迹，在自己的地图上查看去过哪里、经过多少次。
 

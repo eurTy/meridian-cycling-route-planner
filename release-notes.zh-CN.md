@@ -1,12 +1,12 @@
 # Meridian · 子午线发行说明
 
-## v1.3.0-beta.1（开发测试版 · `beta/v1.3.0-beta.1`）
+## v1.3.0-beta.1（预发布测试版 · `beta/v1.3.0-beta.1`）
 
-> 对应桌面端 `1.3.0-beta.1` 与 Android `0.5.0-beta.1`（`versionCode 5`），尚未打正式 Tag 或发布 GitHub Release。详情见 [v1.3.0-beta.1 说明](docs/releases/v1.3.0-beta.1.md)。
+> 对应桌面端 `1.3.0-beta.1` 与 Android `0.5.0-beta.1`（`versionCode 5`），已发布 [GitHub Pre-release](https://github.com/eurTy/meridian-cycling-route-planner/releases/tag/v1.3.0-beta.1)，双端附件已更新至 CI 全绿提交 `4e6951e`（未合并 `main`，不覆盖 `v1.2.0` 正式版）。详情见 [v1.3.0-beta.1 说明](docs/releases/v1.3.0-beta.1.md)。
 
 - **双端互联与路线接力**：统一「发送至手机 / 发送至码表 / 发送下一段 / 重新发送 / 其他应用」等界面术语与回执展示；支持按途经点分段接力与保留每段算路来源。
 - **Strava 联动闭环**：桌面与 Android 接入独立 Strava 回环授权、加密续期与上传进度持久化；Android 支持直唤本地 Strava 应用授权/打开路线页，并可将规划路线作为历史活动上传。
-- **手绘段与导入轨迹编辑**：站点互换、搜索替换起点、拖动与反转导入轨迹时保留中间轨迹、断段与沿途提示。
+- **手绘段与导入轨迹编辑**：站点互换、搜索替换起点、拖动与反转导入轨迹时保留中间轨迹、断段与沿途提示；双端导出统一保留 2 m 接缝断边并按 `<trkseg>` 输出。
 - **桌面工作台布局**：固定规划操作与双按钮底栏，仅滚动途经点列表，收紧站点策略与里程显示。
 
 ---
