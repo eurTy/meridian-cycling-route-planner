@@ -3,7 +3,9 @@ node_modules/
 /MeridianAndroid/
 dist/
 out/
+output/
 .workbuddy/
+NVIDIA Corporation/
 *.tsbuildinfo
 *.log
 *.gpkg

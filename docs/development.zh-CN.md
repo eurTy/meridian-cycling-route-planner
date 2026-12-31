@@ -116,7 +116,7 @@ node e2e/brouter-process-lifecycle.e2e.mjs "dist/win-unpacked/Meridian.exe"
 
 历史分析记录反映当时的版本，当前行为以使用手册和自动化测试为准。
 
-- [实现方案文档](design/个人自用骑行路线规划-实现方案.md)
-- [产品方向分析](product/Meridian-产品方向分析.md)
-- [高强度功能测试规划](test-plan/Meridian-功能测试规划.md)
-- [桥隧、轮渡与随机路网实测优化日志](test-plan/results/路线规划优化日志.md)
+- [实现方案文档](design/personal-cycling-planner-plan.zh-CN.md)
+- [产品方向分析](product/product-direction.zh-CN.md)
+- [高强度功能测试规划](test-plan/functional-test-plan.zh-CN.md)
+- [桥隧、轮渡与随机路网实测优化日志](test-plan/results/routing-optimization-log.zh-CN.md)

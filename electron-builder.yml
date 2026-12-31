@@ -17,7 +17,6 @@ files:
   - "package.json"
   - "!**/*.map"
   - "!node_modules/sql.js/dist/*.zip"
-  - "!personal-track-reconstruction-prompt.zh-CN.md"
 extraResources:
   - from: "build/icon.ico"
     to: "icon.ico"
