@@ -76,21 +76,31 @@ function prepareExport(plan: RoutePlan, mode: 'navigation' | 'draft') {
   const draftIssue = navigationExportIssue(plan.legs)
   if (draftIssue && mode === 'navigation') throw new Error(draftIssue)
   const legs = normalizeRouteElevations(plan.legs)
-  const coords: Coord[] = []
+  const segments: Coord[][] = []
   if (!draftIssue && !legs.some(leg => leg.mode === 'transfer')) {
     const joined = new Set(measureCompletedRoutes(legs).ranges.filter(r => r.joined).map(r => r.legIndex))
-    for (const [index, leg] of legs.entries()) for (const [i, point] of leg.coordinates.entries()) {
-      if (!i && joined.has(index)) continue
-      const last = coords.at(-1)
-      if (last && last[0] === point[0] && last[1] === point[1]) {
-        if (!Number.isFinite(last[2]) && Number.isFinite(point[2])) coords[coords.length - 1] = point
-      } else {
-        coords.push(point)
+    for (const [index, leg] of legs.entries()) {
+      const first = leg.coordinates[0]
+      if (!first) continue
+      const prev = segments.at(-1)?.at(-1)
+      const samePoint = !!prev && prev[0] === first[0] && prev[1] === first[1]
+      const continuous = !!prev && (samePoint || joined.has(index))
+      const target = continuous ? segments[segments.length - 1] : []
+      if (!continuous) segments.push(target)
+      for (const [i, point] of leg.coordinates.entries()) {
+        if (!i && continuous && !samePoint) continue
+        const last = target.at(-1)
+        if (last && last[0] === point[0] && last[1] === point[1]) {
+          if (!Number.isFinite(last[2]) && Number.isFinite(point[2])) target[target.length - 1] = point
+        } else {
+          target.push(point)
+        }
       }
     }
   }
+  const coords = segments.flat()
   const cuePoints = plan.cuePoints.filter(cp => !cp.detached)
-  return { ...plan, legs, coords, draftIssue, cuePoints }
+  return { ...plan, legs, segments, coords, draftIssue, cuePoints }
 }
 
 type PreparedExport = ReturnType<typeof prepareExport>
@@ -245,15 +255,16 @@ export function buildRouteGpxXml(input: RoutePlan): string {
     })
     .join('\n')
 
-  const segments = sections.map(({ coords }) => {
-    if (coords.length < 2) throw new Error('路线至少需要 2 个坐标点才能导出 GPX 路线')
-    const trkpts = coords.map((c) => {
+  const segments = sections.flatMap(section => section.segments.map((segment) => {
+    if (segment.length < 2) throw new Error('路线至少需要 2 个坐标点才能导出 GPX 路线')
+    const trkpts = segment.map((c) => {
       assertValidCoordRange(c[0], c[1])
       const eleTag = Number.isFinite(c[2]) ? `<ele>${c[2]!.toFixed(1)}</ele>` : ''
       return `      <trkpt lat="${c[1].toFixed(7)}" lon="${c[0].toFixed(7)}">${eleTag}</trkpt>`
     }).join('\n')
     return `    <trkseg>\n${trkpts}\n    </trkseg>`
-  })
+  }))
+  if (!segments.length) throw new Error('路线至少需要 2 个坐标点才能导出 GPX 路线')
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="Meridian" xmlns="http://www.topografix.com/GPX/1/1">
@@ -313,22 +324,24 @@ export function buildRouteFitBytes(input: RoutePlan, startTime = new Date()): Ui
   const { ascentM, descentM, profiles } = measureCompletedRoutes(plan.legs)
   const assumedSpeedMps = 5.5 // ~20 km/h for course ETA timestamps
 
-  for (let i = 0; i < coords.length; i++) {
-    const c = coords[i]
-    if (i > 0) {
-      const prev = coords[i - 1]
-      cumDistM += fastHaversineMeters(prev[0], prev[1], c[0], c[1])
-    }
+  for (const segment of plan.segments) {
+    for (let i = 0; i < segment.length; i++) {
+      const c = segment[i]
+      if (i > 0) {
+        const prev = segment[i - 1]
+        cumDistM += fastHaversineMeters(prev[0], prev[1], c[0], c[1])
+      }
 
-    const ptTime = new Date(startTime.getTime() + Math.round((cumDistM / assumedSpeedMps) * 1000))
-    encoder.writeMesg({
-      mesgNum: Profile.MesgNum.RECORD,
-      timestamp: ptTime,
-      positionLat: degToSemicircles(c[1]),
-      positionLong: degToSemicircles(c[0]),
-      ...(Number.isFinite(c[2]) ? { altitude: c[2] } : {}),
-      distance: cumDistM
-    } as Parameters<Encoder['writeMesg']>[0])
+      const ptTime = new Date(startTime.getTime() + Math.round((cumDistM / assumedSpeedMps) * 1000))
+      encoder.writeMesg({
+        mesgNum: Profile.MesgNum.RECORD,
+        timestamp: ptTime,
+        positionLat: degToSemicircles(c[1]),
+        positionLong: degToSemicircles(c[0]),
+        ...(Number.isFinite(c[2]) ? { altitude: c[2] } : {}),
+        distance: cumDistM
+      } as Parameters<Encoder['writeMesg']>[0])
+    }
   }
 
   const allCues = getAllExportCuePoints(plan)

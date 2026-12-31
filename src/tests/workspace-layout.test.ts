@@ -119,7 +119,8 @@ describe('desktop workspace preferences', () => {
     for (const { id: layout } of workspaces) {
       const html = renderToStaticMarkup(createElement(PlannerSidebar, { layout }))
       expect(html).toContain('更多导出格式')
-      expect(html).toContain('连接手机')
+      expect(html).toContain('发送至手机')
+      expect(html).toContain('连接或管理手机')
       expect(html.match(/data-cycling-strategy=/g)).toHaveLength(3)
       if (layout === 'relay') {
         expect(html).toContain('来自手机 · 修订 r5')
@@ -137,7 +138,7 @@ describe('desktop workspace preferences', () => {
     const html = renderToStaticMarkup(createElement(PlannerSidebar, { layout: 'relay', docked: true }))
     const dock = renderToStaticMarkup(createElement(RelayDock))
     expect(html).not.toContain('连接手机')
-    expect(html).toContain('路线与副本')
+    expect(html).toContain('路线库')
     expect(dock).toContain('来自手机 · 修订 r5')
     expect(dock).toContain('连接手机')
     expect(dock).toContain('导出路线')
