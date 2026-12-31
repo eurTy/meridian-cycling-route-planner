@@ -72,8 +72,10 @@ object RouteFiles {
             append('\n')
         }
         val name = xmlEscape(title)
+        val gapSet = (route.gapEdges as Set<Int>?).orEmpty()
         append("<trk><name>$name</name><trkseg>")
-        for (p in route.nodes) {
+        route.nodes.forEachIndexed { i, p ->
+            if (i > 0 && i in gapSet) append("</trkseg><trkseg>")
             append("""<trkpt lat="${p.lat}" lon="${p.lon}">""")
             p.height?.let { append("<ele>$it</ele>") }
             append("</trkpt>\n")

@@ -36,7 +36,8 @@ class Track(nodes: List<Place>, val via: Place? = null, val unknownEdges: Set<In
             val source:Provider=Provider.LOCAL, val spans:List<Span> = emptyList(), val roads:Roads=Roads(),
             val verifiedBreaks:List<Int>?=null, risks:List<RouteRisk>? = null,
             contraflowEdges:Set<Int> = emptySet(), extraRisks: List<RouteRisk> = emptyList(),
-            val originals: List<OriginalLeg>? = null, val legSources:List<Provider>? = null) {
+            val originals: List<OriginalLeg>? = null, val legSources:List<Provider>? = null,
+            val gapEdges: Set<Int> = emptySet()) {
     val nodes: List<Place>
     @Transient val gradeGaps: Set<Int>
     val risks: List<RouteRisk>
@@ -64,9 +65,9 @@ class Track(nodes: List<Place>, val via: Place? = null, val unknownEdges: Set<In
         require(nodes.size >= 2) { "没有连通的路段" }
         require(nodes.all{it.lon in -180.0..180.0 && it.lat in -90.0..90.0}) { "坐标异常" }
         for (i in 1 until nodes.size) {
-            along[i] = along[i - 1] + nodes[i - 1].distance(nodes[i])
+            along[i] = along[i - 1] + if (i in gapEdges) 0.0 else nodes[i - 1].distance(nodes[i])
         }
-        val analysis = ElevationAnalysis(nodes, along, unknownEdges, spans)
+        val analysis = ElevationAnalysis(nodes, along, unknownEdges + gapEdges, spans)
         this.nodes = analysis.points
         val points = this.nodes
         complete = points.all { it.height != null }
@@ -226,6 +227,7 @@ internal fun joinTracks(parts: List<Track>, source: Provider): Track {
     if (parts.size == 1 && parts[0].source == source) return parts[0]
     val nodes = ArrayList<Place>(parts.sumOf { it.nodes.size })
     val gaps = mutableSetOf<Int>()
+    val gapEdges = mutableSetOf<Int>()
     val spans = mutableListOf<Span>()
     val cuts = mutableListOf<Int>()
     val extras = mutableListOf<RouteRisk>()
@@ -233,12 +235,27 @@ internal fun joinTracks(parts: List<Track>, source: Provider): Track {
     val sources = mutableListOf<Provider>()
     var offset = 0.0
     for (part in parts) {
-        val shift = nodes.lastIndex.coerceAtLeast(0)
-        if (nodes.isEmpty()) nodes.add(part.nodes.first())
-        else {
+        val gapped = if (nodes.isEmpty()) false else {
             val prev = nodes.last()
             val start = part.nodes.first()
             require(prev.distance(start) <= 2.0) { "相邻轨迹存在断点" }
+            prev.lon != start.lon || prev.lat != start.lat
+        }
+        val shift: Int
+        if (nodes.isEmpty()) {
+            shift = 0
+            nodes.add(part.nodes.first())
+        } else if (gapped) {
+            val start = part.nodes.first()
+            nodes.add(start)
+            shift = nodes.lastIndex
+            gapEdges.add(shift)
+            gaps.add(shift)
+            cuts.add(shift)
+        } else {
+            shift = nodes.lastIndex
+            val prev = nodes.last()
+            val start = part.nodes.first()
             if (start.height != prev.height) {
                 when {
                     prev.height == null -> {
@@ -254,6 +271,7 @@ internal fun joinTracks(parts: List<Track>, source: Provider): Track {
         nodes.addAll(part.nodes.subList(1, part.nodes.size))
         part.verifiedBreaks.orEmpty().mapTo(cuts) { it + shift }
         part.unknownEdges.mapTo(gaps) { it + shift }
+        (part.gapEdges as Set<Int>?).orEmpty().mapTo(gapEdges) { it + shift }
         for (span in part.spans) {
             val prev = spans.lastOrNull()
             if (prev != null && prev.kind == span.kind && prev.end == span.start + shift)
@@ -269,12 +287,12 @@ internal fun joinTracks(parts: List<Track>, source: Provider): Track {
                 startIdx = risk.startIdx + shift, endIdx = risk.endIdx + shift,
                 startDistM = risk.startDistM + offset, endDistM = risk.endDistM + offset)
         }
-        offset += part.meters + nodes[shift].distance(part.nodes[1]) - part.along[1]
+        offset += if (gapped) part.meters else part.meters + nodes[shift].distance(part.nodes[1]) - part.along[1]
     }
     val roads = Roads(main = parts.sumOf { it.roads.main }, secondary = parts.sumOf { it.roads.secondary },
         known = parts.sumOf { it.roads.known }, continuity = parts.maxOf { it.roads.continuity },
         adjustment = parts.sumOf { it.roads.adjustment }, unknownBoarding = parts.any { it.roads.unknownBoarding })
     return Track(nodes, unknownEdges = gaps, source = source, spans = spans, roads = roads,
         verifiedBreaks = cuts.ifEmpty { null }, extraRisks = extras, originals = originals.ifEmpty { null },
-        legSources = sources.takeIf { it.any { provider -> provider!=source } })
+        legSources = sources.takeIf { it.any { provider -> provider!=source } }, gapEdges = gapEdges)
 }
