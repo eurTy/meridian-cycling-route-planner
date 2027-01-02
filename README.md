@@ -11,24 +11,27 @@
 
 [换机接续](process/RESUME.md) · [项目交接](process/PROJECT_HANDOVER.md) · [文档撰写与命名规则](CONTRIBUTING.md) · [加密原件](https://github.com/eurTy/meridian-cycling-route-planner/tree/migration/encrypted-20261220)
 
-| 2026-12-31 状态 | 内容 |
+| 2027-01-02 状态 | 内容 |
 | --- | --- |
-| 当前版本 | 正式版：桌面 `v1.2.0`（`main`）。开发测试分支 `beta/v1.3.0-beta.1`：桌面 `1.3.0-beta.1` / Android `0.5.0-beta.1`（`versionCode 5`）。 |
+| 当前版本 | 正式版：桌面 `v1.3.0` / Android `0.5.0`（`versionCode 6`，`main`）。旧正式版 `v1.2.0` 与预发布 `v1.3.0-beta.1` 保留归档。 |
 | 工程入口 | [Windows](docs/development.zh-CN.md) · [Android](android/README.md) · [跨端互通](docs/interop/semantics.md) · [v1.3.0-beta.1 说明](docs/releases/v1.3.0-beta.1.md) |
 | 实验与验证 | [路由和轨迹实验](process/meridian-migration/README.md) · [道路回归记录](docs/test-plan/results/2026-12-12-routing-safety.md) |
-| 下一步 | 完成 `beta/v1.3.0-beta.1` 的 CI 转绿与预发布验收后合入 `main`；历史演进与过渡包台账见 [研发过程性思维链](docs/releases/dev-process-evolution.zh-CN.md)。 |
+| 说明 | 基于双端 CI 全绿提交 `4e6951e` 发布（含 Strava 同步闭环与双端 2 m 接缝导出修复）；历史演进与过渡包台账见 [研发过程性思维链](docs/releases/dev-process-evolution.zh-CN.md)。 |
 
 比较同一段路的距离和爬升，拖动路线绕开不想走的路，再把路书导出到码表。骑完后，导入历史轨迹，在自己的地图上查看去过哪里、经过多少次。
 
-[下载 v1.2.0](https://github.com/eurTy/meridian-cycling-route-planner/releases/tag/v1.2.0) · [更新说明](release-notes.zh-CN.md) · [使用手册](docs/guide.zh-CN.md) · [开发与测试](docs/development.zh-CN.md)
+[下载 v1.3.0](https://github.com/eurTy/meridian-cycling-route-planner/releases/tag/v1.3.0) · [更新说明](release-notes.zh-CN.md) · [使用手册](docs/guide.zh-CN.md) · [开发与测试](docs/development.zh-CN.md)
 
-## 下载 Windows x64
+## 下载 Windows x64 与 Android
 
 | 选择 | 适用场景 |
 | --- | --- |
-| [便携版 · Meridian-1.2.0-Portable.exe](https://github.com/eurTy/meridian-cycling-route-planner/releases/download/v1.2.0/Meridian-1.2.0-Portable.exe) | 下载后双击，无需安装。设置和草稿保存在当前 Windows 账户中。 |
-| [安装版 · Meridian-Setup-1.2.0.exe](https://github.com/eurTy/meridian-cycling-route-planner/releases/download/v1.2.0/Meridian-Setup-1.2.0.exe) | 选择安装位置，使用桌面或开始菜单快捷方式启动。 |
-| [源码 ZIP](https://github.com/eurTy/meridian-cycling-route-planner/releases/download/v1.2.0/Meridian-1.2.0-Source.zip) · [SHA-256](https://github.com/eurTy/meridian-cycling-route-planner/releases/download/v1.2.0/SHA256SUMS.txt) | 查看本版源码，或用 PowerShell 的 `Get-FileHash` 核对下载文件。 |
+| [便携版 · Meridian-1.3.0-Portable.exe](https://github.com/eurTy/meridian-cycling-route-planner/releases/download/v1.3.0/Meridian-1.3.0-Portable.exe) | 下载后双击，无需安装。设置和草稿保存在当前 Windows 账户中。 |
+| [安装版 · Meridian-Setup-1.3.0.exe](https://github.com/eurTy/meridian-cycling-route-planner/releases/download/v1.3.0/Meridian-Setup-1.3.0.exe) | 选择安装位置，使用桌面或开始菜单快捷方式启动。 |
+| [绿色目录版 · Meridian-1.3.0-Windows-x64-Portable.zip](https://github.com/eurTy/meridian-cycling-route-planner/releases/download/v1.3.0/Meridian-1.3.0-Windows-x64-Portable.zip) | 解压后直接运行 `Meridian/Meridian.exe`。 |
+| [Android · Meridian-Android-0.5.0-arm64-release.apk](https://github.com/eurTy/meridian-cycling-route-planner/releases/download/v1.3.0/Meridian-Android-0.5.0-arm64-release.apk) | 正式包名 `cn.meridian.pocket`（`arm64-v8a`，`versionCode 6`，本机调试签名）。 |
+| [Android 调试兼容包 · Meridian-Android-0.5.0-arm64-v8a-debug.apk](https://github.com/eurTy/meridian-cycling-route-planner/releases/download/v1.3.0/Meridian-Android-0.5.0-arm64-v8a-debug.apk) | 调试包名 `cn.meridian.pocket.debug`，用于直接覆盖旧测试版。 |
+| [SHA-256 校验](https://github.com/eurTy/meridian-cycling-route-planner/releases/download/v1.3.0/SHA256SUMS.txt) | 用 PowerShell 的 `Get-FileHash` 核对下载文件。 |
 
 **从旧版升级**　先退出旧程序，再运行新版。原来的 RoadPlan Studio 已更名为 Meridian · 子午线。继续使用同一 Windows 账户即可沿用路书、规划草稿、高德设置和离线路网，不需要搬动数据目录。
 

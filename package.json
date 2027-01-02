@@ -1,7 +1,7 @@
 {
   "name": "meridian-desktop",
   "productName": "Meridian",
-  "version": "1.3.0-beta.1",
+  "version": "1.3.0",
   "description": "Meridian · 子午线，Windows 骑行路书规划与个人足迹管理工具",
   "main": "./out/main/index.js",
   "author": "eurTy",
